@@ -1,6 +1,6 @@
 # Shopfolio — Implementation Status
 
-**Son güncelleme:** 2026-11-21 — T604 ✓ (#594, #595, #596). F6'nın kalan task'ları T603, T601, T601b, T602 ⛔ BLOCKED (OWNER_INPUT): gerçek sunucu erişimi, alan adı, bulut deposu ve PayTR sandbox proje sahibinden bekleniyor.
+**Son güncelleme:** 2026-12-02 — Uçtan uca demo bulguları F6'ya dört task olarak eklendi: T605 (sipariş ve para), T606 (panel ve formlar), T607 (vitrin ve müşteri), T608 (uçtan uca tarayıcı testi) ⬚ Bekliyor; T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır (K-1642…K-1646).
 
 > ⚠️ **Bu dosya task durumu için TEK OTORİTER KAYNAKTIR.** Hafıza snapshot'ı bilgilendiricidir, otoriter değildir.
 > ⚠️ **"Son güncelleme" bloğu prepend-only changelog'a DÖNÜŞTÜRÜLMEZ.** Yalnız en son giriş burada durur; tarihsel geçmiş [`STATUS_CHANGELOG.md`](STATUS_CHANGELOG.md)'de.
@@ -36,7 +36,7 @@
 | F3 | İş mantığı | `T301`–`T390` (90) | ✓ PASS | `phase/F3-pass` | [GATE_CHECK_F3](CHECKPOINT_REPORTS/GATE_CHECK_F3.md) |
 | F4 | Entegrasyonlar | `T401`–`T412` (12) | ✓ (E ölçütü OWNER_INPUT — T410) | `phase/F4-pass` | [GATE_CHECK_F4](CHECKPOINT_REPORTS/GATE_CHECK_F4.md) |
 | F5 | Kullanıcı arayüzü | `T501`–`T552` (52) | ✓ (DV-5 ve Kontrol Listesi A payı OWNER_INPUT — D-1466, D-1727) | `phase/F5-pass` | [GATE_CHECK_F5](CHECKPOINT_REPORTS/GATE_CHECK_F5.md) |
-| F6 | Uçtan uca doğrulama | `T601`–`T604`, `T601b` (5) | ⬚ | — | |
+| F6 | Uçtan uca doğrulama | `T601`–`T608`, `T601b` (9) | ⬚ | — | |
 
 ---
 
@@ -321,6 +321,10 @@
 | T602 | Güncelleme komutu: referanstan başlayıp sırayla, geride kalmış kurulumun ara sürümlerden geçişi, geri alma ve yedekten dönüş koşulu | ⛔ BLOCKED (OWNER_INPUT) | — | — | — |
 | T603 | Gerçek sunucuya ilk iniş: ilk sürüm etiketi, açık imajlar, gerçek alan adı ve bulut deposu | ⛔ BLOCKED (OWNER_INPUT) | — | — | — |
 | T604 | F5 kapısından kalan kod kalemleri: ürün kodu düzeltmeleri, test aracı ve test gücü | ✓ | ✓ PASS — UE (#595) tur 2; A (#594) tur 3; UH (#596) tur 4 (2026-11-21) | `8c6b3ef8`, `0ee35474`, `d1a4dc82` | #595, #594, #596 |
+| T605 | Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük | ⬚ Bekliyor | — | — | — |
+| T606 | Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri | ⬚ Bekliyor | — | — | — |
+| T607 | Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet | ⬚ Bekliyor | — | — | — |
+| T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ⬚ Bekliyor | — | — | — |
 
 ---
 

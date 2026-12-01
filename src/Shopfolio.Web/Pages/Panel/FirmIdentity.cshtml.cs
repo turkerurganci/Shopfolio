@@ -143,7 +143,7 @@ public sealed class FirmIdentityModel : PageModel
 
     public const string ReturnAddressConditionName = "İade adresi";
 
-    public const string ClosureConditionName = "Satış geçici olarak kapatılmadı";
+    public const string ClosureConditionName = "Satış kapalı değil";
 
     /// <summary>The element id of the identity form's section; the identity condition links to it.</summary>
     public const string IdentitySectionId = "firma-kimligi";

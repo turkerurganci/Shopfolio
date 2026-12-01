@@ -320,6 +320,13 @@ public sealed class CompanyNoticeTemplateTests
     }
 
     [Fact]
+    public void F5_SaysTheSameVerbInTheSubjectAsInTheBody_T606_P22()
+    {
+        Assert.Equal("Havale IBAN'ı girildi", Content(RowOf(IbanChangedNotice.For(WholeIban, "Ali", true, At))).Title);
+        Assert.Equal("Havale IBAN'ı değiştirildi", Content(RowOf(IbanChangedNotice.For(WholeIban, "Ali", false, At))).Title);
+    }
+
+    [Fact]
     public void F5_SaysEnteredOnTheFirstEntry_AndChangedAfterIt()
     {
         Assert.Contains(Content(RowOf(IbanChangedNotice.For(WholeIban, "Ali", true, At))).Blocks.OfType<EmailParagraph>(), p => p.Text.Contains("Ali tarafından girildi.", StringComparison.Ordinal));

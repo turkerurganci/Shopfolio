@@ -465,13 +465,14 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
         [
             Fields.Text("Input.Code", "Kod", FieldRequirement.Required, Value(nameof(SaveCouponInput.Code), coupon?.Code)),
             Fields.ClosedList("Input.CouponType", "Tür", FieldRequirement.Required, kinds, kind),
-            Fields.Text("Input.Percentage", "Yüzde — yüzdesel kuponda", FieldRequirement.Optional, Value(nameof(SaveCouponInput.Percentage), coupon?.Kind == CouponKind.Percentage ? RequestFormat.FormatDecimal(coupon.Value) : null)),
-            Fields.Text("Input.Amount", "Tutar — sabit tutarlı kuponda", FieldRequirement.Optional, Value(nameof(SaveCouponInput.Amount), coupon?.Kind == CouponKind.Amount ? RequestFormat.FormatDecimal(coupon.Value) : null)),
+            Fields.Text("Input.Percentage", "Yüzde", FieldRequirement.Optional, Value(nameof(SaveCouponInput.Percentage), coupon?.Kind == CouponKind.Percentage ? RequestFormat.FormatDecimal(coupon.Value) : null), hint: "Yüzdesel kuponda girilir."),
+            Fields.Text("Input.Amount", "Tutar", FieldRequirement.Optional, Value(nameof(SaveCouponInput.Amount), coupon?.Kind == CouponKind.Amount ? RequestFormat.FormatDecimal(coupon.Value) : null), hint: "Sabit tutarlı kuponda girilir."),
             Fields.Text(
                 "Input.MinimumBasketAmount",
-                "Asgari sepet tutarı — sabit tutarlı kuponda zorunlu",
+                "Asgari sepet tutarı",
                 FieldRequirement.Optional,
-                Value(nameof(SaveCouponInput.MinimumBasketAmount), coupon?.MinimumBasketAmount is { } minimum ? RequestFormat.FormatDecimal(minimum) : null)),
+                Value(nameof(SaveCouponInput.MinimumBasketAmount), coupon?.MinimumBasketAmount is { } minimum ? RequestFormat.FormatDecimal(minimum) : null),
+                hint: "Sabit tutarlı kuponda zorunludur; yüzdesel kuponda boş bırakılabilir."),
             Fields.Date("Input.StartDate", "Başlangıç", FieldRequirement.Required, Value(nameof(SaveCouponInput.StartDate), coupon is null ? null : RequestFormat.FormatDate(coupon.StartDate))),
             Fields.Date("Input.EndDate", "Bitiş", FieldRequirement.Required, Value(nameof(SaveCouponInput.EndDate), coupon is null ? null : RequestFormat.FormatDate(coupon.EndDate))),
             Fields.Number("Input.TotalUsageLimit", "Toplam kullanım adedi", FieldRequirement.Required, Value(nameof(SaveCouponInput.TotalUsageLimit), coupon is null ? null : coupon.TotalUsageLimit.ToString(System.Globalization.CultureInfo.InvariantCulture))),

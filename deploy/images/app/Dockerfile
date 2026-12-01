@@ -31,6 +31,14 @@ RUN NuGetLockFilePath=/tmp/throwaway.packages.lock.json \
 # ---- runtime: ASP.NET Core runtime image; runs as the image's non-root user "app" (UID 1654) ----
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.14-noble@sha256:de0ee358cdd672f7017a003bed21e9ac9ed48a27c922a59b18175b6e82fa7fee AS final
 WORKDIR /app
+
+# The database driver loads the system's Kerberos library (libgssapi_krb5.so.2) while it opens a connection and prints a load error when the base image lacks it - the demo of F6 saw it at every
+# `admin create-admin` (DEMO_E2E_F6, P2-20; production logs would carry it too). The image installs the one package that holds it; no other package, no recommended extras, and the package index is
+# removed in the same layer. The package version is not pinned: apt-get update reads the repository index at build time (as the database image's pgbackrest does).
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /out/app ./
 COPY --from=build --chmod=0555 /out/efbundle ./efbundle
 

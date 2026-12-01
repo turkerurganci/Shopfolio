@@ -201,7 +201,7 @@ internal static class CompanyNoticeTemplates
 
         string verb = first ? "girildi" : "değiştirildi";
         return new EmailContent(
-            "Havale IBAN'ı değiştirildi",
+            $"Havale IBAN'ı {verb}",
             null,
             [
                 new EmailParagraph(Greeting),

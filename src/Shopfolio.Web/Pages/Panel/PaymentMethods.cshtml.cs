@@ -99,7 +99,8 @@ public sealed class PaymentMethodsModel : PageModel
     /// <summary>The line under the two methods (04 9.17.11): transfer only, no method, or none when the card is open.</summary>
     public string? StateLine => IsCardOpen ? null : IsTransferOpen ? OnlyTransferText : NoMethodText;
 
-    public bool IsBankTransferEnabledShown { get; private set; }
+    /// <summary>The switch as the screen draws it: the sent one after a refusal (the saved handler's own, or - when the field rules refused the request before the handler ran - the value the binder read; T606, P2-1), else the stored one.</summary>
+    public bool IsBankTransferEnabledShown => _posted?.IsBankTransferEnabled ?? AttemptedSwitch() ?? _section?.IsBankTransferEnabled ?? false;
 
     public int FormVersion { get; private set; }
 
@@ -250,6 +251,13 @@ public sealed class PaymentMethodsModel : PageModel
         ModelState.AddFieldError(field, rejection.Code);
     }
 
+    /// <summary>What the binder read for a field of the form (empty when nothing was sent): the sent value the screen keeps when a field rule refused the request before the handler ran.</summary>
+    private string? AttemptedValue(string name) => ModelState.TryGetValue(name, out Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateEntry? entry) ? entry?.AttemptedValue : null;
+
+    /// <summary>The switch the binder read; null when the form was not sent. A checked box sends its value (the box may send the unchecked value after it, "true,false").</summary>
+    private bool? AttemptedSwitch() =>
+        AttemptedValue("Input.IsBankTransferEnabled") is { } sent ? sent.Split(',')[0].Trim().Equals("true", StringComparison.OrdinalIgnoreCase) : null;
+
     private async Task LoadAsync(CancellationToken ct)
     {
         PaymentMethodsSection section = await _methods.GetAsync(ct);
@@ -258,7 +266,6 @@ public sealed class PaymentMethodsModel : PageModel
         _section = section;
         SalesStateLine = PanelHomeTexts.SalesState(await _settings.GetSalesGateAsync(ct));
         FormVersion = _posted is null || _conflicted ? section.Version : _posted.PaymentMethodsVersion;
-        IsBankTransferEnabledShown = _posted?.IsBankTransferEnabled ?? section.IsBankTransferEnabled;
         _built = null;
         NoticeCode? notice = NoticeParameter.Read(Request, NoticeKind.ShortLived);
         Notice = notice is { } code && NoticeTexts.TryShortLived(code, out string? noticeText) ? Messages.ShortLivedSuccess(noticeText) : null;
@@ -273,7 +280,7 @@ public sealed class PaymentMethodsModel : PageModel
 
         PaymentMethodsSection section = _section ?? throw new InvalidOperationException("The screen is read before it is loaded.");
         FormErrorSummary summary = FormErrorSummary.From(ModelState, ["Input.IsBankTransferEnabled", "Input.BankTransferIban"]);
-        string? value = _posted is not null ? _posted.BankTransferIban : section.BankTransferIban is { } stored ? Grouped(stored) : null;
+        string? value = _posted is not null ? _posted.BankTransferIban : AttemptedValue("Input.BankTransferIban") ?? (section.BankTransferIban is { } stored ? Grouped(stored) : null);
         FieldView iban = Fields.Text("Input.BankTransferIban", IbanFields.Label, IsBankTransferEnabledShown ? FieldRequirement.Required : FieldRequirement.Optional, value, autocomplete: "off");
         _built = (summary, [Fields.Bind(iban, summary)]);
         return _built.Value;

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Html;
 using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Routing;
 using Shopfolio.Infrastructure.Security;
+using Shopfolio.Modules.AfterSales.Contracts;
 using Shopfolio.Modules.Catalog.Contracts;
 using Shopfolio.Modules.Catalog.Contracts.Categories;
 using Shopfolio.Modules.Catalog.Contracts.Pricing;
@@ -35,8 +36,8 @@ public sealed record ProductPriceBlock(
     string? UnitPriceText,
     OriginLabel? Origin);
 
-/// <summary>The delivery information of the page (04 5.4.5): the type's line and, for a physical product, the firm's delivery restriction line.</summary>
-public sealed record ProductDelivery(string? Line, DeliveryRestrictionLine? Restriction);
+/// <summary>The delivery information of the page (04 5.4.5): the type's line, for a physical product the firm's delivery restriction line and, under it, the withdrawal exemption line of a product that has one (04 5.4.8; K-1645).</summary>
+public sealed record ProductDelivery(string? Line, DeliveryRestrictionLine? Restriction, string? ExemptionLine = null);
 
 /// <summary>What stands in the place of the add-to-cart button (04 5.4.10, 5.4.13-5.4.15).</summary>
 public enum BuyMode
@@ -165,15 +166,17 @@ internal static class ProductViews
     }
 
     /// <summary>The delivery information by the product's type (04 5.4.5).</summary>
-    public static ProductDelivery DeliveryOf(ProductPage page, int defaultShippingPeriod, DeliveryArea area)
+    public static ProductDelivery DeliveryOf(ProductPage page, int defaultShippingPeriod, DeliveryArea area, bool soldOut = false)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(area);
         switch (page.Type)
         {
             case ProductType.Physical:
-                int? period = ShippingPromise.Effective(page.Type, page.ShippingPeriod, defaultShippingPeriod);
-                return new ProductDelivery(period is { } days ? ShippingPromise.Text(days) : null, area.RestrictionLine());
+                // A sold-out product is not shipped: the promise of "N iş günü içinde kargoya verilir" is not written beside "Tükendi" (T607, P2-14; DEMO_E2E_F6 step 56).
+                int? period = soldOut ? null : ShippingPromise.Effective(page.Type, page.ShippingPeriod, defaultShippingPeriod);
+                string? exemption = page.WithdrawalExemptionReason is { } reason ? WithdrawalExemptions.ExemptionNote(reason) : null;
+                return new ProductDelivery(period is { } days ? ShippingPromise.Text(days) : null, area.RestrictionLine(), exemption);
             case ProductType.Service:
                 return new ProductDelivery(
                     page.FulfilmentPeriod is { } fulfilment ? $"Hizmet, ödeme onayından itibaren {DisplayFormat.Days(fulfilment)} içinde yerine getirilir" : null,

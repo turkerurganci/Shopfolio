@@ -42,10 +42,11 @@
         @* No site icon uploaded: the first letter of the brand on the brand colour (02 3.29.4), so the browser's /favicon.ico request is never a 404 (D-1135). *@
         <link rel="icon" type="@FrameStyle.SiteIconContentType" href="@FrameStyle.SiteIconPath">
     }
-    <style nonce="@nonce">@FrameStyle.BrandVariables(frame.Brand)</style>
     <link rel="stylesheet" href="@Context.StaticAsset("css/base.css")">
     <link rel="stylesheet" href="@Context.StaticAsset("css/components.css")">
     <link rel="stylesheet" href="@Context.StaticAsset("css/storefront.css")">
+    @* The brand colour block stands after the style sheets: base.css writes the product's default colour on :root and an equal selector later in the document wins (T607, P1-2). *@
+    <style nonce="@nonce">@FrameStyle.BrandVariables(frame.Brand)</style>
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body class="storefront">

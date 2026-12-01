@@ -183,6 +183,11 @@
                     {
                         <partial name="_DeliveryRestriction" model="restriction" />
                     }
+                    @if (delivery.ExemptionLine is not null)
+                    {
+                        @* The withdrawal exemption and its reason, in the words of the Preliminary Information Form's template (04 5.4.8; 02 3.24.3; K-1645); a product without an exemption has no line. *@
+                        <p class="delivery__exemption">@delivery.ExemptionLine</p>
+                    }
                 </div>
             }
             @if (view.Description is { } description)

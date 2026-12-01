@@ -88,7 +88,8 @@ public sealed record CartView(
     CartPaymentBlock PaymentBlock,
     decimal OrderableSubtotal,
     ShippingAssessment Shipping,
-    bool ShowsPaymentUnavailableNotice = false)
+    bool ShowsPaymentUnavailableNotice = false,
+    IReadOnlyList<string>? LinkedUnpaidOrderNumbers = null)
 {
     /// <summary>The total to pay (04 5.12; 02 3.16.7, 3.18): the orderable subtotal and the shipping fee, worked out here so the page computes no amount (D-1246).</summary>
     public decimal PayableTotal => OrderableSubtotal + Shipping.Fee;

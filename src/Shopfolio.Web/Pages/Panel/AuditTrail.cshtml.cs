@@ -169,8 +169,9 @@ public sealed class AuditTrailModel : PageModel
             return string.Empty;
         }
 
-        IEnumerable<string> changes = details.Changes.Select(c => $"{c.Field}: {c.OldValue ?? "—"} → {c.NewValue ?? "—"}");
-        IEnumerable<string> values = details.Values.Select(v => $"{v.Name}: {v.Value ?? "—"}");
+        // T606 (P1-1; DEMO_E2E_F6 step 53): the names and the codes are read as the words the screens use, and a record's key (a GUID) is left to the record column.
+        IEnumerable<string> changes = details.Changes.Select(c => $"{AuditTexts.ValueNameOf(c.Field)}: {c.OldValue ?? "—"} → {c.NewValue ?? "—"}");
+        IEnumerable<string> values = details.Values.Where(v => !AuditTexts.IsKeyValue(v.Name)).Select(v => $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value)}");
         return string.Join("; ", changes.Concat(values));
     }
 

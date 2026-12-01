@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel.DataAnnotations;
 
 using Shopfolio.Infrastructure.Binding;
 using Shopfolio.Infrastructure.Validation;
@@ -16,6 +17,7 @@ public sealed class SaveProductInput : IFormInput
 {
     public ProductType? ProductType { get; set; }
 
+    [Display(Name = "Ürün adı")]
     public string? Name { get; set; }
 
     public string? Description { get; set; }

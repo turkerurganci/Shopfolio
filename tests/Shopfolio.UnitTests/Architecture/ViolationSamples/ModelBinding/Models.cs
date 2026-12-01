@@ -79,6 +79,22 @@ namespace Shopfolio.Pages.Samples
         public DateOnly? ShipOn { get; set; }
     }
 
+    // The label rule (T606; FieldLabelRules): a field with its display name is quiet, one without it is the violation of the label test (the other rules read neither).
+    public sealed class LabeledFieldInput : IFormInput
+    {
+        [Display(Name = "Ad")]
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public sealed class UnlabeledFieldInput : IFormInput
+    {
+        [SpecAssignedName]
+        public string Remark { get; set; } = string.Empty;
+
+        [SpecAssignedName]
+        public int Tally { get; set; }
+    }
+
     public sealed class AdminAddNoteInput : IFormInput
     {
         public string Name { get; set; } = string.Empty;

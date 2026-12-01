@@ -254,7 +254,10 @@ public sealed partial class MyAccountPageTests : IAsyncLifetime
         Assert.Equal(adminId, trail.TargetRecordId);
         string details = await db.Database.SqlQueryRaw<string>("SELECT details::text AS \"Value\" FROM audit_logs").SingleAsync(Ct);
         Assert.Contains("New.Address@Example.com", details, StringComparison.Ordinal);
-        Assert.Contains(old, details, StringComparison.Ordinal);
+
+        // T606 (P2-17): the request is the requested value only; the old-to-new change is the verification's row, so the trail tells the change once.
+        Assert.Contains("RequestedEmail", details, StringComparison.Ordinal);
+        Assert.DoesNotContain(old, details, StringComparison.Ordinal);
         Assert.Equal("iletisim@firma.example", await db.Companies.AsNoTracking().Select(c => c.Email).SingleAsync(Ct));
     }
 

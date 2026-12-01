@@ -139,10 +139,10 @@ internal sealed class AdminEmailChanges
         await _links.SupersedeEarlierAsync(LinkType.NewEmailVerification, null, adminId, link.Id, ct);
         await _notifications.QueueAccountEmailAsync(new NewAddressVerificationEmail(DispatchRelatedRecordType.Admin, adminId, link.Id, entered), ct);
 
-        // The request is a change of the account's address and is written to the trail with the requested value (07 9.21.3; 02 10.3.1 (4)); the verification and the revert write their own rows.
+        // The request is written to the trail with the requested value as a value of its own, not as the old-to-new change (07 9.21.3; 02 10.3.1 (4); T606, P2-17): the change is the verification's row, so the trail does not tell the same change twice; the revert writes its own row.
         await _trail.WriteForAsync(
             new AuditActor(adminId, own.Name, own.Email),
-            new AuditEntry(AuditOperation.ChangeAdminEmail, nameof(Admin), adminId, new AuditDetails(own.Name, changes: [new AuditValueChange("Email", own.Email, entered)])));
+            new AuditEntry(AuditOperation.ChangeAdminEmail, nameof(Admin), adminId, new AuditDetails(own.Name, values: [new AuditValue("RequestedEmail", entered)])));
         return AdminEmailChangeRequestResult.Requested(link.Id, expiresAt, replaces);
     }
 

@@ -33,6 +33,9 @@ internal static class FormFieldPlaceEnforcement
     private const string DigitalFileSize = "P-26|Infrastructure/Files/DigitalFileDelivery.cs#sizeBytes > ProductConstants.DigitalFileMaxBytes";
     private const string Carrier = "Required|" + Shipment + "#(carrier is null) == (other is null)";
     private const string Tracking = "Required|" + Shipment + "#|| tracking is null)";
+    private const string TrackingForm = "TrackingNumber|" + Shipment + "#if (!Infrastructure.Validation.InvalidTrackingNumberAttribute.IsTrackingNumber(tracking))";
+    private const string TrackingRefusal = "TrackingNumber|" + Detail + "#return await RefuseAsync(id, TrackingNumberInvalidText, ErrorCode.InvalidTrackingNumber, ct);";
+    private const string CorrectionTrackingRefusal = "TrackingNumber|Pages/Panel/OrderDetail.Corrections.cs#return await RefuseCorrectionAsync(id, CarrierFormId, TrackingNumberInvalidText, ErrorCode.InvalidTrackingNumber, ct);";
     private const string ShipmentWiring = "Required|" + Detail + "#ShipmentInfo shipment = new(input.Carrier, input.OtherCarrierName, input.TrackingNumber, input.IsOwnVehicleDelivery); TransitionAdmin admin = await AdminAsync(ct); ShipOrderRequest request = new(id, admin, input.Version, input.Confirmed, shipment); PanelStepResult result = await RunStepAsync( (steps, token) => isResending ? steps.MarkReshippedAsync(request, token) : steps.MarkShippedAsync(request, token), ct); return result.Refusal switch { TransitionRefusal.InvalidInput => await RefuseAsync(id, ShipmentMissingText, ErrorCode.ShipmentInfoMissing, ct)";
     private const string CorrectionShipment = "Required|" + PanelCorrections + "#if (request.Shipment is null || !OrderTransitions.TryNormalizeShipment(request.Shipment, out _)) { return new PanelCorrectionResult(TransitionRefusal.InvalidInput) { Problem = CorrectionValueProblem.Missing };";
     private const string NoticeDate = "Required|" + Item + "#Notice = input; if (!TryReadDate(input.DeclarationDate, out DateOnly date)) { return await RefuseAsync(id, NoticeDateMissingText, string.IsNullOrWhiteSpace(input.DeclarationDate) ? ErrorCode.FieldRequired : ErrorCode.InvalidDate";
@@ -94,7 +97,7 @@ internal static class FormFieldPlaceEnforcement
         ["7.2.14.1|Panel.CorrectAddressInput.ShippingRecipientName"] = ["Required|Modules/Ordering/OrderCorrections.cs#ResolveOrderAddressesAsync( shipping ? new OrderAddressRequest( null, [ProductType.Physical], null, request.RecipientName,"],
         ["7.2.14.1|Panel.CorrectAddressInput.ShippingPhone"] = ["Required|Modules/Ordering/OrderCorrections.cs#ResolveOrderAddressesAsync( shipping ? new OrderAddressRequest( null, [ProductType.Physical], null, request.RecipientName, request.ProvinceId, request.District, request.AddressLine, request.Phone,", "Phone|Modules/Ordering/OrderCorrections.cs#ResolveOrderAddressesAsync( shipping ? new OrderAddressRequest( null, [ProductType.Physical], null, request.RecipientName, request.ProvinceId, request.District, request.AddressLine, request.Phone,"],
         ["7.2.14.2|Panel.CorrectCarrierInput.Carrier"] = [CorrectionShipment, Carrier],
-        ["7.2.14.2|Panel.CorrectCarrierInput.TrackingNumber"] = [CorrectionShipment, Tracking],
+        ["7.2.14.2|Panel.CorrectCarrierInput.TrackingNumber"] = [CorrectionShipment, Tracking, TrackingForm, CorrectionTrackingRefusal],
         ["7.2.14.3|Panel.CorrectTransitionInput.CorrectionReason"] = [ReasonPage, $"Required|{PanelCorrections}#if (request.Reason is not {{ }} reason || !Enum.IsDefined(reason)"],
         ["7.2.14.3|Panel.CorrectTransitionInput.ReasonNote"] = [ReasonPage, $"Required|{PanelCorrections}#(reason == CorrectionReason.Other && string.IsNullOrWhiteSpace(request.ReasonNote))"],
 

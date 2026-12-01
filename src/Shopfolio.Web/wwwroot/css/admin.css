@@ -1064,6 +1064,7 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 }
 
 .content-form__thumb,
+.product-form__thumb,
 .content-form__branch-image,
 .brand-form__logo,
 .brand-form__favicon,

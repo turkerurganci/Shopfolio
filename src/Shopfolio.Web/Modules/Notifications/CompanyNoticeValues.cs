@@ -161,6 +161,16 @@ internal static class CompanyNoticeValues
                         (Kind, nameof(AdminRemovedNotice)),
                         (ActorName, removed.ActorName),
                         (RemovedName, removed.RemovedName)));
+            case AdminInvitationAcceptedNotice accepted:
+                RequireText(accepted.ActorName, nameof(accepted.ActorName));
+                return new CompanyNoticeRow(
+                    DispatchType.F6,
+                    DispatchRelatedRecordType.Admin,
+                    accepted.AdminId,
+                    Write(
+                        (OccurredAt, Moment(accepted.OccurredAt)),
+                        (Kind, nameof(AdminInvitationAcceptedNotice)),
+                        (ActorName, accepted.ActorName)));
             default:
                 throw new ArgumentException($"{notice.GetType().Name} is not a notice of the administrators' own addresses.", nameof(notice));
         }

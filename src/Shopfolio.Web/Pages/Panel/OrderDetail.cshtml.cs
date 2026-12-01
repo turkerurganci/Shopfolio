@@ -63,6 +63,16 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
     /// <summary>K-799: the shipment form without the carrier and the tracking number or the own-vehicle declaration (04 9.9.36).</summary>
     public const string ShipmentMissingText = "Kargo şirketini ve takip numarasını girin ya da kendi aracınızla teslimi seçin.";
 
+    /// <summary>T606 P2-6 (04 7.3.2.20; K-1648): the tracking number is not of the form of <see cref="Shopfolio.Infrastructure.Validation.InvalidTrackingNumberAttribute"/> - the form's own message, the shipment is not written and no link goes to the customer.</summary>
+    public const string TrackingNumberInvalidText = "Takip numarası en çok 64 karakter olmalı, en az bir rakam taşımalı ve yalnız harf, rakam, boşluk, - ve / içermelidir.";
+
+    /// <summary>The refusals of the carrier fields (a field's message and the summary): the carrier data missing, or the tracking number malformed.</summary>
+    public static bool IsShipmentFieldText(string? text) => text is ShipmentMissingText or TrackingNumberInvalidText;
+
+    /// <summary>True when the form's tracking number is filled and is no tracking number (04 7.3.2.20): the own-vehicle declaration and an empty value are the carrier data's own check (K-799).</summary>
+    public static bool IsTrackingNumberMalformed(string? trackingNumber, bool isOwnVehicleDelivery) =>
+        !isOwnVehicleDelivery && !string.IsNullOrWhiteSpace(trackingNumber) && !Shopfolio.Infrastructure.Validation.InvalidTrackingNumberAttribute.IsTrackingNumber(trackingNumber);
+
     public const string DeliveryDateMissingText = "Teslim tarihini girin.";
 
     public const string DeliveryDateFutureText = "Teslim tarihi ileri bir tarih olamaz.";
@@ -354,6 +364,11 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
     {
         ArgumentNullException.ThrowIfNull(input);
         Ship = input;
+        if (IsTrackingNumberMalformed(input.TrackingNumber, input.IsOwnVehicleDelivery))
+        {
+            return await RefuseAsync(id, TrackingNumberInvalidText, ErrorCode.InvalidTrackingNumber, ct);
+        }
+
         ShipmentInfo shipment = new(input.Carrier, input.OtherCarrierName, input.TrackingNumber, input.IsOwnVehicleDelivery);
         TransitionAdmin admin = await AdminAsync(ct);
         ShipOrderRequest request = new(id, admin, input.Version, input.Confirmed, shipment);

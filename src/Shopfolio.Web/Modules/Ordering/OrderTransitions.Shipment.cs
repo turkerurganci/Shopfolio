@@ -413,6 +413,12 @@ internal sealed partial class OrderTransitions
             return false;
         }
 
+        // T606 P2-6 (04 7.3.2.20; K-1648): the tracking number is of the form of the one rule (up to 64 characters of letters, digits, spaces, "-" and "/", a digit among them); "abc" is not saved, no link goes out.
+        if (!Infrastructure.Validation.InvalidTrackingNumberAttribute.IsTrackingNumber(tracking))
+        {
+            return false;
+        }
+
         if (carrier is not null && !CarrierCatalog.Default.Active.Any(c => c.Code == carrier))
         {
             return false;

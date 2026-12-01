@@ -147,6 +147,7 @@
                 <input type="hidden" name="Input.Images[@i].ImageId" value="@image.ImageId.ToString("D")" />
                 <input type="hidden" name="Input.Images[@i].SortOrder" value="@image.SortOrder.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
                 <input type="hidden" name="Input.Images[@i].IsMain" value="@(image.IsMain ? "true" : "false")" />
+                <img class="product-form__thumb" src="@Shopfolio.Pages.Frame.FrameStyle.ImagePath(image.ImageId)" alt="@(image.AltText ?? string.Empty)" width="96" height="96" />
                 <label for="product-image-@i-alt">Alternatif metin</label>
                 <input type="text" id="product-image-@i-alt" name="Input.Images[@i].AltText" value="@image.AltText" />
             </div>
@@ -182,9 +183,8 @@
         </template>
         <button type="button" class="button button--secondary" hidden data-js="row-add" data-template="product-variant-template" data-list="product-variant-entries">Varyant ekle</button>
     </fieldset>
-    @if (digital || entries.DigitalFileId is not null)
-    {
-        <fieldset class="product-form__file" id="product-file">
+    @* T606 P1-3: the product's file field is always drawn; it shows for the type Dijital, and the script shows or hides it when the type is chosen (data-js="type-only"). *@
+        <fieldset class="product-form__file" id="product-file" data-js="type-only" data-product-types="Digital" hidden="@(!(digital || entries.DigitalFileId is not null))">
             <legend>Dijital dosya</legend>
             <input type="hidden" id="product-file-id" name="Input.DigitalFileId" value="@(entries.DigitalFileId?.ToString("D"))" />
             <p class="product-form__file-state" data-js="file-state">@(entries.DigitalFileId is null ? "Dosya yok" : "Dosya ekli")</p>
@@ -196,7 +196,6 @@
                 <partial name="_Message" model="refusal" />
             }
         </fieldset>
-    }
     <fieldset class="product-form__discount" id="product-discount">
         <legend>İndirim</legend>
         @foreach (FieldView field in Model.DiscountFields())

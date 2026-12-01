@@ -888,6 +888,7 @@ internal static class NavigationInventory
         [(Path("Orders/ConfirmationScreenModels.cs"), NavigationSiteKind.Redirect, "ScreenPath")] = [X("Orders/ConfirmationScreenModels.cs", "public string ScreenPath => Request.Path.Value ?? string.Empty;")],
         [(Path("Orders/OrderPageModels.cs"), NavigationSiteKind.Redirect, "RootPath")] = [X("Orders/OrderPageModels.cs", "public string RootPath => Request.Path.Value ?? string.Empty;")],
         [(Path("Panel/RequestDetail.cshtml.cs"), NavigationSiteKind.Redirect, "path")] = [X("Panel/RequestDetail.cshtml.cs", "string path = PathOf(id);"), X("Panel/RequestDetail.cshtml.cs", "private static string PathOf(Guid id) => $\"{PanelFramePaths.Requests}/{id:D}\";")],
+        [(Path("Panel/RequestDetail.cshtml"), NavigationSiteKind.Link, "@Model.ReplyPath")] = [X("Panel/RequestDetail.cshtml.cs", """ReplyPath = $"mailto:{encodedEmail}?subject={Uri.EscapeDataString(TopicText)}";""")],
     };
 
     private static readonly NavigationExemption[] ExemptSites =
@@ -953,6 +954,7 @@ internal static class NavigationInventory
         Stay("Panel/Members.cshtml.cs", "PanelFramePaths.Members", "E-40 answers itself", NavigationSiteKind.Redirect),
         Stay("Panel/PaymentMethods.cshtml.cs", "PanelFramePaths.PaymentMethods", "E-45 answers itself", NavigationSiteKind.Redirect),
         Stay("Panel/RequestDetail.cshtml.cs", "path", "E-39 answers itself", NavigationSiteKind.Redirect),
+        Stay("Panel/RequestDetail.cshtml", "@Model.ReplyPath", "the reply link opens the administrator's own mail program addressed to the sender; it is no screen of the product (T606 P2-18)"),
         Stay("Panel/Reset.cshtml.cs", "PanelFramePaths.PasswordReset", "E-29's own steps", NavigationSiteKind.Redirect),
         Stay("Panel/Reset.cshtml.cs", """PanelFramePaths.PasswordReset + "/" + Uri.EscapeDataString(key)""", "E-29's own steps", NavigationSiteKind.Redirect),
         Stay("Panel/ShippingAndDefaults.cshtml.cs", "PanelFramePaths.ShippingAndDefaults", "E-46 answers itself", NavigationSiteKind.Redirect),

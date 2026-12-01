@@ -3,6 +3,7 @@ Saved
 InvitationSent
 ContactRequestClosed
 ContactRequestReopened
+AdminRemoved
 ContactRequestSent
 RegistrationSubmitted
 LinkResent

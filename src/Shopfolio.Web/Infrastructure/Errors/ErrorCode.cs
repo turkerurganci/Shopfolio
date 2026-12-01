@@ -44,6 +44,8 @@ public enum ErrorCode
     ImageLimitExceeded,
     UploadMissing,
     CheckboxNotAccepted,
+    InvalidTrackingNumber,
+    UnfilledPlaceholder,
 
     // 07 6.2.3
     StockInsufficient,

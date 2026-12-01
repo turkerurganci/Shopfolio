@@ -137,7 +137,7 @@ internal static class FormFieldInventory
 
         // 7.2.7 - 7.2.14 E-37: the order's operations (the inputs of the order detail's partial pages; the handler is the validation of a field without an attribute).
         new("7.2.7.1", "Panel.MarkShippedInput.Carrier + Panel.MarkShippedInput.OtherCarrierName", "Zorunlu"),
-        new("7.2.7.2", "Panel.MarkShippedInput.TrackingNumber", "Zorunlu"),
+        new("7.2.7.2", "Panel.MarkShippedInput.TrackingNumber", "Zorunlu", "7.3.2.20"),
         new("7.2.7.3", "Panel.MarkShippedInput.IsOwnVehicleDelivery", "Seçim", "7.2.7.1 7.2.7.2"),
         new("7.2.8.1", "Panel.MarkDeliveredInput.DeliveryDate + Panel.CorrectDeliveryDateInput.DeliveryDate", "Zorunlu", "7.3.2.11"),
         new("7.2.8.2", "Panel.MarkDeliveredInput.IsDeliveredBeforeDeclaration + Panel.CorrectDeliveryDateInput.IsDeliveredBeforeDeclaration", "Zorunlu"),

@@ -54,11 +54,11 @@
     <input type="text" id="product-variant-@i-sku" name="Input.Variants[@i].SKU" value="@row.SKU" />
     <label for="product-variant-@i-price">Fiyat (TL)</label>
     <input type="text" inputmode="decimal" id="product-variant-@i-price" name="Input.Variants[@i].Price" value="@Decimal(row.Price)" />
-    @if (!digital)
-    {
-        <label for="product-variant-@i-stock">@(entries.ProductType == ProductType.Service ? "Kontenjan" : "Stok")</label>
-        <input type="text" inputmode="numeric" id="product-variant-@i-stock" name="Input.Variants[@i].StockQuantity" value="@Whole(row.StockQuantity)" />
-    }
+    @* T606 P1-3: the stock field and the file field are drawn for every type and hidden for the types they are not for; the script shows them when the type is chosen, without a send (data-js="type-only"). *@
+    <div class="product-form__stock" data-js="type-only" data-product-types="Physical Service" hidden="@digital">
+        <label for="product-variant-@i-stock" data-js="stock-label">@(entries.ProductType == ProductType.Service ? "Kontenjan" : "Stok")</label>
+        <input type="text" inputmode="numeric" id="product-variant-@i-stock" name="Input.Variants[@i].StockQuantity" value="@Whole(row.StockQuantity)" disabled="@digital" />
+    </div>
     @if (!isNew)
     {
         <input type="hidden" name="Input.Variants[@i].OriginalStockQuantity" value="@row.OriginalStockQuantity" />
@@ -78,19 +78,17 @@
     @if (row.ImageId is { } imageId)
     {
         <input type="hidden" name="Input.Variants[@i].ImageId" value="@imageId.ToString("D")" />
+        <img class="product-form__thumb" src="@Shopfolio.Pages.Frame.FrameStyle.ImagePath(imageId)" alt="Varyant görseli" width="96" height="96" />
     }
-    @if (digital)
-    {
+    @{
         string fileField = $"Input.Variants[{i}].DigitalFileId";
-        <input type="hidden" id="product-variant-@i-file" name="@fileField" value="@(row.DigitalFileId?.ToString("D"))" />
+    }
+    <input type="hidden" id="product-variant-@i-file" name="@fileField" value="@(row.DigitalFileId?.ToString("D"))" />
+    <div class="product-form__variant-file" data-js="type-only" data-product-types="Digital" hidden="@(!digital)">
         <label for="product-variant-@i-file-upload">Varyantın dosyası</label>
         <span class="product-form__file-state" data-js="file-state">@(row.DigitalFileId is null ? "Dosya yok" : "Dosya ekli")</span>
         <input upload-file="DigitalFile" id="product-variant-@i-file-upload" data-js="@ProductFormModel.DigitalFileUploadHook" data-target-field="@fileField" />
-    }
-    else if (row.DigitalFileId is { } variantFile)
-    {
-        <input type="hidden" name="Input.Variants[@i].DigitalFileId" value="@variantFile.ToString("D")" />
-    }
+    </div>
     @if (!Model.IsTemplate && page.UploadRefusal is not null && page.UploadRefusalTarget == target)
     {
         <partial name="_Message" model="page.UploadRefusal" />

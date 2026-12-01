@@ -105,9 +105,10 @@ internal sealed class LegalTexts
 
         // Raw against raw: the tokens stay in both rows, so a changed identity value alone is no difference of the draft.
         bool differs = published is not null && (!string.Equals(published.Text, draft.Text, StringComparison.Ordinal) || !string.Equals(published.HostingLocation, draft.HostingLocation, StringComparison.Ordinal));
-        string filled = PlaceholderFiller.TokenNames(draft.Text).Any()
-            ? PlaceholderFiller.Fill(draft.Text, await IdentityValuesAsync(ct), requireAll: false)
-            : draft.Text;
+        string draftText = type == LegalTextType.PrivacyNotice ? HostingLocationSection.Write(draft.Text, draft.HostingLocation) : draft.Text;
+        string filled = PlaceholderFiller.TokenNames(draftText).Any()
+            ? PlaceholderFiller.Fill(draftText, await IdentityValuesAsync(ct), requireAll: false)
+            : draftText;
         return new LegalTextDraftPreview(filled, differs);
     }
 
@@ -169,6 +170,19 @@ internal sealed class LegalTexts
         if (type == LegalTextType.PrivacyNotice && string.IsNullOrWhiteSpace(draft.HostingLocation))
         {
             rejections.Add(new Contracts.FieldRejection(nameof(LegalTextVersion.HostingLocation), FieldCodes.FieldRequired));
+        }
+
+        // T606 P1-4 (02 3.33.2; K-1648): a square-bracketed placeholder left in the text - or in the hosting location - is a part the firm has not written; the text is not published with it.
+        // The hosting section's own sentence is not one: the location fills it (HostingLocationSection).
+        string shownDraft = type == LegalTextType.PrivacyNotice ? HostingLocationSection.Write(draft.Text, draft.HostingLocation) : draft.Text;
+        if (HostingLocationSection.UnfilledPlaceholders(shownDraft))
+        {
+            rejections.Add(new Contracts.FieldRejection(nameof(LegalTextVersion.Text), FieldCodes.UnfilledPlaceholder));
+        }
+
+        if (HostingLocationSection.UnfilledPlaceholders(draft.HostingLocation))
+        {
+            rejections.Add(new Contracts.FieldRejection(nameof(LegalTextVersion.HostingLocation), FieldCodes.UnfilledPlaceholder));
         }
 
         if (type == LegalTextType.PrivacyNotice)
@@ -239,12 +253,14 @@ internal sealed class LegalTexts
     /// <summary>The display step of a firm-edited text (04 9.19.11): the identity tokens of the published text are filled from the current company identity, HTML-encoded. The stored row is not touched.</summary>
     private async Task<LegalTextVersionInfo> WithIdentityAsync(LegalTextVersionInfo info, CancellationToken ct)
     {
-        if (!IsEditedByFirm(info.Type) || !PlaceholderFiller.TokenNames(info.Text).Any())
+        if (!IsEditedByFirm(info.Type))
         {
             return info;
         }
 
-        return info with { Text = PlaceholderFiller.Fill(info.Text, await IdentityValuesAsync(ct), requireAll: false) };
+        // T606 P1-4: the privacy notice's hosting location is written into its section (the display step; the stored row keeps the draft's sentence).
+        string text = info.Type == LegalTextType.PrivacyNotice ? HostingLocationSection.Write(info.Text, info.HostingLocation) : info.Text;
+        return PlaceholderFiller.TokenNames(text).Any() ? info with { Text = PlaceholderFiller.Fill(text, await IdentityValuesAsync(ct), requireAll: false) } : info with { Text = text };
     }
 
     /// <summary>The Turkish name of a text as the trail shows it (02 10.3.1 (5)).</summary>

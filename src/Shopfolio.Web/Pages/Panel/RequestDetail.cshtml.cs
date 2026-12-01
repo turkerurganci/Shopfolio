@@ -28,6 +28,9 @@ public sealed class RequestDetailModel : PageModel, IReadsOnForgeryRefusal
 
     public const string SearchOrdersLabel = "Siparişlerde ara";
 
+    /// <summary>T606 P2-18 (04 9.11; K-1648): the reply link of the sender block - it opens the administrator's own mail program addressed to the sender; the product sends nothing itself.</summary>
+    public const string ReplyLabel = "E-posta ile cevapla";
+
     public const string SearchMembersLabel = "Üye kaydında ara";
 
     public const string ReceivedLabel = "Ulaştığı an";
@@ -74,6 +77,9 @@ public sealed class RequestDetailModel : PageModel, IReadsOnForgeryRefusal
     public string BackPath { get; private set; } = PanelFramePaths.Requests;
 
     public string SearchOrdersPath { get; private set; } = string.Empty;
+
+    /// <summary>The sender's reply address as a mail link (T606 P2-18): the address and the topic as the request carried them.</summary>
+    public string ReplyPath { get; private set; } = string.Empty;
 
     public string SearchMembersPath { get; private set; } = string.Empty;
 
@@ -172,6 +178,7 @@ public sealed class RequestDetailModel : PageModel, IReadsOnForgeryRefusal
         BackPath = ListReturn.Target(HttpContext.Request.Query[ReturnPath.ParameterName], PanelFramePaths.Requests);
         string encodedEmail = Uri.EscapeDataString(detail.Email);
         SearchOrdersPath = $"{PanelFramePaths.Orders}?search={encodedEmail}";
+        ReplyPath = $"mailto:{encodedEmail}?subject={Uri.EscapeDataString(TopicText)}";
         SearchMembersPath = $"{PanelFramePaths.Members}?search={encodedEmail}";
     }
 }

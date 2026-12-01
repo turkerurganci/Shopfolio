@@ -309,6 +309,37 @@ public sealed class InvalidColorAttribute : FieldRuleAttribute
         IsEmpty(value) || (value is string text && text.Length == Length && text[0] == '#' && text.Skip(1).All(char.IsAsciiHexDigit));
 }
 
+/// <summary>
+/// A shipment's tracking number (04 7.3.2.20; 06 4.17; K-1648): the trimmed value is 1 to 64 characters of letters, digits, spaces, "-" and "/" and holds at least one digit - "abc" is no tracking number.
+/// Like every rule it accepts an empty value: that the number is needed beside a carrier is the required rule's business.
+/// </summary>
+public sealed class InvalidTrackingNumberAttribute : FieldRuleAttribute
+{
+    public const int MaxLength = 64;
+
+    public override string Code => FieldCodes.InvalidTrackingNumber;
+
+    protected override bool Accepts(object? value)
+    {
+        if (IsEmpty(value))
+        {
+            return true;
+        }
+
+        return value is string text && IsTrackingNumber(text);
+    }
+
+    /// <summary>The form check, for the one other place that reads the same text (the shipment's module): the trimmed text holds 1 to 64 allowed characters and a digit.</summary>
+    public static bool IsTrackingNumber(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string trimmed = text.Trim();
+        return trimmed.Length is > 0 and <= MaxLength
+            && trimmed.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '/' or ' ')
+            && trimmed.Any(char.IsAsciiDigit);
+    }
+}
+
 /// <summary>A confirmation box that must be ticked (04 7.1.5.9).</summary>
 public sealed class CheckboxNotAcceptedAttribute : FieldRuleAttribute
 {

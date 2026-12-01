@@ -5189,6 +5189,8 @@ Parçanın gövdesi ham bayttır, `Content-Range` başlığıyla; 400, 404 ve 41
 | `ImageLimitExceeded` | 422 | Galeri P-24'ü ya da P-25'i aşacak, tek görsel alanında ikinci görsel (`04` 7.3.2.18) | UC-117, UC-158 |
 | `UploadMissing` | 422 | Formun bağladığı görselin ya da dosyanın satırı yok — imhada ya da gecelik temizlikte silinmiş — ya da dosya yüklemesi tamamlanmamış (§6.4.1; `04` 2.12.8.4, 2.12.8.7) | UC-114, UC-158, UC-163 — yüklemenin alanında |
 | `CheckboxNotAccepted` | 422 | Sepete göre gereken onay kutusu işaretsiz (`04` 7.1.5.9) | UC-27 |
+| `InvalidTrackingNumber` | 422 | Takip numarası: en çok 64 karakter; harf, rakam, boşluk, "-" ve "/" ve en az bir rakam (`04` 7.3.2.20; K-1648) | UC-124, UC-125, UC-147 |
+| `UnfilledPlaceholder` | 422 | Yayına alınan metinde köşeli parantezli yer tutucu kalmış — aydınlatma metni ve çerez politikası (`02 §3.33.2`; `04` 9.19.7; K-1648) | UC-174 |
 
 **6.2.3 Vitrin — sepet ve ödeme adımı.**
 
@@ -5335,6 +5337,7 @@ Müşterinin işlem ekranlarının (UC-38…UC-46) reddi sipariş sayfasına seb
 | `Saved` | "Kaydedildi" | UC-35 → UC-33, UC-34 · UC-64 → UC-63 · UC-71, UC-72 → UC-70 · UC-114 → UC-88 · UC-118, UC-119 → UC-89 · UC-122 → UC-90 · UC-158 (`SaveContent`) → UC-96 · UC-162 → UC-97 · UC-163 → UC-98 · UC-164 → UC-99 · UC-167 → UC-100 · UC-168…UC-172 → UC-101 · UC-173 → UC-102 · UC-178 → UC-104 |
 | `InvitationSent` | "Davet gönderildi" | UC-175 → UC-103 |
 | `ContactRequestClosed` · `ContactRequestReopened` | Talebin kapandığı ve yeniden açıldığı | UC-155, UC-156 → UC-94 |
+| `AdminRemoved` | "Yönetici kaldırıldı" | UC-177 → UC-103 |
 
 **6.3.2 Sonuç hâlleri** — formun ya da bölümün yerinde kalıcıdır, kısa süreli bildirim değildir (`04` 2.3.4; §2.2.3). Bağlantı ekranında kod yalnız bağlantı kullanılmışsa okunur (K-1186 (1)).
 

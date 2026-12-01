@@ -29,6 +29,8 @@ InvalidImage
 ImageLimitExceeded
 UploadMissing
 CheckboxNotAccepted
+InvalidTrackingNumber
+UnfilledPlaceholder
 StockInsufficient
 MaxQuantityPerOrderExceeded
 DigitalVariantAlreadyInCart

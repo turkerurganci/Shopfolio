@@ -29,6 +29,7 @@ public static class NoticeKinds
         [NoticeCode.InvitationSent] = NoticeKind.ShortLived,
         [NoticeCode.ContactRequestClosed] = NoticeKind.ShortLived,
         [NoticeCode.ContactRequestReopened] = NoticeKind.ShortLived,
+        [NoticeCode.AdminRemoved] = NoticeKind.ShortLived,
 
         [NoticeCode.ContactRequestSent] = NoticeKind.Result,
         [NoticeCode.RegistrationSubmitted] = NoticeKind.Result,

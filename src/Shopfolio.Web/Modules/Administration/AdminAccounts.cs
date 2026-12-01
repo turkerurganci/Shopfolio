@@ -275,6 +275,11 @@ internal sealed class AdminAccounts
         await _trail.WriteForAsync(
             new AuditActor(admin.Id, admin.Name, admin.Email),
             new AuditEntry(AuditOperation.CreateAdminAccount, nameof(Admin), admin.Id, new AuditDetails(admin.Name)));
+
+        // T606 P2-18 (02 9.3.4; K-1648): every administrator, the new one included, is told that the invitation was accepted - the invitation and the removal are told the same way (F-6).
+        List<string> addresses = await _db.Admins.AsNoTracking().Select(a => a.Email).ToListAsync(ct);
+        addresses.Add(admin.Email);
+        await _notifications.QueueAdminNoticeAsync(new AdminInvitationAcceptedNotice(admin.Id, admin.Name, now), [.. addresses.Distinct(StringComparer.OrdinalIgnoreCase)], ct);
         return AdminInvitationAcceptance.Created(admin.Id, invitation.Email);
     }
 

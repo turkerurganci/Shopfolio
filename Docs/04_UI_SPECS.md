@@ -4451,7 +4451,7 @@ Panel tek roldür; rol sütunu Yönetici'dir — panel girişi dahil —, davet,
 | # | Alan | Zorunluluk | Kural | Hata mesajı | Limit |
 |---|---|---|---|---|---|
 | 7.2.7.1 | Kargo şirketi | Zorunlu — araç beyanı seçilmediyse | Ürünle gelen liste ya da "Diğer" ve şirketin adı (`02 §3.20.7`) | Alan mesajı — K-799'un metni | — |
-| 7.2.7.2 | Takip numarası | Zorunlu — kargo şirketiyle | Kısa metin | Alan mesajı — K-799'un metni | — |
+| 7.2.7.2 | Takip numarası | Zorunlu — kargo şirketiyle | Takip numarası (7.3.2.20) | Alan mesajı — K-799'un metni; biçim hatasında 7.3.2.20'nin metni | — |
 | 7.2.7.3 | "Kendi aracımızla teslim" | Seçim | 7.2.7.1 ve 7.2.7.2'nin yerine geçer (`02 §3.20.8`) | — | — |
 
 **7.2.8 E-37 — teslim tarihi ve ulaşma tarihi** (9.9.17, 9.9.31, 9.9.36).
@@ -4649,6 +4649,7 @@ Panel tek roldür; rol sütunu Yönetici'dir — panel girişi dahil —, davet,
 | 7.3.2.17 | Arama alanı | Serbest metin; biçim denetimi yok; en çok P-27 karakter (ürün adının tavanı), fazlası kırpılır; vitrinde Türkçe karakter ve büyük-küçük harf duyarsız (`10 §2` KP-2), panelde 7.2.3'ün kuralları | Sonuç boşsa boş hâl satırı (K-765) | 7.1.1, 7.2.3 |
 | 7.3.2.18 | Görsel ve dosya | Biçim P-22, tek dosya P-23, adet P-24 ya da P-25, dijital dosya P-26 (2.12.8.3) · kaydedilmeden bir günden eski kalıp silinmiş yükleme (2.12.8.7) | Alan mesajı | 7.2.4, 7.2.16, 7.2.18 |
 | 7.3.2.19 | Kupon kodu | Büyük-küçük harf ayrımsız eşleşir; panelde kuponlar arasında tekil (K-806) | Alan mesajı | 7.1.5, 7.2.6 |
+| 7.3.2.20 | Takip numarası | En çok 64 karakter; harf, rakam, boşluk, "-" ve "/"; en az bir rakam ("abc" takip numarası değildir) — boşsa zorunluluk 7.2.7.2'nindir (K-1648) | Alan mesajı | 7.2.7, 7.2.14 |
 
 **7.3.3 Deneme limitlerinin formlardaki karşılığı** (`02 §8.2`; `03 §6.1`; `10 §2` KP-72). Limit aşılınca yalnız o işlem geçici olarak engellenir ve engellenen düğmenin yanında nötr limit mesajı (`02 §6.1.5`) yerinde kalıcı mesaj olarak çıkar — 2.3.5; eşik ve pencere `02 §11.2`'dedir.
 

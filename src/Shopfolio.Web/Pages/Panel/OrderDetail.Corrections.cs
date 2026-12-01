@@ -151,7 +151,7 @@ public sealed partial class OrderDetailModel
             : null;
 
     /// <summary>Whether the refusal of <see cref="RefusedCorrection"/> is a missing or malformed value (a field message and the summary) and not a rule's bound (the in-place message, 04 2.3.3).</summary>
-    public bool CorrectionRefusalIsFieldBound => CorrectionRefusalText is ShipmentMissingText or EmailMissingText or EmailInvalidText or DeliveryDateMissingText or ArrivalDateMissingText;
+    public bool CorrectionRefusalIsFieldBound => CorrectionRefusalText is ShipmentMissingText or TrackingNumberInvalidText or EmailMissingText or EmailInvalidText or DeliveryDateMissingText or ArrivalDateMissingText;
 
     private bool RefusalBelongsTo(string formId) => CorrectionRefusalText is not null && string.Equals(RefusedCorrection, formId, StringComparison.Ordinal);
 
@@ -210,6 +210,11 @@ public sealed partial class OrderDetailModel
     {
         ArgumentNullException.ThrowIfNull(input);
         Ship = new MarkShippedInput { Carrier = input.Carrier, OtherCarrierName = input.OtherCarrierName, TrackingNumber = input.TrackingNumber, IsOwnVehicleDelivery = input.IsOwnVehicleDelivery };
+        if (IsTrackingNumberMalformed(input.TrackingNumber, input.IsOwnVehicleDelivery))
+        {
+            return await RefuseCorrectionAsync(id, CarrierFormId, TrackingNumberInvalidText, ErrorCode.InvalidTrackingNumber, ct);
+        }
+
         ShipmentInfo shipment = new(input.Carrier, input.OtherCarrierName, input.TrackingNumber, input.IsOwnVehicleDelivery);
         TransitionAdmin admin = await AdminAsync(ct);
         PanelCorrectionResult result = await RunCorrectionAsync(

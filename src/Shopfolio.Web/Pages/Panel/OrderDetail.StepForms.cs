@@ -15,7 +15,7 @@ public sealed partial class OrderDetailModel
 
     /// <summary>The shipment's refusal (UC-124, UC-125: the carrier data) while a shipment form - the primary mark or the re-sending - is drawn.</summary>
     public bool RefusalIsShipmentField =>
-        RefusedItemId is null && !IsNoteRefused && RefusalText == ShipmentMissingText && (PrimaryStep == OrderPrimaryStep.MarkShipped || IsOpen(OrderOperation.ResendOrder));
+        RefusedItemId is null && !IsNoteRefused && IsShipmentFieldText(RefusalText) && (PrimaryStep == OrderPrimaryStep.MarkShipped || IsOpen(OrderOperation.ResendOrder));
 
     /// <summary>The delivery date's refusal (UC-126: missing, malformed, in the future, before the shipment) while the delivery mark's form is drawn. The order question keeps its own place.</summary>
     public bool RefusalIsDeliveryField =>
@@ -32,5 +32,5 @@ public sealed partial class OrderDetailModel
 
     /// <summary>The summary at the head of the refused form when the value was missing or malformed (04 2.3.2); a rule's bound has none (04 2.3.3).</summary>
     public FormErrorSummary? StepSummaryFor(bool refused, string fieldId) =>
-        refused && RefusalText is { } text && text is ShipmentMissingText or DeliveryDateMissingText ? new FormErrorSummary([new FormFieldError(fieldId, text)]) : null;
+        refused && RefusalText is { } text && text is ShipmentMissingText or TrackingNumberInvalidText or DeliveryDateMissingText ? new FormErrorSummary([new FormFieldError(fieldId, text)]) : null;
 }

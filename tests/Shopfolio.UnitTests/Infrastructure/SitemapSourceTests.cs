@@ -96,7 +96,7 @@ public sealed class SitemapSourceTests
             return Task.FromResult(Paths);
         }
 
-        public Task<bool> ReserveAsync(StockClaim claim, StockClaim? releasedFirst, CancellationToken ct) => throw new NotSupportedException();
+        public Task<bool> ReserveAsync(StockClaim claim, IReadOnlyList<StockClaim>? releasedFirst, CancellationToken ct) => throw new NotSupportedException();
 
         public Task ReleaseAsync(StockClaim claim, CancellationToken ct) => throw new NotSupportedException();
 

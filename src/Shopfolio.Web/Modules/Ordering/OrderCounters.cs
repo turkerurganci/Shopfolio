@@ -19,6 +19,7 @@ internal sealed class OrderCounters
     private readonly ICatalogModule _catalog;
     private readonly IAfterSalesModule _afterSales;
     private readonly TimeProvider _time;
+    private List<StockClaim>? _deferredReleases;
 
     public OrderCounters(AppDbContext db, ICatalogModule catalog, IAfterSalesModule afterSales, TimeProvider time)
     {
@@ -61,18 +62,51 @@ internal sealed class OrderCounters
         List<VariantQuantity> units = Merge([.. items
             .Where(i => i.ProductType != ProductType.Digital && i.VariantId != null)
             .Select(i => new VariantQuantity(i.VariantId!.Value, i.Quantity))]); // non-null: the Where above keeps only items with a variant
+
+        // UC-27 (T605 P0-2; 05 7.3.5): the earlier unpaid orders' freed reservations go with the new one in one write - every variant lock by id, the coupon last.
+        List<StockClaim> released = TakeDeferredReleases();
         if (units.Count == 0 && order.CouponId is null)
         {
+            await ReleaseTogetherAsync(released, ct);
             return true;
         }
 
-        if (!await _catalog.ReserveAsync(new StockClaim(units, order.CouponId), null, ct))
+        if (!await _catalog.ReserveAsync(new StockClaim(units, order.CouponId), released, ct))
         {
             return false;
         }
 
         WriteRows(order, units);
         return true;
+    }
+
+    /// <summary>
+    /// UC-27 (T605 P0-2; 05 7.3.5; 06 4.14 path 3): from now on in this scope the unpaid orders' releases are kept, not written - the confirmation that cancels the cart's earlier unpaid
+    /// orders frees their reservations together with the new order's reservation (<see cref="ReserveAsync(Order, IReadOnlyList{OrderItem}, CancellationToken)"/>), so the variant
+    /// locks of both are taken once, by id. Without it the cancellation took the earlier order's variant locks first and the new order's smaller variant id broke the lock order.
+    /// </summary>
+    public void DeferReleases() => _deferredReleases ??= [];
+
+    /// <summary>Writes the releases kept since <see cref="DeferReleases"/> that no reservation took (a refused confirmation), in one counter write.</summary>
+    public async Task ReleaseDeferredAsync(CancellationToken ct) => await ReleaseTogetherAsync(TakeDeferredReleases(), ct);
+
+    /// <summary>Ends the deferral without writing (the transaction is rolled back by the caller's exception).</summary>
+    public void EndDeferral() => _deferredReleases = null;
+
+    private List<StockClaim> TakeDeferredReleases()
+    {
+        List<StockClaim> taken = _deferredReleases ?? [];
+        _deferredReleases = _deferredReleases is null ? null : [];
+        return taken;
+    }
+
+    // The releases in one counter write: an empty reservation with the freed claims before it, so the variants of all of them are locked by id, the coupons last.
+    private async Task ReleaseTogetherAsync(List<StockClaim> released, CancellationToken ct)
+    {
+        if (released.Count > 0)
+        {
+            await _catalog.ReserveAsync(new StockClaim([], null), released, ct);
+        }
     }
 
     /// <summary>1.4.4.2 (path 2): the reserved units fall finally and the reserved right becomes a used one; the rows are deleted.</summary>
@@ -89,7 +123,11 @@ internal sealed class OrderCounters
     public async Task ReleaseAsync(Order order, CancellationToken ct)
     {
         StockClaim? claim = await TakeRowsAsync(order, ct);
-        if (claim is not null)
+        if (claim is not null && _deferredReleases is not null)
+        {
+            _deferredReleases.Add(claim);
+        }
+        else if (claim is not null)
         {
             await _catalog.ReleaseAsync(claim, ct);
         }

@@ -15,12 +15,12 @@ public interface ICatalogModule
 {
     /// <summary>
     /// Reserves stock, service capacity and the coupon right (05 7.3.3, 4.2.2; 06 4.14 path 1): each reservation is written only if what is left
-    /// is enough - one conditional update per row, nothing read before. <paramref name="releasedFirst"/> is the earlier unpaid order's
-    /// reservation that the same confirmation frees (06 4.14 path 3); its rows and the new ones are written together in the lock order - the
+    /// is enough - one conditional update per row, nothing read before. <paramref name="releasedFirst"/> are the earlier unpaid orders'
+    /// reservations that the same confirmation frees (06 4.14 path 3; UC-27); their rows and the new ones are written together in the lock order - the
     /// variants by id, the freeing of a variant before its new reservation, the coupon last (05 7.3.5). False when one reservation did not fit;
     /// the caller refuses and the transaction undoes the rows already written. The product's version does not change (K-980).
     /// </summary>
-    Task<bool> ReserveAsync(StockClaim claim, StockClaim? releasedFirst, CancellationToken ct);
+    Task<bool> ReserveAsync(StockClaim claim, IReadOnlyList<StockClaim>? releasedFirst, CancellationToken ct);
 
     /// <summary>Frees a reservation (06 4.14 path 3): the reserved quantity and the reserved coupon right go down; in the lock order.</summary>
     Task ReleaseAsync(StockClaim claim, CancellationToken ct);

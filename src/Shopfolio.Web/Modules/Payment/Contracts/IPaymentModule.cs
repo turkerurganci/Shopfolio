@@ -216,6 +216,12 @@ public interface IPaymentModule
     Task<IReadOnlySet<Guid>> FindSubjectsWithRefundAsync(IReadOnlyCollection<Guid> subjectIds, CancellationToken ct);
 
     /// <summary>
+    /// The withdrawals among <paramref name="withdrawalIds"/> whose refund was born at the declaration - a refund row of the withdrawal without a receipt, not voided (T605 P0-1; 06 4.33):
+    /// such a withdrawal's units are paid back and its later receipts owe nothing more. A plain read.
+    /// </summary>
+    Task<IReadOnlySet<Guid>> FindWithdrawalsRefundedAtDeclarationAsync(IReadOnlyCollection<Guid> withdrawalIds, CancellationToken ct);
+
+    /// <summary>
     /// The refunds the firm still has a step on (T382; 02 10.6.1, 7.2.8; K-521, K-525, K-621, K-940), neither sent nor voided: a card refund whose latest request failed ("geri ödeme
     /// gerçekleşmedi", the administrator's mark included) or whose result is awaited ("geri ödeme sonucu bekleniyor"), and a bank transfer refund whose row was born (the firm's
     /// step, or the customer's IBAN turning a failed card refund) and is not yet sent. A refund the customer still owes an IBAN on is the caller's to leave out: the IBAN request is the

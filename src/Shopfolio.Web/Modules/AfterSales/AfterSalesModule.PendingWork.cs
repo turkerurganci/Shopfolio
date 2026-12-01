@@ -168,15 +168,30 @@ internal sealed partial class AfterSalesModule
         Guid[] closing = [.. subjects.Select(s => s.TransitionRecordId).OfType<Guid>().Distinct()];
         IReadOnlySet<Guid> corrected = closing.Length == 0 ? new HashSet<Guid>() : await _ordering.FindCorrectedTransitionRecordsAsync(closing, ct);
 
+        // T605 P0-1 (06 4.33; 02 7.4.1): one refund per withdrawn unit - before the delivery the declaration owes it and its receipt never does (06 4.25), after the delivery the
+        // receipts owe it and the declaration does not; a receipt of a withdrawal already paid back at its declaration owes nothing either (a delivery date corrected afterwards).
+        Guid[] receiptWithdrawals = [.. subjects.Where(s => s.Kind == OwedKind.Receipt).Select(s => s.WithdrawalId).OfType<Guid>().Distinct()];
+        Dictionary<Guid, Withdrawal> declared = receiptWithdrawals.Length == 0
+            ? []
+            : await _db.Withdrawals.AsNoTracking().Where(w => receiptWithdrawals.Contains(w.Id)).ToDictionaryAsync(w => w.Id, ct);
+        IReadOnlySet<Guid> refundedAtDeclaration = await _payment.FindWithdrawalsRefundedAtDeclarationAsync(receiptWithdrawals, ct);
+
         List<Subject> owed = [.. subjects.Where(s =>
             facts.TryGetValue(s.OrderItemId, out RefundWorkItemFacts? f)
             && PaymentApproval.IsApproved(f.PaymentStatus)
             && (s.TransitionRecordId is not { } closedBy || !corrected.Contains(closedBy))
-            && (s.Kind != OwedKind.Withdrawal || !AfterSalesPeriodRules.IsAfterDelivery(f.ProductType, f.DeliveryDate, s.DeclarationDate, s.IsDeliveredBeforeDeclaration)))];
+            && (s.Kind != OwedKind.Withdrawal || !AfterSalesPeriodRules.IsAfterDelivery(f.ProductType, f.DeliveryDate, s.DeclarationDate, s.IsDeliveredBeforeDeclaration))
+            && (s.Kind != OwedKind.Receipt || IsReceiptOwed(s, f, declared, refundedAtDeclaration)))];
 
         IReadOnlySet<Guid> handled = await _payment.FindSubjectsWithRefundAsync([.. owed.Select(s => s.Id)], ct);
         return ([.. owed.Where(s => !handled.Contains(s.Id))], facts);
     }
+
+    private static bool IsReceiptOwed(Subject receipt, RefundWorkItemFacts item, Dictionary<Guid, Withdrawal> declared, IReadOnlySet<Guid> refundedAtDeclaration) =>
+        receipt.WithdrawalId is { } withdrawalId
+        && declared.TryGetValue(withdrawalId, out Withdrawal? withdrawal)
+        && !refundedAtDeclaration.Contains(withdrawalId)
+        && AfterSalesPeriodRules.IsAfterDelivery(item.ProductType, item.DeliveryDate, withdrawal.DeclarationDate, withdrawal.IsDeliveredBeforeDeclaration);
 
     public async Task<IReadOnlySet<Guid>> FindRefundsAwaitingIbanAsync(IReadOnlyCollection<RefundOfItem> refunds, CancellationToken ct)
     {
@@ -234,7 +249,7 @@ internal sealed partial class AfterSalesModule
         all.AddRange(await _db.Withdrawals.AsNoTracking().Where(w => afterId == null || w.Id.CompareTo(after) > 0).OrderBy(w => w.Id).Take(max)
             .Select(w => new Subject(w.Id, OwedKind.Withdrawal, w.OrderItemId, null, w.DeclarationDate, w.IsDeliveredBeforeDeclaration)).ToListAsync(ct));
         all.AddRange(await _db.Returns.AsNoTracking().Where(r => r.WithdrawalId != null && (afterId == null || r.Id.CompareTo(after) > 0)).OrderBy(r => r.Id).Take(max)
-            .Select(r => new Subject(r.Id, OwedKind.Receipt, r.OrderItemId, null, default, null)).ToListAsync(ct));
+            .Select(r => new Subject(r.Id, OwedKind.Receipt, r.OrderItemId, null, default, null) { WithdrawalId = r.WithdrawalId }).ToListAsync(ct));
         all.AddRange(await ClaimReceipts().Where(r => afterId == null || r.Id.CompareTo(after) > 0).OrderBy(r => r.Id).Take(max)
             .Select(r => new Subject(r.Id, OwedKind.ClaimReceipt, r.OrderItemId, null, default, null)).ToListAsync(ct));
         return [.. all.OrderBy(s => s.Id, Comparer<Guid>.Create(CompareAsDatabase)).Take(max)];

@@ -705,7 +705,7 @@ public sealed class ConcurrencyTests : IAsyncLifetime
         {
             await services.GetRequiredService<AdvisoryLocks>().LockAsync(AdvisoryLockScope.Cart, EntityIds.New(), token);
             await services.GetRequiredService<OrderLocks>().LockAsync([earlier.Id], token);
-            Assert.True(await services.GetRequiredService<ICatalogModule>().ReserveAsync(Claim(variant.Id, 3), Claim(variant.Id, 2), token));
+            Assert.True(await services.GetRequiredService<ICatalogModule>().ReserveAsync(Claim(variant.Id, 3), [Claim(variant.Id, 2)], token));
             return Outcome.Done;
         });
 

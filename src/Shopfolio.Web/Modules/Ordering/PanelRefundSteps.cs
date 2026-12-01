@@ -98,6 +98,13 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
         }
 
         (decimal amount, bool fee) = born is not null ? (born.Amount, born.IsShippingFeeIncluded) : await FirmRefundAmounts.OfAsync(_db, _afterSales, _payment, order, owed!, lines.Refunds, ct); // non-null: without a born refund the owed record was found above
+
+        // T605 P0-1 (06 4.33; 02 7.4.1; K-1078): the refunds not voided never pass the paid total - a refund to be born is refused when it would, under the order's row lock.
+        if (born is null && amount > order.Total - await _payment.CommittedRefundTotalAsync(order.Id, ct))
+        {
+            return new PanelRefundStepResult(TransitionRefusal.InvalidInput) { Obstacle = PanelRefundObstacle.AmountExceeded };
+        }
+
         if (!request.Confirmed)
         {
             return new PanelRefundStepResult(TransitionRefusal.ConfirmationRequired) { Amount = amount, Iban = iban };

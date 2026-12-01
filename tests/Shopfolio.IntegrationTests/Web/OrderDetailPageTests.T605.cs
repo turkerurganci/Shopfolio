@@ -40,8 +40,8 @@ public sealed partial class OrderDetailPageTests
         using HttpClient client = ForgeryTokenHandler.CreateClient(factory);
         (_, string screen) = await GetAsync(client, Path(seeded), key);
 
-        Assert.Contains($"name=\"Input.WithdrawalId\" value=\"{seeded.CauseId:D}\"", screen, StringComparison.Ordinal);
-        Assert.DoesNotContain($"value=\"{receipt.Id:D}\"", screen, StringComparison.Ordinal);
+        Assert.Contains($"id=\"geri-odeme-{seeded.CauseId:D}\"", screen, StringComparison.Ordinal);
+        Assert.DoesNotContain($"id=\"geri-odeme-{receipt.Id:D}\"", screen, StringComparison.Ordinal);
 
         (HttpStatusCode done, _) = await PostForLocationAsync(
             client, Path(seeded, "ProcessRefund"), [("Input.WithdrawalId", seeded.CauseId.ToString("D")), ("Input.Version", "1"), ("Input.Confirmed", "true"), ("Input.ShownIban", ValidRefundIban)], key);
@@ -58,7 +58,7 @@ public sealed partial class OrderDetailPageTests
         (_, string after) = await GetAsync(client, Path(seeded), key);
 
         Assert.NotEqual(HttpStatusCode.SeeOther, second);
-        Assert.DoesNotContain($"value=\"{receipt.Id:D}\"", after, StringComparison.Ordinal);
+        Assert.DoesNotContain($"id=\"geri-odeme-{receipt.Id:D}\"", after, StringComparison.Ordinal);
         await using AppDbContext check = NewContext();
         Refund only = await check.Refunds.AsNoTracking().SingleAsync(r => r.OrderId == seeded.OrderId, Ct);
         Assert.Equal((seeded.CauseId, (Guid?)null, 1), (only.WithdrawalId!.Value, only.ReturnId, only.Quantity!.Value));
@@ -83,8 +83,8 @@ public sealed partial class OrderDetailPageTests
         using HttpClient client = ForgeryTokenHandler.CreateClient(factory);
         (_, string screen) = await GetAsync(client, Path(seeded), key);
 
-        Assert.Contains($"name=\"Input.ReturnId\" value=\"{receipt.Id:D}\"", screen, StringComparison.Ordinal);
-        Assert.DoesNotContain($"name=\"Input.WithdrawalId\" value=\"{seeded.CauseId:D}\"", screen, StringComparison.Ordinal);
+        Assert.Contains($"id=\"geri-odeme-{receipt.Id:D}\"", screen, StringComparison.Ordinal);
+        Assert.DoesNotContain($"id=\"geri-odeme-{seeded.CauseId:D}\"", screen, StringComparison.Ordinal);
     }
 
     [Fact]

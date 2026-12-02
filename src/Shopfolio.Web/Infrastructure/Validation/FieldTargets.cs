@@ -67,7 +67,7 @@ internal sealed class FieldTargets
             }
         }
 
-        return new FieldTarget(names[^1], null);
+        return new FieldTarget(FieldLabelCatalog.LabelOf(names[^1]) ?? names[^1], null);
     }
 
     private static string StripIndex(string segment)
@@ -108,7 +108,8 @@ internal sealed class FieldTargets
                 .FirstOrDefault(a => a.OwnsConversionFailure);
         }
 
-        string label = metadata.DisplayName ?? metadata.PropertyName ?? fallbackName;
+        // The label: the property's display name, then the catalog's visible name for the property (T606, P1-1), and only then the raw name.
+        string label = metadata.DisplayName ?? FieldLabelCatalog.LabelOf(metadata.PropertyName ?? fallbackName) ?? metadata.PropertyName ?? fallbackName;
         return new FieldTarget(label, rule);
     }
 }

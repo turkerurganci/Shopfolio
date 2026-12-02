@@ -261,6 +261,12 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// <summary>The digital file's update sentence (04 9.5.9; 02 3.12.7, 3.12.8).</summary>
     public const string FileUpdateText = "Dosyayı güncellerseniz daha önce satın alanlar da yeni hâli indirir; her indirme haktan düşer.";
 
+    /// <summary>The name a variant row's option select is labelled with while its option has no name yet (T606 D-1; WCAG 4.1.2). The server writes the label with it; the script reads it from the form's <c>data-unnamed-option</c>, so the two never differ.</summary>
+    public const string UnnamedOptionLabel = "Seçenek";
+
+    /// <summary>The label of an option's select in a variant row: the option's name, or <see cref="UnnamedOptionLabel"/> while the name is blank.</summary>
+    public static string OptionLabel(string? optionName) => string.IsNullOrWhiteSpace(optionName) ? UnnamedOptionLabel : optionName.Trim();
+
     /// <summary>The hook of the chunked upload script on the digital file inputs (T548; 09 16.2 item 6).</summary>
     public const string DigitalFileUploadHook = "digital-file-upload";
 
@@ -297,6 +303,57 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ArgumentNullException.ThrowIfNull(input);
         // The category boxes are keyed (Input.Categories.Index): an unticked box binds no row or a row without its key.
         input.Categories = [.. input.Categories.Where(c => c is not null && c.CategoryId != Guid.Empty)];
+        OmitBlankOptions(input);
+        List<SaveProductVariantRow> filled = [.. input.Variants.Where(v => v is not null && !IsBlank(v))];
+        input.Variants = filled.Count > 0 ? filled : [.. input.Variants.Take(1)];
+        if (input.Discount is { Percentage: null, StartDate: null, EndDate: null })
+        {
+            input.Discount = null;
+        }
+    }
+
+    /// <summary>
+    /// The blank new option rows and value rows are left out of the form (07 5.1.5; K-1189 (2)); the pending keys of the variants follow the rows' new places (T606 P1-3). A form drawn again (the
+    /// image upload) takes this too, so it does not gain a blank row each time.
+    /// </summary>
+    public static void OmitBlankOptions(SaveProductInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        // A variant names a value typed on the form by its place (PendingOptionValueKey); the places move when the blank rows are left out, so the keys are renumbered with them (T606 P1-3).
+        Dictionary<Guid, Guid> renumbered = [];
+        int keptOption = 0;
+        for (int o = 0; o < input.Options.Count; o++)
+        {
+            SaveProductOptionRow? option = input.Options[o];
+            if (option is null)
+            {
+                continue;
+            }
+
+            int keptValue = 0;
+            bool keptRow = option.OptionId is not null || !string.IsNullOrWhiteSpace(option.Name) || option.Values.Any(v => v is not null && (v.OptionValueId is not null || !string.IsNullOrWhiteSpace(v.Value)));
+            for (int v = 0; v < option.Values.Count; v++)
+            {
+                SaveProductOptionValueRow? value = option.Values[v];
+                if (value is not null && (value.OptionValueId is not null || !string.IsNullOrWhiteSpace(value.Value)))
+                {
+                    renumbered[PendingOptionValueKey.For(o, v)] = PendingOptionValueKey.For(keptOption, keptValue);
+                    keptValue++;
+                }
+            }
+
+            if (keptRow)
+            {
+                keptOption++;
+            }
+        }
+
+        foreach (SaveProductVariantRow variant in input.Variants.Where(v => v is not null))
+        {
+            variant.FirstOptionValueId = variant.FirstOptionValueId is { } first && renumbered.TryGetValue(first, out Guid movedFirst) ? movedFirst : variant.FirstOptionValueId;
+            variant.SecondOptionValueId = variant.SecondOptionValueId is { } second && renumbered.TryGetValue(second, out Guid movedSecond) ? movedSecond : variant.SecondOptionValueId;
+        }
+
         input.Options = [.. input.Options.Where(o => o is not null)];
         foreach (SaveProductOptionRow option in input.Options)
         {
@@ -304,12 +361,6 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         }
 
         input.Options = [.. input.Options.Where(o => o.OptionId is not null || !string.IsNullOrWhiteSpace(o.Name) || o.Values.Count > 0)];
-        List<SaveProductVariantRow> filled = [.. input.Variants.Where(v => v is not null && !IsBlank(v))];
-        input.Variants = filled.Count > 0 ? filled : [.. input.Variants.Take(1)];
-        if (input.Discount is { Percentage: null, StartDate: null, EndDate: null })
-        {
-            input.Discount = null;
-        }
     }
 
     private static bool IsBlank(SaveProductVariantRow row) =>
@@ -355,11 +406,34 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         return Fields.BindAll(fields, summary);
     }
 
-    /// <summary>The option values a variant row chooses from (04 9.5.5): the values of the option at <paramref name="optionIndex"/> that already have their key.</summary>
-    public IReadOnlyList<FieldOption> OptionValueChoices(int optionIndex) =>
-        optionIndex < Form.Options.Count
-            ? [.. Form.Options[optionIndex].Values.Where(v => v.OptionValueId is not null).Select(v => new FieldOption(v.OptionValueId.GetValueOrDefault().ToString("D"), v.Value ?? string.Empty))]
-            : [];
+    /// <summary>
+    /// The option values a variant row chooses from (04 9.5.5): the values of the option at <paramref name="optionIndex"/> - a saved value by its key, a value typed on this form and not yet
+    /// saved by its place on the form (<see cref="PendingOptionValueKey"/>; T606 P1-3), so a new product's options and variants are saved in one go.
+    /// </summary>
+    public IReadOnlyList<FieldOption> OptionValueChoices(int optionIndex)
+    {
+        if (optionIndex >= Form.Options.Count)
+        {
+            return [];
+        }
+
+        IList<SaveProductOptionValueRow> values = Form.Options[optionIndex].Values;
+        List<FieldOption> choices = [];
+        for (int v = 0; v < values.Count; v++)
+        {
+            SaveProductOptionValueRow value = values[v];
+            if (value.OptionValueId is { } key)
+            {
+                choices.Add(new FieldOption(key.ToString("D"), value.Value ?? string.Empty));
+            }
+            else if (!string.IsNullOrWhiteSpace(value.Value))
+            {
+                choices.Add(new FieldOption(PendingOptionValueKey.For(optionIndex, v).ToString("D"), value.Value.Trim()));
+            }
+        }
+
+        return choices;
+    }
 
     /// <summary>
     /// True when the last save met a changed record - its version, or a variant's shown stock (07 2.4.5; K-800): the save control is the conflict's message, "Güncel hâli aç" and
@@ -396,9 +470,19 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return NotFound();
         }
 
+        OmitBlankOptions(input);
         Form = input;
         int? variantRow = VariantRowOf(input.ImageTarget, input.Variants.Count);
         bool gallery = string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
+        if (id is not null)
+        {
+            // An existing product's form draws one blank row for a new variant itself; the blank row the sent form carried is not kept, or the drawn-again form gains a blank row each time (T606 P1-3).
+            while (input.Variants.Count > 0 && input.Variants[input.Variants.Count - 1] is { } last && IsBlank(last) && variantRow != input.Variants.Count - 1)
+            {
+                input.Variants.RemoveAt(input.Variants.Count - 1);
+            }
+        }
+
         byte[]? content = await UploadRequests.ReadFileAsync(Request, ImageFileName, ct);
         if (content is null || (!gallery && variantRow is null))
         {
@@ -783,14 +867,14 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         return new FormErrorSummary([.. summary.Fields.Select(Mapped)], summary.FormMessages);
     }
 
-    /// <summary>The screen names of the gate's conditions (04 9.5.10): ad, ana kategori, tip, en az bir yayındaki seçenek, yayındaki her seçeneğin dosyası, ifa süresi.</summary>
+    /// <summary>The screen names of the gate's conditions (04 9.5.10): ad, ana kategori, tip, en az bir yayındaki varyant, yayındaki her varyantın dosyası, ifa süresi.</summary>
     public static string ConditionName(string condition) => condition switch
     {
         PublishCondition.Name => "ad",
         PublishCondition.MainCategory => "ana kategori",
         PublishCondition.ProductType => "tip",
-        PublishCondition.PublishedVariant => "en az bir yayındaki seçenek",
-        PublishCondition.DigitalFile => "yayındaki her seçeneğin dosyası",
+        PublishCondition.PublishedVariant => "en az bir yayındaki varyant",
+        PublishCondition.DigitalFile => "yayındaki her varyantın dosyası",
         PublishCondition.FulfilmentPeriod => "ifa süresi",
         _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "Not a publish gate condition."),
     };

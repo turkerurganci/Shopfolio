@@ -16,6 +16,7 @@ public enum NoticeCode
     InvitationSent,
     ContactRequestClosed,
     ContactRequestReopened,
+    AdminRemoved,
 
     // 07 6.3.2 - result states
     ContactRequestSent,

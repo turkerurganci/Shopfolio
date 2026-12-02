@@ -119,7 +119,7 @@ public sealed class CompanyNoticeTemplateTests
         Type[] records = [.. typeof(CompanyNotice).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && (t.IsSubclassOf(typeof(CompanyNotice)) || t.IsSubclassOf(typeof(AdminNotice))))];
 
-        Assert.Equal(7, records.Length);
+        Assert.Equal(8, records.Length);
         foreach (Type record in records)
         {
             foreach (PropertyInfo property in record.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.PropertyType == typeof(string)))
@@ -317,6 +317,13 @@ public sealed class CompanyNoticeTemplateTests
         Assert.Contains(LastFour, row.EventValues, StringComparison.Ordinal);
         Assert.Null(row.RelatedRecordType);
         Assert.Null(row.RelatedRecordId);
+    }
+
+    [Fact]
+    public void F5_SaysTheSameVerbInTheSubjectAsInTheBody_T606_P22()
+    {
+        Assert.Equal("Havale IBAN'ı girildi", Content(RowOf(IbanChangedNotice.For(WholeIban, "Ali", true, At))).Title);
+        Assert.Equal("Havale IBAN'ı değiştirildi", Content(RowOf(IbanChangedNotice.For(WholeIban, "Ali", false, At))).Title);
     }
 
     [Fact]

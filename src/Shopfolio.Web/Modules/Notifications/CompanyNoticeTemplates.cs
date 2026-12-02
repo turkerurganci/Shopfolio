@@ -201,7 +201,7 @@ internal static class CompanyNoticeTemplates
 
         string verb = first ? "girildi" : "değiştirildi";
         return new EmailContent(
-            "Havale IBAN'ı değiştirildi",
+            $"Havale IBAN'ı {verb}",
             null,
             [
                 new EmailParagraph(Greeting),
@@ -243,6 +243,11 @@ internal static class CompanyNoticeTemplates
 
             title = "Bir yönetici kaldırıldı";
             sentence = $"{when} tarihinde {actor}, {removed} adlı yöneticiyi kaldırdı.";
+        }
+        else if (string.Equals(kind, nameof(AdminInvitationAcceptedNotice), StringComparison.Ordinal))
+        {
+            title = "Yönetici daveti kabul edildi";
+            sentence = $"{when} tarihinde {actor} yönetici davetini kabul etti ve yönetici hesabı açıldı.";
         }
         else
         {

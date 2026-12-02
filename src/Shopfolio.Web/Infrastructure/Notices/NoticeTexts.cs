@@ -24,6 +24,9 @@ internal static class NoticeTexts
     /// <summary>The notice after a closed contact request is reopened (T532; UC-156; 04 9.11.8).</summary>
     public const string ContactRequestReopened = "Talep yeniden açıldı";
 
+    /// <summary>The notice after another administrator is removed (T606 P2-16; UC-177; 04 9.28; K-1648).</summary>
+    public const string AdminRemoved = "Yönetici kaldırıldı";
+
     /// <summary>The text of a short-lived notice; false for a code that has no sentence in the table.</summary>
     public static bool TryShortLived(NoticeCode code, [NotNullWhen(true)] out string? text)
     {
@@ -34,6 +37,7 @@ internal static class NoticeTexts
             NoticeCode.InvitationSent => InvitationSent,
             NoticeCode.ContactRequestClosed => ContactRequestClosed,
             NoticeCode.ContactRequestReopened => ContactRequestReopened,
+            NoticeCode.AdminRemoved => AdminRemoved,
             _ => null,
         };
         return text is not null;

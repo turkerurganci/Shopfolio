@@ -75,6 +75,12 @@ public static class FieldCodes
     /// <summary>A required confirmation box is not ticked (04 7.1.5.9).</summary>
     public const string CheckboxNotAccepted = nameof(ErrorCode.CheckboxNotAccepted);
 
+    /// <summary>The form of a shipment's tracking number (04 7.3.2.20; K-1648).</summary>
+    public const string InvalidTrackingNumber = nameof(ErrorCode.InvalidTrackingNumber);
+
+    /// <summary>A square-bracketed placeholder is left in a text that is published (02 3.33.2; 04 9.19.7; K-1648).</summary>
+    public const string UnfilledPlaceholder = nameof(ErrorCode.UnfilledPlaceholder);
+
     /// <summary>Every code of the list, read from the constants above so the list and its members cannot drift apart.</summary>
     public static IReadOnlyList<string> All { get; } = typeof(FieldCodes)
         .GetFields(BindingFlags.Public | BindingFlags.Static)

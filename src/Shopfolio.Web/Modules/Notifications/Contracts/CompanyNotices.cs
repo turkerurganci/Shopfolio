@@ -98,3 +98,6 @@ public sealed record AdminInvitedNotice(Guid InvitationId, string ActorName, str
 
 /// <summary>F-6, removal: an administrator was removed. <paramref name="RemovedAdminId"/> is the dispatch row's related record (a value, the account is gone).</summary>
 public sealed record AdminRemovedNotice(Guid RemovedAdminId, string ActorName, string RemovedName, DateTimeOffset OccurredAt) : AdminNotice(OccurredAt);
+
+/// <summary>F-6, acceptance (T606 P2-18; K-1648): an invitation was accepted and the account opened. <paramref name="AdminId"/> is the dispatch row's related record; <paramref name="ActorName"/> is the new administrator's name.</summary>
+public sealed record AdminInvitationAcceptedNotice(Guid AdminId, string ActorName, DateTimeOffset OccurredAt) : AdminNotice(OccurredAt);

@@ -138,8 +138,9 @@ internal sealed class ProductSaves
         product.MaxQuantityPerOrder = command.MaxQuantityPerOrder;
         product.WithdrawalExemptionReason = command.WithdrawalExemptionReason;
 
-        ApplyOptions(product.Id, command.Options, options, values, now, errors);
-        List<(int Row, Variant Variant, ProductSaveVariant Input)> rows = await ApplyVariantsAsync(product, command, variants, options, values, now, errors, ct);
+        Dictionary<Guid, Guid> pendingValues = [];
+        ApplyOptions(product.Id, command.Options, options, values, now, errors, pendingValues);
+        List<(int Row, Variant Variant, ProductSaveVariant Input)> rows = await ApplyVariantsAsync(product, command, variants, options, values, now, errors, pendingValues, ct);
         await CheckImagesAsync(command, rows, variants, errors, ct);
         await CheckCategoriesAsync(command, errors, ct);
         if (errors.Count > 0)
@@ -333,7 +334,8 @@ internal sealed class ProductSaves
         List<Option> options,
         List<OptionValue> values,
         DateTimeOffset now,
-        List<ProductSaveFieldError> errors)
+        List<ProductSaveFieldError> errors,
+        Dictionary<Guid, Guid> pendingValues)
     {
         for (int i = 0; i < rows.Count; i++)
         {
@@ -394,6 +396,7 @@ internal sealed class ProductSaves
                 OptionValue created = OptionValue.Create(ownerId, text, nextOrder, now);
                 values.Add(created);
                 _db.OptionValues.Add(created);
+                pendingValues[PendingOptionValueKey.For(i, j)] = created.Id;
             }
         }
     }
@@ -410,8 +413,11 @@ internal sealed class ProductSaves
         List<OptionValue> values,
         DateTimeOffset now,
         List<ProductSaveFieldError> errors,
+        Dictionary<Guid, Guid> pendingValues,
         CancellationToken ct)
     {
+        // T606 P1-3: a value typed on this form is named by its place (PendingOptionValueKey); it is the key of the value the save created just above.
+        Guid? Created(Guid? key) => key is Guid k && pendingValues.TryGetValue(k, out Guid made) ? made : key;
         List<(int, Variant, ProductSaveVariant)> applied = [];
         HashSet<int> optionOrders = [.. options.Select(o => o.SortOrder)];
         HashSet<string> formCodes = [];
@@ -425,8 +431,8 @@ internal sealed class ProductSaves
             }
 
             int before = errors.Count;
-            Guid? firstValueId = row.FirstOptionValueId;
-            Guid? secondValueId = row.SecondOptionValueId;
+            Guid? firstValueId = Created(row.FirstOptionValueId);
+            Guid? secondValueId = Created(row.SecondOptionValueId);
             if (variant is not null && firstValueId is null && secondValueId is null && options.Count > 0 && options.All(o => _db.Entry(o).State == EntityState.Added))
             {
                 // D-1705: the product had no option, so its one variant (06 4.6: one combination, one variant) had no value to choose; the form that adds the first option cannot name a value the save is

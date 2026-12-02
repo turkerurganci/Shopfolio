@@ -35,6 +35,8 @@ internal static class FieldMessageCatalog
         [FieldCodes.ImageLimitExceeded] = "{0} için görsel sayısı sınırı aşıldı.",
         [FieldCodes.UploadMissing] = "{0} yeniden yüklenmelidir.",
         [FieldCodes.CheckboxNotAccepted] = "{0} onaylanmalıdır.",
+        [FieldCodes.InvalidTrackingNumber] = "{0} en çok 64 karakter olmalı, en az bir rakam taşımalı ve yalnız harf, rakam, boşluk, - ve / içermelidir.",
+        [FieldCodes.UnfilledPlaceholder] = "{0} içinde doldurulmamış köşeli parantezli yer tutucu var; yayından önce kaldırılmalı ya da yazılmalıdır.",
     };
 
     static FieldMessageCatalog()

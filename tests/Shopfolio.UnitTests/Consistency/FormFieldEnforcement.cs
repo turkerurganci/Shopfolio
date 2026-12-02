@@ -19,6 +19,7 @@ internal static class FormFieldEnforcement
     {
         ["Required"] = ["FieldRequired", "IsNullOrWhiteSpace", "PasswordPolicy", "RequiredText", "Require(", "CheckAddress", "PublishCondition", "ResolveOrderAddresses", "CorrectionValueProblem.Missing", "ContentGateField", "TradesmanFields", "MerchantFields", "RequiredWithCeiling", "NotSearched", "No word", "ConfirmationRequired", "startRequired: true", "ItemNotSelected", "WarningsConfirmed", "DeliveryOrderMissing", "AsksDeliveryOrder", "TryReadQuantity", "CheckFenced", "RequiredName", "FilledFieldCleared", "true, errors", "ShipmentInfoMissing", "DeliverySequenceRequired", "NoItemText", "CommonFields", "carrier is null", "tracking is null", "Reason is not"],
         ["CheckboxAccepted"] = ["CheckboxNotAccepted"],
+        ["TrackingNumber"] = ["InvalidTrackingNumber"],
         ["Email"] = ["InvalidEmail"],
         ["Password"] = ["PasswordTooWeak", "PasswordPolicy"],
         ["Phone"] = ["InvalidPhone", "TryStorePhone", "ResolveOrderAddresses"],
@@ -62,6 +63,7 @@ internal static class FormFieldEnforcement
         ["7.3.2.17"] = ["SearchTrim"],
         ["7.3.2.18"] = ["Image"],
         ["7.3.2.19"] = ["CouponCode"],
+        ["7.3.2.20"] = ["TrackingNumber"],
         ["8.2.3"] = [],
         ["K-1013"] = ["NetQuantity"],
     };
@@ -117,6 +119,7 @@ internal static class FormFieldEnforcement
         ["InvalidListValueAttribute"] = "List",
         ["InvalidColorAttribute"] = "Color",
         ["CheckboxNotAcceptedAttribute"] = "CheckboxAccepted",
+        ["InvalidTrackingNumberAttribute"] = "TrackingNumber",
     };
 
     private static readonly string[] RequiredWords = ["Zorunlu", "Yayın için zorunlu", "Meslek odası"];

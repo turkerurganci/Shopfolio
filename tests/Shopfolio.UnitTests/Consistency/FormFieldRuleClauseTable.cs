@@ -68,6 +68,7 @@ internal static partial class FormFieldRuleClauses
         ["Kod (7.3.2.19)"] = [],
         ["Kullanılamayan yöntem seçilemez (5.13.8)"] = ["C:kullanilamayan-yontem-secilemez"],
         ["Kısa metin"] = ["C:kisa-metin"],
+        ["Takip numarası (7.3.2.20)"] = [],
         ["Kısa metin (02 §3.29.3)"] = [],
         ["Kısa metin, P-27 (7.3.2.14)"] = [],
         ["Numara tek başına açmaz (02 §3.22.3)"] = ["C:numara-tek-basina-acmaz"],

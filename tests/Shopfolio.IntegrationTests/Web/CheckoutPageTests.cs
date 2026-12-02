@@ -389,6 +389,12 @@ public sealed partial class CheckoutPageTests : IAsyncLifetime
         Assert.Contains("id=\"form-error-summary\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-invalid=\"true\"", html, StringComparison.Ordinal);
         Assert.Matches(new Regex("id=\"AcceptPreInformation\"[^>]*aria-invalid=\"true\""), html);
+
+        // T606 (P1-1; DEMO_E2E_F6 step 30): the boxes' messages name the legal texts, not the properties.
+        string text = System.Net.WebUtility.HtmlDecode(html);
+        Assert.Contains("Ön Bilgilendirme Formu onaylanmalıdır.", text, StringComparison.Ordinal);
+        Assert.Contains("Mesafeli Satış Sözleşmesi onaylanmalıdır.", text, StringComparison.Ordinal);
+        Assert.Empty(RawFieldNameScan.In(html));
         Assert.Equal(0, await ScalarAsync("SELECT count(*) FROM orders"));
     }
 

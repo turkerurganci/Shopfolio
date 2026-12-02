@@ -349,6 +349,12 @@ public sealed partial class PaymentAndShippingPagesTests : IAsyncLifetime
         Assert.Contains(PaymentMethodsModel.IbanRequiredText, withoutIbanHtml, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badIban.StatusCode);
 
+        // T606 (P2-1; DEMO_E2E_F6 step 5): the field rule refuses the request before the handler runs, and the box the owner ticked and the IBAN typed stay.
+        string badIbanHtml = WebUtility.HtmlDecode(await badIban.Content.ReadAsStringAsync(Ct));
+        Assert.Contains("IBAN geçerli bir IBAN olmalıdır.", badIbanHtml, StringComparison.Ordinal);
+        Assert.Contains("name=\"Input.IsBankTransferEnabled\" value=\"true\" checked", badIbanHtml, StringComparison.Ordinal);
+        Assert.Equal("TR330006100519786457841399", FieldValue(badIbanHtml, "Input.BankTransferIban"));
+
         await ExecuteAsync($"UPDATE company_settings SET is_bank_transfer_enabled = true, bank_transfer_iban = '{Iban}'");
         using HttpResponseMessage emptied = await client.PostAsync(PaymentPath + "?handler=SavePaymentMethods", PaymentForm(true, string.Empty, 1), Ct);
         string emptiedHtml = WebUtility.HtmlDecode(await emptied.Content.ReadAsStringAsync(Ct));

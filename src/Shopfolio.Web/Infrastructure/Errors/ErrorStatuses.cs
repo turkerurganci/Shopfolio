@@ -43,6 +43,8 @@ internal static class ErrorStatuses
         [ErrorCode.ImageLimitExceeded] = [422],
         [ErrorCode.UploadMissing] = [422],
         [ErrorCode.CheckboxNotAccepted] = [422],
+        [ErrorCode.InvalidTrackingNumber] = [422],
+        [ErrorCode.UnfilledPlaceholder] = [422],
         [ErrorCode.StockInsufficient] = [422],
         [ErrorCode.MaxQuantityPerOrderExceeded] = [422],
         [ErrorCode.DigitalVariantAlreadyInCart] = [422],

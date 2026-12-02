@@ -60,6 +60,121 @@ for (const button of document.querySelectorAll('[data-js="row-add"]')) {
     bindAdd(button);
 }
 
+// ---- The variant rows' option choices (T606 P1-3; 04 9.5.5) ----
+//
+// A variant row chooses its option values from the values of the form's own option rows: a saved value by its key, a value typed on the form and not yet saved by the key of its place (the
+// server's PendingOptionValueKey: 00000000-0000-0000-OOOO-VVVVVVVVVVVV, the option's and the value's number decimal), so a new product's options and variants are saved in one go. The lists are
+// rebuilt when an option value is typed or a row is added; the server draws the same lists when the form is drawn again.
+
+function pendingKey(option, value) {
+    return `00000000-0000-0000-${String(option).padStart(4, "0")}-${String(value).padStart(12, "0")}`;
+}
+
+function choicesOf(option) {
+    const choices = [];
+    for (const row of document.querySelectorAll(`#product-option-${option}-values > [data-js='row']`)) {
+        const text = row.querySelector("input[name$='.Value']");
+        const keyed = row.querySelector("input[name$='.OptionValueId']");
+        const place = /Values\[(\d+)\]/.exec(text?.name ?? "");
+        if (!text || !place) {
+            continue;
+        }
+
+        const label = text.value.trim();
+        if (keyed?.value) {
+            choices.push({ value: keyed.value, text: label });
+        } else if (label !== "") {
+            choices.push({ value: pendingKey(option, Number.parseInt(place[1], 10)), text: label });
+        }
+    }
+
+    return choices;
+}
+
+function syncVariantChoices() {
+    const names = ["FirstOptionValueId", "SecondOptionValueId"];
+    for (const row of document.querySelectorAll(".product-form__variant-entry")) {
+        const sku = row.querySelector("input[name$='.SKU']");
+        const number = /Variants\[(\d+)\]/.exec(sku?.name ?? "")?.[1];
+        if (number === undefined) {
+            continue;
+        }
+
+        for (let option = 0; option < names.length; option += 1) {
+            const choices = choicesOf(option);
+            const id = `product-variant-${number}-option-${option}`;
+            const name = `Input.Variants[${number}].${names[option]}`;
+            let select = document.getElementById(id);
+            if (choices.length === 0) {
+                if (select?.dataset.made === "true") {
+                    select.previousElementSibling?.remove();
+                    select.remove();
+                }
+
+                continue;
+            }
+
+            const optionName = document.getElementById(`product-option-${option}-name`)?.value.trim() || document.getElementById("product-save")?.dataset.unnamedOption || "";
+            if (!select) {
+                row.querySelector(`input[type='hidden'][name='${name}']`)?.remove();
+                const label = document.createElement("label");
+                label.htmlFor = id;
+                select = document.createElement("select");
+                select.id = id;
+                select.name = name;
+                select.dataset.made = "true";
+                const before = row.querySelector(`label[for='product-variant-${number}-sku']`);
+                before?.before(label, select);
+            }
+
+            const label = select.previousElementSibling;
+            if (label instanceof HTMLLabelElement) {
+                label.textContent = optionName;
+            }
+
+            const current = select.value;
+            select.replaceChildren(new Option("Seçiniz", ""));
+            for (const choice of choices) {
+                select.append(new Option(choice.text, choice.value));
+            }
+
+            select.value = choices.some((choice) => choice.value === current) ? current : "";
+        }
+    }
+}
+
+document.getElementById("product-options")?.addEventListener("input", syncVariantChoices);
+document.getElementById("product-options")?.addEventListener("click", () => setTimeout(syncVariantChoices, 0));
+document.getElementById("product-variant-entries")?.addEventListener("click", () => setTimeout(syncVariantChoices, 0));
+syncVariantChoices();
+
+// ---- The type's fields without a send (T606 P1-3; 04 9.5.2, 9.5.5) ----
+//
+// The stock field of a variant row and the file fields are drawn for every type by the server and marked data-js="type-only" with the types they are for (data-product-types). When the type is
+// chosen the script shows the fields of that type and hides the others; a hidden field of a row is disabled, so it is not sent. The stock's label is "Kontenjan" for a service, "Stok" otherwise.
+
+function applyType(type) {
+    for (const part of document.querySelectorAll('[data-js="type-only"]')) {
+        const shown = (part.dataset.productTypes ?? "").split(" ").includes(type);
+        part.hidden = !shown;
+        for (const field of part.querySelectorAll("input[type='text']")) {
+            field.disabled = !shown;
+        }
+    }
+
+    for (const label of document.querySelectorAll('[data-js="stock-label"]')) {
+        label.textContent = type === "Service" ? "Kontenjan" : "Stok";
+    }
+}
+
+const typeSelect = document.getElementById("Input_ProductType") ?? document.querySelector?.("select[name='Input.ProductType']");
+typeSelect?.addEventListener("change", () => applyType(typeSelect.value));
+document.getElementById("product-variant-entries")?.addEventListener("click", () => {
+    if (typeSelect) {
+        setTimeout(() => applyType(typeSelect.value), 0);
+    }
+});
+
 // ---- The chunked upload of the digital file (T548; 09 16.2 item 6; 07 4.31.2, 5.4.2; 04 2.12.8; UC-83) ----
 //
 // A file input that carries data-js="digital-file-upload" sends its file to the upload endpoints in three kinds of request: start (POST /panel/yukleme, the name and the size), part (POST

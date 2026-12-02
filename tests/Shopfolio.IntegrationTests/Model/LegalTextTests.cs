@@ -32,6 +32,9 @@ public sealed class LegalTextDefinition : ICollectionFixture<CollectionDatabaseF
 [Collection(LegalTextDefinition.Name)]
 public sealed class LegalTextTests : IAsyncLifetime
 {
+    /// <summary>T606 (P1-4): a notice published with the hosting location "Avrupa" and no section of its own is shown with the section at its end.</summary>
+    private const string AvrupaSection = "\n<h2>Barındırma ve e-posta altyapısının konumu</h2>\n<p>Avrupa</p>";
+
     private static readonly DateTimeOffset Now = new(2026, 11, 7, 9, 0, 0, TimeSpan.Zero);
 
     private readonly CollectionDatabaseFixture _collection;
@@ -173,13 +176,13 @@ public sealed class LegalTextTests : IAsyncLifetime
         Assert.True(result.IsPublished);
 
         LegalTextVersionInfo first = (await RunAsync(m => m.GetLegalTextVersionAsync(result.VersionId!.Value, Ct)))!;
-        Assert.Equal("<p>Yılmaz Ticaret - firma@hs01.kep.tr</p>", first.Text);
+        Assert.Equal("<p>Yılmaz Ticaret - firma@hs01.kep.tr</p>" + AvrupaSection, first.Text);
 
         await RunAsync(m => m.SaveCompanyIdentityAsync(CompleteInput() with { LegalName = "Yeni & Ticaret", KepAddress = "yeni@hs01.kep.tr" }, 2, Ct));
 
         LegalTextVersionInfo byId = (await RunAsync(m => m.GetLegalTextVersionAsync(result.VersionId!.Value, Ct)))!;
         LegalTextVersionInfo latest = (await RunAsync(m => m.GetLatestLegalTextVersionAsync(LegalTextType.PrivacyNotice, Ct)))!;
-        Assert.Equal("<p>Yeni &amp; Ticaret - yeni@hs01.kep.tr</p>", byId.Text);
+        Assert.Equal("<p>Yeni &amp; Ticaret - yeni@hs01.kep.tr</p>" + AvrupaSection, byId.Text);
         Assert.Equal(byId.Text, latest.Text);
         Assert.Equal(1, await VersionCountAsync(LegalTextType.PrivacyNotice));
         Assert.Contains("{{LegalName}}", await ScalarAsync<string>("SELECT text FROM legal_text_versions WHERE published_at IS NOT NULL AND legal_text_type = 'PrivacyNotice'"), StringComparison.Ordinal);
@@ -268,7 +271,9 @@ public sealed class LegalTextTests : IAsyncLifetime
         Assert.Contains("Telefon: 0212 555 00 00", contract, StringComparison.Ordinal);
         Assert.DoesNotContain("2125550000", form + contract, StringComparison.Ordinal);
         Assert.Contains("Telefon: 0312 123 45 67", form, StringComparison.Ordinal);
-        Assert.Equal("<p>0212 555 00 00</p>", shown.Text);
+        // T606 appends the hosting and e-mail location section after the firm's text, so the filled placeholder is read at the start, not as the whole text.
+        Assert.StartsWith("<p>0212 555 00 00</p>", shown.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("2125550000", shown.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -349,7 +354,7 @@ public sealed class LegalTextTests : IAsyncLifetime
         // An identity change alone is no difference of the draft: the tokens stay in both rows.
         await ExecuteAsync("UPDATE companies SET legal_name = 'Başka Unvan'");
         LegalTextDraftPreview renamed = await RunAsync(m => m.GetLegalTextDraftPreviewAsync(LegalTextType.PrivacyNotice, Ct));
-        Assert.Equal("<p>Başka Unvan aydınlatma metni</p>", renamed.FilledText);
+        Assert.Equal("<p>Başka Unvan aydınlatma metni</p>" + AvrupaSection, renamed.FilledText);
         Assert.False(renamed.DiffersFromPublished);
 
         LegalTextDraft draft = await RunAsync(m => m.GetLegalTextDraftAsync(LegalTextType.PrivacyNotice, Ct));

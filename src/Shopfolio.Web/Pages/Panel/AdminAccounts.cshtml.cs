@@ -182,7 +182,7 @@ internal sealed class AdminAccountsModel : PageModel, IReadsOnForgeryRefusal
         switch (result.Outcome)
         {
             case AdminRemovalOutcome.Removed:
-                return FormResults.SeeOther(ListRoot);
+                return FormResults.SeeOther(ListRoot, NoticeCode.AdminRemoved);
             case AdminRemovalOutcome.NotFound:
                 return NotFound();
             case AdminRemovalOutcome.ActorNotAdministrator:

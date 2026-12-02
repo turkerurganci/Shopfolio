@@ -41,6 +41,8 @@ internal static class NoticeRoutes
 
         new(NoticeCode.ContactRequestClosed, "UC-155", "UC-94"),
         new(NoticeCode.ContactRequestReopened, "UC-156", "UC-94"),
+
+        new(NoticeCode.AdminRemoved, "UC-177", "UC-103"),
     ];
 
     /// <summary>Every row of the table.</summary>

@@ -31,7 +31,7 @@ public sealed class AdminAccountsPageTestsDefinition : ICollectionFixture<Collec
 /// The administrator accounts screen (E-49) and its three handlers on the opened application and a real database (T522 criteria 1-8, KK1-KK8; 07 UC-103, UC-175, UC-176, UC-177; 04 9.20).
 /// </summary>
 [Collection(AdminAccountsPageTestsDefinition.Name)]
-public sealed class AdminAccountsPageTests : IAsyncLifetime
+public sealed partial class AdminAccountsPageTests : IAsyncLifetime
 {
     private const string Path = "/panel/yonetici-hesaplari";
 
@@ -273,7 +273,7 @@ public sealed class AdminAccountsPageTests : IAsyncLifetime
         using HttpResponseMessage response = await PostAsync(client, "RemoveAdmin", ("Input.AdminId", target.ToString("D")), ("Input.Confirmed", "true"));
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal(Path, response.Headers.Location?.OriginalString);
+        Assert.Equal(Path + "?notice=AdminRemoved", response.Headers.Location?.OriginalString);
         Assert.Equal(0L, await ScalarAsync<long>($"SELECT count(*) FROM admins WHERE id = '{target}'"));
         Assert.Equal(0L, await ScalarAsync<long>($"SELECT count(*) FROM sessions WHERE admin_id = '{target}'"));
         Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit_logs WHERE operation = 'RemoveAdminAccount'"));

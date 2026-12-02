@@ -94,7 +94,7 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
         yield return new AddressCorrectedNotice(OrderId, AddressType.ShippingAddress, NewShipping);
         yield return new ItemRemovedNotice(OrderId, Table);
         yield return new CarrierCorrectedNotice(OrderId, "YurticiKargo", null, "YT999", false);
-        yield return new StatusCorrectedNotice(OrderId, OrderStatus.Preparing, null);
+        yield return new StatusCorrectedNotice(OrderId, OrderStatus.Preparing, null, false);
         yield return new RefundIbanRequestedNotice(OrderId, RefundIbanRequestReason.AdminRequest);
         yield return new OrderEmailChangedNotice(OrderId, FirstAt);
         yield return new ReturnRejectedNotice(OrderId, Lamp, WithdrawalExemptionReason.SealedMedia);
@@ -466,7 +466,7 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
     [InlineData(OrderStatus.Cancelled, "İptal edildi")]
     public async Task B13_WritesTheStatusNameOfTheClosedList_AndNoReason(OrderStatus status, string name)
     {
-        EmailMessage message = await Compose(Guest(), new StatusCorrectedNotice(OrderId, status, null));
+        EmailMessage message = await Compose(Guest(), new StatusCorrectedNotice(OrderId, status, null, false));
 
         Assert.Contains($"{Number} numaralı siparişinizin durumu yanlışlıkla güncellenmişti ve düzeltildi. Siparişinizin durumu: {name}.", message.TextBody, StringComparison.Ordinal);
         Assert.DoesNotContain("Sebep", message.TextBody, StringComparison.Ordinal);
@@ -474,10 +474,33 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
         Assert.DoesNotContain("Ödemeniz alınmış görünmüyor", message.TextBody, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// T605 (validation round 1, ⚠ 2; K-1647 (4)): the e-mail of an order that closed without shipping says what its badge says - "Kargolanmadan kapandı", never
+    /// "Teslim edildi"; the flag is the order module's one rule (ShipmentClosure), and the text is the badge's.
+    /// </summary>
+    [Fact]
+    public async Task B13_OfAnOrderThatClosedWithoutShipping_WritesTheBadgesText_NotDelivered_P211()
+    {
+        EmailMessage message = await Compose(Guest(), new StatusCorrectedNotice(OrderId, OrderStatus.Delivered, null, true));
+
+        Assert.Contains($"Siparişinizin durumu: {Shopfolio.Pages.Components.StatusBadges.ClosedWithoutShipping.Text}.", message.TextBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("Teslim edildi", message.TextBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void B13_ClosedWithoutShipping_OnAnotherStatusThanDelivered_IsRefused_AndAnotherValueIsNoNotice()
+    {
+        Assert.Throws<ArgumentException>(() => CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Shipped, null, true)));
+
+        CustomerNoticeRow row = CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Delivered, null, true));
+        string tampered = row.EventValues!.Replace(bool.TrueString, bool.FalseString, StringComparison.Ordinal);
+        Assert.Null(CustomerNoticeValues.Read(row.Type, OrderId, tampered));
+    }
+
     [Fact]
     public async Task B13_OfThePaidMarksCorrection_WritesTheNewLastPaymentDay_AndTheFrozenIbanBlock()
     {
-        EmailMessage message = await Compose(Guest(), new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd));
+        EmailMessage message = await Compose(Guest(), new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd, false));
 
         Assert.Contains("Siparişinizin durumu: Alındı.", message.TextBody, StringComparison.Ordinal);
         Assert.Contains("Ödemeniz alınmış görünmüyor. Ödemeyi 10 Kasım 2026 tarihine kadar yapmanız gerekir.", message.TextBody, StringComparison.Ordinal);
@@ -490,14 +513,14 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
     {
         OrderNoticeContext order = new(Number, AccessKey, true, false, null, false, Legal, Legal, FirmEmail, FirmPhone, null);
 
-        Assert.Throws<ArgumentException>(() => Templates().Compose(order, new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd)));
+        Assert.Throws<ArgumentException>(() => Templates().Compose(order, new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd, false)));
     }
 
     [Fact]
     public void B13_AWindowEndWithAnotherStatusThanPlaced_AndAnUnknownStatus_AreRefused()
     {
-        Assert.Throws<ArgumentException>(() => CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Shipped, WindowEnd)));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, (OrderStatus)99, null)));
+        Assert.Throws<ArgumentException>(() => CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Shipped, WindowEnd, false)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, (OrderStatus)99, null, false)));
     }
 
     // ---------- KK7: B-14 ----------
@@ -684,7 +707,7 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
     [Fact]
     public async Task AResentB13_CarriesTheStatusAndTheWindowOfTheFirstEvent()
     {
-        StatusCorrectedNotice first = new(OrderId, OrderStatus.Placed, WindowEnd);
+        StatusCorrectedNotice first = new(OrderId, OrderStatus.Placed, WindowEnd, false);
         CustomerNoticeRow row = CustomerNoticeValues.For(first);
         EmailMessage resent = await Compose(Guest(FirstAt), CustomerNoticeValues.Read(row.Type, OrderId, row.EventValues)!);
 
@@ -707,8 +730,9 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
             new CarrierCorrectedNotice(OrderId, "ArasKargo", null, null, false),
             new CarrierCorrectedNotice(OrderId, null, "Yerel Kurye", "K-7", false),
             new CarrierCorrectedNotice(OrderId, null, null, null, true),
-            new StatusCorrectedNotice(OrderId, OrderStatus.Delivered, null),
-            new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd),
+            new StatusCorrectedNotice(OrderId, OrderStatus.Delivered, null, false),
+            new StatusCorrectedNotice(OrderId, OrderStatus.Delivered, null, true),
+            new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd, false),
             new RefundIbanRequestedNotice(OrderId, RefundIbanRequestReason.CardRefundFailed),
             new OrderEmailChangedNotice(OrderId, FirstAt),
             new ReturnRejectedNotice(OrderId, Table, WithdrawalExemptionReason.HygieneSensitive),
@@ -759,7 +783,7 @@ public sealed class CustomerNoticeAfterOrderTemplateTests
         string[] stored =
         [
             CustomerNoticeValues.For(Withdrawal(ReturnAddress)).EventValues!,
-            CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd)).EventValues!,
+            CustomerNoticeValues.For(new StatusCorrectedNotice(OrderId, OrderStatus.Placed, WindowEnd, false)).EventValues!,
             CustomerNoticeValues.For(new RefundIbanRequestedNotice(OrderId, RefundIbanRequestReason.TransferFailed)).EventValues!,
             CustomerNoticeValues.For(new OrderEmailChangedNotice(OrderId, FirstAt)).EventValues!,
             CustomerNoticeValues.For(new ReturnRejectedNotice(OrderId, Lamp, WithdrawalExemptionReason.SealedMedia)).EventValues!,

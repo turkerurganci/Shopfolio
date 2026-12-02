@@ -511,6 +511,23 @@ internal sealed partial class PaymentModule : IPaymentModule
         return found;
     }
 
+    public async Task<IReadOnlySet<Guid>> FindWithdrawalsRefundedAtDeclarationAsync(IReadOnlyCollection<Guid> withdrawalIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(withdrawalIds);
+        if (withdrawalIds.Count == 0)
+        {
+            return new HashSet<Guid>();
+        }
+
+        Guid[] ids = [.. withdrawalIds];
+        List<Guid> found = await _db.Refunds.AsNoTracking()
+            .Where(r => r.WithdrawalId != null && ids.Contains(r.WithdrawalId.Value) && r.ReturnId == null && r.VoidedAt == null)
+            .Select(r => r.WithdrawalId!.Value) // non-null: the Where above keeps only refunds with a withdrawal
+            .Distinct()
+            .ToListAsync(ct);
+        return found.ToHashSet();
+    }
+
     public async Task<IReadOnlySet<Guid>> FindOrdersOfRefundsAsync(IReadOnlyCollection<Guid> refundIds, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(refundIds);

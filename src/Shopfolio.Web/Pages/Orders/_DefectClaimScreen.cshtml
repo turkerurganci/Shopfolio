@@ -64,6 +64,11 @@
                                 }
                                 <span class="operation-screen__limit">@OrderScreenTexts.ClaimLimit(row.Quantity, row.MaxQuantity)</span>
                             }
+                            else
+                            {
+                                @* T605 P2-12 (04 5.19.3; K-793): a one-unit item has no field - the claim carries its one unit, and the row says so. *@
+                                <span class="operation-screen__quantity" data-defective-units="@row.MaxQuantity">@OrderScreenTexts.DefectClaimQuantityLabel: @DisplayFormat.Number(row.MaxQuantity)</span>
+                            }
                         </div>
                     }
                 </fieldset>

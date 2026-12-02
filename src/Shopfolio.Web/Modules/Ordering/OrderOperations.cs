@@ -244,7 +244,10 @@ internal sealed class OrderOperations : IOrderOperations
             marks.IsOutcomePending,
             Math.Max(0m, order.Total - refunded),
             await HasCorrectableTransitionAsync(order, items, ct),
-            itemFacts);
+            itemFacts)
+        {
+            HasShippingInfo = ShipmentClosure.HasShippingInfo(order),
+        };
     }
 
     /// <summary>

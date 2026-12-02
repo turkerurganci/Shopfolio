@@ -50,6 +50,17 @@ internal sealed record OrderOperationFacts(
     /// <summary>The order has passed to "Kargoya verildi" (03 1.11.5): Shipped, DeliveryFailed or Delivered.</summary>
     public bool HasShipped => OrderStatus is OrderStatus.Shipped or OrderStatus.DeliveryFailed or OrderStatus.Delivered;
 
+    /// <summary>The order carries the shipment's info (S5 wrote it; 06 4.17 <c>Carrier</c>, <c>OtherCarrierName</c>, <c>IsOwnVehicleDelivery</c>).</summary>
+    public bool HasShippingInfo { get; init; }
+
+    /// <summary>The order closed without its physical goods ever going out (<see cref="ShipmentClosure"/>; T605 P2-11): no shipping info to correct, no goods on their way back.</summary>
+    public bool ClosedWithoutShipping =>
+        ShipmentClosure.ClosedWithoutShipping(OrderStatus, HasShippingInfo, HasPhysicalItem, Items.Any(i => i.ProductType == ProductType.Physical && i.IsDeliveryMarked));
+
+    /// <summary>The order's physical goods never went out (<see cref="ShipmentClosure.GoodsNeverWentOut"/>; T605 P2-11): no goods on their way back.</summary>
+    public bool GoodsNeverWentOut =>
+        ShipmentClosure.GoodsNeverWentOut(OrderStatus, HasShippingInfo, HasPhysicalItem, Items.Any(i => i.ProductType == ProductType.Physical && i.IsDeliveryMarked));
+
     /// <summary>The order carries a physical item (frozen at confirmation; a cancelled one counts).</summary>
     public bool HasPhysicalItem => Items.Any(i => i.ProductType == ProductType.Physical);
 

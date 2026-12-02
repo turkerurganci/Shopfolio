@@ -49,9 +49,10 @@ public sealed record CarrierCorrectedNotice(Guid OrderId, string? Carrier, strin
 /// <summary>
 /// B-13: a wrong status transition was corrected; <paramref name="Status"/> is the order's status after the correction. The correction's reason is not a value (08 2.2.6
 /// B-13). On the correction of a transfer's "paid" mark the order is "Placed" again and <paramref name="NewPaymentWindowEndsAt"/> is the window end the order has
-/// again (the last payment day is the day before it ends); in every other correction it is null.
+/// again (the last payment day is the day before it ends); in every other correction it is null. <paramref name="ClosedWithoutShipping"/> is the order module's one rule of an order whose
+/// physical goods never went out (T605 P2-11; K-1647 (4)): a Teslim edildi order that closed without shipping is told "Kargolanmadan kapandı", as its badge says.
 /// </summary>
-public sealed record StatusCorrectedNotice(Guid OrderId, OrderStatus Status, DateTimeOffset? NewPaymentWindowEndsAt) : CustomerNotice(OrderId);
+public sealed record StatusCorrectedNotice(Guid OrderId, OrderStatus Status, DateTimeOffset? NewPaymentWindowEndsAt, bool ClosedWithoutShipping) : CustomerNotice(OrderId);
 
 /// <summary>B-14: the customer is asked for an IBAN on the order page; the six events (<see cref="RefundIbanRequestReason"/>) are one notice. The e-mail never carries an IBAN.</summary>
 public sealed record RefundIbanRequestedNotice(Guid OrderId, RefundIbanRequestReason Reason) : CustomerNotice(OrderId);

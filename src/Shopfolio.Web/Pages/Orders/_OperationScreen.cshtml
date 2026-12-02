@@ -78,7 +78,11 @@
                 <p class="operation-screen__refund">@Model.RefundLineText</p>
                 @if (screen.Operation == CustomerScreenOperation.TerminateForLateDelivery)
                 {
-                    <p class="operation-screen__fee">Kargo ücreti de geri ödenir.</p>
+                    @* K-1646 (T605 P1-5): the fee sentence only when the order was charged one. *@
+                    @if (screen.IsShippingFeeCharged)
+                    {
+                        <p class="operation-screen__fee" id="termination-fee">@OrderScreenTexts.ShippingFeeRefundedText</p>
+                    }
                 }
                 else
                 {

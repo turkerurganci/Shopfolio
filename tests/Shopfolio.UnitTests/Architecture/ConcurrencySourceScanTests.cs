@@ -34,6 +34,7 @@ public sealed class ConcurrencySourceScanTests
         Assert.Contains(ConcurrencySourceScan.DigitalFileLocksFile, scanned);
         Assert.Contains(ConcurrencySourceScan.CouponLocksFile, scanned);
         Assert.Contains(ConcurrencySourceScan.ProductLocksFile, scanned);
+        Assert.Contains(ConcurrencySourceScan.RefundWithdrawalQuantityRuleFile, scanned);
         Assert.Contains(ConcurrencySourceScan.OrderLocksFile, scanned);
         Assert.Contains(ConcurrencySourceScan.StockCountersFile, scanned);
         Assert.Contains(ConcurrencySourceScan.DownloadCountersFile, scanned);
@@ -158,6 +159,23 @@ public sealed class ConcurrencySourceScanTests
         Assert.Contains((ConcurrencySourceScan.ShareLockText, 8), findings);
         Assert.DoesNotContain((ConcurrencySourceScan.ShareLockText, 9), findings);
         Assert.Contains((ConcurrencySourceScan.CounterWrite, 10), findings);
+    }
+
+    [Fact]
+    public void Scan_InTheRefundWithdrawalQuantityRule_AllowsOnlyTheNoKeyRowLockText_AndAnotherMigrationNone_D1900()
+    {
+        IReadOnlyList<(string Rule, int Line)> findings = ConcurrencySourceScan.Scan(ConcurrencySourceScan.RefundWithdrawalQuantityRuleFile, ReadSample());
+
+        // The trigger's withdrawal row lock is the NO KEY form (line 7); the plain FOR UPDATE (line 6), the advisory lock (line 5) and the share forms stay findings.
+        Assert.Contains((ConcurrencySourceScan.RowLockText, 5), findings);
+        Assert.Contains((ConcurrencySourceScan.RowLockText, 6), findings);
+        Assert.DoesNotContain((ConcurrencySourceScan.RowLockText, 7), findings);
+        Assert.Contains((ConcurrencySourceScan.ShareLockText, 8), findings);
+        Assert.Contains((ConcurrencySourceScan.ShareLockText, 9), findings);
+
+        // The exception is that one file's full path: another migration with the same text is a finding.
+        IReadOnlyList<(string Rule, int Line)> other = ConcurrencySourceScan.Scan("src/Shopfolio.Web/Infrastructure/Migrations/20261201225701_Other.cs", ReadSample());
+        Assert.Contains((ConcurrencySourceScan.RowLockText, 7), other);
     }
 
     [Fact]

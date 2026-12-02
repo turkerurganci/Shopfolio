@@ -102,7 +102,7 @@ internal sealed partial class CustomerNoticeTemplates
         List<EmailBlock> blocks =
         [
             new EmailParagraph(Greeting),
-            new EmailParagraph($"{number} numaralı siparişinizin durumu yanlışlıkla güncellenmişti ve düzeltildi. Siparişinizin durumu: {StatusText(notice.Status)}."),
+            new EmailParagraph($"{number} numaralı siparişinizin durumu yanlışlıkla güncellenmişti ve düzeltildi. Siparişinizin durumu: {StatusText(notice)}."),
         ];
         if (notice.NewPaymentWindowEndsAt is { } end)
         {
@@ -113,6 +113,13 @@ internal sealed partial class CustomerNoticeTemplates
         blocks.Add(Button(order));
         return blocks;
     }
+
+    /// <summary>
+    /// The order's status as its shipment badge says it (04 2.5.1): an order that closed without shipping (the order module's rule, carried by the notice) is
+    /// "Kargolanmadan kapandı", never "Teslim edildi" (K-1647 (4); T605). The text is the badge's (StatusBadges.ClosedWithoutShipping; a unit test holds the two equal).
+    /// </summary>
+    private static string StatusText(StatusCorrectedNotice notice) =>
+        notice.ClosedWithoutShipping && notice.Status == OrderStatus.Delivered ? "Kargolanmadan kapandı" : StatusText(notice.Status);
 
     private static string StatusText(OrderStatus status) => status switch
     {

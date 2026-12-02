@@ -186,7 +186,8 @@ internal sealed partial class AfterSalesModule
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        // Z-16's start for a declaration sent now (02 7.4.1): the customer's own declaration never carries the firm's same-day answer, so the delivery day counts as before it.
+        // Z-16's start for a declaration sent now (02 7.4.1; 06 4.31): the customer's page declaration on the delivery day comes after the delivery mark, so it counts as after the
+        // delivery - the refund runs from the goods' arrival (T605 P1-5; K-1646).
         DateOnly today = TurkeyTime.DateOf(_time.GetUtcNow());
 
         // A physical item's screen shows the current return address and the sending period; in transit it first says the carrier brings the goods back (K-838). A service

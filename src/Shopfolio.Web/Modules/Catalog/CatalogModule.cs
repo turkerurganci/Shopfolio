@@ -234,12 +234,10 @@ internal sealed class CatalogModule : ICatalogModule
 
     public Task<IReadOnlyList<ShowcaseVariant>> ListOptionVariantsAsync(Guid productId, CancellationToken ct) => _showcase.ListOptionsAsync(productId, ct);
 
-    public Task<bool> ReserveAsync(StockClaim claim, StockClaim? releasedFirst, CancellationToken ct)
+    public Task<bool> ReserveAsync(StockClaim claim, IReadOnlyList<StockClaim>? releasedFirst, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(claim);
-        List<(StockClaim, CounterMove)> parts = releasedFirst is null
-            ? [(claim, CounterMove.Reserve)]
-            : [(releasedFirst, CounterMove.Release), (claim, CounterMove.Reserve)];
+        List<(StockClaim, CounterMove)> parts = [.. (releasedFirst ?? []).Select(r => (r, CounterMove.Release)), (claim, CounterMove.Reserve)];
         return _counters.ApplyAsync(parts, ct);
     }
 

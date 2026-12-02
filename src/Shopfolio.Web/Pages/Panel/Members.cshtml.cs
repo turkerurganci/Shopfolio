@@ -331,7 +331,7 @@ internal sealed class MembersModel : PageModel, IOutcomeTarget, IReadsOnForgeryR
                 o.OrderNumber,
                 DisplayFormat.Date(o.CreatedAt),
                 DisplayFormat.Amount(o.Total),
-                StatusBadges.ForOrder(o.OrderStatus, o.PaymentStatus),
+                StatusBadges.ForOrder(o.OrderStatus, o.PaymentStatus, o.ClosedWithoutShipping),
                 ListReturn.LinkTo(PanelFramePaths.Orders + "/" + o.OrderId.ToString(), listAddress)))],
             OrderPager = Pager.Of(PanelFramePaths.Members, query, orders.PageNumber, orders.PageCount),
             Deletion = new MemberDeletionView(customerId, searched, blocked),

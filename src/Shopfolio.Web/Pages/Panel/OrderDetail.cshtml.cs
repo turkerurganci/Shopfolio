@@ -509,7 +509,7 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
         Summary = summary;
         Detail = detail;
         Operations = operations;
-        Badges = StatusBadges.ForOrder(summary.OrderStatus, summary.PaymentStatus);
+        Badges = StatusBadges.ForOrder(summary.OrderStatus, summary.PaymentStatus, summary.ClosedWithoutShipping);
         Shipping = await _ordering.GetShippingViewAsync(id, ct);
         Records = await _afterSales.ListItemRecordsAsync([.. detail.Items.Select(i => i.OrderItemId)], ct);
         await LoadClaimsAndUndeliveredAsync(id, ct);

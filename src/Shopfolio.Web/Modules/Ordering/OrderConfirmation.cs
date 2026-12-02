@@ -175,6 +175,24 @@ internal sealed class OrderConfirmation
     public async Task<OrderConfirmationResult> ConfirmAsync(OrderConfirmationRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        // UC-27 (T605 P0-2; 05 7.3.5): the earlier unpaid orders cancelled below free their reservations with the new order's reservation in one counter write - the variant locks of
+        // both once, by id, the coupon last; a confirmation refused before the reservation writes the releases alone at the end.
+        _counters.DeferReleases();
+        try
+        {
+            OrderConfirmationResult result = await ConfirmUnderLockAsync(request, ct);
+            await _counters.ReleaseDeferredAsync(ct);
+            return result;
+        }
+        finally
+        {
+            _counters.EndDeferral();
+        }
+    }
+
+    private async Task<OrderConfirmationResult> ConfirmUnderLockAsync(OrderConfirmationRequest request, CancellationToken ct)
+    {
         PaymentMethod method = request.ConfirmedSummary.PaymentMethod;
 
         // 02 3.17.2: the cart is evaluated again, under the cart's lock (Carts.OpenAsync takes it first). 02 3.17.7: between the lock and the read the cart's earlier

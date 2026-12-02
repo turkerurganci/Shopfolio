@@ -7,6 +7,8 @@ public partial class CleanSample
         migrationBuilder.Sql("CREATE UNIQUE INDEX ix_t_single_row ON public.t ((true));");
         migrationBuilder.Sql("EXECUTE format('REVOKE ALL ON TABLE t FROM %I', current_setting('shopfolio.application_user'));");
         migrationBuilder.Sql("UPDATE public.company_settings SET version = version + 1;");
+        migrationBuilder.Sql("CREATE CONSTRAINT TRIGGER t_rule AFTER INSERT OR UPDATE OF a, b ON public.t FOR EACH ROW EXECUTE FUNCTION public.t_rule();");
+        migrationBuilder.Sql("CREATE TRIGGER t_stamp BEFORE UPDATE ON public.t FOR EACH ROW EXECUTE FUNCTION public.t_stamp();");
         migrationBuilder.Sql(@"DO $$ BEGIN
   EXECUTE format('REVOKE UPDATE, DELETE ON public.audit_logs FROM %I', current_setting('shopfolio.application_user'));
 END $$;");

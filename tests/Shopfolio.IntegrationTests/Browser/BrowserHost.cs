@@ -109,6 +109,17 @@ public sealed class BrowserHost : IAsyncLifetime
         }
     }
 
+    /// <summary>
+    /// An installation with no record at all that belongs to the caller alone (T608 KK1: the end-to-end flow starts from an empty installation and changes it, so it cannot share the cached
+    /// <see cref="EmptyAsync"/> host, which the empty-state observations read). The caller disposes it; its observations go to the record of the host the test belongs to.
+    /// </summary>
+    public async Task<BrowserHost> FreshEmptyAsync()
+    {
+        BrowserHost made = new(_template, empty: true);
+        await made.InitializeAsync();
+        return made;
+    }
+
     /// <summary>The address the application listens on (a real loopback socket).</summary>
     public string BaseUrl { get; private set; } = string.Empty;
 

@@ -124,7 +124,7 @@ Değişinimde yeşil kalan ve kalması beklenen: `ProcessRefund_AWithdrawalAfter
 
 - **Branch:** `task/T605-siparis-ve-para`
 - **Commit:** `589154e3`, `2f4e2e28`, `9b024e37`, `a40e4b62` (kod) ve bu kapanışın commit'leri
-- **PR:** PR_NO
+- **PR:** #606
 - **CI:** doğrulayıcı okur
 - **Post-merge run'lar:** *(validator doldurur)*
 

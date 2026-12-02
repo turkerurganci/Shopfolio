@@ -127,6 +127,9 @@ Tarayıcı gözlem testi (KK1 ekran davranışı) bu turda eklenmedi: KK1'in ekr
 
 | Tür | Sonuç | Komut | Çıktı özeti |
 |---|---|---|---|
+| Unit (CI düzeltmesi 2, birleştirme sonrası) | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8370/8370 |
+| Integration (CI düzeltmesi 2, birleştirme sonrası) | ✓ | üç çağrı: `--filter-class "*.OrderDetailPageTests" "*.AfterSalesScreenTests" "*.OrderPageTests" "*.StateRolePageTests" "*.PageFormPatternTests"` · `"*.CartPageTests" "*.CheckoutPageTests" "*.StorefrontFrameTests" "*.StorefrontSearchAndProductTests" "*.LegalTextTests" "*.OrderConfirmationTests"` · `"*.ConcurrencyTests" "*.MigrationBundleTests" "*.WithdrawalRightTests"` | 185/185 · 199/199 · 52/52. **TAM: CI** |
+| Tarayıcı (CI düzeltmesi 2) | ✓ | `AccessibilityAuditTests.EveryScreenOfTheInventory_…_KK2` firefox betikli; chromium iki yol; `OrderPageThumbnailObservationTests` chromium | firefox 1/1, chromium 2/2, küçük resim 2/2 (tek yöntem koşusunda kümenin ölçüt kaydı eksik diye toplama temizliği uyarısı — küme tek çağrıda koşulmadığı için beklenen; test sonuçları yeşil) |
 | Unit (CI düzeltmesi 1) | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8341/8341 |
 | Integration (CI düzeltmesi 1) | ✓ | üç çağrı: `--filter-class "*.ItemRecordsTests" "*.PaymentAndShippingPagesTests" "*.OrderAccessTests" "*.ConcurrencyTests" "*.CouponTests" "*.WithdrawalRightTests"` · `"*.BranchFlowTests" "*.DeliveryPeriodTests" "*.AccountAddressAndOrderHistoryPageTests" "*.PageFormPatternTests" "*.ModelRuleTests"` · `"*.StateRolePageTests"` | 207/207 · 72/72 · 2/2; CI'daki üç kırmızı yeşil. **TAM: CI** |
 | Unit | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8339/8339 |
@@ -233,3 +236,22 @@ Karşılanan: KK1, KK2, KK3, KK4, KK5, KK7 ekranda (tarayıcı) ve testte; KK6 v
 | Sık FAIL (3) tek kural evi | ✓ | `ShipmentClosure` bütün rozet yüzeylerinde ve B-13'te (tablo) |
 | Sık FAIL (4) var olan testler | ✓ | Integration 327/327; tarayıcı chromium iki yol: 115/117 + KK1 2/2, `AccessibilityAuditTests` 1/1 + 1/1 (firefox/webkit CI E2E) |
 | Sık FAIL (6) aynı kuralı anan öteki yerler | ✓ | `06 §4.33`, `09 §10.2` m.5, K-1647 (6), (7), STATUS 09 satırı v0.39 |
+
+## CI düzeltmesi 2 (2026-12-02)
+
+**1. main birleştirmesi (T607 #605, `f539eccf`).** `git merge origin/main` (rebase değil). Çakışan dört dosya:
+
+- `Docs/04_UI_SPECS.md` — iki taraf da sürüm artırmıştı (dal v0.63, main v0.63 + v0.64). Main'in girişleri korundu, T605 girişi **v0.65** olarak en üste yazıldı (başlık v0.65).
+- `Docs/06_DATA_MODEL.md` — iki taraf da v0.50 açmıştı. Main'in v0.50'si korundu, T605 girişi **v0.51** (başlık v0.51, tarih 2026-12-02).
+- `Docs/PRODUCT_DISCOVERY_STATUS.md` — belge tablosunda main satırları; 04 ve 06 satırlarına T605 girişi yeni numarayla (v0.65, v0.51) eklendi; karar tablosunda K-1647 (dal) ve K-1649 (main) iki satır.
+- `tests/Shopfolio.IntegrationTests/Browser/BrowserSeed.cs` — iki yardımcı da korundu: dalın `RecordShipmentAsync` (teslim edilmiş tohum siparişin kargo bilgisi) ve T607'nin `NewOrderWithPictureAsync`.
+
+Otomatik birleşenler: `_OrderPage.cshtml` (T607 küçük resim `width/height` + T605 kalan indirme satırı, ikisi de duruyor), `IMPLEMENTATION_STATUS.md` (yalnız T605 satırı dalın). Bu rapordaki ve `STATUS_CHANGELOG.d/T605.md`'deki belge sürüm anmaları yeni numaralara çekildi (06 v0.51, 04 v0.65). T607 göç eklemedi; son göç T605'in `20261201225700_AddRefundWithdrawalQuantityRule`, sıra çakışması yok. Çakışma işaretçisi kalmadı (`git grep -nE "^(<{7}|>{7}) "` boş).
+
+**2. CI E2E (advisory) firefox kırmızısı (koşu 46830500119).** Düşen: `AccessibilityAuditTests.EveryScreenOfTheInventory_…_KK2(firefox, Scripted)` — hata iletisi bölümünün bir form probunda gönderim düğmesinden sonra 30 sn içinde gezinme "Commit" olmadı (`ValidationStateTests.cs:388`). CI günlüğü hangi formun probu olduğunu yazmıyor. Değerlendirme:
+
+- Dalın ürün değişikliği sipariş/satış sonrası ekranlarına dokunuyor (`git diff origin/main...HEAD --stat`: `_OrderPage`, `_OperationScreen`, `_DefectClaimScreen`, panel sipariş ekranları, tohumdaki kargo bilgisi). Bu yüzden "dokunmuyor" denmedi, aynı test bu dalın birleştirilmiş koduyla **yerelde firefox betikli yolda koşuldu: 1/1 yeşil** (bütün ekranların bütün form probları gönderildi ve cevap sayfası geldi). Chromium iki yol 2/2 yeşil. CI'da da öteki beş motor/yol birleşimi yeşildi.
+- Aynı ekranlar her motorda aynı HTML'i verir; düğmenin gönderimi engelleyen bir değişikliği her motorda düşerdi. Firefox'a özgü, tek koşuda görülen gezinme zaman aşımı, testteki notta anılan bilinen Firefox kararsızlığıyla (T552 CI 44135791843; D-1740 (b)) aynı biçimde.
+- Sonuç: kod ve test değiştirilmedi (süre artırılmadı). Firefox gezinme zaman aşımı; yerel firefox ve chromium koşuları yeşil; CI yeniden koşusunda bakılacak. Yeniden görülürse kayıt artefaktından (`browser-observations`) düşen formun anahtarı okunur.
+
+**Öz denetim (birleştirme sonrası, değişen satırlar).** Birleştirmenin `src` altında dala getirdiği 20 dosyanın hiçbiri para dosyası değil (geri ödeme, cayma, UC-27, tetikleyici dosyaları değişmedi; `git diff origin/task/T605-siparis-ve-para HEAD --stat -- src`). Para kuralları yerinde: tetikleyici + `FOR NO KEY UPDATE` (`AddRefundWithdrawalQuantityRule.cs`), ödenen toplam tavanı (`PanelRefundSteps.cs`), UC-27 kilit sırası (`OrderConfirmation.cs:181` `DeferReleases`), rozetler (`StatusBadges.cs:56, 59`). Kabul kriterleri KK1–KK8'in testleri birleştirilmiş kodla yeşil (yukarıdaki Integration ve Unit satırları: `OrderDetailPageTests`, `AfterSalesScreenTests`, `OrderPageTests`, `OrderConfirmationTests`, `ConcurrencyTests`, `MigrationBundleTests`). T607 davranışı da korunuyor: T607'nin sınıfları (`CartPageTests`, `CheckoutPageTests`, `StorefrontFrameTests`, `StorefrontSearchAndProductTests`, `LegalTextTests`, `OrderPageThumbnailObservationTests`) yeşil. `dotnet format --include BrowserSeed.cs` değişiklik yok. Yeni backlog kalemi yok.

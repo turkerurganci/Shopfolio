@@ -73,7 +73,12 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
         OwedRefundRecord? owed = born is null ? lines.Owed.FirstOrDefault(o => o.CauseId == request.Key) : null;
         if (born is null && owed is null)
         {
-            return new PanelRefundStepResult(TransitionRefusal.OrderNotFound);
+            // T605 P0-1 (06 4.33; 07 6.1): a record of the order that owes no refund step - a withdrawn unit already paid back by its other record - is the rule's refusal (422), a key
+            // that is no record of the order is 404.
+            Guid[] itemIds = await _db.OrderItems.AsNoTracking().Where(i => i.OrderId == order.Id).Select(i => i.Id).ToArrayAsync(ct);
+            return await _afterSales.IsRefundCauseOfItemsAsync(request.Key, itemIds, ct)
+                ? new PanelRefundStepResult(TransitionRefusal.ConditionNotMet)
+                : new PanelRefundStepResult(TransitionRefusal.OrderNotFound);
         }
 
         PaymentMethod way = born?.Way ?? Way(order);

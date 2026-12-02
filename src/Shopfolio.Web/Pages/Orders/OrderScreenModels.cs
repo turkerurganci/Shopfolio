@@ -387,7 +387,9 @@ public abstract class LateDeliveryTerminationPageModel(ICustomerOperations opera
             }
 
             int units = Screen.Items.Sum(i => i.OpenQuantity);
-            string sentence = $"Teslim edilmeyen {DisplayFormat.Number(units)} ürün için sözleşme feshedilecek; bu ürünlerin bedeli ve kargo ücreti {DisplayFormat.Number(Screen.RefundPeriodDays)} gün içinde {RefundWayText} geri ödenecek.";
+            // K-1646 (T605 P1-5): the shipping fee is named only when the order was charged one.
+            string amount = Screen.IsShippingFeeCharged ? "bu ürünlerin bedeli ve kargo ücreti" : "bu ürünlerin bedeli";
+            string sentence = $"Teslim edilmeyen {DisplayFormat.Number(units)} ürün için sözleşme feshedilecek; {amount} {DisplayFormat.Number(Screen.RefundPeriodDays)} gün içinde {RefundWayText} geri ödenecek.";
             return LastStep("Gecikme nedeniyle feshet", sentence, "SubmitLateDeliveryTermination", AllOpenUnits());
         }
 

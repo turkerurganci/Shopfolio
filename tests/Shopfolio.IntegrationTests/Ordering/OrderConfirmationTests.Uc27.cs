@@ -15,14 +15,16 @@ public sealed partial class OrderConfirmationTests
     public async Task ANewOrderFromTheSameCart_WhoseVariantIdIsSmallerThanTheEarlierUnpaidOrders_IsPlaced_P02()
     {
         (Guid small, Guid large) = await SeedTwoVariantsByIdAsync();
-        await AssertReorderPlacedAsync(earlierVariant: large, newVariant: small, coupon: null);
+        OrderConfirmationResult placed = await ReorderAsync(earlierVariant: large, newVariant: small, coupon: null);
+        Assert.False(placed.IsRejected);
     }
 
     [Fact]
     public async Task ANewOrderFromTheSameCart_WhoseVariantIdIsLargerThanTheEarlierUnpaidOrders_IsPlaced_P02()
     {
         (Guid small, Guid large) = await SeedTwoVariantsByIdAsync();
-        await AssertReorderPlacedAsync(earlierVariant: small, newVariant: large, coupon: null);
+        OrderConfirmationResult placed = await ReorderAsync(earlierVariant: small, newVariant: large, coupon: null);
+        Assert.False(placed.IsRejected);
     }
 
     [Fact]
@@ -30,12 +32,13 @@ public sealed partial class OrderConfirmationTests
     {
         (Guid small, Guid large) = await SeedTwoVariantsByIdAsync();
         Guid couponId = await SeedCouponAsync("T605K", 10m);
-        await AssertReorderPlacedAsync(earlierVariant: small, newVariant: large, coupon: "T605K");
+        OrderConfirmationResult placed = await ReorderAsync(earlierVariant: small, newVariant: large, coupon: "T605K");
+        Assert.False(placed.IsRejected);
         Assert.Equal(1, await ScalarAsync($"SELECT reserved_count FROM coupons WHERE id = '{couponId}'"));
     }
 
     // The earlier unpaid order holds one variant; the cart then holds the other variant beside it, and the new confirmation cancels the earlier order and reserves both.
-    private async Task AssertReorderPlacedAsync(Guid earlierVariant, Guid newVariant, string? coupon)
+    private async Task<OrderConfirmationResult> ReorderAsync(Guid earlierVariant, Guid newVariant, string? coupon)
     {
         CartOwner owner = CartOwner.ForMember(await SeedCustomerAsync());
         Guid cartId = await SeedCartAsync(owner, (earlierVariant, 1));
@@ -52,6 +55,7 @@ public sealed partial class OrderConfirmationTests
         Assert.Equal(0, await ScalarAsync($"SELECT count(*) FROM stock_reservations WHERE order_id = '{first.OrderId}'"));
         Assert.Equal(1, await ScalarAsync($"SELECT reserved_quantity FROM variants WHERE id = '{earlierVariant}'"));
         Assert.Equal(1, await ScalarAsync($"SELECT reserved_quantity FROM variants WHERE id = '{newVariant}'"));
+        return second;
     }
 
     // Two variants and which of them PostgreSQL's uuid order (05 7.3.5: "by id") puts first.

@@ -35,11 +35,7 @@ $$;");
                 + "FOR EACH ROW EXECUTE FUNCTION public.refunds_withdrawal_quantity_check();");
         }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.Sql("DROP TRIGGER refunds_withdrawal_quantity ON public.refunds;");
-            migrationBuilder.Sql("DROP FUNCTION public.refunds_withdrawal_quantity_check();");
-        }
+        // A migration is forward only (09 10.6 item 11): the rule is taken back by a new migration whose Up drops it -
+        // DROP TRIGGER refunds_withdrawal_quantity ON public.refunds; DROP FUNCTION public.refunds_withdrawal_quantity_check(); (T605 report, "Para kalemleri").
     }
 }

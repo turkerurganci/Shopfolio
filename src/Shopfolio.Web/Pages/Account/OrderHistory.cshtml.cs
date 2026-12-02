@@ -60,7 +60,7 @@ internal sealed class OrderHistoryModel : PageModel
                 DisplayFormat.Date(o.CreatedAt),
                 OrderHistoryTexts.ItemsLine(o.FirstItemName, o.OtherItemCount),
                 DisplayFormat.Amount(o.Total),
-                StatusBadges.ForOrder(o.OrderStatus, o.PaymentStatus))),
+                StatusBadges.ForOrder(o.OrderStatus, o.PaymentStatus, o.ClosedWithoutShipping))),
         ];
         Pager = Pager.Of(FramePaths.AccountOrders, query, page.PageNumber, page.PageCount);
         if (page.TotalCount == 0)

@@ -115,6 +115,11 @@
                             <button type="submit" class="button button--secondary" data-busy-label="Hazırlanıyor">İndir</button>
                         </form>
                     }
+                    @if (download is not null && Model.Summary.DownloadsLeft.TryGetValue(item.OrderItemId, out int left))
+                    {
+                        @* T605 P2-13 (DEMO_E2E_F6 step 36): the right left stands under the button. *@
+                        <span class="order-items__downloads-left" id="downloads-left-@item.OrderItemId">Kalan indirme hakkı: @DisplayFormat.Number(left)</span>
+                    }
                     else if (download is { IsAvailable: false })
                     {
                         <partial name="_Message" model='Messages.InPlace(MessageMeaning.Info, OrderPageModel.AllowanceUsedText)' />

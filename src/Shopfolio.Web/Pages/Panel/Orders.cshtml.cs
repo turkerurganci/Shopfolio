@@ -151,8 +151,7 @@ public sealed class OrdersModel : PageModel
     private static PanelTableRow RowOf(PanelOrderListRow row, string listAddress, DateTimeOffset now)
     {
         PanelOrderRow order = row.Order;
-        Badge shipping = StatusBadges.For(order.OrderStatus);
-        Badge payment = StatusBadges.For(order.PaymentStatus);
+        (Badge shipping, Badge payment) = StatusBadges.ForOrder(order.OrderStatus, order.PaymentStatus, order.ClosedWithoutShipping);
         string buyer = string.Join(" · ", new[] { order.RecipientName, order.ContactEmail }.Where(v => !string.IsNullOrWhiteSpace(v)));
         string items = order.OtherItemCount > 0 ? $"{order.FirstItemName} ve {order.OtherItemCount} kalem daha" : order.FirstItemName;
         string period = row.LeastPeriod is { } least ? OrderListTexts.PeriodTextOf(OrderListTexts.PeriodOf(least, now)) : string.Empty;

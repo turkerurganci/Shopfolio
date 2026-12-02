@@ -168,8 +168,9 @@ internal static partial class MigrationSourceScan
     [GeneratedRegex(@"^\s*END\s*\$\$")]
     private static partial Regex FunctionBodyEnd();
 
-    // "ON UPDATE", "DO UPDATE SET" and "FOR UPDATE" are not row updates of a table.
-    [GeneratedRegex(@"(?<!\bON\s)(?<!\bDO\s)(?<!\bFOR\s)\bUPDATE\s+(?:ONLY\s+)?(?:public\.)?""?(\w+)", RegexOptions.IgnoreCase)]
+    // "ON UPDATE", "DO UPDATE SET" and "FOR UPDATE" are not row updates of a table, nor is a trigger's event "UPDATE OF columns" or "UPDATE ON table" (T605): OF and ON are
+    // reserved words, never an unquoted table name, so a row update is still found - "UPDATE "on"" included.
+    [GeneratedRegex(@"(?<!\bON\s)(?<!\bDO\s)(?<!\bFOR\s)\bUPDATE\s+(?!(?:OF|ON)\b)(?:ONLY\s+)?(?:public\.)?""?(\w+)", RegexOptions.IgnoreCase)]
     private static partial Regex RowUpdate();
 
     [GeneratedRegex(@"\bDELETE\s+FROM\s+(?:ONLY\s+)?(?:public\.)?""?(\w+)", RegexOptions.IgnoreCase)]

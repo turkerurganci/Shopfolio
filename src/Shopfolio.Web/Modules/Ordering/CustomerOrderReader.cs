@@ -69,11 +69,15 @@ internal sealed class CustomerOrderReader
             }
         }
 
+        IReadOnlySet<Guid> closedWithoutShipping = await ShipmentClosure.FindAsync(_db, paged.Items, ct);
         return new MemberOrderPage(
             [.. paged.Items.Select(o =>
             {
                 List<string>? own = names.GetValueOrDefault(o.Id);
-                return new MemberOrderRow(o.Id, o.OrderNumber, o.CreatedAt, o.Total, o.OrderStatus, o.PaymentStatus, own?[0], own is null ? 0 : own.Count - 1);
+                return new MemberOrderRow(o.Id, o.OrderNumber, o.CreatedAt, o.Total, o.OrderStatus, o.PaymentStatus, own?[0], own is null ? 0 : own.Count - 1)
+                {
+                    ClosedWithoutShipping = closedWithoutShipping.Contains(o.Id),
+                };
             })],
             paged.PageNumber,
             paged.PageSize,

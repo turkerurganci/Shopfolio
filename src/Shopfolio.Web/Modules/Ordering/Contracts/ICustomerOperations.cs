@@ -58,7 +58,8 @@ public sealed record CancelOrderItemsLine(Guid OrderItemId, int Quantity, int Or
 
 /// <summary>
 /// The screen of UC-38 (04 5.17.3–5.17.5): the operation, its items, the refund's way and period, whether the IBAN field is drawn and the open physical units the shipping fee
-/// rule reads. The cancellation of the order has no refund line (04 5.17.5); the late delivery termination always pays the fee back (02 7.2.3).
+/// rule reads. The cancellation of the order has no refund line (04 5.17.5); the late delivery termination pays the fee back (02 7.2.3) - and says so only when the order was
+/// charged one (<see cref="IsShippingFeeCharged"/>; T605 P1-5; K-1646).
 /// </summary>
 public sealed record CustomerOperationScreen(
     CustomerScreenOperation Operation,
@@ -66,7 +67,11 @@ public sealed record CustomerOperationScreen(
     PaymentMethod PaymentMethod,
     bool AsksIban,
     int RefundPeriodDays,
-    IReadOnlyDictionary<Guid, int> OpenPhysicalUnits);
+    IReadOnlyDictionary<Guid, int> OpenPhysicalUnits)
+{
+    /// <summary>Whether the order was charged a shipping fee (06 4.17 <c>ShippingFee</c> &gt; 0): a free shipping order has no fee to pay back (K-1646).</summary>
+    public bool IsShippingFeeCharged { get; init; }
+}
 
 /// <summary>
 /// One item of the screen with the server's three values (07 4.17.1; K-1170 (2)): the open units, the default and the upper limit. <see cref="HasQuantityField"/> is false on a

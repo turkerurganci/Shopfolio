@@ -67,8 +67,11 @@ internal sealed class PanelOrderListReader
                 o.PaymentMethod,
                 o.OrderStatus,
                 o.PaymentStatus,
+                HasShippingInfo = ShipmentClosure.HasShippingInfo(o.Carrier, o.OtherCarrierName, o.IsOwnVehicleDelivery),
             })
             .ToDictionaryAsync(o => o.Id, ct);
+        IReadOnlySet<Guid> closedWithoutShipping = await ShipmentClosure.FindAsync(
+            _db, orders.Values.Select(o => new ShipmentClosure.ShipmentStanding(o.Id, o.OrderStatus, o.HasShippingInfo)), ct);
         var items = await _db.OrderItems.AsNoTracking()
             .Where(i => ids.Contains(i.OrderId))
             .OrderBy(i => i.CreatedAt)
@@ -97,7 +100,10 @@ internal sealed class PanelOrderListReader
                 o.Total,
                 o.PaymentMethod,
                 o.OrderStatus,
-                o.PaymentStatus));
+                o.PaymentStatus)
+            {
+                ClosedWithoutShipping = closedWithoutShipping.Contains(o.Id),
+            });
         }
 
         return rows;

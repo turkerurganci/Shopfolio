@@ -91,7 +91,10 @@ internal sealed class CustomerOperations : ICustomerOperations
             facts.PaymentMethod,
             operation != CustomerScreenOperation.CancelOrder && IsPaidTransfer(facts.PaymentMethod, facts.PaymentStatus),
             _afterSales.RefundPeriodDays,
-            openPhysical);
+            openPhysical)
+        {
+            IsShippingFeeCharged = await _db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.ShippingFee).SingleAsync(ct) > 0m,
+        };
     }
 
     public bool CancellationRefundsShippingFee(IReadOnlyDictionary<Guid, int> openPhysicalUnits, IReadOnlyDictionary<Guid, int> selectedUnits) =>

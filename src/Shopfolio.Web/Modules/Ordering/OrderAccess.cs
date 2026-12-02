@@ -81,6 +81,7 @@ internal sealed class OrderAccess
 
         // A button exists for a digital item of a confirmed payment (02 3.12.1); it is open while the counter is below the allowance frozen at the order (02 3.12.5).
         List<OrderDownloadButton> downloads = [];
+        Dictionary<Guid, int> downloadsLeft = [];
         if (DownloadRules.IsPaymentConfirmed(order.PaymentStatus))
         {
             var items = await _db.OrderItems.AsNoTracking()
@@ -89,6 +90,9 @@ internal sealed class OrderAccess
                 .Select(i => new { i.Id, i.ProductName, i.DownloadCount, i.DownloadAllowance })
                 .ToListAsync(ct);
             downloads = [.. items.Select(i => new OrderDownloadButton(i.Id, i.ProductName, i.DownloadAllowance is int allowance && i.DownloadCount < allowance))];
+
+            // T605 P2-13 (DEMO_E2E_F6 step 36; 02 3.12.5): the right left - the allowance frozen at the order less the downloads counted.
+            downloadsLeft = items.Where(i => i.DownloadAllowance is not null).ToDictionary(i => i.Id, i => Math.Max(0, i.DownloadAllowance!.Value - i.DownloadCount)); // non-null: the Where above keeps only items with an allowance
         }
 
         string? iban = order.PaymentMethod == PaymentMethod.BankTransfer ? order.BankTransferIban : null;
@@ -96,6 +100,12 @@ internal sealed class OrderAccess
         DateTimeOffset? transferEndsAt = order.PaymentMethod == PaymentMethod.BankTransfer && order.PaymentStatus == PaymentStatus.Pending && order.OrderStatus == OrderStatus.Placed
             ? order.PaymentWindowEndsAt
             : null;
-        return new OrderPageSummary(order.Id, order.OrderNumber, order.OrderStatus, order.PaymentStatus, shipping, downloads, iban, transferEndsAt);
+        IReadOnlySet<Guid> closedWithoutShipping = await ShipmentClosure.FindAsync(
+            _db, [new ShipmentClosure.ShipmentStanding(order.Id, order.OrderStatus, ShipmentClosure.HasShippingInfo(order.Carrier, order.OtherCarrierName, order.IsOwnVehicleDelivery))], ct);
+        return new OrderPageSummary(order.Id, order.OrderNumber, order.OrderStatus, order.PaymentStatus, shipping, downloads, iban, transferEndsAt)
+        {
+            ClosedWithoutShipping = closedWithoutShipping.Contains(order.Id),
+            DownloadsLeft = downloadsLeft,
+        };
     }
 }

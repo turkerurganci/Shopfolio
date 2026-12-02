@@ -18,7 +18,11 @@ public sealed record MemberOrderRow(
     OrderStatus OrderStatus,
     PaymentStatus PaymentStatus,
     string? FirstItemName,
-    int OtherItemCount);
+    int OtherItemCount)
+{
+    /// <summary>The order closed without its physical goods ever going out (the order module's one rule; T605 P2-11; K-1647 (4)).</summary>
+    public bool ClosedWithoutShipping { get; init; }
+}
 
 /// <summary>One page of the member's own order history (T518; 07 UC-74): the orders the customer's list shows, newest first, <c>PageSizes.OrderHistory</c> to a page.</summary>
 public sealed record MemberOrderPage(IReadOnlyList<MemberOrderRow> Items, int PageNumber, int PageSize, int TotalCount, int PageCount);

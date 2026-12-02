@@ -308,6 +308,12 @@ public interface IAfterSalesModule
     /// </summary>
     Task<IReadOnlyDictionary<Guid, DateTimeOffset>> RefundPeriodStartsAsync(IReadOnlyCollection<Guid> recordIds, CancellationToken ct);
 
+    /// <summary>
+    /// True when <paramref name="recordId"/> is an item record of the given items that may cause a refund (06 4.33's links): a cancellation, a removal, a late delivery termination, a
+    /// withdrawal, a goods' receipt or a defect claim (T605 P0-1): ProcessRefund tells a record that owes nothing - 422 - from one that is not there - 404 (07 6.1). A plain read.
+    /// </summary>
+    Task<bool> IsRefundCauseOfItemsAsync(Guid recordId, IReadOnlyCollection<Guid> orderItemIds, CancellationToken ct);
+
     /// <summary>True when an IBAN request on the refund was fulfilled: the customer chose the transfer path, so the card refund is not retried (02 7.2.8; K-569).</summary>
     Task<bool> IsRefundIbanEnteredForRefundAsync(Guid refundId, CancellationToken ct);
 

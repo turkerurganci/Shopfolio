@@ -27,8 +27,12 @@ internal sealed class CustomerOrderReader
             .ThenByDescending(o => o.Id)
             .ToPageAsync(page, PageSizes.Panel, ct);
 
+        IReadOnlySet<Guid> closedWithoutShipping = await ShipmentClosure.FindAsync(_db, paged.Items, ct);
         return new CustomerOrderPage(
-            [.. paged.Items.Select(o => new CustomerOrderRow(o.Id, o.OrderNumber, o.CreatedAt, o.Total, o.OrderStatus, o.PaymentStatus))],
+            [.. paged.Items.Select(o => new CustomerOrderRow(o.Id, o.OrderNumber, o.CreatedAt, o.Total, o.OrderStatus, o.PaymentStatus)
+            {
+                ClosedWithoutShipping = closedWithoutShipping.Contains(o.Id),
+            })],
             paged.PageNumber,
             paged.PageSize,
             paged.TotalCount,

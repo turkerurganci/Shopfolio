@@ -162,6 +162,35 @@ public sealed partial class AfterSalesScreenTests
         Assert.Contains("Geri ödemeler", html, StringComparison.Ordinal);
         Assert.Contains(DisplayFormat.Amount(25m), html, StringComparison.Ordinal);
         Assert.Contains($"id=\"downloads-left-{digitalId}\">Kalan indirme hakkı: 2<", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(OrderPageModel.AllowanceUsedText, html, StringComparison.Ordinal);
+    }
+
+    // ---- KK8 (04 5.16.13, 6.2.16.16): once the right is used up the lasting notice stands in the button's place, not a count of zero ----
+
+    [Fact]
+    public async Task TheOrderPage_OfAUsedUpRight_ShowsTheLastingNotice_InTheButtonsPlace_KK8_P213()
+    {
+        await using FileEndpointsHost host = new(_database.Dsn);
+        (Guid orderId, string key, _, _) = await SeedAsync(host, "Delivered", 1, TurkeyTime.DateOf(host.Time.GetUtcNow()));
+        DateTimeOffset now = host.Time.GetUtcNow();
+        Guid digitalId;
+        await using (AppDbContext db = host.NewContext())
+        {
+            OrderItem digital = OrderItem.Create(orderId, null, null, ProductType.Digital, "E-kitap", 1, 40m, 20m, 6.67m, now);
+            digital.DownloadAllowance = 3;
+            db.OrderItems.Add(digital);
+            await db.SaveChangesAsync(Ct);
+            digitalId = digital.Id;
+            await db.Database.ExecuteSqlAsync($"UPDATE order_items SET download_count = 3 WHERE id = {digitalId}", Ct);
+        }
+
+        using HttpResponseMessage page = await host.Client.GetAsync(At(OrderRoutes.AccessPath(key)), Ct);
+        string html = WebUtility.HtmlDecode(await page.Content.ReadAsStringAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains(OrderPageModel.AllowanceUsedText, html, StringComparison.Ordinal);
+        Assert.DoesNotContain("handler=DownloadDigitalFile", html, StringComparison.Ordinal);
+        Assert.DoesNotContain($"id=\"downloads-left-{digitalId}\"", html, StringComparison.Ordinal);
     }
 
     /// <summary>

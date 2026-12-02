@@ -63,7 +63,7 @@ public static class StatusBadges
     /// <see cref="NotPaid"/> on the payment axis - nothing failed for the customer (K-1647 (3)); an order that closed without shipping (the order module's one rule,
     /// <c>ShipmentClosure</c>) shows <see cref="ClosedWithoutShipping"/> on the shipment axis - nothing was delivered by a carrier (K-1647 (4)).
     /// </summary>
-    public static OrderBadges ForOrder(OrderStatus shipping, PaymentStatus payment, bool closedWithoutShipping = false) =>
+    public static OrderBadges ForOrder(OrderStatus shipping, PaymentStatus payment, bool closedWithoutShipping) =>
         new(
             closedWithoutShipping && shipping == OrderStatus.Delivered ? ClosedWithoutShipping : For(shipping),
             shipping == OrderStatus.Cancelled && payment == PaymentStatus.Failed ? NotPaid : For(payment));

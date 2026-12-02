@@ -34,7 +34,7 @@ public sealed record PanelOrderRow(
     PaymentStatus PaymentStatus)
 {
     /// <summary>The order closed without its physical goods ever going out (the order module's one rule; T605 P2-11; K-1647 (4)).</summary>
-    public bool ClosedWithoutShipping { get; init; }
+    public required bool ClosedWithoutShipping { get; init; }
 }
 
 /// <summary>

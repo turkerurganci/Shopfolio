@@ -92,7 +92,7 @@ public sealed partial class StatusComponentTests
     [InlineData(OrderStatus.Cancelled, PaymentStatus.Refunded)]
     public void AnOrder_IsShownWithTwoSeparateBadges_OneForEachAxis_KK1(OrderStatus shipping, PaymentStatus payment)
     {
-        OrderBadges badges = StatusBadges.ForOrder(shipping, payment);
+        OrderBadges badges = StatusBadges.ForOrder(shipping, payment, closedWithoutShipping: false);
 
         Assert.Equal(StatusBadges.For(shipping), badges.Shipping);
         Assert.Equal(StatusBadges.For(payment), badges.Payment);

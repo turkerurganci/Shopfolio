@@ -13,17 +13,17 @@ public sealed class StatusBadgesT605Tests
     [Fact]
     public void AnOrderCancelledBeforeItWasPaid_ShowsNotPaid_AndEveryOtherFailedPairKeepsItsName_P210()
     {
-        Assert.Equal(StatusBadges.NotPaid, StatusBadges.ForOrder(OrderStatus.Cancelled, PaymentStatus.Failed).Payment);
+        Assert.Equal(StatusBadges.NotPaid, StatusBadges.ForOrder(OrderStatus.Cancelled, PaymentStatus.Failed, closedWithoutShipping: false).Payment);
         Assert.Equal("Ödenmedi", StatusBadges.NotPaid.Text);
-        Assert.Equal(StatusBadges.For(PaymentStatus.Paid), StatusBadges.ForOrder(OrderStatus.Cancelled, PaymentStatus.Paid).Payment);
-        Assert.Equal(StatusBadges.For(PaymentStatus.Pending), StatusBadges.ForOrder(OrderStatus.Placed, PaymentStatus.Pending).Payment);
+        Assert.Equal(StatusBadges.For(PaymentStatus.Paid), StatusBadges.ForOrder(OrderStatus.Cancelled, PaymentStatus.Paid, closedWithoutShipping: false).Payment);
+        Assert.Equal(StatusBadges.For(PaymentStatus.Pending), StatusBadges.ForOrder(OrderStatus.Placed, PaymentStatus.Pending, closedWithoutShipping: false).Payment);
     }
 
     [Fact]
     public void AnOrderThatClosedWithoutShipping_ShowsItOnTheShipmentAxis_OnlyWhenItIsDelivered_P211()
     {
         Assert.Equal(StatusBadges.ClosedWithoutShipping, StatusBadges.ForOrder(OrderStatus.Delivered, PaymentStatus.Paid, closedWithoutShipping: true).Shipping);
-        Assert.Equal(StatusBadges.For(OrderStatus.Delivered), StatusBadges.ForOrder(OrderStatus.Delivered, PaymentStatus.Paid).Shipping);
+        Assert.Equal(StatusBadges.For(OrderStatus.Delivered), StatusBadges.ForOrder(OrderStatus.Delivered, PaymentStatus.Paid, closedWithoutShipping: false).Shipping);
         Assert.Equal(StatusBadges.For(OrderStatus.Cancelled), StatusBadges.ForOrder(OrderStatus.Cancelled, PaymentStatus.Paid, closedWithoutShipping: true).Shipping);
     }
 

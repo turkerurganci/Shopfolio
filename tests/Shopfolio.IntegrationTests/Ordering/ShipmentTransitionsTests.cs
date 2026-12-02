@@ -527,7 +527,7 @@ public sealed class ShipmentTransitionsTests : IAsyncLifetime
     [Fact]
     public async Task S5_TakesTheTrackingNumberAndTheCompanyName_AtTheirCaps_AndRefusesOneCharacterMore_T412_KK6()
     {
-        string trackingAtCap = new('T', ShipmentLimits.TrackingNumberMaxLength);
+        string trackingAtCap = new('7', ShipmentLimits.TrackingNumberMaxLength);
         string nameAtCap = new('N', ShipmentLimits.OtherCarrierNameMaxLength);
         (Order longNumber, _) = await SeedAsync(OrderStatus.Preparing, PaymentStatus.Paid, Physical(1));
         (Order longName, _) = await SeedAsync(OrderStatus.Preparing, PaymentStatus.Paid, Physical(1));

@@ -86,6 +86,29 @@ Bu turun testi güçlendirmeleri: `ProductFormPageTests.T606.cs` (iki test), `Co
 | Integration (süzgeçli, A) | ✓ 225/225 | `ProductFormPageTests`, `LegalTextPageTests`, `LegalTextTests`, `OrderDetailPageTests`, `AdminAccountsPageTests`, `AuditTrailPageTests` | tek çağrı, düzeltmeler ve güçlendirilen testlerden sonra bütünüyle yeniden koşuldu: 225 test, 0 kırık |
 | Integration (süzgeçli, B) | ✓ 183/183 | `CheckoutPageTests`, `CouponsPageTests`, `PaymentAndShippingPagesTests`, `MyAccountPageTests`, `PageFormPatternTests`, `ForgeryProtectionTests`, `CompanyNoticeQueueTests`, `NotificationMapQueueTests` | tek çağrı, 183 test, 0 kırık (Postgres `t606-pg`, `track_commit_timestamp=on`) |
 | Integration TAM | CI | — | TAM: CI |
+| Integration (CI düzeltmesi 1) | ✓ 309/309 + 71/71 | `OrderCorrectionTests`, `ShipmentTransitionsTests`, `MembershipTests` (309); `NotificationMapQueue*`, `CompanyNoticeQueueTests`, `AdminAndAuditTablesTests`, `MainFlowTests`, `ModelRuleTests` (71) | iki çağrı, 0 kırık (Postgres `t606-pg`, `track_commit_timestamp=on`). Üçüncü çağrı (`AuditTrail*`, `OrderDetailPageTests`, `AdminAccountsPageTests` + `OrderCorrectionTests` + yukarıdakiler) 590 sn'de kesildi: 281 test koştu, 0 kırık (kesilme kaydı: çıkış 143); bu üç sınıf A koşusunda 225/225 geçmişti ve bu turda ürün koduna dokunulmadı |
+
+## CI düzeltmesi 1
+
+PR #607 CI Integration işi (job 143166850178) var olan dört testte kırmızıydı. Dördü de ürün hatası değil: test beklentisi üst belgenin yeni kuralının gerisinde kalmıştı. Ürün koduna dokunulmadı (Unit TAM gerekmedi).
+
+### Spec gereği değişen test
+
+| Test | Kırmızı kanıt (CI) | Neden | Belge atfı | Değişiklik |
+|---|---|---|---|---|
+| `OrderCorrectionTests.TheCarrierCorrection_TakesTheCaps_AndRefusesOneCharacterMore_T412_KK6` | `Assert.Null` beklenen null, gelen `InvalidInput` | Tavandaki takip numarası `new('T', 64)` rakam taşımıyor; yeni kural en az bir rakam ister. Tavan (64) değişmedi, T412 KK6 kabulü (tavanda kabul, bir fazlasında ret) korundu | `04` 7.3.2.20; `07` §6.2.2 `InvalidTrackingNumber`; `06` §4.17; K-1648 | tavan değeri `new('7', 64)` |
+| `ShipmentTransitionsTests.S5_TakesTheTrackingNumberAndTheCompanyName_AtTheirCaps_AndRefusesOneCharacterMore_T412_KK6` | `Assert.False` gelen True (`IsRejected`) | Aynı neden | Aynı | tavan değeri `new('7', 64)` |
+| `MembershipTests.Invitation_IsSentWithItsLinkEmailTrailRowAndF6_AndOpensTheAccountOnce_KK1_KK2` | beklenen 2, gelen 5 | Davet kabulü artık bütün yöneticilere (yeni hesap dahil) F-6 gönderir: 2 (davet) + 3 (kabul) = 5 | `02` 9.3.4 (F-6 satırı: davet gönderildi, kabul edildi, kaldırıldı); K-1648 P2-18 | `Equal(5, …)` ve yeni yöneticinin adresi alıcılar arasında |
+| `MembershipTests.TheEmail_ChangesAfterTheReauthentication_WithTheNewAddressLink_TheRevertNotice_TheTrailRow_AndTheFirmContactUntouched_KK6` | `ORDER BY created_at DESC LIMIT 1` istek satırını da seçebiliyor; istek satırı artık eski adresi taşımaz | İstek satırı istenen adresi `RequestedEmail` değeri yazar, eski → yeni değişiklik doğrulama satırındadır | `07` 9.21.3 (UC-179 yan etkileri); K-1648 P2-17 | Sıralamaya bağlı tek satır yerine iki satırın biçimi ayrı sayılır: istek satırı (`RequestedEmail`, yeni adres, eski adres yok) ve doğrulama satırı (eski ve yeni adres) birer tane |
+
+### Öz denetim (CI düzeltmesi 1)
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| Test gevşetilmedi (sık FAIL 4) | ✓ | tavan 64 ve "bir fazlası reddedilir" kolları aynen; iz testi yalnız gevşemedi, iki satır için ayrı ve daha sıkı sayım var |
+| Üst belge ölçü | ✓ | `04` 7.3.2.20, `07` 9.21.3, `02` 9.3.4 satırları kodla hizalı; belge değişmedi |
+| Komşu sınıflar | ✓ | yukarıdaki Integration satırı |
+| Biçim | ✓ | `dotnet format --include` üç dosyada temiz |
 
 ## Altyapı Değişiklikleri
 

@@ -241,7 +241,7 @@ public sealed partial class OrderCorrectionTests
     public async Task TheCarrierCorrection_TakesTheCaps_AndRefusesOneCharacterMore_T412_KK6()
     {
         Order order = await SeedAsync(OrderStatus.Shipped, PaymentStatus.Paid, ProductType.Physical);
-        string trackingAtCap = new('T', ShipmentLimits.TrackingNumberMaxLength);
+        string trackingAtCap = new('7', ShipmentLimits.TrackingNumberMaxLength);
         string nameAtCap = new('N', ShipmentLimits.OtherCarrierNameMaxLength);
 
         OrderCorrectionResult numberOver = await RunAsync(c => c.CorrectShipmentAsync(new CorrectShipmentRequest(order.Id, AdminCaller, new ShipmentInfo(null, "Yeni Kargo", trackingAtCap + "1", false), order.Version), Ct));

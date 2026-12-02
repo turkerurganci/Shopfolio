@@ -113,7 +113,10 @@ public sealed partial class MembershipTests
         AdminCredentialCheckResult signIn = await InTransactionAsync(s => s.GetRequiredService<IAdministrationModule>().CheckCredentialsAsync("yeni@example.com", Entered, Ip, null, Ct));
         Assert.True(signIn.Succeeded);
         Assert.Equal(1L, await ScalarAsync<long>($"SELECT count(*) FROM audit_logs WHERE operation = 'CreateAdminAccount' AND admin_id = '{created.AdminId}'"));
-        Assert.Equal(2, (await DispatchesAsync(DispatchType.F6)).Count);
+        // 02 9.3.4 (K-1648, T606 P2-18): the invitation is told to the two administrators, and the acceptance to all three, the new one included.
+        List<DispatchRecord> allNotices = await DispatchesAsync(DispatchType.F6);
+        Assert.Equal(5, allNotices.Count);
+        Assert.Contains(allNotices, n => n.RecipientEmail == "Yeni@Example.com");
     }
 
     [Fact]
@@ -429,9 +432,9 @@ public sealed partial class MembershipTests
         Assert.Contains(await DispatchesAsync(DispatchType.EmailChangeNotice), d => d.RecipientEmail == "ilk@example.com");
         // The request and the verification each write a row (07 9.21.3).
         Assert.Equal(2L, await ScalarAsync<long>($"SELECT count(*) FROM audit_logs WHERE operation = 'ChangeAdminEmail' AND admin_id = '{me.Id}'"));
-        string details = await ScalarAsync<string>("SELECT details::text FROM audit_logs WHERE operation = 'ChangeAdminEmail' ORDER BY created_at DESC LIMIT 1");
-        Assert.Contains("ilk@example.com", details);
-        Assert.Contains("Yeni@Example.com", details);
+        // 07 9.21.3 (K-1648, T606 P2-17): the request row carries the requested address as a value, the verification row carries the old-to-new change; the change is not told twice.
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit_logs WHERE operation = 'ChangeAdminEmail' AND details::text LIKE '%RequestedEmail%' AND details::text LIKE '%Yeni@Example.com%' AND details::text NOT LIKE '%ilk@example.com%'"));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit_logs WHERE operation = 'ChangeAdminEmail' AND details::text NOT LIKE '%RequestedEmail%' AND details::text LIKE '%ilk@example.com%' AND details::text LIKE '%Yeni@Example.com%'"));
 
         // The revert link is open: a following change is closed until it ends (the customer's rule).
         ReauthenticationResult next = await RunAdminAsync(a => a.ReauthenticateAsync(me.Id, session.SessionId, ReauthenticationOperation.EmailChange, Entered, Ip, session.MarkValue, Ct));

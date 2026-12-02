@@ -100,6 +100,35 @@ Tek koşuda tamamı (ad alanı bölmesi gerekmedi): 8351 başarılı, 0 kırmız
 Bulgu 1: `02` §2 sözlük satırı `BrandName` ("girilene kadar site alan adını gösterir (K-260)"), `03` 3.5.4.6 ("Site alan adını gösterir") ve 8.6.2.4, `04` §1 izlenebilirlik satırı (`03 §3.5.4.6` → "Marka adı girilmemişse site alan adını gösterir"), `06` `BrandName` ("Boşken site ve e-postalar alan adını gösterir") K-1649 ile çelişir; kod (`StorefrontFrameBuilder.WithBusinessNameFallback`) bu cümlelere uymaz (`09 §25` "Kod hiçbir doküman cümlesiyle çelişmiyor mu").
 Bulgu 2: firma telefonunun biçimi yalnız `_IdentityBlock`'ta; ödeme adımındaki ÖBF/MSS kutusunda ve sipariş belgelerinde "Telefon: 2125550000" kalır (`04 §8.2.6`, "Biçimler … ekranların gösterdiği her metinde aynıdır", K-824).
 
+## Düzeltme 1
+
+Doğrulama tur 1 FAIL'ının (Bulgu 1 ORTA, Bulgu 2 DÜŞÜK; ikisi KK5) düzeltmesi. Dal `task/T607-vitrin-ve-musteri`, başlangıç `32a0b4d7`.
+
+**Bulgu 1 — K-1649 belgelere tam yansıdı.** `grep -n` ile bütün belgelerde "alan adı" + marka/`BrandName` geçen cümleler tarandı; vitrinin adını söyleyenler düzeltildi: `02` §2 sözlük satırı `BrandName`; `03` 3.5.4.6 ve 8.6.2.4; `04` §1 izlenebilirlik satırı (`03 §3.5.4.6`); `06` `BrandName` satırı (vitrin: işletme adı, o da yoksa alan adı; e-postalar `02 §9.1.4`'te kendi kuralını korur); `07` `03 §3.5.4.6` eşleme satırı (taramada çıkan beşinci belge). Sürümler: `02` v0.119, `03` v0.51, `04` v0.64, `06` v0.50, `07` v0.52; `PRODUCT_DISCOVERY_STATUS.md` aşama satırları ve K-1649 satırının etki listesi güncellendi. Bilerek dokunulmayanlar: e-posta cümleleri (`02 §9.1.4`, `08` 2.2.5, gönderen adı; K-1649 e-postayı değiştirmez), "marka adı yoksa alan adı" diyen `11` eski task madde cümleleri (T-yapım kayıtları, tarihçe). **⚠ 1:** panelin marka ekranındaki ipucu ("Marka adı girilene kadar sitenin alan adı gösterilir", `Brand.cshtml.cs:67`) ve onu anlatan `04` 9.15.3 (1), `07` 6060 hâlâ yalnız alan adını söyler; vitrinin ilk sırası artık işletme adı olduğundan ipucu işletme adı girilmiş sitede yanlış ad söyler. Ürün koduna bu turda dokunulmadı (talimat belge turu); DÜŞÜK kalem olarak D-1892 (`DEFERRED_BACKLOG.d/T607.md`, hedef F6 faz kapısı) yazıldı.
+
+**Bulgu 2 — firma telefonu her yüzeyde `DisplayFormat.Phone`.** Firma telefonunu gösteren yüzeyler tarandı (`CompanyPhone`, `ReturnPhone`, `Phone` kullanımları; `src`, Migrations hariç): kimlik bloğu (T607'de yapılmıştı) ✓; e-posta şablonu `CustomerNoticeTemplates` "Firma telefonu" zaten `DisplayFormat.Phone` ✓; ÖBF ve mesafeli satış sözleşmesi `{{CompanyPhone}}` (`LegalTextGenerator.cs:121`) ham idi → düzeltildi; iade adresi satırındaki telefon (`LegalTextGenerator.cs:107`, iki metinde `{{ReturnAddress}}`) ham idi → düzeltildi; firma tarafından düzenlenen metinlerin `Phone` yer tutucusu (`LegalTexts.cs:274`) → düzeltildi. Sipariş belgeleri ÖBF/MSS kopyasını bu üretilmiş metinden alır; yeni siparişler biçimli telefonu taşır. PayTR `user_phone` sağlayıcıya giden makine değeridir (ekran değil), değişmedi. Panelde müşteri telefonları (`Members`, `OrderDetail`) ve belge `{{ShippingPhone}}` yer tutucusu müşteri telefonudur, firma telefonu değil; kapsam dışı (**⚠ 2:** ham gösteren yerler var; ayrı karar). **Yeni metin sürümü kuralı bozulmadı:** yayınlanmış satırlar değişmez; üretilmiş iki metnin biçimi değişince üretici bir sonraki eşitlemede yeni sürüm yazar (eski sürümler okunur kalır, `02`/`07` sürüm kuralı); firma düzenli metinler okuma anında doldurulur, satır yeniden yazılmaz.
+
+**Kırmızı–yeşil (Bulgu 2):** yeni test `LegalTextTests.TheFirmTelephone_IsGroupedInTheGeneratedTexts_AndInTheFilledPrivacyNotice_P23` (firma 2125550000, iade 3121234567; ÖBF ve MSS "Telefon: 0212 555 00 00" ve "Telefon: 0312 123 45 67", ham değer yok, aydınlatma metni `{{Phone}}` "0212 555 00 00"). Düzeltme geri alınıp derlenince KIRMIZI: `Assert.Contains() Failure: ... Not found: "Telefon: 0212 555 00 00"` (ÖBF metni); düzeltme geri gelince YEŞİL. Bulgu 1 yalnız belge; makine denetimi yok.
+
+**Koşular (TAM: CI):** Unit TAM 8351/8351 (6 dk 25 sn). Integration iki çağrı: `LegalTextTests`, `LegalTextPageTests`, `ConfirmationStepTests`, `FirmSettingsTests`, `PaymentAndShippingPagesTests`, `CheckoutPageTests`, `PageFormPatternTests`, `StorefrontFrameTests` 218/218; `CompanyIdentityTests`, `SalesGateTests`, `StartupDataTests`, `OrderConfirmationTests`, `FrozenValuesTests`, `InvoiceDataTests`, `MainFlowTests`, `HomeAndFirmPageTests`, `OrderPageTests`, `ContentPagesTests`, `FrameLayoutTests`, `StorefrontReadersTests`, `ContactPageTests`, `FormSecurityTests` 186/186 (sınıf adı hiç eşleşmeyen süzgeç sessiz geçer; toplamlar iki çağrıda da beklenen büyüklükte). `dotnet build -warnaserror` 0 uyarı; `dotnet format --include` (değişen 3 `.cs`) temiz.
+
+### Öz denetim (düzeltme 1; KK1–KK9 baştan)
+
+| Madde | Durum | Kanıt |
+|---|---|---|
+| KK1 hesaplanan marka rengi (P1-2) | ✓ | Değişmedi; `StorefrontFrameTests...P12` bu turda koşuldu, yeşil (tarayıcı gözlemi bu turda yeniden koşulmadı, kod değişmedi) |
+| KK2 sipariş sayfası görsel boyutu (P1-6) | ✓ | Değişmedi; `_OrderPage.cshtml` width/height 64; Unit TAM yeşil |
+| KK3 paragraflar (P1-7) | ✓ | Değişmedi; `RichText.Paragraphs` Unit `...P17` Unit TAM içinde yeşil |
+| KK4 istisna satırı (P1-5) | ✓ | Değişmedi; `WithdrawalExemptions.ExemptionNote` tek ev; `...P15` yeşil |
+| KK5 telefon biçimi (P2-3) | ✓ | Kimlik bloğu + ÖBF + MSS + iade adresi + firma yer tutucusu: `LegalTextGenerator.cs:107, 121`, `LegalTexts.cs:274`; yeni `LegalTextTests...P23` kırmızı: ÖBF'de "Telefon: 0212 555 00 00" bulunamadı → yeşil |
+| KK5 marka adı yedeği (P2-4; K-1649) | ✓ | Kod değişmedi (`WithBusinessNameFallback`); belge: `02` §2/§3.29.3/§3.27.22/6.9.6, `03` 3.5.4.6/8.6.2.4, `04` 2.2.3/3.1.2/§1 satırı, `06` BrandName, `07` eşleme; grep sonrası kalan "alan adı" cümleleri yalnız e-posta kuralı ve panel ipucu (⚠ 1, D-1892) |
+| KK6 adres seçili; not bir kez (P2-7, P2-8) | ✓ | Değişmedi; `CheckoutPageTests` (218'in içinde) yeşil |
+| KK7 sepet dolu; bağlı sipariş uyarısı (P2-9) | ✓ | Değişmedi; `CheckoutPageTests` bu turda yeşil (`CartPageTests` koşulmadı, kod değişmedi) |
+| KK8 tükenmişte cümle yok (P2-14) | ✓ | Değişmedi; Unit TAM yeşil |
+| KK9 sıralama yok; park kaydı (P2-19) | ✓ | Değişmedi; `11 §9` madde 3 |
+| `09 §25` | ✓ | Tek kural evi `DisplayFormat.Phone` (üç yeni çağrı, yeni biçimleyici yok); komut/yazma yolu yok; `LegalTextSourceScan` yeşil |
+| Hedefi bu task olan backlog | ✓ | D-1892 yeni (DÜŞÜK, panel ipucu; hedef F6 faz kapısı, gerekçeli); öteki D yok |
+
 ## Altyapı Değişiklikleri
 
 - **Şema/migration:** Yok

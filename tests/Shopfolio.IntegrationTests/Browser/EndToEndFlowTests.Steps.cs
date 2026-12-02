@@ -34,15 +34,20 @@ public sealed partial class EndToEndFlowTests
     }
 
     /// <summary>Makes one product the way the owner does (steps 13-16): the empty form, one variant row, the category ticked; returns the product's id after the first saving.</summary>
-    private static async Task<string> NewProductAsync(FlowRun run, string name, string type, string price, string stock, string categoryId)
+    private static async Task<string> NewProductAsync(FlowRun run, string name, string type, string price, string stock, string categoryId, Func<Task>? afterType = null)
     {
         IPage p = P(run);
         await GoToAsync(run.App, run.Page, "/panel/urunler/yeni");
         await p.Locator("[name='Input.Name']").FillAsync(name);
         await p.Locator("select[name='Input.ProductType']").SelectOptionAsync(new SelectOptionValue { Value = type });
+        if (afterType is not null)
+        {
+            await afterType();
+        }
+
         await p.Locator("[name='Input.VatRate']").FillAsync("20");
         ILocator origin = p.Locator("select[name='Input.OriginCountryId']");
-        if (await origin.CountAsync() > 0)
+        if (type == "Physical" && await origin.CountAsync() > 0)
         {
             await origin.SelectOptionAsync(new SelectOptionValue { Index = 1 });
         }
@@ -82,6 +87,8 @@ public sealed partial class EndToEndFlowTests
             string errors = await ErrorTextAsync(run.Page);
             bool saved = Guid.TryParse(id, out _);
             await ObserveAsync("E2E-13", run.Path, run.Engine, run.Page, $"yeni ürün: {name} (seçeneksiz)", "ürün kaydedilir ve düzenleme sayfasına gider; hata özeti yoktur", $"adres {new Uri(P(run).Url).AbsolutePath}; hata [{errors}]", saved && errors.Length == 0);
+            long pictures = saved ? await AttachPictureAsync(run, id) : 0;
+            await ObserveAsync("E2E-14", run.Path, run.Engine, run.Page, $"{name}: görsel panelden yüklenir (KK4)", "görsel yüklenir ve kayıtlı ürün formunda küçük resmi görünür", $"ürünün görsel kaydı {pictures}; formda küçük resim {await P(run).Locator("#product-images img").CountAsync()}; hata [{await ErrorTextAsync(run.Page)}]", pictures == 1 && await P(run).Locator("#product-images img").CountAsync() >= 1);
             string status = saved ? await PublishProductAsync(run, id) : "kayıt yok";
             await ObserveAsync("E2E-15", run.Path, run.Engine, run.Page, $"{name} yayına alınır", "ürün yayında", $"yayın durumu {status}; hata [{await ErrorTextAsync(run.Page)}]", status == "Published");
         }

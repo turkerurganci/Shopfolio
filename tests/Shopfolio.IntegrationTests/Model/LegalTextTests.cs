@@ -271,7 +271,9 @@ public sealed class LegalTextTests : IAsyncLifetime
         Assert.Contains("Telefon: 0212 555 00 00", contract, StringComparison.Ordinal);
         Assert.DoesNotContain("2125550000", form + contract, StringComparison.Ordinal);
         Assert.Contains("Telefon: 0312 123 45 67", form, StringComparison.Ordinal);
-        Assert.Equal("<p>0212 555 00 00</p>", shown.Text);
+        // T606 appends the hosting and e-mail location section after the firm's text, so the filled placeholder is read at the start, not as the whole text.
+        Assert.StartsWith("<p>0212 555 00 00</p>", shown.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("2125550000", shown.Text, StringComparison.Ordinal);
     }
 
     [Fact]

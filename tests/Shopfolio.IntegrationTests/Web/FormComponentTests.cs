@@ -21,6 +21,8 @@ public sealed class FormComponentTests
 {
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromSeconds(5);
 
+    private static readonly Regex ForbiddenAddressWords = new("postal|posta kodu|zip|tckn|kimlik", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, PatternTimeout);
+
     private readonly CollectionDatabaseFixture _database;
 
     public FormComponentTests(CollectionDatabaseFixture database)
@@ -175,7 +177,24 @@ public sealed class FormComponentTests
         Assert.Contains("name=\"Input.District\"", address, StringComparison.Ordinal);
         Assert.Matches(new Regex("<textarea[^>]*name=\"Input.AddressLine\"", RegexOptions.CultureInvariant, PatternTimeout), address);
         Assert.Contains("name=\"Input.Phone\"", address, StringComparison.Ordinal);
-        Assert.DoesNotMatch(new Regex("postal|posta kodu|zip|tckn|kimlik", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, PatternTimeout), address);
+        Assert.DoesNotMatch(ForbiddenAddressWords, WithoutForgeryToken(address));
+    }
+
+    // The antiforgery token is random base64 (it can spell "ZiP" by chance); only that one hidden input is dropped - every label, field name and id stays scanned.
+    private static string WithoutForgeryToken(string html) =>
+        Regex.Replace(html, "<input[^>]*name=\"__RequestVerificationToken\"[^>]*>", string.Empty, RegexOptions.CultureInvariant, PatternTimeout);
+
+    [Fact]
+    public void TheForbiddenWordScan_IgnoresARandomForgeryToken_ButStillSeesAPostalCodeField_KK5()
+    {
+        const string hiddenInput = "<input name=\"__RequestVerificationToken\" type=\"hidden\" value=\"CfDJ8Nq-rDZiPfQ\" />";
+        const string clean = "<label for=\"Input_Phone\">Telefon</label><input name=\"Input.Phone\" />";
+
+        // The old scan over the whole markup went red on the token alone.
+        Assert.Matches(ForbiddenAddressWords, clean + hiddenInput);
+        Assert.DoesNotMatch(ForbiddenAddressWords, WithoutForgeryToken(clean + hiddenInput));
+        Assert.Matches(ForbiddenAddressWords, WithoutForgeryToken(clean + hiddenInput + "<input name=\"Input.PostalCode\" />"));
+        Assert.Matches(ForbiddenAddressWords, WithoutForgeryToken(clean + hiddenInput + "<label for=\"Input_Id\">Kimlik numarası</label>"));
     }
 
     // ---- KK6: a province the company does not deliver to is refused in the delivery variant ----

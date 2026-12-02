@@ -36,7 +36,7 @@
         string field = o == 0 ? "FirstOptionValueId" : "SecondOptionValueId";
         if (choices.Count > 0)
         {
-            <label for="product-variant-@i-option-@o">@entries.Options[o].Name</label>
+            <label for="product-variant-@i-option-@o">@ProductFormModel.OptionLabel(entries.Options[o].Name)</label>
             <select id="product-variant-@i-option-@o" name="Input.Variants[@i].@field">
                 <option value="" selected="@(current is null)">Seçiniz</option>
                 @foreach (FieldOption choice in choices)

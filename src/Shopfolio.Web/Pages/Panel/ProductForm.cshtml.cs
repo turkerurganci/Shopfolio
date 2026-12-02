@@ -261,6 +261,12 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// <summary>The digital file's update sentence (04 9.5.9; 02 3.12.7, 3.12.8).</summary>
     public const string FileUpdateText = "Dosyayı güncellerseniz daha önce satın alanlar da yeni hâli indirir; her indirme haktan düşer.";
 
+    /// <summary>The name a variant row's option select is labelled with while its option has no name yet (T606 D-1; WCAG 4.1.2). The server writes the label with it; the script reads it from the form's <c>data-unnamed-option</c>, so the two never differ.</summary>
+    public const string UnnamedOptionLabel = "Seçenek";
+
+    /// <summary>The label of an option's select in a variant row: the option's name, or <see cref="UnnamedOptionLabel"/> while the name is blank.</summary>
+    public static string OptionLabel(string? optionName) => string.IsNullOrWhiteSpace(optionName) ? UnnamedOptionLabel : optionName.Trim();
+
     /// <summary>The hook of the chunked upload script on the digital file inputs (T548; 09 16.2 item 6).</summary>
     public const string DigitalFileUploadHook = "digital-file-upload";
 

@@ -114,7 +114,7 @@ function syncVariantChoices() {
                 continue;
             }
 
-            const optionName = document.getElementById(`product-option-${option}-name`)?.value.trim() || "Seçenek";
+            const optionName = document.getElementById(`product-option-${option}-name`)?.value.trim() || document.getElementById("product-save")?.dataset.unnamedOption || "";
             if (!select) {
                 row.querySelector(`input[type='hidden'][name='${name}']`)?.remove();
                 const label = document.createElement("label");

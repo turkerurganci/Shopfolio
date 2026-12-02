@@ -30,7 +30,30 @@ internal static partial class HostingLocationSection
             return string.Concat(text.AsSpan(0, templateSentence.Groups["sentence"].Index), section, text.AsSpan(templateSentence.Groups["sentence"].Index + templateSentence.Groups["sentence"].Length));
         }
 
-        return text.Contains(Heading, StringComparison.Ordinal) ? text : text + "\n<h3>" + Heading + "</h3>\n" + section;
+        if (text.Contains(Heading, StringComparison.Ordinal))
+        {
+            return text;
+        }
+
+        int level = AddedHeadingLevel(text);
+        return text + $"\n<h{level}>" + Heading + $"</h{level}>\n" + section;
+    }
+
+    /// <summary>
+    /// The level of the heading written for a text that has no section of its own (T606 D-1; WCAG 1.3.1): the page's own title is the h1, so the heading is an h2; a text whose headings start lower than h2
+    /// (the draft's h3) gets the level of its own first-ranking heading, so the added heading never sits deeper than the text's own and never skips a level the text did not.
+    /// </summary>
+    public static int AddedHeadingLevel(string text)
+    {
+        int highest = 6;
+        bool any = false;
+        foreach (Match heading in HeadingTag().Matches(text))
+        {
+            any = true;
+            highest = Math.Min(highest, int.Parse(heading.Groups["level"].Value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        return any ? Math.Max(2, highest) : 2;
     }
 
     /// <summary>The square-bracketed placeholders of a text (02 3.33.2): the parts the draft leaves for the firm to write. A text that still holds one is not published.</summary>
@@ -42,6 +65,9 @@ internal static partial class HostingLocationSection
     // The draft's own paragraph: the heading, then one paragraph that is a single square-bracketed sentence.
     [GeneratedRegex(@"<h3>Barındırma ve e-posta altyapısının konumu</h3>\s*(?<sentence><p>\[[^\]]*\]</p>)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TemplateSentence();
+
+    [GeneratedRegex(@"<h(?<level>[1-6])[\s>]", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex HeadingTag();
 
     [GeneratedRegex(@"\[[^\[\]]{1,400}\]", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 2000)]
     private static partial Regex Placeholder();

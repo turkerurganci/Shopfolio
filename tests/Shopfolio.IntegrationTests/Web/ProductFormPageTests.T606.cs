@@ -83,6 +83,32 @@ public sealed partial class ProductFormPageTests
     }
 
     [Fact]
+    public async Task SaveNewProduct_Refused_WithTheOptionNameBlank_LabelsTheVariantRowsSelectWithTheScriptsFallback_T606_D1()
+    {
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+        IEnumerable<KeyValuePair<string, string>> fields = NewColourProductFields(string.Empty).Select(f => new KeyValuePair<string, string>(f.Name, f.Name == "Input.Options[0].Name" ? string.Empty : f.Value));
+
+        using HttpResponseMessage response = await client.PostAsync(new Uri(ProductFormModel.NewPath + "?handler=SaveProduct", UriKind.Relative), new FormUrlEncodedContent(fields), Ct);
+        string html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains($"<label for=\"product-variant-0-option-0\">{ProductFormModel.UnnamedOptionLabel}</label>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<label for=\"product-variant-0-option-0\"></label>", html, StringComparison.Ordinal);
+        Assert.Contains($"data-unnamed-option=\"{ProductFormModel.UnnamedOptionLabel}\"", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null, "Seçenek")]
+    [InlineData("", "Seçenek")]
+    [InlineData("   ", "Seçenek")]
+    [InlineData(" Renk ", "Renk")]
+    public void TheOptionLabel_IsTheNameOrTheOneFallback_T606_D1(string? name, string expected)
+    {
+        Assert.Equal(expected, ProductFormModel.OptionLabel(name));
+    }
+
+    [Fact]
     public async Task TheProductFormHtml_DrawsTheStockAndFileFieldsForEveryType_HiddenForTheTypesTheyAreNotFor_T606_P13()
     {
         await using WebApplicationFactory<Program> factory = Open();

@@ -62,11 +62,24 @@ public sealed class T606FormRuleTests
     public void HostingLocation_WithoutTheHeading_GetsTheSectionAtTheEnd_AndWithItAndNoSentenceStaysAsWritten()
     {
         string without = HostingLocationSection.Write("<p>Firmanın metni.</p>", "Dublin");
-        Assert.EndsWith("<h3>Barındırma ve e-posta altyapısının konumu</h3>\n<p>Dublin</p>", without, StringComparison.Ordinal);
+        Assert.EndsWith("<h2>Barındırma ve e-posta altyapısının konumu</h2>\n<p>Dublin</p>", without, StringComparison.Ordinal);
 
         string own = "<h3>Barındırma ve e-posta altyapısının konumu</h3><p>Firmanın kendi cümlesi.</p>";
         Assert.Equal(own, HostingLocationSection.Write(own, "Dublin"));
         Assert.Equal("<p>x</p>", HostingLocationSection.Write("<p>x</p>", "  "));
+    }
+
+    [Theory]
+    [InlineData("<p>Başlıksız metin.</p>", 2)]
+    [InlineData("<h2>Bölüm</h2><p>x</p><h3>Alt</h3><p>y</p>", 2)]
+    [InlineData("<h3>Alt</h3><p>y</p><h4>Daha alt</h4>", 3)]
+    [InlineData("<h1>Başlık</h1><p>x</p>", 2)]
+    [InlineData("<h2 id=\"a\">Bölüm</h2><p>x</p>", 2)]
+    public void HostingLocation_AddedHeading_TakesALevelThatSkipsNoneTheTextDidNotSkip(string text, int expected)
+    {
+        Assert.Equal(expected, HostingLocationSection.AddedHeadingLevel(text));
+        string shown = HostingLocationSection.Write(text, "Dublin");
+        Assert.EndsWith($"<h{expected}>Barındırma ve e-posta altyapısının konumu</h{expected}>\n<p>Dublin</p>", shown, StringComparison.Ordinal);
     }
 
     [Theory]

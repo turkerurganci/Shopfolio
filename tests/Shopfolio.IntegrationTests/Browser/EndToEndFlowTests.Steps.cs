@@ -33,6 +33,60 @@ public sealed partial class EndToEndFlowTests
         return errors;
     }
 
+    /// <summary>Makes one product the way the owner does (steps 13-16): the empty form, one variant row, the category ticked; returns the product's id after the first saving.</summary>
+    private static async Task<string> NewProductAsync(FlowRun run, string name, string type, string price, string stock, string categoryId)
+    {
+        IPage p = P(run);
+        await GoToAsync(run.App, run.Page, "/panel/urunler/yeni");
+        await p.Locator("[name='Input.Name']").FillAsync(name);
+        await p.Locator("select[name='Input.ProductType']").SelectOptionAsync(new SelectOptionValue { Value = type });
+        await p.Locator("[name='Input.VatRate']").FillAsync("20");
+        ILocator origin = p.Locator("select[name='Input.OriginCountryId']");
+        if (await origin.CountAsync() > 0)
+        {
+            await origin.SelectOptionAsync(new SelectOptionValue { Index = 1 });
+        }
+
+        await p.Locator("[name='Input.Variants[0].SKU']").FillAsync("SKU-" + name.ToUpperInvariant().Replace(' ', '-'));
+        await p.Locator("[name='Input.Variants[0].Price']").FillAsync(price);
+        ILocator stockBox = p.Locator("[name='Input.Variants[0].StockQuantity']");
+        if (await stockBox.CountAsync() > 0 && await stockBox.IsEnabledAsync())
+        {
+            await stockBox.FillAsync(stock);
+        }
+
+        ILocator category = p.Locator($"#product-categories input[type=checkbox][value='{categoryId}']");
+        await category.CheckAsync();
+        await p.Locator($"#product-categories .product-form__category:has(input[value='{categoryId}']) input[name$='IsPrimaryCategory']").CheckAsync();
+        await SaveAsync(run, "#product-save", "button[type=submit]:not([formaction])");
+        return new Uri(p.Url).AbsolutePath.Split('/')[^1];
+    }
+
+    /// <summary>The product's publishing: the side form whose button moves the product to Published.</summary>
+    private static async Task<string> PublishProductAsync(FlowRun run, string id)
+    {
+        await GoToAsync(run.App, run.Page, "/panel/urunler/" + id);
+        await SendAsync(run.Page, "#product-variants form:has(input[name='Input.PublishStatus'][value='Published'])", "button[type=submit]");
+        await GoToAsync(run.App, run.Page, "/panel/urunler/" + id);
+        await SendAsync(run.Page, "form.product-form__move:has(input[name='Input.PublishStatus'][value='Published'])", "button[type=submit]");
+        return await DataRecord.ScalarAsync(run.App.Dsn, "SELECT publish_status FROM products WHERE id = @id", ("id", Guid.Parse(id)));
+    }
+
+    /// <summary>Steps 13-16: the products, made on the panel's form with no ready-made record, then published (steps 22-23 read them on the storefront).</summary>
+    private async Task CatalogueAsync(FlowRun run)
+    {
+        string seramik = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT id FROM categories WHERE name = 'Seramik'");
+        foreach ((string name, string price, string stock) in new[] { ("Kupa", "150", "10"), ("Tabak", "100", "20") })
+        {
+            string id = await NewProductAsync(run, name, "Physical", price, stock, seramik);
+            string errors = await ErrorTextAsync(run.Page);
+            bool saved = Guid.TryParse(id, out _);
+            await ObserveAsync("E2E-13", run.Path, run.Engine, run.Page, $"yeni ürün: {name} (seçeneksiz)", "ürün kaydedilir ve düzenleme sayfasına gider; hata özeti yoktur", $"adres {new Uri(P(run).Url).AbsolutePath}; hata [{errors}]", saved && errors.Length == 0);
+            string status = saved ? await PublishProductAsync(run, id) : "kayıt yok";
+            await ObserveAsync("E2E-15", run.Path, run.Engine, run.Page, $"{name} yayına alınır", "ürün yayında", $"yayın durumu {status}; hata [{await ErrorTextAsync(run.Page)}]", status == "Published");
+        }
+    }
+
     /// <summary>Step 4: the company identity (a legal entity), step 7: the return address and the shipping fee, steps 8 and 9: the two legal texts published; the sales open by themselves (demo step 9).</summary>
     private async Task SetupSalesAsync(FlowRun run)
     {

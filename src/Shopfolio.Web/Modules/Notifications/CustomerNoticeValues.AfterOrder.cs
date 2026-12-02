@@ -22,6 +22,7 @@ internal static partial class CustomerNoticeValues
     public const string AddressTypeName = "AddressType";
     public const string StatusName = "Status";
     public const string NewWindowEndsAt = "NewWindowEndsAt";
+    public const string ClosedWithoutShippingName = "ClosedWithoutShipping";
     public const string IbanReason = "IbanRequestReason";
     public const string ChangedAt = "ChangedAt";
     public const string ExemptionReason = "ExemptionReason";
@@ -155,6 +156,17 @@ internal static partial class CustomerNoticeValues
             entries.Add((NewWindowEndsAt, Moment(end)));
         }
 
+        if (status.ClosedWithoutShipping)
+        {
+            // Only a Teslim edildi order closes without shipping (the order module's ShipmentClosure; K-1647 (4)).
+            if (status.Status != OrderStatus.Delivered)
+            {
+                throw new ArgumentException("Only a \"Delivered\" order closes without shipping (K-1647 (4)).", nameof(status));
+            }
+
+            entries.Add((ClosedWithoutShippingName, bool.TrueString));
+        }
+
         return Write([.. entries]);
     }
 
@@ -267,13 +279,21 @@ internal static partial class CustomerNoticeValues
             return null;
         }
 
+        // The entry is written only when true (a B-13 queued before T605 has none and was not closed without shipping); any other value is not a notice.
+        string? closed = Get(values, ClosedWithoutShippingName);
+        if (closed is not null && (closed != bool.TrueString || status != OrderStatus.Delivered))
+        {
+            return null;
+        }
+
+        bool closedWithoutShipping = closed is not null;
         string? text = Get(values, NewWindowEndsAt);
         if (text is null)
         {
-            return new StatusCorrectedNotice(orderId, status, null);
+            return new StatusCorrectedNotice(orderId, status, null, closedWithoutShipping);
         }
 
-        return status == OrderStatus.Placed && ReadMoment(text) is { } end ? new StatusCorrectedNotice(orderId, status, end) : null;
+        return status == OrderStatus.Placed && ReadMoment(text) is { } end ? new StatusCorrectedNotice(orderId, status, end, false) : null;
     }
 
     private static string ItemKey(int number, string field) => $"Item{number.ToString(CultureInfo.InvariantCulture)}{field}";

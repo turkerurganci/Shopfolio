@@ -16,5 +16,6 @@ public partial class AuditTrailSample
         migrationBuilder.Sql("CREATE FUNCTION public.other_function() RETURNS void LANGUAGE sql AS $$ SELECT clock_timestamp() $$;");
         migrationBuilder.Sql("REVOKE ALL ON TABLE t FROM PUBLIC;");
         migrationBuilder.Sql("GRANT EXECUTE ON FUNCTION f(integer) TO PUBLIC;");
+        migrationBuilder.Sql("UPDATE \"on\" SET a = 1; UPDATE ONLY public.refunds SET quantity = 2;");
     }
 }

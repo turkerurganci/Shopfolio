@@ -635,7 +635,7 @@ public sealed partial class PaymentAndShippingPagesTests : IAsyncLifetime
         using HttpClient client = ClientOf(factory);
         IReadOnlyList<(Guid Id, DateOnly Delivered)> items = await SeedAwaitedReturnsAsync(factory, marked: 2);
 
-        // The mark and the panel home's counter read the same rows: two items carry the mark, the third (declared on the delivery day, the firm not asked) awaits its goods unmarked.
+        // The mark and the panel home's counter read the same rows: two items carry the mark, the third (declared on the delivery day, the firm answered the delivery came after it) awaits its goods unmarked.
         using (IServiceScope scope = factory.Services.CreateScope())
         {
             IAfterSalesModule afterSales = scope.ServiceProvider.GetRequiredService<IAfterSalesModule>();
@@ -814,7 +814,13 @@ public sealed partial class PaymentAndShippingPagesTests : IAsyncLifetime
                 item.DeliveryDate = delivered;
                 DateOnly declared = i < marked ? delivered.AddDays(1) : delivered;
                 db.OrderItems.Add(item);
-                db.Withdrawals.Add(Shopfolio.Modules.AfterSales.Withdrawal.ByBuyer(item.Id, 2, declared, null, new Shopfolio.Modules.AfterSales.ItemAmounts(100m, 0m, 16.67m), null, Now));
+                Shopfolio.Modules.AfterSales.Withdrawal withdrawal = Shopfolio.Modules.AfterSales.Withdrawal.ByBuyer(
+                    item.Id, 2, declared, null, new Shopfolio.Modules.AfterSales.ItemAmounts(100m, 0m, 16.67m), null, Now);
+
+                // The unmarked one: declared on the delivery day, the firm answered the delivery came after it - a declaration before the delivery (02 7.4.1; K-608); without the
+                // answer the delivery day's page declaration counts after the delivery and would carry the mark (K-1647 (2)).
+                withdrawal.IsDeliveredBeforeDeclaration = i < marked ? null : false;
+                db.Withdrawals.Add(withdrawal);
                 items.Add((item.Id, delivered));
             }
 

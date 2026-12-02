@@ -1187,6 +1187,9 @@ public sealed partial class OrderDetailPageTests
         db.RefundIbans.Add(written);
         db.Cancellations.Add(cancellation);
         await db.SaveChangesAsync(Ct);
+
+        // The order's paid total holds the added item's line too (T605 P0-1, KK2: the refunds never pass the paid total - 02 7.4.1).
+        await ExecuteAsync($"UPDATE orders SET total = total + 60 WHERE id = '{order.OrderId}'");
         return cancellation.Id;
     }
 

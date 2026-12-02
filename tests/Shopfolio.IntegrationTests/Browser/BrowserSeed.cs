@@ -320,6 +320,10 @@ internal static class BrowserSeed
             string shippingName = shipping.ToString();
             string paymentName = payment.ToString();
             await itemDb.Database.ExecuteSqlAsync($"UPDATE orders SET order_status = {shippingName}, payment_status = {paymentName} WHERE id = {listedOrderId}", CancellationToken.None);
+            if (shipping == OrderStatus.Delivered)
+            {
+                await RecordShipmentAsync(itemDb, listedOrderId);
+            }
         }
 
         return new BrowserSeedData
@@ -374,8 +378,18 @@ internal static class BrowserSeed
 
         await db.SaveChangesAsync(CancellationToken.None);
         await db.Database.ExecuteSqlAsync($"UPDATE orders SET order_status = 'Delivered', payment_status = 'Paid' WHERE id = {id}", CancellationToken.None);
+        await RecordShipmentAsync(db, id);
         return (new SeededOrder(label, id, number, accessKey, OrderStatus.Delivered, PaymentStatus.Paid), [.. items]);
     }
+
+    /// <summary>
+    /// The shipment's info of a seeded Teslim edildi order with physical items (T605 fix 1, validation round 1 finding 2): in the product such an order reached Teslim edildi through
+    /// S5 (02 5.4: the firm enters a company with the tracking number, or the own vehicle) and S6, or S11 after S5 - the only way to it with no shipment info is the closure before shipping
+    /// (S2, S10), which is the order module's <c>ShipmentClosure</c> rule. An unlisted company's name carries no tracking link, so the screens draw no new link; the items keep no delivery
+    /// mark, as before, since a mark would open the date correction form and the withdrawal and defect periods the walk's screens are drawn without.
+    /// </summary>
+    private static Task<int> RecordShipmentAsync(AppDbContext db, Guid orderId) =>
+        db.Database.ExecuteSqlAsync($"UPDATE orders SET other_carrier_name = 'Örnek Kargo', tracking_number = 'OK 123' WHERE id = {orderId}", CancellationToken.None);
 
     /// <summary>One more guest order whose one item carries a large picture (T607, P1-6: the order page shows it as a thumbnail, not at the page's width).</summary>
     public static async Task<SeededOrder> NewOrderWithPictureAsync(string dsn, string label)
@@ -488,6 +502,11 @@ internal static class BrowserSeed
         string shippingName = shipping.ToString();
         string paymentName = payment.ToString();
         await db.Database.ExecuteSqlAsync($"UPDATE orders SET order_status = {shippingName}, payment_status = {paymentName} WHERE id = {orderId}", CancellationToken.None);
+        if (shipping == OrderStatus.Delivered)
+        {
+            await RecordShipmentAsync(db, orderId);
+        }
+
         if (card)
         {
             await db.Database.ExecuteSqlAsync($"UPDATE orders SET payment_method = 'Card', bank_transfer_iban = NULL WHERE id = {orderId}", CancellationToken.None);

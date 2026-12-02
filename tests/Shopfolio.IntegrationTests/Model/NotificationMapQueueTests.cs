@@ -83,7 +83,7 @@ public sealed class NotificationMapQueueTests : IAsyncLifetime
             new AddressCorrectedNotice(orderId, AddressType.ShippingAddress, Address),
             new ItemRemovedNotice(orderId, Table),
             new CarrierCorrectedNotice(orderId, "YurticiKargo", null, "YT1", false),
-            new StatusCorrectedNotice(orderId, OrderStatus.Placed, WindowEnd),
+            new StatusCorrectedNotice(orderId, OrderStatus.Placed, WindowEnd, false),
             new RefundIbanRequestedNotice(orderId, RefundIbanRequestReason.TransferFailed),
             new OrderEmailChangedNotice(orderId, Now),
             new ReturnRejectedNotice(orderId, Table, WithdrawalExemptionReason.HygieneSensitive),

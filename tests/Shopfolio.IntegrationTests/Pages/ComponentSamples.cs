@@ -22,7 +22,7 @@ public sealed class ComponentSampleModel : PageModel
 
     public string? ConflictedSection { get; private set; }
 
-    internal OrderBadges Badges { get; } = StatusBadges.ForOrder(OrderStatus.Shipped, PaymentStatus.Paid);
+    internal OrderBadges Badges { get; } = StatusBadges.ForOrder(OrderStatus.Shipped, PaymentStatus.Paid, closedWithoutShipping: false);
 
     internal IReadOnlyList<ItemRecordEntry> ItemRecords { get; } =
     [

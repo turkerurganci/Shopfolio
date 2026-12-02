@@ -53,6 +53,7 @@ public sealed class MigrationSourceScanTests
     [InlineData("AuditTrail.cs", MigrationSourceScan.DatabaseClock, 16)]
     [InlineData("AuditTrail.cs", MigrationSourceScan.PublicPrivilege, 17)]
     [InlineData("AuditTrail.cs", MigrationSourceScan.PublicPrivilege, 18)]
+    [InlineData("AuditTrail.cs", MigrationSourceScan.DataWriteOutsideAllowedTables, 19)]
     public void Scan_OnViolationSample_ReportsTheRuleOnItsLine(string sample, string rule, int line)
     {
         IReadOnlyList<(string Rule, int Line)> findings = MigrationSourceScan.Scan(File.ReadAllText(SamplePath(sample)));

@@ -79,6 +79,9 @@ internal static class AfterSalesPeriodRules
     /// Whether a withdrawal came after the item's delivery (02 7.3.5, 4.2 Z-16): a service item's never does - its refund runs from the declaration; a
     /// physical item's does when its delivery date is before the declaration's date, and on the same day when the firm answered that the delivery came
     /// first (<see cref="Withdrawal.IsDeliveredBeforeDeclaration"/>). With no delivery date it came before the delivery.
+    /// On the same day without the firm's answer it came after the delivery (T605 P1-5; 06 4.31; 02 7.4.1; K-608): the answer is asked whenever a delivery mark or a date
+    /// correction meets a declaration of its day and a firm record of the delivery day carries it, so the only same-day declaration without one is the customer's page
+    /// declaration sent after the delivery mark - "teslim işaretinin konduğu andan sonra geldiyse teslimden sonra".
     /// </summary>
     public static bool IsAfterDelivery(ProductType productType, DateOnly? itemDeliveryDate, DateOnly declarationDate, bool? isDeliveredBeforeDeclaration)
     {
@@ -87,7 +90,7 @@ internal static class AfterSalesPeriodRules
             return false;
         }
 
-        return delivered < declarationDate || (delivered == declarationDate && isDeliveredBeforeDeclaration == true);
+        return delivered < declarationDate || (delivered == declarationDate && isDeliveredBeforeDeclaration != false);
     }
 
     /// <summary>

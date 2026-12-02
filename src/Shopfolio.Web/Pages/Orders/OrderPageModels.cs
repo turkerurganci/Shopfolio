@@ -386,7 +386,7 @@ public abstract class OrderPageModel : PageModel
         Summary = summary;
         Detail = detail;
         Operations = operations;
-        Badges = StatusBadges.ForOrder(summary.OrderStatus, summary.PaymentStatus);
+        Badges = StatusBadges.ForOrder(summary.OrderStatus, summary.PaymentStatus, summary.ClosedWithoutShipping);
         Shipping = await _ordering.GetShippingViewAsync(orderId, ct);
         PreInformationFormText = await _documents.GetTextAsync(orderId, LegalTextType.PreInformationForm, ct);
         DistanceSalesContractText = await _documents.GetTextAsync(orderId, LegalTextType.DistanceSalesContract, ct);

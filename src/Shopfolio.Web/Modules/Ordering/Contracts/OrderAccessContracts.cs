@@ -32,4 +32,10 @@ public sealed record OrderPageSummary(
 {
     /// <summary>The day <see cref="TransferPaymentEndsAt"/> closes (<see cref="PaymentWindowDay"/>; D-1450); null with it.</summary>
     public DateOnly? TransferLastPaymentDay => TransferPaymentEndsAt is { } end ? PaymentWindowDay.LastOf(end) : null;
+
+    /// <summary>The order closed without its physical goods ever going out (the order module's one rule; T605 P2-11; K-1647 (4)).</summary>
+    public required bool ClosedWithoutShipping { get; init; }
+
+    /// <summary>The download right left on each digital item of a confirmed payment, by item (T605 P2-13; 02 3.12.5): the allowance less the downloads counted, never below zero.</summary>
+    public IReadOnlyDictionary<Guid, int> DownloadsLeft { get; init; } = new Dictionary<Guid, int>();
 }

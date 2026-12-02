@@ -31,7 +31,11 @@ public sealed record PanelOrderRow(
     decimal Total,
     PaymentMethod PaymentMethod,
     OrderStatus OrderStatus,
-    PaymentStatus PaymentStatus);
+    PaymentStatus PaymentStatus)
+{
+    /// <summary>The order closed without its physical goods ever going out (the order module's one rule; T605 P2-11; K-1647 (4)).</summary>
+    public required bool ClosedWithoutShipping { get; init; }
+}
 
 /// <summary>
 /// One running period of an order the firm owes (T527; 04 9.8.5, 2.6.3): the shipping promise (Z-10) of a preparing order or a service item's fulfilment period (Z-39), with its last day; the caller

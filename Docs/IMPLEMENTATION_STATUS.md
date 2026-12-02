@@ -321,7 +321,7 @@
 | T602 | Güncelleme komutu: referanstan başlayıp sırayla, geride kalmış kurulumun ara sürümlerden geçişi, geri alma ve yedekten dönüş koşulu | ⛔ BLOCKED (OWNER_INPUT) | — | — | — |
 | T603 | Gerçek sunucuya ilk iniş: ilk sürüm etiketi, açık imajlar, gerçek alan adı ve bulut deposu | ⛔ BLOCKED (OWNER_INPUT) | — | — | — |
 | T604 | F5 kapısından kalan kod kalemleri: ürün kodu düzeltmeleri, test aracı ve test gücü | ✓ | ✓ PASS — UE (#595) tur 2; A (#594) tur 3; UH (#596) tur 4 (2026-11-21) | `8c6b3ef8`, `0ee35474`, `d1a4dc82` | #595, #594, #596 |
-| T605 | Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük | ⬚ Bekliyor | — | — | — |
+| T605 | Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük | ✓ | ✓ PASS (tur 2, 2026-12-02; tur 1 ✗ FAIL) | — | #606 |
 | T606 | Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri | ⬚ Bekliyor | — | — | — |
 | T607 | Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet | ✓ | ✓ PASS (tur 3, 2026-12-02; tur 1–2 ✗ FAIL) | — | #605 |
 | T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ⬚ Bekliyor | — | — | — |

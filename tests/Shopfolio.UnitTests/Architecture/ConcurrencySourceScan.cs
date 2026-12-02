@@ -40,6 +40,12 @@ internal static partial class ConcurrencySourceScan
 
     public const string ProductLocksFile = "src/Shopfolio.Web/Modules/Catalog/ProductLocks.cs";
 
+    /// <summary>
+    /// The refunds' withdrawal quantity trigger (T605; D-1900; 06 4.33; 09 10.2 item 5): the database's own rule locks the withdrawal's row before it sums, in the NO KEY form for the
+    /// same reason as the product row lock (the refund's foreign key holds KEY SHARE on that row).
+    /// </summary>
+    public const string RefundWithdrawalQuantityRuleFile = "src/Shopfolio.Web/Infrastructure/Migrations/20261201225700_AddRefundWithdrawalQuantityRule.cs";
+
     public const string StockCountersFile = "src/Shopfolio.Web/Modules/Catalog/StockCounters.cs";
 
     public const string DownloadCountersFile = "src/Shopfolio.Web/Modules/Ordering/DownloadCounters.cs";
@@ -64,7 +70,7 @@ internal static partial class ConcurrencySourceScan
         if (path is not (AdvisoryLocksFile or OrderLocksFile))
         {
             Add(findings, RowLockText, AdvisoryText(), clean);
-            if (path != ProductLocksFile)
+            if (path is not (ProductLocksFile or RefundWithdrawalQuantityRuleFile))
             {
                 // The product row lock (T525; 09 10.2 item 5) is the one place with the NO KEY form, and only that form: the order's lines' foreign key asks the product row
                 // for a KEY SHARE lock, which a plain FOR UPDATE would block (a deadlock with the order confirmation that has already written the variant).

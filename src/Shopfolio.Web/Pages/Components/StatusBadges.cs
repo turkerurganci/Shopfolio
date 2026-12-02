@@ -52,8 +52,21 @@ public static class StatusBadges
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Not a payment status."),
     };
 
-    /// <summary>The two badges an order shows wherever it is shown: one for each axis (04 2.5.1; K-777).</summary>
-    public static OrderBadges ForOrder(OrderStatus shipping, PaymentStatus payment) => new(For(shipping), For(payment));
+    /// <summary>The payment badge of an order cancelled before it was paid (04 2.5.1; K-1647 (3); T605 P2-10): the value stays Başarısız (06 4.17's axis rule), the badge says "Ödenmedi".</summary>
+    public static readonly Badge NotPaid = new("Ödenmedi", BadgeTone.Neutral);
+
+    /// <summary>The shipment badge of a Teslim edildi order whose physical goods never went out (04 2.5.1; K-1647 (4); T605 P2-11): the value stays Teslim edildi (03 S10).</summary>
+    public static readonly Badge ClosedWithoutShipping = new("Kargolanmadan kapandı", BadgeTone.Neutral);
+
+    /// <summary>
+    /// The two badges an order shows wherever it is shown: one for each axis (04 2.5.1; K-777). An order cancelled before it was paid (İptal edildi + Başarısız) shows
+    /// <see cref="NotPaid"/> on the payment axis - nothing failed for the customer (K-1647 (3)); an order that closed without shipping (the order module's one rule,
+    /// <c>ShipmentClosure</c>) shows <see cref="ClosedWithoutShipping"/> on the shipment axis - nothing was delivered by a carrier (K-1647 (4)).
+    /// </summary>
+    public static OrderBadges ForOrder(OrderStatus shipping, PaymentStatus payment, bool closedWithoutShipping) =>
+        new(
+            closedWithoutShipping && shipping == OrderStatus.Delivered ? ClosedWithoutShipping : For(shipping),
+            shipping == OrderStatus.Cancelled && payment == PaymentStatus.Failed ? NotPaid : For(payment));
 
     /// <summary>The publish status badge of a product and of a variant (04 2.5.1.3): Taslak, Yayında, Arşiv.</summary>
     public static Badge For(PublishStatus status) => status switch

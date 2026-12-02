@@ -105,6 +105,14 @@ public sealed class AfterSalesPeriodRulesTests
     }
 
     [Fact]
+    public void AfterDelivery_TheCustomersPageDeclarationOnTheDeliveryDay_WithoutTheFirmsAnswer_IsAfterTheDelivery_P15()
+    {
+        // T605 P1-5 (DEMO_E2E_F6 step 38; 06 4.31; K-1646): the page declaration of the delivery day comes after the delivery mark - the refund runs from the goods' arrival.
+        Assert.True(AfterSalesPeriodRules.IsAfterDelivery(ProductType.Physical, Day, Day, null));
+        Assert.False(AfterSalesPeriodRules.IsAfterDelivery(ProductType.Service, Day, Day, null));
+    }
+
+    [Fact]
     public void WithdrawalRefund_StartsAtTheDeclaration_BeforeTheDelivery_AndAtTheLaterOfArrivalAndDeclaration_After()
     {
         DateOnly declared = Day.AddDays(3);

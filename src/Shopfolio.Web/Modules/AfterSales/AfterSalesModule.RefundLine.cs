@@ -23,6 +23,23 @@ internal sealed partial class AfterSalesModule
 
     public DateOnly RefundLastDay(DateTimeOffset startedAt) => AfterSalesPeriodRules.RefundLastDay(TurkeyTime.DateOf(startedAt));
 
+    public async Task<bool> IsRefundCauseOfItemsAsync(Guid recordId, IReadOnlyCollection<Guid> orderItemIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(orderItemIds);
+        Guid[] ids = [.. orderItemIds.Distinct()];
+        if (ids.Length == 0)
+        {
+            return false;
+        }
+
+        return await _db.Cancellations.AsNoTracking().AnyAsync(c => c.Id == recordId && ids.Contains(c.OrderItemId), ct)
+            || await _db.ItemRemovals.AsNoTracking().AnyAsync(r => r.Id == recordId && ids.Contains(r.OrderItemId), ct)
+            || await _db.LateDeliveryTerminations.AsNoTracking().AnyAsync(t => t.Id == recordId && ids.Contains(t.OrderItemId), ct)
+            || await _db.Withdrawals.AsNoTracking().AnyAsync(w => w.Id == recordId && ids.Contains(w.OrderItemId), ct)
+            || await _db.Returns.AsNoTracking().AnyAsync(r => r.Id == recordId && ids.Contains(r.OrderItemId), ct)
+            || await _db.DefectClaims.AsNoTracking().AnyAsync(c => c.Id == recordId && ids.Contains(c.OrderItemId), ct);
+    }
+
     public async Task<IReadOnlyDictionary<Guid, DateTimeOffset>> RefundPeriodStartsAsync(IReadOnlyCollection<Guid> recordIds, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(recordIds);

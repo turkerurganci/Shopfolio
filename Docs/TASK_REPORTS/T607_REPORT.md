@@ -78,10 +78,26 @@ Tek koşuda tamamı (ad alanı bölmesi gerekmedi): 8351 başarılı, 0 kırmız
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-02, baş `dd9b9cd3`) |
-| Bulgu sayısı | 2 (S1 ORTA: K-1649 belge yansıması eksik; S1 DÜŞÜK: KK5 kısmi — yasal metinlerde firma telefonu biçimsiz) |
-| Düzeltme gerekli mi | Evet |
+| Doğrulama durumu | ✗ FAIL — tur 2 (2026-12-02, baş `e5e80a08`); tur 1 ✗ FAIL (baş `dd9b9cd3`) |
+| Bulgu sayısı | Tur 2: 1 (S1 DÜŞÜK: K-1649 bir belge cümlesine daha yansımamış — `07` `04` 3.1.2 eşleme satırı). Tur 1: 2 (S1 ORTA K-1649 belge yansıması; S1 DÜŞÜK yasal metinlerde firma telefonu) — tur 1'in Bulgu 2'si kapandı, Bulgu 1'in bir cümlesi kaldı |
+| Düzeltme gerekli mi | Evet (tek tablo hücresi + `07` sürüm satırı). İkinci iterasyon FAIL: `12 §8.5` eskalasyon |
 | Bloke-etmeyen not (K) sayısı | 0 |
+
+### Doğrulayıcı kanıtları (tur 2)
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P1-2 marka rengi | ✓ | Dalın tarayıcı testi yerelde 3 motor × 2 yol yeşil (DEMO-21); CI E2E 820/820. Bozulunca (stil bloğu stil dosyalarından önce) tarayıcı P12 + Integration P12 + Unit P12 kırmızı |
+| 2 | P1-6 görsel boyutu | ✓ | DEMO-31 tarayıcı testi 3 motor × 2 yol yeşil; bozulunca (CSS + width/height kaldırıldı) tarayıcı P16 ve Unit P16 kırmızı |
+| 3 | P1-7 paragraflar | ✓ | Adım 24 ekranda (chromium, iki yol): `/hakkimizda` → "Birinci paragraf.&lt;br&gt;Ayni paragrafin ikinci satiri." · "Ikinci paragraf." · "Ucuncu paragraf." (üç `<p>`); bozulunca Unit P17 ×3 kırmızı |
+| 4 | P1-5 istisna satırı | ✓ | Adım 23 ekranda: hijyen "Cayma hakkı istisnası (…): koruyucu ambalajı açılmamışsa cayabilirsiniz.", kişiye özel "Cayma hakkı yoktur: …", istisnasızda satır yok; teslimat satırının altında. Bozulunca Unit P15 + Integration P15 ×2 kırmızı |
+| 5 | P2-3, P2-4 | ✗ | P2-3 ✓: adım 25 `/iletisim` "Telefon 0312 123 45 67", ham değer yok; panelde firma kimliği kaydedilince ödeme adımının ÖBF/MSS kutularında "Telefon: 0312 123 45 67" ×2, ham değer yok (tur 1 Bulgu 2 kapandı); e-posta, ÖBF/MSS, iade adresi, firma yer tutucusu ve kimlik bloğu tek evden (`DisplayFormat.Phone`). P2-4 davranışı ✓ (adım 10 "Demo Atölye", adım 1 "localhost", marka adıyla "Örnek Mağaza"). ✗: `07` satır 1082 (`04` 3.1.2 eşlemesi) "Logo, marka adı ya da alan adı → E-01" — K-1649 yansımamış (Bulgu 1) |
+| 6 | P2-7, P2-8 | ✓ | Adım 30 ekranda: "Ev adresi:true, İş adresi:false, Yazlık adres:false, Yeni adres:false"; adım 29: 3 satır, `change-notice` 1, metin 1 kez. Bozulunca Integration P27, P28 + Unit P28 kırmızı |
+| 7 | P2-9 | ✓ | Adım 31 ekranda: havale siparişinden sonra sepet 3 satırla dolu + "Sepetinin ödemesi beklenen 2026-… numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir."; adım 33: "Bu sepet, ödemesi beklenen 2026-… numaralı siparişinize bağlı; bu onay o siparişi iptal edecek." Bozulunca Integration P29 + Unit P29 kırmızı |
+| 8 | P2-14 | ✓ | Adım 56 ekranda: "Tükendi" var, "kargoya verilir" yok; bozulunca Integration P214 + Unit P214 kırmızı |
+| 9 | P2-19 | ✓ | Sıralama kontrolü yok; `11 §9` madde 3 park kaydı (K-1644) |
+
+Tur 2 Bulgu 1 (S1 DÜŞÜK): `Docs/07_API_DESIGN.md` satır 1082 `| \`04\` 3.1.2 | Logo, marka adı ya da alan adı → E-01 | UC-01 | eşlendi |` — kaynağı `04` 3.1.2 K-1649 ile "logo, marka adı, işletme adı ya da alan adı" oldu; eşleme hücresi eski kuralı söyler, kod (işletme adı) bununla çelişir (`09 §25`). D-1892'nin kapsamında değil (D-1892 `07` §6060 civarını ve panel ipucunu taşır). `12 §8` gereği DÜŞÜK bulgu da aynı PR'da düzelir.
 
 ### Doğrulayıcı kanıtları (tur 1)
 

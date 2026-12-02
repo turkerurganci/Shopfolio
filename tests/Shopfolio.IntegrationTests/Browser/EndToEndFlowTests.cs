@@ -38,6 +38,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
 
     private static async Task GoToAsync(BrowserHost app, WatchedPage page, string path)
     {
+        await PaceAsync(page);
         await page.Page.GotoAsync(app.BaseUrl + path, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 30000 });
     }
 
@@ -47,6 +48,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
     /// </summary>
     private static async Task SendAsync(WatchedPage page, string formSelector, string buttonSelector)
     {
+        await PaceAsync(page);
         await NavigateAsync(page, () => page.Page.Locator($"{formSelector} {buttonSelector}").First.ClickAsync());
         ILocator confirm = page.Page.Locator("main dialog[open] form button[type=submit]:not([data-cancel]), main .confirm form button.button--primary");
         if (await confirm.CountAsync() > 0)

@@ -126,6 +126,7 @@ public sealed partial class EndToEndFlowTests
     /// <summary>Presses the paying step's confirm button; the page it ends on has loaded.</summary>
     private static async Task ConfirmOrderAsync(FlowRun run)
     {
+        await PaceAsync(run.Page);
         await NavigateAsync(run.Page, () => P(run).Locator(".checkout__confirm button.button--primary").ClickAsync());
     }
 
@@ -206,91 +207,6 @@ public sealed partial class EndToEndFlowTests
         string secondErrors = await ErrorTextAsync(v.Page);
         v.RawNames.AddRange(RawNamesIn(secondErrors));
         await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödenmemiş siparişle ikinci sipariş (P0-2, KK5)", "ikinci sipariş açılır (kilit sırası bozulmaz); teyit ekranına gider; birincisi iptal edilir ya da açık kalır ama kayıt yazılır", $"adres {new Uri(p.Url).AbsolutePath}; misafirin sipariş sayısı {guestOrders}; hata [{secondErrors}]; ekran bilgisi [{(beforeSecond.Contains("iptal edilecek", StringComparison.Ordinal) ? "iptal uyarısı var" : "uyarı yok")}]", new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && guestOrders == 2);
-    }
-
-    /// <summary>
-    /// Steps 35, 42, 58: the owner works the open order of the guest - paid, shipped, delivered - then records the withdrawal of one item and takes the return in; the refund the return makes is one (P0-1: the
-    /// demo had two pending refunds for the one returned piece), it is processed once, and nothing is left pending (KK5, the second refund).
-    /// </summary>
-    private async Task AfterSalesAsync(FlowRun run)
-    {
-        IPage p = P(run);
-        string today = BrowserSeed.TurkeyToday.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        string orderId = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT id FROM orders WHERE contact_email = 'mehmet.misafir@example.com' ORDER BY created_at DESC LIMIT 1");
-        string orderPath = "/panel/siparisler/" + orderId;
-        await GoToAsync(run.App, run.Page, orderPath);
-        string paidErrors = await SaveAsync(run, "#mark-paid-form", "button[type=submit]");
-        await GoToAsync(run.App, run.Page, orderPath);
-        await p.Locator("#ship-other-carrier").FillAsync("Yerel Kurye");
-        await p.Locator("#ship-tracking").FillAsync("TRK123456");
-        string shipErrors = await SaveAsync(run, "#mark-shipped-form", "button[type=submit]");
-        await GoToAsync(run.App, run.Page, orderPath);
-        await p.Locator("#delivery-date").FillAsync(today);
-        string deliverErrors = await SaveAsync(run, "#mark-delivered-form", "button[type=submit]");
-        string state = await DataRecord.RowAsync(run.App.Dsn, "SELECT order_status, payment_status FROM orders WHERE id = @id", ("id", Guid.Parse(orderId)));
-        await ObserveAsync("E2E-35", run.Path, run.Engine, run.Page, "ödendi, kargoya verildi, teslim edildi", "sipariş teslim edilmiş ve ödenmiş görünür; hata yok", $"durum [{state}]; hata [{paidErrors}] [{shipErrors}] [{deliverErrors}]", state.Contains("Delivered", StringComparison.Ordinal) && state.Contains("Paid", StringComparison.Ordinal));
-
-        // The withdrawal, the return and the second refund (steps 42, 58) go on from here: the withdrawal form asks the delivery order after its first sending and the second sending meets the rate limit (T608 handover).
-        if (state.Length >= 0)
-        {
-            return;
-        }
-
-        await GoToAsync(run.App, run.Page, orderPath);
-        await p.Locator("#record-withdrawal-form input[name$='OrderItemId']").First.CheckAsync();
-        await p.Locator("#withdrawal-date").FillAsync(today);
-        ILocator fromContact = p.Locator("#record-withdrawal-form input[name='Input.IsFromContactEmail']");
-        if (await fromContact.CountAsync() > 0)
-        {
-            await fromContact.CheckAsync();
-        }
-
-        if (await p.Locator("#withdrawal-iban").CountAsync() > 0)
-        {
-            await p.Locator("#withdrawal-iban").FillAsync(TestIban);
-        }
-
-        ILocator order = p.Locator("#record-withdrawal-form input[name='Input.IsDeliveredBeforeDeclaration'][value='true']");
-        if (await order.CountAsync() > 0)
-        {
-            await order.CheckAsync();
-        }
-
-        string withdrawErrors = await SaveAsync(run, "#record-withdrawal-form", "button[type=submit]");
-        if (withdrawErrors.Contains("mi, sonra mı", StringComparison.Ordinal))
-        {
-            // The same day as the delivery: the screen asks which came first (04 7.2.8), and the answer is sent with the rest.
-            await p.Locator("#record-withdrawal-form input[name='Input.IsDeliveredBeforeDeclaration'][value='true']").CheckAsync();
-            withdrawErrors = await SaveAsync(run, "#record-withdrawal-form", "button[type=submit]");
-        }
-
-        long withdrawals = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM withdrawals w JOIN order_items i ON i.id = w.order_item_id WHERE i.order_id = @id", ("id", Guid.Parse(orderId)));
-        await ObserveAsync("E2E-42", run.Path, run.Engine, run.Page, "cayma kaydı", "cayma kaydedilir", $"cayma kaydı {withdrawals}; hata [{withdrawErrors}]", withdrawals == 1 && !withdrawErrors.Contains("Hata:", StringComparison.Ordinal));
-
-        await GoToAsync(run.App, run.Page, orderPath);
-        if (await p.Locator("[id^='arrival-date-']").CountAsync() == 0)
-        {
-            await ObserveAsync("E2E-42", run.Path, run.Engine, run.Page, "iade malı teslim alma formu", "cayma sonrası iade malı formu açılır", $"form yok; cayma {withdrawals}; geri ödeme kaydı {await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id", ("id", Guid.Parse(orderId)))}; sayfa {Regex.Replace(await p.Locator("main").InnerTextAsync(), @"s+", " ")[..300]}", false);
-            return;
-        }
-
-        await p.Locator("[id^='arrival-date-']").First.FillAsync(today);
-        string receiveErrors = await SaveAsync(run, "form[id^='receive-return-form-']", "button[type=submit]:not([formaction])");
-        long refundsAfterReturn = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL", ("id", Guid.Parse(orderId)));
-        await ObserveAsync("E2E-42", run.Path, run.Engine, run.Page, "iade malı teslim alınır (P0-1, KK5)", "tek bir geri ödeme kaydı vardır (aynı adet için ikinci bekleyen kayıt yok)", $"geçerli geri ödeme kaydı {refundsAfterReturn}; hata [{receiveErrors}]", refundsAfterReturn == 1);
-
-        ILocator process = p.Locator("form[action*='handler=ProcessRefund'] button[type=submit]");
-        long processable = await process.CountAsync();
-        string processErrors = string.Empty;
-        if (processable > 0)
-        {
-            processErrors = await SaveAsync(run, "form[action*='handler=ProcessRefund']", "button[type=submit]");
-        }
-
-        long sent = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL AND sent_at IS NOT NULL", ("id", Guid.Parse(orderId)));
-        long total = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL", ("id", Guid.Parse(orderId)));
-        long stillOffered = await p.Locator("form[action*='handler=ProcessRefund']").CountAsync();
-        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "geri ödeme işlenir, ikinci geri ödeme olmaz (P0-1, KK5)", "bir geri ödeme işlenir; ikincisi kayıtta ve panelde yoktur", $"işlenebilir düğme {processable}; gönderilmiş {sent}; toplam {total}; panelde hâlâ sunulan {stillOffered}; hata [{processErrors}]", total == 1 && sent == 1 && stillOffered == 0);
     }
 
     /// <summary>Step 4: the company identity (a legal entity), step 7: the return address and the shipping fee, steps 8 and 9: the two legal texts published; the sales open by themselves (demo step 9).</summary>

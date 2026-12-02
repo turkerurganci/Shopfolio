@@ -119,7 +119,7 @@ public sealed class CompanyNoticeTemplateTests
         Type[] records = [.. typeof(CompanyNotice).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && (t.IsSubclassOf(typeof(CompanyNotice)) || t.IsSubclassOf(typeof(AdminNotice))))];
 
-        Assert.Equal(7, records.Length);
+        Assert.Equal(8, records.Length);
         foreach (Type record in records)
         {
             foreach (PropertyInfo property in record.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.PropertyType == typeof(string)))

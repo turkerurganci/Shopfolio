@@ -167,7 +167,7 @@ function applyType(type) {
     }
 }
 
-const typeSelect = document.getElementById("Input_ProductType") ?? document.querySelector("select[name='Input.ProductType']");
+const typeSelect = document.getElementById("Input_ProductType") ?? document.querySelector?.("select[name='Input.ProductType']");
 typeSelect?.addEventListener("change", () => applyType(typeSelect.value));
 document.getElementById("product-variant-entries")?.addEventListener("click", () => {
     if (typeSelect) {

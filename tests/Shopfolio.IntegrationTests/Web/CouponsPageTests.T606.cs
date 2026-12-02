@@ -13,7 +13,7 @@ public sealed partial class CouponsPageTests
         await using WebApplicationFactory<Program> factory = Open();
         using HttpClient client = ClientOf(factory);
 
-        (HttpStatusCode status, string html) = await GetAsync(client, Path);
+        (HttpStatusCode status, string html) = await GetAsync(client, $"{Path}/yeni");
         string text = WebUtility.HtmlDecode(html);
 
         Assert.Equal(HttpStatusCode.OK, status);

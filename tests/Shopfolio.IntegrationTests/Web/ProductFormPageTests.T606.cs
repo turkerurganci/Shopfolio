@@ -144,7 +144,10 @@ public sealed partial class ProductFormPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Guid imageId = await NewestImageAsync();
         Assert.Contains($"<img class=\"product-form__thumb\" src=\"/gorsel/{imageId:D}\"", html, StringComparison.Ordinal);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, @"name=""Input\.Options\[\d+\]\.Name""", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5)));
-        Assert.DoesNotContain("name=\"Input.Options[1].Name\"", html, StringComparison.Ordinal);
+
+
+        // The blank option rows the browser sent are dropped: the filled row and the form's one spare slot are drawn, no third row (kept blank rows would push the spare slot to number 2).
+        Assert.Contains("name=\"Input.Options[0].Name\" value=\"Renk\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"Input.Options[2].Name\"", html, StringComparison.Ordinal);
     }
 }

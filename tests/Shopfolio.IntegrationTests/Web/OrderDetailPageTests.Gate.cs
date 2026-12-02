@@ -179,10 +179,13 @@ public sealed partial class OrderDetailPageTests
                 (HttpStatusCode status, string html) = await PostAsync(client, $"{OrdersPath}/{orderId:D}?handler=MarkShipped", sent, key, requestId);
 
                 Assert.Equal(HttpStatusCode.UnprocessableEntity, status);
-                Assert.Contains(OrderDetailModel.ShipmentMissingText, html, StringComparison.Ordinal);
+
+                // T606 P2-6 (04 7.3.2.20; K-1648): a tracking number over its length has the field rule's own message and code; the two other cases are still the missing-information refusal.
+                bool isTooLong = name == "long";
+                Assert.Contains(isTooLong ? OrderDetailModel.TrackingNumberInvalidText : OrderDetailModel.ShipmentMissingText, html, StringComparison.Ordinal);
                 Assert.DoesNotContain(OrderDetailModel.NotOpenText, html, StringComparison.Ordinal);
                 Assert.DoesNotContain("data-js=\"confirm-window\"", html, StringComparison.Ordinal);
-                Assert.Equal(nameof(ErrorCode.ShipmentInfoMissing), CodeOfRejection(root.LogDirectory, requestId));
+                Assert.Equal(isTooLong ? nameof(ErrorCode.InvalidTrackingNumber) : nameof(ErrorCode.ShipmentInfoMissing), CodeOfRejection(root.LogDirectory, requestId));
             }
         }
 

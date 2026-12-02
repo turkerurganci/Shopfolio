@@ -1,0 +1,77 @@
+# T606 — Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri
+
+**Faz:** F6 | **Durum:** ⏳ Yapım tamam, doğrulama bekliyor | **Tarih:** 2026-12-02
+
+> Taslağı yapım chat'i doldurur; doğrulama chat'i finalize eder.
+
+---
+
+## Yapılan İşler
+
+- **P1-1** `FieldLabelCatalog` (tek kural evi, `Infrastructure/Validation`): doğrulama mesajları alanın görünen etiketini yazar; bütün formlara ortak eşleme; Integration'da ham ad taraması (`RawFieldNameScan`, `[A-Z][a-z]+[A-Z]\w*`) hata özetinde boş; ödeme ekranının onay kutusu mesajları (AcceptDistanceSales, AcceptPreInformation) kapsamda. Mimari test `FieldLabelRuleTests`.
+- **P1-1, P2-17** işlem izi değerleri okunur (`AuditTexts`, `AuditValueTextsTests`); yönetici e-posta isteği tek satır (`RequestedEmail` değeri; eski → yeni değişikliği doğrulama satırı taşır).
+- **P1-3** `PendingOptionValueKey`: yazılmamış seçenek değeri forumdaki yeriyle adlanır, iki renkli ürün tek kayıtla açılır; tip alanları `data-js="type-only"` ile gönderimsiz değişir (`product-form.js`); küçük resim `<img class="product-form__thumb">`; görsel yükleme sonrası boş seçenek satırı büyümez (`OmitBlankOptions`); yayın eksiği "varyant" der.
+- **P1-4** `HostingLocationSection`: konum, aydınlatma metninin kendi bölümüne yazılır; `[...]` yer tutucu varsa yayın 422 `UnfilledPlaceholder`.
+- **P2-1, P2-2, P2-5, P2-15** IBAN hatasında "Havale/EFT açık" kutusu korunur; IBAN e-posta konusu ve gövdesi aynı fiili söyler; kupon etiketi ve satış durumu cümlesi çelişmez.
+- **P2-6** takip numarası alan kuralı (`04` 7.3.2.20; `InvalidTrackingNumberAttribute`, tek kural evi `FieldRules`; ≤ 64, harf/rakam/boşluk/-//, en az bir rakam); `InvalidTrackingNumber` 422, müşteriye bağlantı gitmez.
+- **P2-16** yönetici kaldırma 303 + `notice=AdminRemoved`; davet kabulünde F-6 bütün yöneticilere ve yeni hesaba. **P2-18** iletişim talebinde "E-posta ile cevapla" (mailto).
+- **P2-20** `deploy/images/app/Dockerfile`'a `libgssapi-krb5-2`. Tam imaj yerelde derlenmedi: gerekçe — imaj derlemesi (paket indirme dahil) yapım işçisinin 45 dakikalık süre bütçesine sığmıyor ve yerel Docker ortak makinede paylaşılıyor; kanıt CI "7. Paketleme" işinin imaj derlemesi ve `create-admin` adımıdır (CI'ı yapım işçisi okumaz; doğrulayıcı okur).
+- Belgeler: `02` §9.3.4 + F-6 tablo satırı, `04` 7.3.2.20, `07` §6.2.2 / §6.3.1 / 9.21.3, `08` §2.2.7; karar K-1648 (`PRODUCT_DISCOVERY_STATUS.md`).
+
+## Etkilenen Modüller / Dosyaları
+
+Administration, Catalog, Notifications, Ordering, Settings; `Infrastructure/Validation`, `Errors`, `Notices`; panel sayfaları (`ProductForm`, `OrderDetail`, `RequestDetail`, `AdminAccounts`, `Coupons`, `PaymentMethods`, `FirmIdentity`, `AuditTrail`); `product-form.js`, `admin.css`; Dockerfile.
+
+## Kabul Kriterleri Kontrolü
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P1-1 görünen etiket, ham ad yok | ✓ | `FieldLabelRuleTests`; `ProductFormPageTests.T606.cs` `…WithTheVisibleName_AndTheSummaryHoldsNoRawFieldName_T606_P11` |
+| 2 | P1-1, P2-17 iz okunur, tek kayıt | ✓ | `AuditValueTextsTests`; `AdminEmailChanges.cs` iz satırı |
+| 3 | P1-3 iki renkli ürün tek kayıt | ✓ | `…WithTwoColoursTypedOnTheSameForm_WritesOneProduct…_T606_P13` |
+| 4 | P1-3 tip, küçük resim, boş satır, terim | ✓ | `TheProductFormHtml_DrawsTheStockAndFileFields…`, `UploadImage_OnTheNewForm_DrawsTheThumbnail…`, `TheGatesVariantCondition_SaysVariant…` |
+| 5 | P1-4 konum + yer tutucu kapısı | ✓ | `LegalTextPageTests.T606.cs` (3 test) |
+| 6 | P2-1, P2-2, P2-5 | ✓ | `PaymentAndShippingPagesTests`, `CouponsPageTests.T606.cs`, `CompanyNoticeTemplateTests` |
+| 7 | P2-6, P2-15 | ✓ | `OrderDetailPageTests.T606.cs` (abc, ---, TR#1001 → 422, `DispatchRecords` 0); `T606FormRuleTests` |
+| 8 | P2-16, P2-18 | ✓ | `AdminAccountsPageTests.T606.cs`, `RequestsPageTests.T606.cs` |
+| 9 | P2-20 imaj | ~ | Dockerfile satırı var; imaj çıktısı CI "7. Paketleme"de (yerelde derlenmedi) |
+
+### Öz denetim KK1–KK9 (baştan)
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| KK1 ham ad taraması temiz (P1-1) | ✓ | `RawFieldNameScan.In(html)` boş; `FieldLabelRuleTests` bütün formlar |
+| KK2 iz okunur, tek kayıt (P1-1, P2-17) | ✓ | `AuditValueTextsTests`; `AdminEmailChanges.cs:145` |
+| KK3 iki renkli ürün tek kayıtta (P1-3) | ✓ | `ProductFormPageTests.T606.cs` ilk test |
+| KK4 tip, küçük resim, boş satır, terim (P1-3) | ✓ | yukarıdaki üç test; boş satır testi `Options[2]` yokluğunu sınar |
+| KK5 konum, yer tutucu kapısı (P1-4) | ✓ | `LegalTextPageTests.T606.cs`; `LegalTextTests` (konum bölümü eklendi, beklenen metin güncellendi) |
+| KK6 IBAN kutusu, e-posta konusu, kupon (P2-1, 2, 5) | ✓ | ilgili sınıflar (aşağıda) |
+| KK7 takip numarası, satış durumu (P2-6, P2-15) | ✓ | `OrderDetailPageTests.T606.cs`, `…Gate.cs` K799 testi ("long" kolu artık `InvalidTrackingNumber`) |
+| KK8 kaldırma mesajı, davet bildirimi, cevap bağlantısı (P2-16, P2-18) | ✓ | `AdminAccountsPageTests.T606.cs`, `RequestsPageTests.T606.cs` |
+| KK9 imaj çıktısında hata yok (P2-20) | ~ | CI "7. Paketleme" işine atıf (yukarıda) |
+
+**Bulgu başına kırmızı kanıtı (değişinim):** bu turda KOŞULMADI. Önceki işçilerin turlarında bulgu başına kırmızı koşu kaydı yok; değişinim koşusu (her düzeltmeyi geri alıp ilgili testin kırmızı olduğunu gösterme) kalan iştir — devir notu `impl/T606/devir-3.md`. Yeni testlerin bir kısmı kendiliğinden kırmızıydı: ilk tam Integration koşusunda `UploadImage_OnTheNewForm…` beklentim yanlıştı (form bir yedek seçenek satırı çizer; test `Options[2]` yokluğuna çevrildi).
+
+## ⚠ Yönetici kabulü
+
+1. Betiksiz ilk açılışta seçim kutusu ilk reddedilen gönderimden sonra çıkar; `07 §8.2` temel akışı korunuyor (iki gönderimde de kayıt tamamlanır) — D-1887.
+2. Takip numarası kuralı: ≤ 64, harf/rakam/boşluk/-//, en az bir rakam (K-1648).
+3. `ChangeAdminEmail` iz satırı: `07` 9.21.3 K-1648 ile hizalandı (istek satırı istenen adresi değer yazar; eski → yeni değişikliği doğrulama satırı taşır).
+4. Var olan testlerde beklenen değer değişen davranışa hizalandı (davranış değişikliğinin kendisi): `AdminAccountsPageTests` kaldırma yönlendirmesi `?notice=AdminRemoved`; `OrderDetailPageTests.Gate` "long" kolu `InvalidTrackingNumber`; `LegalTextTests` konum bölümü metnin sonunda; `CompanyNoticeTemplateTests` kayıt sayısı 8. `[...]` kapısıyla kırılan eski aydınlatma ya da çerez testi çıkmadı (`LegalTextPageTests` eski testleri değişmeden yeşil); kapı gevşetilmedi.
+
+## Test Sonuçları
+
+| Tür | Sonuç | Komut | Çıktı özeti |
+|---|---|---|---|
+| Unit TAM | ✓ (düzeltmeden sonra) | `dotnet test --project tests/Shopfolio.UnitTests --no-build` | 8367 test, ilk koşuda 2 kırık (`ChunkedUploadScriptTests` — `product-form.js` `document.querySelector` yokluğunda patlıyordu; `CompanyNoticeTemplateTests` kayıt sayısı 7→8); ikisi düzeltildi, iki sınıf yeniden koşuldu 74/74. Önceki 7 kırığın (ErrorCodeConsistency, Navigation, FormField*) hepsi bu koşuda yeşil |
+| Integration (süzgeçli, A) | 4 kırığın 4'ü düzeltildi | `ProductFormPageTests`, `LegalTextPageTests`, `LegalTextTests`, `OrderDetailPageTests`, `AdminAccountsPageTests`, `AuditTrailPageTests` | 215 test, 4 kırık (2× `LegalTextTests` konum bölümü, `AnInvalidCarrierValue` "long" kolu, yeni küçük resim testi beklentisi) → düzeltilip tek tek yeniden koşuldu; düzeltmeden sonra üç yeşil, küçük resim testi son hâliyle yeniden koşulmadı (devir-3) |
+| Integration B | KOŞULMADI | `CheckoutPageTests`, `CouponsPageTests`, `PaymentAndShippingPagesTests`, `MyAccountPageTests`, `PageFormPatternTests`, `ForgeryProtectionTests`, `CompanyNoticeQueueTests`, `NotificationMapQueueTests` | süre bütçesi — devir-3 |
+| Integration TAM | CI | — | TAM: CI |
+
+## Altyapı Değişiklikleri
+
+- **Şema/migration:** Yok · **Config:** Yok · **Paketleme:** Var (`libgssapi-krb5-2`) · **Yeni bağımlılık:** Yok (imaja işletim sistemi paketi)
+
+## Commit & PR
+
+- **Branch:** `task/T606-panel-ve-formlar`

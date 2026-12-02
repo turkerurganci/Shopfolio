@@ -1,6 +1,6 @@
 # T607 — Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet
 
-**Faz:** F6 | **Durum:** ⏳ Devam ediyor (doğrulama bekliyor) | **Tarih:** 2026-12-02
+**Faz:** F6 | **Durum:** ⏳ Devam ediyor (doğrulama tur 1: ✗ FAIL, düzeltme bekliyor) | **Tarih:** 2026-12-02
 
 > Taslağı yapım chat'i doldurur; doğrulama chat'i finalize eder.
 
@@ -78,10 +78,27 @@ Tek koşuda tamamı (ad alanı bölmesi gerekmedi): 8351 başarılı, 0 kırmız
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | bekliyor |
-| Bulgu sayısı | — |
-| Düzeltme gerekli mi | — |
-| Bloke-etmeyen not (K) sayısı | — |
+| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-02, baş `dd9b9cd3`) |
+| Bulgu sayısı | 2 (S1 ORTA: K-1649 belge yansıması eksik; S1 DÜŞÜK: KK5 kısmi — yasal metinlerde firma telefonu biçimsiz) |
+| Düzeltme gerekli mi | Evet |
+| Bloke-etmeyen not (K) sayısı | 0 |
+
+### Doğrulayıcı kanıtları (tur 1)
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P1-2 marka rengi | ✓ | Yerel tarayıcı (3 motor × 2 yol): hesaplanan `--brand-color` "#B5452F", "Sepete ekle" arka planı rgb(181, 69, 47) (DEMO-21); düzeltme bozulunca "#1a56db" |
+| 2 | P1-6 görsel boyutu | ✓ | 600 x 400 görsel 64 x 64 px işlenir (DEMO-31, 3 motor × 2 yol); bozulunca 600 x 400 |
+| 3 | P1-7 paragraflar | ✓ | `/hakkimizda` (adım 24): üç ayrı `<p>`, tek satır sonu `<br>`; bozulunca unit P17 kırmızı |
+| 4 | P1-5 istisna satırı | ✓ | Adım 23: hijyen ürününde koşullu cümle, kişiye özel üründe "Cayma hakkı yoktur: …", istisnasızda satır yok; metin ÖBF ile tek evden |
+| 5 | P2-3, P2-4 | ~ | Adım 25 `/iletisim` "0212 555 00 00" ✓; adım 10 üst bölüm ve sekme "Demo Atölye", işletme adı yokken "localhost", marka adı girilince marka ✓. Kısmi: ÖBF/MSS `{{CompanyPhone}}` ve yasal metin `Phone` yer tutucusu ham değerle dolar (`LegalTextGenerator.cs:121`, `LegalTexts.cs:274`) |
+| 6 | P2-7, P2-8 | ✓ | Adım 30: "Ev" seçili, "Yeni adres" seçili değil; adım 29: 3 adet formu, 1 not |
+| 7 | P2-9 | ✓ | Adım 31: sepet 3 kalemle dolu + "Sepetinin ödemesi beklenen … siparişe bağlı; …iptal edilir."; adım 33: ödeme adımında aynı sipariş ve iptal cümlesi |
+| 8 | P2-14 | ✓ | Adım 56: "Tükendi" var, "kargoya verilir" yok |
+| 9 | P2-19 | ✓ | Sıralama yok; `11 §9` madde 3 park kaydı |
+
+Bulgu 1: `02` §2 sözlük satırı `BrandName` ("girilene kadar site alan adını gösterir (K-260)"), `03` 3.5.4.6 ("Site alan adını gösterir") ve 8.6.2.4, `04` §1 izlenebilirlik satırı (`03 §3.5.4.6` → "Marka adı girilmemişse site alan adını gösterir"), `06` `BrandName` ("Boşken site ve e-postalar alan adını gösterir") K-1649 ile çelişir; kod (`StorefrontFrameBuilder.WithBusinessNameFallback`) bu cümlelere uymaz (`09 §25` "Kod hiçbir doküman cümlesiyle çelişmiyor mu").
+Bulgu 2: firma telefonunun biçimi yalnız `_IdentityBlock`'ta; ödeme adımındaki ÖBF/MSS kutusunda ve sipariş belgelerinde "Telefon: 2125550000" kalır (`04 §8.2.6`, "Biçimler … ekranların gösterdiği her metinde aynıdır", K-824).
 
 ## Altyapı Değişiklikleri
 

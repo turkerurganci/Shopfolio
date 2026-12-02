@@ -182,3 +182,54 @@ Dış varsayım: yok — iş veritabanı ve sayfa katmanında; dış sistem ça�
 | 3 | Panel üye kaydının sipariş listesi (`Members.cshtml.cs:334`) `StatusBadges.ForOrder`'ı bayraksız çağırıyor; `CustomerOrderRow` kargolanmadan kapanma bilgisini taşımıyor — kargolanmadan kapanan sipariş orada "Teslim edildi" görünür (`04 §2.5.1` notu, K-1647 (4); KK6). Öz denetimin "tek kural evi" satırı bu çağıranı kaçırmış. | S1 · DÜŞÜK | `grep -rn "ForOrder(" src` — tek bayraksız çağıran |
 
 Karşılanan: KK1, KK2, KK3, KK4, KK5, KK7 ekranda (tarayıcı) ve testte; KK6 ve KK8 bulgu 3 ve 1 dışında karşılandı. Değişinim kırmızı–yeşil doğrulayıcı tarafından iki turda yeniden yapıldı (11 düzeltme). K-notu: D-1900 (tetikleyici eşzamanlı iki işlemde tutmuyor; uygulama yolu sipariş kilidiyle güvende). Ayrıntı: doğrulama raporu r1.
+
+## Düzeltme 1 (2026-12-02)
+
+> Üç bulgu, D-1900 (yönetici kararı 1: bu PR'da kapanır) ve B-13 (yönetici kararı 2: durum düzeltme e-postası). Her kalem için önce kırmızı test, sonra düzeltme. Commit'ler `cba7616d`, `b4c6a571` ve bu turun commit'i.
+
+| Kalem | Ne yapıldı | Test | Kırmızı (düzeltmeden önce) | Yeşil |
+|---|---|---|---|---|
+| Bulgu 1 (KK8, ORTA) | `_OrderPage.cshtml:117-125` kalan hak satırı `IsAvailable: true` dalının içine alındı; zincir main'deki gibi (ret → düğme + kalan hak → hak dolunca `AllowanceUsedText`) | `AfterSalesScreenTests.TheOrderPage_OfAUsedUpRight_ShowsTheLastingNotice_InTheButtonsPlace_KK8_P213` (`download_count = allowance = 3`); var olan KK8 testine `DoesNotContain(AllowanceUsedText)` | `Assert.Contains() Failure: Sub-string not found` (mesaj yok) | ✓ |
+| Bulgu 2 (KK6, ORTA) | Kök neden: üretimde fiziksel kalemli siparişin kargo bilgisi olmadan Teslim edildi'ye giden meşru tek yolu kapanıştır (ödeme öncesi kapanan fiziksel kalem, S10); S6 ve S11 S5'ten sonradır, kargo bilgisi `RecordShipment` ile yazılır, boş bilgi reddedilir, silen yazım yok. **Kural doğru → tarayıcı tohumu gerçekçi yapıldı:** `BrowserSeed.RecordShipmentAsync` Teslim edildi tohumlarına kargo bilgisi yazar (`other_carrier_name = 'Örnek Kargo'`, `tracking_number = 'OK 123'`; listede olmayan firma → takip bağlantısı çizilmez). Teslim işareti eklenmedi (⚠ 8) | `ValidationStateTests`, `AccessibilityStatesTests` chromium iki yol | CI E2E 18 kırmızı (`form#correct-carrier-form` yok); yerelde `ValidationStateTests…_KK2` (E-37) aynı iletiyle | chromium iki yol: 115/117, kalan 2 aşağıda; `AccessibilityAuditTests` devirde |
+| Bulgu 3 (KK6, DÜŞÜK) | `CustomerOrderRow.ClosedWithoutShipping` (`required`), `CustomerOrderReader.ListAsync` `ShipmentClosure.FindAsync` ile doldurur, `Members.cshtml.cs:334` geçer. Yapısal güvence: `StatusBadges.ForOrder`'ın `= false` varsayılanı kaldırıldı; `MemberOrderRow`, `PanelOrderRow`, `OrderPageSummary` bayrağı `required` — unutulan yüzey derlenmez | `MemberRecordPageTests.TheBoundOrders_OfAnOrderThatClosedWithoutShipping_ShowItsBadge_AndAShippedOneStaysDelivered_KK6_P211` | `Assert.Equal() Failure: Expected: 1 Actual: 0` | ✓ |
+| D-1900 (yönetici kararı 1; doğrulayıcı K1) | Tetikleyici toplamdan önce caymanın satırını kilitler: `PERFORM 1 FROM public.withdrawals w WHERE w.id = NEW.withdrawal_id FOR NO KEY UPDATE;` (`20261201225700_AddRefundWithdrawalQuantityRule.cs:33`). Düz `FOR UPDATE` değil: geri ödemenin yabancı anahtarı aynı satıra `KEY SHARE` ister, iki eklemeyi kilitlenmeye sokardı. Göç main'e girmediği için dal içi aynı göç düzeltildi (`09 §10.6` m.7 yalnız yayımlanmış göçü bağlar). Kilit yeri `09 §10.2` m.5'e yazıldı (v0.39); eşzamanlılık kaynak taraması kilit metnini yalnız `ProductLocks` ve bu göç dosyasında (tam yol, yalnız NO KEY biçimi) kabul eder | `OrderDetailPageTests.TwoOpenTransactions_EachWritingARefundOfTheSameWithdrawnUnit_TheSecondWaitsAndIsRefused_D1900` (iki `AppDbContext`, iki açık işlem, uygulama kilidi yok); Unit `ConcurrencySourceScanTests.Scan_InTheRefundWithdrawalQuantityRule_AllowsOnlyTheNoKeyRowLockText_AndAnotherMigrationNone_D1900` | göç dosyası `cba7616d` sürümüne alınıp derlendi, paket yeniden kuruldu: `Assert.Throws() Failure: No exception was thrown — Expected: typeof(DbUpdateException)` (iki satır da commit). Tarama: değişiklik önce `ApplicationSource_TakesLocksAndWritesCountersOnlyInTheirPlaces`'i kırdı | dosya geri alındı, yeniden derlendi + paket: 1/1 yeşil (ikinci `SaveChanges` bekler, birinci commit, ikinci 23514 `refunds_withdrawal_quantity`, sonda 1 satır); tarama yeşil |
+| B-13 (yönetici kararı 2; ⚠ 2 eski) | `StatusCorrectedNotice` dördüncü zorunlu alan `bool ClosedWithoutShipping` (varsayılan yok); `OrderTransitions.Correction.cs` bayrağı `ShipmentClosure.FindAsync` ile doldurur (rozetle aynı kural evi); değer yalnız `true` ise yazılır (eski kayıtlar değişmez), Delivered dışında atar, okumada geçersiz değer → bildirim yok; şablon "Kargolanmadan kapandı" (`CustomerNoticeTemplates.AfterOrder.cs:122`) | `CustomerNoticeAfterOrderTemplateTests.B13_OfAnOrderThatClosedWithoutShipping_WritesTheBadgesText_NotDelivered_P211`; `B13_ClosedWithoutShipping_OnAnotherStatusThanDelivered_IsRefused_AndAnotherValueIsNoNotice`; round-trip listesine bayraklı satır | `Assert.Contains() Failure: Sub-string not found` | ✓ |
+
+**Çıkış ve geri alma (D-1900).** Tetikleyiciye düşen ikinci yazım 23514 ile işlemi bütünüyle geri alır; uygulama yolu (sipariş kilidi + sürüm) önceki gibi 409/422 verir. Geri alma: yeni ileri göçle `DROP TRIGGER refunds_withdrawal_quantity ON public.refunds; DROP FUNCTION public.refunds_withdrawal_quantity_check();` (kilit fonksiyonla birlikte düşer). Backlog: `DEFERRED_BACKLOG.d/T605.md` D-1900 `✅ Çözüldü → T605`. Belgeler: `06 §4.33` Kısıtlar (v0.50 içinde), `09 §10.2` m.5 (v0.39), K-1647 (6), (7).
+
+**Rozet yüzeyleri (Bulgu 3 + B-13) — hepsi `ShipmentClosure` tek kural evinden.**
+
+| Yüzey | Yer | Bayrağın kaynağı |
+|---|---|---|
+| Müşteri sipariş sayfası | `OrderPageModels.cs` → `StatusBadges.ForOrder` | `ShipmentClosure.FindAsync` (`OrderAccess.cs`) |
+| Müşteri sipariş geçmişi | `OrderHistory.cshtml.cs` | `CustomerOrderReader` → `ShipmentClosure.FindAsync` |
+| Panel sipariş listesi | `Orders.cshtml.cs` | `PanelOrderListReader` → `ShipmentClosure.FindAsync` |
+| Panel sipariş ayrıntısı | `OrderDetail.cshtml.cs` | `OrderOperationFacts` → `ShipmentClosure` |
+| Panel üye kaydı listesi (Bulgu 3) | `Members.cshtml.cs:334` | `CustomerOrderReader` → `ShipmentClosure.FindAsync` |
+| B-13 durum düzeltme e-postası (B-13) | `CustomerNoticeTemplates.AfterOrder.cs:122` | `OrderTransitions.Correction.cs` → `ShipmentClosure.FindAsync` |
+| Panel süzgeç seçenekleri, düzeltme dönüş durumu, dışa aktarım | `Orders.cshtml.cs:104-111`, `OrderDetail.Corrections.cs:178`, `OrderExport` | rozet değil (saklı değerin adı / geçiş hedefi / durum yazmaz) |
+
+**`AccessibilityStatesTests.EveryEmptyStateOfTheInventory_HasNoViolationOfTheScan_InTheWay_KK1`.** Önceki turda (sınıf koşusu içinde, Docker motoru çökmeden önce) iki yolda kırmızıydı. Bu turda tek başına koşuldu (`--filter-method "*EveryEmptyStateOfTheInventory*"`, chromium): Scripted + Scriptless **2/2 yeşil**. Tohum değişikliği bu testin yolunda kargo bilgisi dışında bir şey değiştirmiyor; CI r1 kırmızı listesinde de yoktu. main ile karşılaştırma ve `AccessibilityAuditTests` iki yolu devir notunda.
+
+**Integration (bu tur):** `OrderDetailPageTests`, `MemberRecordPageTests`, `AfterSalesScreenTests`, `StateRolePageTests`, `PageFormPatternTests`, `OrderPageTests` 202/202 · `AccountAddressAndOrderHistoryPageTests`, `StatusCorrectionTests`, `CustomerNoticeAfterOrderQueueTests`, `NotificationMapQueueTests`, `DispatchRetryAndMarkTests`, `MigrationBundleTests` 125/125 · **TAM: CI**. Unit TAM (önceki adım, aynı kod): 2599/2599 + 5698/5698. Build `-warnaserror` 0/0.
+
+**⚠ (düzeltme 1).**
+8. Tarayıcı tohumuna teslim işareti eklenmedi (⚠ 1 kabul, yönetici kararı 3): teslim tarihi tarih düzeltme formunu açar ve `ValidationStateTests.EveryFormWithFieldsOfTheWalk…` vakası olmayan bir form bulur; cayma/ayıp süreleri de değişir. Kargo bilgisi tek başına üretimdeki Teslim edildi siparişin asgari gerçekçi hâlidir (kargo bilgisi S5'te yazılır, teslim işareti isteğe bağlı).
+
+### Öz denetim (düzeltme 1, baştan)
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| KK1 — P0-1 kısıt ve kural; kırmızı–yeşil, çıkış, geri alma | ✓ | Yukarıdaki "Para kalemleri" + D-1900 satırı: eşzamanlı iki açık işlemde de tutar (`…_D1900` kırmızı `No exception was thrown` → yeşil); `AddRefundWithdrawalQuantityRule.cs:33`; geri alma ileri göçle |
+| KK2 — ödenen toplam | ✓ | `PanelRefundSteps.cs:107-111`; `…_ARefundThatWouldPassThePaidTotal_Is422_AndWritesNothing_P01` (bu tur 202/202 içinde) |
+| KK3 — iki kimlik sırası | ✓ | Bu turda kod değişmedi; `OrderConfirmationTests.Uc27` (önceki tur yeşil, CI) |
+| KK4 — cayma süresi metni | ✓ | Değişmedi; `AfterSalesScreenTests…_KK4_P15` (bu tur yeşil) |
+| KK5 — kargo cümlesi | ✓ | Değişmedi; `…_KK5_P15` (bu tur yeşil) |
+| KK6 — P2-10, P2-11 durum ve düğmeler | ✓ | Bulgu 3 (üye kaydı) + B-13 (e-posta) — yüzey tablosu, `ForOrder` varsayılansız; Bulgu 2 tohum (kural doğru, gerekçe yukarıda); `MemberRecordPageTests…_KK6_P211`, `B13_…_P211` |
+| KK7 — ayıplı adet | ✓ | Değişmedi; `…_KK7_P212` (bu tur yeşil) |
+| KK8 — görünürlük | ✓ | Bulgu 1: `_OrderPage.cshtml:117-125`; `…_OfAUsedUpRight_…_KK8_P213` |
+| Sık FAIL (1) tarama istisnası dar | ✓ | `ConcurrencySourceScan.cs:47, 73` tam yol + yalnız NO KEY biçimi; başka göçte kilit metni ihlal (`…_AndAnotherMigrationNone_D1900`) |
+| Sık FAIL (2) hedefi bu task olan kalem | ✓ | D-1900 `✅ Çözüldü → T605` ve karşılandı (test + belge) |
+| Sık FAIL (3) tek kural evi | ✓ | `ShipmentClosure` bütün rozet yüzeylerinde ve B-13'te (tablo) |
+| Sık FAIL (4) var olan testler | ✓ (kısmi: `AccessibilityAuditTests` devirde) | Integration 327/327; tarayıcı 115/117 + KK1 2/2 |
+| Sık FAIL (6) aynı kuralı anan öteki yerler | ✓ | `06 §4.33`, `09 §10.2` m.5, K-1647 (6), (7), STATUS 09 satırı v0.39 |

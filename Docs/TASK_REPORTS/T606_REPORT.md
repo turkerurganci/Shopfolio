@@ -1,6 +1,6 @@
 # T606 — Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri
 
-**Faz:** F6 | **Durum:** ⏳ Yapım tamam, doğrulama bekliyor | **Tarih:** 2026-12-02
+**Faz:** F6 | **Durum:** ✗ FAIL (doğrulama tur 1) | **Tarih:** 2026-12-02
 
 > Taslağı yapım chat'i doldurur; doğrulama chat'i finalize eder.
 
@@ -117,3 +117,16 @@ PR #607 CI Integration işi (job 143166850178) var olan dört testte kırmızıy
 ## Commit & PR
 
 - **Branch:** `task/T606-panel-ve-formlar`
+
+---
+
+## Doğrulama — tur 1 (2026-12-02)
+
+- **Durum:** ✗ FAIL — 2 bulgu (ikisi S2, ORTA), düzeltme gerekli. Doğrulanan uç `2e2a1e4b`; ayrıntı: doğrulama raporu (yardımcının `dogrulama-raporu-r1.md`).
+- **Neden:** dal ucunun CI E2E (advisory) işi kırmızı (run 46801489221, job 143191990101); main'in aynı işi (run 46757775900) ve T607 dalı yeşil. İki kırılma da T606 değişikliğinden doğuyor ve yerelde (chromium, betiksiz) yeniden üretildi:
+  1. **E-33, betiksiz hata hâli:** `OptionValueChoices` artık adı yazılmamış seçeneğin yazılmış değerlerini de sunuyor; `_ProductVariantEntry.cshtml` seçim kutusunun etiketini `entries.Options[o].Name`'den yazdığı için ad boşken kutunun erişilebilir adı yok — axe `select-name` (WCAG 4.1.2) `#product-variant-0-option-0`. `AccessibilityStatesTests.EveryFormAnswerWithAnError_HasNoViolationOfTheScan_InTheWay_KK1` chromium, firefox ve webkit betiksiz yolda kırmızı. (Betik aynı durumda "Seçenek" yedeğini yazıyor; sunucu yazmıyor.)
+  2. **E-11, aydınlatma metni:** `HostingLocationSection.Write` kendi bölümü olmayan metnin sonuna `<h3>` başlığı ekliyor; sayfanın başlığı h1 olduğundan başlık sırası atlıyor ("başlık atlaması True", WCAG 1.3.1). `AccessibilityAuditTests.EveryScreenOfTheInventory_HasAResultUnderEachOfTheFiveHeadings_InTheWay_KK2` altı yolun hepsinde kırmızı (E-11 / 1.3.1, 1.3.3, 2.2.1, 2.2.2, 2.3.1, 2.4.2, 3.1.1 hücreleri sonuçsuz).
+- **Kabul kriterleri:** 1–8 kodda, testte ve ekranda ✓ (demo adımları 5, 8, 13, 14, 15, 17, 35, 49, 53 chromium'da tekrarlandı); 9 `?` — paket son katmana kuruluyor (CI paketleme günlüğü), `create-admin` çıktısı gözlenmedi (D-1904).
+- **Doğrulayıcı kanıtları (kırmızı–yeşil, kendi koşumu):** 17 geçici bozma tek derlemede (`git restore -- src` ile geri alındı): Unit 99 testten 9'u, Integration 22 testten 18'i kırmızı; her bozmanın hedef testi kırmızı, geri alınınca 99/99 ve 22/22 yeşil.
+- **Yerel sınama:** build `-warnaserror` 0 uyarı; Unit TAM yeşil (Consistency, Architecture dahil); `dotnet format` (dalın 63 `.cs` dosyası) değişiklik yok; Integration süzgeçli 211 + 195 + 269 test yeşil; TAM: CI (yeşil).
+- **Yapım raporu karşılaştırması:** öz denetim tablosu var; tarayıcı testleri (E2E) yapımda koşulmamış, "Test Sonuçları"nda E2E satırı yok — iki kırılma buradan kaçtı.

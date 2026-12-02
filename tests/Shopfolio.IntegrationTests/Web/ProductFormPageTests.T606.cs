@@ -9,6 +9,7 @@ using Shopfolio.IntegrationTests.Pages;
 using Shopfolio.Modules.Catalog;
 using Shopfolio.Modules.Catalog.Contracts;
 using Shopfolio.Pages.Panel;
+using Shopfolio.UnitTests.Imaging;
 
 namespace Shopfolio.IntegrationTests.Web;
 
@@ -118,5 +119,32 @@ public sealed partial class ProductFormPageTests
         Assert.Contains("Üretim yeri boş olamaz.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("OriginCountryId boş olamaz", html, StringComparison.Ordinal);
         Assert.Empty(RawFieldNameScan.In(html));
+    }
+
+    [Fact]
+    public async Task UploadImage_OnTheNewForm_DrawsTheThumbnailAsAnImage_AndLeavesNoBlankOptionRow_T606_P13()
+    {
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+
+        using HttpResponseMessage response = await UploadAsync(
+            client,
+            ProductFormModel.NewPath,
+            ImageFixtures.Png(120, 80),
+            ProductFormModel.GalleryTarget,
+            ("Input.ProductType", nameof(ProductType.Physical)),
+            ("Input.Name", "Renkli kupa"),
+            ("Input.Options[0].Name", "Renk"),
+            ("Input.Options[0].Values[0].Value", "Mavi"),
+            ("Input.Options[0].Values[1].Value", string.Empty),
+            ("Input.Options[1].Name", string.Empty),
+            ("Input.Options[1].Values[0].Value", string.Empty));
+        string html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Guid imageId = await NewestImageAsync();
+        Assert.Contains($"<img class=\"product-form__thumb\" src=\"/gorsel/{imageId:D}\"", html, StringComparison.Ordinal);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, @"name=""Input\.Options\[\d+\]\.Name""", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5)));
+        Assert.DoesNotContain("name=\"Input.Options[1].Name\"", html, StringComparison.Ordinal);
     }
 }

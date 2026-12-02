@@ -83,8 +83,8 @@ internal static class OrderOperationCatalog
         Firm(OrderOperation.CorrectDeliveryOrArrivalDate, OperationScope.Order, i => Open(i.Order.Items.Any(item => item.DeliveryDate is not null || item.Period.HasArrivalRecord))),
         Firm(OrderOperation.CorrectTransition, OperationScope.Order, i => Open(i.Order.HasCorrectableTransition)),
         Firm(OrderOperation.WriteInternalNote, OperationScope.Order, i => Open(!i.Order.PersonalDataDisposed)),
-        // T605 P2-11: an order that closed without shipping has no goods on their way back - its termination's units never left the firm.
-        Firm(OrderOperation.ReceiveReturnedGoods, OperationScope.Item, i => Units(i.Order.ClosedWithoutShipping ? 0 : i.Item?.Period.ReceivableUnits ?? 0)),
+        // T605 P2-11: an order whose goods never went out has none on their way back - its termination's units never left the firm.
+        Firm(OrderOperation.ReceiveReturnedGoods, OperationScope.Item, i => Units(i.Order.GoodsNeverWentOut ? 0 : i.Item?.Period.ReceivableUnits ?? 0)),
         Firm(OrderOperation.RejectReturnedGoods, OperationScope.Item, i => Units(i.Item?.Period.RejectableUnits ?? 0)),
         Firm(OrderOperation.CloseAsNotReturned, OperationScope.Item, i => Units(i.Item?.Period.NotReturnedClosableUnits ?? 0)),
         Firm(OrderOperation.ProcessRefund, OperationScope.Order, i => Open(IsRefundProcessable(i.Order))),

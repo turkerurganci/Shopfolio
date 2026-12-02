@@ -334,6 +334,21 @@ public sealed class OrderOperationCatalogTests
         Assert.True(IsOpen(facts, OrderOperation.RejectReturnedGoods, item.ItemId, 1));
     }
 
+    [Theory]
+    [InlineData(OrderStatus.Cancelled, false, false)]
+    [InlineData(OrderStatus.Cancelled, true, true)]
+    [InlineData(OrderStatus.Delivered, false, false)]
+    [InlineData(OrderStatus.Delivered, true, true)]
+    public void ReceivingReturnedGoods_IsClosed_WhenTheOrdersGoodsNeverWentOut_EvenWithTerminatedUnits_P211_KK6(OrderStatus status, bool hasShippingInfo, bool expectedOpen)
+    {
+        // T605 P2-11 (DEMO_E2E_F6 step 37): terminated units of goods that never left the firm are no goods on their way back - on an order closed to Teslim edildi and on one
+        // cancelled whole before S5 wrote the shipment's info; a termination after the shipment keeps the info and its receipt.
+        OperationItemFacts item = Item(ProductType.Physical, open: 0, period: NoPeriod() with { ReceivableUnits = 2 });
+        OrderOperationFacts facts = Order(status, PaymentStatus.Paid, PaymentMethod.Card, item) with { HasShippingInfo = hasShippingInfo };
+
+        Assert.Equal(expectedOpen, IsOpen(facts, OrderOperation.ReceiveReturnedGoods, item.ItemId, 2));
+    }
+
     [Fact]
     public void ARequest_ForAnItemOfAnotherOrder_OrAnItemOnAnOrderOperation_OrNoItemOnAnItemOperation_IsClosed()
     {

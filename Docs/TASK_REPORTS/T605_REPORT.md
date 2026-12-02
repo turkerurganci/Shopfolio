@@ -1,0 +1,123 @@
+# T605 — Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük
+
+**Faz:** F6 | **Durum:** ⏳ Devam ediyor (PR açık, doğrulama bekliyor) | **Tarih:** 2026-12-02
+
+> Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
+> Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
+
+Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6.md` (P0-1, P0-2, P1-5 cayma süresi ve kargo cümlesi, P2-10…P2-13). İş üç işçide yapıldı (devir `2f4e2e28`, `a40e4b62`); bu rapor bütün task'ı anlatır.
+
+---
+
+## Yapılan İşler
+
+- **P0-1 (KK1, KK2) — tek geri ödeme yükümlülüğü.** Teslimden önceki caymada geri ödeme beyanla, teslimden sonrakinde iade malının teslim almasıyla doğar; ikisi aynı adet için birlikte doğmaz (`AfterSalesModule.PendingWork.IsReceiptOwed`; `06 §4.33`, `02 §7.4.1`). Beyanında geri ödenmiş caymanın teslim alması da borçlanmaz (`IPaymentModule.FindWithdrawalsRefundedAtDeclarationAsync`). `PanelRefundSteps.ProcessRefundAsync`: geri ödemesi doğmamış anahtar siparişin kaydıysa 422 (`ConditionNotMet`), değilse 404 (`IAfterSalesModule.IsRefundCauseOfItemsAsync`); doğacak geri ödeme ödenen toplamdan başlatılmış geri ödemeler düşülünce kalanı aşarsa 422 `AmountExceeded`, yazım yok (siparişin satır kilidi altında; K-1078).
+- **P0-1 — DB kuralı.** Göç `20261201225700_AddRefundWithdrawalQuantityRule`: kısıt tetikleyicisi `refunds_withdrawal_quantity` (fonksiyon `refunds_withdrawal_quantity_check`, SQLSTATE 23514) — bir caymanın geçersizleşmemiş geri ödemelerinin adetleri toplamı caymanın adedini aşamaz (K-1647 (1); `06 §4.33` Kısıtlar, v0.50).
+- **P1-5 (KK4) — cayma süresi metni.** Kök neden: `AfterSalesPeriodRules.IsAfterDelivery` teslim günü firmanın cevabı olmayan sayfa beyanını "teslimden önce" sayıyordu. Cevap aynı günün beyanı teslim işaretiyle ya da tarih düzeltmesiyle karşılaşınca hep sorulur; cevapsız tek aynı gün beyanı teslim işaretinden sonra sayfadan gelen beyandır → teslimden sonra (K-608; K-1647 (2)). Ekran ve onay metni artık "malın satıcıya ulaşmasından itibaren" yazar (K-1646). Aynı kural P0-1'in demo kök nedenidir (adım 38 beyanı teslim günü sayfadan geldi).
+- **P1-5 (KK5) — kargo cümlesi.** `CustomerOperationScreen.IsShippingFeeCharged`; `_OperationScreen.cshtml` gecikme feshinde "Kargo ücreti de geri ödenir" (`id="termination-fee"`) ve onay cümlesindeki "ve kargo ücreti" yalnız kargo ücreti alınmışsa (K-1646).
+- **P2-10 (KK6).** `StatusBadges.NotPaid` — İptal edildi + Başarısız siparişte ödeme rozeti "Ödenmedi"; saklı değer Başarısız kalır (`06 §4.17` eksen kısıtı; K-1647 (3); `04 §2.5.1` v0.63). Müşteri, sipariş geçmişi ve panel listesi aynı `StatusBadges.ForOrder`'ı okur.
+- **P2-11 (KK6).** Yeni `Modules/Ordering/ShipmentClosure.cs` (tek kural evi): Teslim edildi + fiziksel kalem + kargo bilgisi yok + teslim işaretli fiziksel kalem yok → sevkiyat rozeti "Kargolanmadan kapandı" (`StatusBadges.ClosedWithoutShipping`); `OrderOperationCatalog`'da `CorrectCarrier` ve `ReceiveReturnedGoods` o siparişte kapalı (`OrderOperationFacts.ClosedWithoutShipping`). `03` S10 durumu değişmez (K-1647 (4)).
+- **P2-12 (KK7).** `_DefectClaimScreen.cshtml`: adedi birden büyük kalemde adet alanı (var olan OB-12) seçtirir; tek adetli kalemde alan görünmez (`04 §5.19.3`) ve satır "Ayıplı adet: 1" yazar — talep o adedi taşır.
+- **P2-13 (KK8).** `OrderPageSummary.DownloadsLeft`; `_OrderPage.cshtml` "Kalan indirme hakkı: N" (`id="downloads-left-{kalem}"`). Gönderilmiş geri ödemeler bölümü zaten vardı; testle doğrulandı.
+- **P0-2 (KK3) — UC-27 kilit sırası.** `OrderCounters.DeferReleases` / `ReleaseDeferredAsync` / `EndDeferral`; `OrderConfirmation.ConfirmAsync` sarmalayıcı → `ConfirmUnderLockAsync`: onayda iptal edilen eski siparişlerin serbest bırakması yeni rezervasyonla tek `StockCounters.ApplyAsync`'te — varyant kilitleri bir kez, kimlik sırasıyla, kupon en son (`05 §7.3.5`). `ICatalogModule.ReserveAsync` ikinci parametresi `IReadOnlyList<StockClaim>?` oldu.
+- **Tarama:** `MigrationSourceScan.RowUpdate` `UPDATE OF … ON` (tetikleyici tanımı) için dar istisna; `ViolationSamples/Migrations/Clean.cs` geçen, `AuditTrail.cs` hâlâ yakalanan örnek taşır.
+- **Var olan test tohumu:** `OrderDetailPageTests.Refunds.cs` `SeedOtherItemsCancellationAsync` sipariş toplamını kalemlerle tutarlı yapar (KK2 kuralı 100 TL toplamlı siparişe 130 TL geri ödeme yazan tohumu yakaladı).
+- **Belgeler:** K-1647 (`PRODUCT_DISCOVERY_STATUS.md`); `06 §4.33` Kısıtlar notu (v0.50); `04 §2.5.1` iki rozet notu (v0.63) — tablo hücresine yazılmadı (`StatusComponentTests` hücreyi okur).
+
+## Etkilenen Modüller / Dosyalar
+
+- AfterSales: `AfterSalesModule.PendingWork.cs`, `.RefundLine.cs`, `.ItemRecords.cs`, `AfterSalesPeriodRules.cs`, `Contracts/IAfterSalesModule.cs`
+- Payment: `PaymentModule.cs`, `Contracts/IPaymentModule.cs`
+- Ordering: `PanelRefundSteps.cs`, `OrderConfirmation.cs`, `OrderCounters.cs`, `ShipmentClosure.cs` (yeni), `OrderOperationCatalog.cs`, `OrderOperationFacts.cs`, `OrderOperations.cs`, `OrderAccess.cs`, `CustomerOperations.cs`, `CustomerOrderReader.cs`, `PanelOrderListReader.cs`, sözleşmeler
+- Catalog: `CatalogModule.cs`, `Contracts/ICatalogModule.cs`
+- Sayfalar: `StatusBadges.cs`, `_OperationScreen.cshtml`, `_DefectClaimScreen.cshtml`, `_OrderPage.cshtml`, `OrderScreenModels.cs`, `OrderPageModels.cs`, `Panel/Orders.cshtml.cs`, `Panel/OrderDetail.cshtml.cs`, `Account/OrderHistory.cshtml.cs`
+- Göç: `Infrastructure/Migrations/20261201225700_AddRefundWithdrawalQuantityRule.cs` (+ Designer, snapshot değişmedi — tetikleyici modelde değil)
+- Testler: `OrderDetailPageTests.T605.cs`, `AfterSalesScreenTests.T605.cs`, `OrderConfirmationTests.Uc27.cs`, `StatusBadgesT605Tests.cs`, `AfterSalesPeriodRulesTests.cs`, `MigrationSourceScan*`, `OrderDetailPageTests.Refunds.cs`, `ConcurrencyTests.cs`, `SitemapSourceTests.cs`
+
+## Para kalemleri
+
+> Kalem başına: değişiklikten önce kırmızı (değişinim: düzeltmeyi geçici boz → test kırmızı → geri al → yeşil), sonra yeşil; çıkış yolu; geri alma.
+
+KIRMIZI_YESIL_TABLOSU
+
+**Çıkış yolları.**
+- `ProcessRefund` ikinci kayıt: 422 (`ConditionNotMet`) — siparişin kaydı, kural ihlali; yabancı anahtar 404 (`07` hata kodu kuralı; yönetici ⚠1 kararı). Yazım yok, sipariş sürümü artmaz.
+- Ödenen toplam aşımı: 422 `AmountExceeded`, yazım yok.
+- DB tetikleyicisi: uygulama yolu önce kuralla reddeder; tetikleyiciye düşen yazım (kuralı atlayan yeni bir yol ya da elle SQL) 23514 ile işlemi bütünüyle geri alır — satır yazılmaz.
+- UC-27: onay ya sipariş oluşturur ya da hiçbir sayacı değiştirmeden reddedilir; rezervasyondan önce reddedilen onayda ertelenen serbest bırakmalar sonda tek yazımla yapılır (`finally` ertelemeyi kapatır).
+
+**Geri alma.**
+- Kod: PR'ın geri alınması (revert) yeter; şema dışı değişiklikler durum tutmaz.
+- Göç: `Down` yazılmadı — göçler ileri yönlüdür (`09 §10.6` m.11). Kural yeni bir ileri göçle kaldırılır: `DROP TRIGGER refunds_withdrawal_quantity ON public.refunds; DROP FUNCTION public.refunds_withdrawal_quantity_check();`. Tetikleyici var olan satırları yargılamaz: önceden çift geri ödemesi yazılmış veritabanında göç düşmez, geri ödeme satırı ticari kayıttır ve silinmez (`06 §4.33` Silme davranışı); böyle bir çifti firma bilir (demo veritabanı). Ön temizlik yapılmadı — gerekçe bu.
+- Rozet metinleri yalnız gösterimdir; saklı değer değişmediği için geri almada veri işi yoktur.
+
+## Kabul Kriterleri Kontrolü
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P0-1 tek yükümlülük; ikinci kayıt DB kısıtı ve `ProcessRefund` kuralıyla reddedilir; bekleyen listede ve IBAN isteğinde ikinci kayıt yok | ✓ | `OrderDetailPageTests.ProcessRefund_TheDemosPageDeclarationOnTheDeliveryDay_…_TheSecondIsRefused422_P01_KK1`, `…_AWithdrawalTheFirmSaysCameBefore…_TheReceiptsSecondIs422_P01`, `…_AWithdrawalAfterTheDelivery_OwesAtItsReceiptOnly_P01`, `ARefundRowBeyondTheWithdrawnUnits_IsRefusedByTheDatabase_P01` |
+| 2 | P0-1 ödenen toplam aşılamaz | ✓ | `ProcessRefund_ARefundThatWouldPassThePaidTotal_Is422_AndWritesNothing_P01` |
+| 3 | P0-2 kilitler tek seferde, kimlik sırasıyla; iki kimlik sırası | ✓ | `OrderConfirmationTests.ANewOrderFromTheSameCart_WhoseVariantIdIs{Smaller,Larger}ThanTheEarlierUnpaidOrders_IsPlaced_P02`, `…_WithTheEarlierUnpaidOrdersCoupon_TakesTheCouponLast_P02` |
+| 4 | P1-5 cayma süresi metni | ✓ | `AfterSalesScreenTests.TheWithdrawalScreen_OnTheDeliveryDay_SaysTheRefundRunsFromTheGoodsArrival_KK4_P15`; Unit `AfterSalesPeriodRulesTests.AfterDelivery_TheCustomersPageDeclarationOnTheDeliveryDay_…_P15` |
+| 5 | P1-5 kargo cümlesi koşullu | ✓ | `AfterSalesScreenTests.TheTerminationScreen_AndItsLastStep_NameTheShippingFee_OnlyWhenTheOrderWasChargedOne_KK5_P15` |
+| 6 | P2-10, P2-11 durum ve düğmeler | ✓ | `AfterSalesScreenTests…_ShowsNotPaid_NotFailed_KK6_P210`, `…_ClosedWithoutShipping_DoesNotSayDelivered_KK6_P211`; `OrderDetailPageTests.ThePanel_OfAnOrderThatClosedWithoutShipping_OffersNoReturnReceiptNorCarrierCorrection_…_P211_KK6`; Unit `StatusBadgesT605Tests` (3), `OrderOperationCatalogTests.ReceivingReturnedGoods_IsClosed_WhenTheOrdersGoodsNeverWentOut_…_P211_KK6` |
+| 7 | P2-12 ayıplı adet | ✓ | `AfterSalesScreenTests.TheDefectClaimScreen_OfAOneUnitItem_SaysTheDefectiveUnits_AndOfAMultiUnitItemAsksThem_KK7_P212` (`04 §5.19.3`: tek adette alan görünmez, talep o adedi taşır) |
+| 8 | P2-13 geri ödeme ve kalan indirme hakkı | ✓ | `AfterSalesScreenTests.TheOrderPage_ShowsTheRefundMade_AndTheDownloadRightLeft_KK8_P213` |
+
+### Öz denetim (bitiş kapısı 2)
+
+> Bütün maddeler bu kapanış işçisi tarafından baştan, diff üzerinde `grep -n` ile denetlendi (önceki işçilerin bitmiş saydıkları dahil).
+
+| Madde (kabul kriteri / KK) | Sonuç | Kanıt (dosya:satır, test adı) |
+|---|---|---|
+| KK1 — P0-1 kısıt ve kural; cayma → iade teslim → geri ödeme → IBAN → ikinci işlem reddedilir; kırmızı–yeşil, çıkış, geri alma | ✓ | `AfterSalesModule.PendingWork.cs:177-195` (`IsReceiptOwed`); `PanelRefundSteps.cs:76-81` (422/404); göç `20261201225700_AddRefundWithdrawalQuantityRule.cs:18-35`; `06 §4.33` Kısıtlar; test KK1 (IBAN girildikten sonra ikinci POST 422, yabancı anahtar 404, panelde caymanın satırı yok, kalemin açık IBAN isteği yok, tek `refunds` satırı); "Para kalemleri" bölümü |
+| KK2 — ödenen toplam aşılamaz | ✓ | `PanelRefundSteps.cs:107-111`; `…_ARefundThatWouldPassThePaidTotal_Is422_AndWritesNothing_P01` |
+| KK3 — P0-2 iki kimlik sırası | ✓ | `OrderConfirmation.cs:181-191`, `OrderCounters.cs:88-110`; `OrderConfirmationTests.Uc27.cs` (küçük, büyük, kuponlu) |
+| KK4 — cayma süresi metni | ✓ | `AfterSalesPeriodRules.cs:93`; `OrderScreenTexts.cs:85-92` (`fromGoodsArrival`); `…_KK4_P15`, Unit `…_P15` |
+| KK5 — kargo cümlesi koşullu | ✓ | `_OperationScreen.cshtml` `screen.IsShippingFeeCharged`; `OrderScreenModels.cs:391`; `…_KK5_P15` |
+| KK6 — P2-10, P2-11 | ✓ | `StatusBadges.cs` `NotPaid`, `ClosedWithoutShipping`, `ForOrder`; `ShipmentClosure.cs` (tek kural evi: `ClosedWithoutShipping`, `GoodsNeverWentOut`); `OrderOperationCatalog.cs:82, 87`; bu kapanışta ek: bütünüyle iptal edilmiş, kargo bilgisi olmayan siparişte de iade teslim alma kapalı (`GoodsNeverWentOut`) |
+| KK7 — P2-12 adet | ✓ | `_DefectClaimScreen.cshtml` (çok adette alan, tek adette "Ayıplı adet: 1"); `…_KK7_P212` |
+| KK8 — P2-13 görünürlük | ✓ | `_OrderPage.cshtml:118-122`, `:174-175`; `…_KK8_P213` |
+| `09 §25` ilgili satırlar; güvenlik taraması | ✓ | PR açıklamasında soru–cevap; yeni uç yok, yetki denetimi değişmedi (panel adımları var olan yetkiyle), SQL göçte sabit metin, kullanıcı girdisi yok |
+| Sık FAIL (1) tarama istisnası dar mı | ✓ | `MigrationSourceScan.RowUpdate` istisnası yalnız `UPDATE OF … ON`; `AuditTrail.cs` karşı örneği hâlâ ihlal |
+| Sık FAIL (2) hedefi bu task olan kalem | ✓ | `grep -rn "T605" Docs/DEFERRED_BACKLOG.md Docs/DEFERRED_BACKLOG.d/` — hedefi T605 olan açık kalem yok |
+| Sık FAIL (3) tek kural evi | ✓ | Teslim sırası `AfterSalesPeriodRules.IsAfterDelivery` (bütün çağıranlar aynı işlev); kargolanmadan kapanış `ShipmentClosure`; rozet `StatusBadges.ForOrder` |
+| Sık FAIL (4) var olan testler | ✓ | "Test Sonuçları"ndaki sınıflar |
+
+## Test Sonuçları
+
+TEST_TABLOSU
+
+## Altyapı Değişiklikleri
+
+- **Şema/migration:** Var — `20261201225700_AddRefundWithdrawalQuantityRule` (kısıt tetikleyicisi + fonksiyon; projede ilk tetikleyici, K-1647 (1)). Model anlık görüntüsü değişmez.
+- **Config / ortam değişkeni:** Yok
+- **Paketleme / dağıtım:** Yok
+- **Yeni bağımlılık:** Yok
+
+## Commit & PR
+
+- **Branch:** `task/T605-siparis-ve-para`
+- **Commit:** `589154e3`, `2f4e2e28`, `9b024e37`, `a40e4b62` (kod) ve bu kapanışın commit'leri
+- **PR:** PR_NO
+- **CI:** doğrulayıcı okur
+- **Post-merge run'lar:** *(validator doldurur)*
+
+## Dış Varsayımlar
+
+Dış varsayım: yok — iş veritabanı ve sayfa katmanında; dış sistem çağrısı eklenmedi.
+
+## Known Limitations / Follow-up
+
+| # | Kalem | Backlog ID | Neden ertelendi |
+|---|---|---|---|
+| — | Ertelenen kalem yok | — | Demo adımlarının tarayıcı senaryosu T608'in kapsamındadır (K-1642); backlog kalemi açılmadı |
+
+## ⚠ Kararlar (yönetici kabulü, PR'da aynı numaralarla)
+
+1. Rozet metinleri "Ödenmedi" ve "Kargolanmadan kapandı"; saklı durum değerleri değişmez (`06 §4.17` eksen kısıtı, `03` S10) — K-1647 (3), (4).
+2. Göçte `Down` yok; geri alma tetikleyiciyi düşüren yeni ileri göç (`09 §10.6` m.11).
+3. Göç taramasında `UPDATE OF … ON` için dar istisna; karşı örnek (`AuditTrail.cs`'teki satır güncellemesi) hâlâ yakalanır.
+4. Var olan test tohumunun sipariş toplamı düzeltildi (`OrderDetailPageTests.Refunds.cs`); test beklentisi değişmedi.
+5. `ProcessRefund` ikinci kayıt 422, yabancı anahtar 404 (`07` hata kodu kuralı).
+6. Tarayıcı (E2E) senaryosu bu task'ta yazılmadı: demo adımlarının tarayıcı testi T608'in kapsamıdır (K-1642 — T608 bütün bulguları uçtan uca tarar); bu task Integration (sayfa HTML'i + veritabanı) ve Unit testleriyle kanıtlar.

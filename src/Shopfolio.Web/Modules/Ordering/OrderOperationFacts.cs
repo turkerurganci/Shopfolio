@@ -57,6 +57,10 @@ internal sealed record OrderOperationFacts(
     public bool ClosedWithoutShipping =>
         ShipmentClosure.ClosedWithoutShipping(OrderStatus, HasShippingInfo, HasPhysicalItem, Items.Any(i => i.ProductType == ProductType.Physical && i.IsDeliveryMarked));
 
+    /// <summary>The order's physical goods never went out (<see cref="ShipmentClosure.GoodsNeverWentOut"/>; T605 P2-11): no goods on their way back.</summary>
+    public bool GoodsNeverWentOut =>
+        ShipmentClosure.GoodsNeverWentOut(OrderStatus, HasShippingInfo, HasPhysicalItem, Items.Any(i => i.ProductType == ProductType.Physical && i.IsDeliveryMarked));
+
     /// <summary>The order carries a physical item (frozen at confirmation; a cancelled one counts).</summary>
     public bool HasPhysicalItem => Items.Any(i => i.ProductType == ProductType.Physical);
 

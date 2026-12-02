@@ -17,6 +17,13 @@ internal static class ShipmentClosure
     public static bool ClosedWithoutShipping(OrderStatus status, bool hasShippingInfo, bool hasPhysicalItem, bool anyPhysicalDelivered) =>
         status == OrderStatus.Delivered && hasPhysicalItem && !hasShippingInfo && !anyPhysicalDelivered;
 
+    /// <summary>
+    /// Whether the order's physical goods never went out, so none can come back (T605 P2-11; KK6): an order that closed without shipping, and an İptal edildi order with no
+    /// shipment info - its physical units cancelled or terminated before S5 ever wrote one. A termination after the shipment leaves the shipment's info, so its goods stay receivable.
+    /// </summary>
+    public static bool GoodsNeverWentOut(OrderStatus status, bool hasShippingInfo, bool hasPhysicalItem, bool anyPhysicalDelivered) =>
+        ClosedWithoutShipping(status, hasShippingInfo, hasPhysicalItem, anyPhysicalDelivered) || (status == OrderStatus.Cancelled && hasPhysicalItem && !hasShippingInfo);
+
     /// <summary>Whether the order carries the shipment's info (06 4.17 <c>Carrier</c>, <c>OtherCarrierName</c>, <c>IsOwnVehicleDelivery</c>).</summary>
     public static bool HasShippingInfo(Order order)
     {

@@ -149,6 +149,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
         FlowRun run = new(app, page, engine, path, rawNames);
         await SetupSalesAsync(run);
         await CatalogueAsync(run);
+        await CustomersAsync(run);
 
         // KK2 - no error text of the whole run carried a raw field name.
         await ObserveAsync("E2E-KK2", path, engine, page, "akışın bütün hata metinleri (KK2, P1-1)", "hiçbir hata özetinde ham alan adı kalıbı yoktur", $"ham ad {string.Join(",", rawNames)}", rawNames.Count == 0);

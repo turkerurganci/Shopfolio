@@ -76,7 +76,7 @@ public sealed partial class EndToEndFlowTests
     private async Task CatalogueAsync(FlowRun run)
     {
         string seramik = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT id FROM categories WHERE name = 'Seramik'");
-        foreach ((string name, string price, string stock) in new[] { ("Kupa", "150", "10"), ("Tabak", "100", "20") })
+        foreach ((string name, string price, string stock) in new[] { ("Kupa", "150", "10"), ("Tabak", "200", "20") })
         {
             string id = await NewProductAsync(run, name, "Physical", price, stock, seramik);
             string errors = await ErrorTextAsync(run.Page);
@@ -85,6 +85,127 @@ public sealed partial class EndToEndFlowTests
             string status = saved ? await PublishProductAsync(run, id) : "kayıt yok";
             await ObserveAsync("E2E-15", run.Path, run.Engine, run.Page, $"{name} yayına alınır", "ürün yayında", $"yayın durumu {status}; hata [{await ErrorTextAsync(run.Page)}]", status == "Published");
         }
+    }
+
+    /// <summary>The paying step's fields of a guest (07 4.13): the contact, the delivery address, the bank transfer; the consents are ticked by the caller.</summary>
+    private static async Task FillGuestCheckoutAsync(FlowRun run, string email)
+    {
+        IPage p = P(run);
+        if (await p.Locator("[name=ContactEmail]").CountAsync() == 0)
+        {
+            throw new InvalidOperationException($"ödeme adımı açılmadı: adres {p.Url}; metin {Regex.Replace(await p.Locator("main").InnerTextAsync(), @"s+", " ")}");
+        }
+
+        await p.Locator("[name=ContactEmail]").FillAsync(email);
+        await PickProvinceAsync(p.Locator("select[name=ShippingProvinceId]"));
+        await p.Locator("[name=ShippingRecipientName]").FillAsync("Mehmet Misafir");
+        await p.Locator("[name=ShippingDistrict]").FillAsync("Çankaya");
+        await p.Locator("[name=ShippingAddressLine]").FillAsync("Kızılay Mah. 2");
+        await p.Locator("[name=ShippingPhone]").FillAsync("5321234567");
+        ILocator same = p.Locator("input[type=checkbox][name=IsBillingSameAsShipping]");
+        if (await same.CountAsync() > 0 && !await same.IsCheckedAsync())
+        {
+            await same.CheckAsync();
+        }
+
+        ILocator transfer = p.Locator("#method-banktransfer");
+        if (await transfer.CountAsync() > 0 && !await transfer.IsCheckedAsync())
+        {
+            await transfer.CheckAsync();
+        }
+    }
+
+    private static async Task AddToCartAsync(FlowRun run, string productName)
+    {
+        string slug = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT slug FROM products WHERE name = @n", ("n", productName));
+        await GoToAsync(run.App, run.Page, "/urun/" + slug);
+        await NavigateAsync(run.Page, () => P(run).Locator("form.buy-form button[type=submit]").First.ClickAsync());
+        run.RawNames.AddRange(RawNamesIn(await ErrorTextAsync(run.Page)));
+    }
+
+    /// <summary>Presses the paying step's confirm button; the page it ends on has loaded.</summary>
+    private static async Task ConfirmOrderAsync(FlowRun run)
+    {
+        await NavigateAsync(run.Page, () => P(run).Locator(".checkout__confirm button.button--primary").ClickAsync());
+    }
+
+    /// <summary>
+    /// The customers' steps (27, 29, 30, 33): in a context of its own, a visitor registers (a short secret first), verifies by the link of the mail and opens the same link a second time (KK5, the second verification);
+    /// then, as a guest, orders without the consents (the screen must not name a field raw; P1-1), orders, and orders again with the first order still unpaid - the second order takes the variant whose id is
+    /// smaller than the first's, so the locks of the old order and of the new one come in the order that broke the demo (P0-2; KK5, the second order).
+    /// </summary>
+    private async Task CustomersAsync(FlowRun run)
+    {
+        await using IBrowserContext context = await run.App.ContextAsync(run.Engine, run.Path);
+        WatchedPage visitor = await NewPageAsync(context);
+        FlowRun v = run with { Page = visitor };
+        IPage p = P(v);
+
+        // Step 27 - the registration: a short secret, then a right one; the link of the mail; the link opened a second time.
+        const string customerEmail = "ayse.musteri@example.com";
+        await GoToAsync(v.App, v.Page, "/kayit");
+        await p.Locator("[name=Name]").FillAsync("Ayşe Müşteri");
+        await p.Locator("[name=Email]").FillAsync(customerEmail);
+        await p.Locator("[name=Password]").FillAsync("kisa");
+        await NavigateAsync(v.Page, () => p.Locator("#registration-form button.button--primary").ClickAsync());
+        string shortText = await ErrorTextAsync(v.Page);
+        v.RawNames.AddRange(RawNamesIn(shortText));
+        await ObserveAsync("E2E-27", v.Path, v.Engine, v.Page, "kayıt, kısa şifre", "\"Şifre en az 10 karakter…\" hatası; ham alan adı yok", $"hata metni [{shortText}]", shortText.Contains("en az 10", StringComparison.Ordinal));
+        await p.Locator("[name=Name]").FillAsync("Ayşe Müşteri");
+        await p.Locator("[name=Email]").FillAsync(customerEmail);
+        await p.Locator("[name=Password]").FillAsync("Uzun-Sifre-2026");
+        await NavigateAsync(v.Page, () => p.Locator("#registration-form button.button--primary").ClickAsync());
+        long registered = await DataRecord.CountAsync(v.App.Dsn, "SELECT count(*) FROM customers WHERE email = @e AND email_verified_at IS NULL", ("e", customerEmail));
+        string linkId = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT l.id FROM link_records l JOIN customers c ON c.id = l.customer_id WHERE c.email = @e AND l.link_type = 'EmailVerification' AND l.used_at IS NULL", ("e", customerEmail));
+        string key = v.App.LinkKeys.Derive(Guid.Parse(linkId));
+        await GoToAsync(v.App, v.Page, "/dogrulama/" + Uri.EscapeDataString(key));
+        await NavigateAsync(v.Page, () => p.Locator("main form button.button--primary").ClickAsync());
+        long verified = await DataRecord.CountAsync(v.App.Dsn, "SELECT count(*) FROM customers WHERE email = @e AND email_verified_at IS NOT NULL", ("e", customerEmail));
+        await GoToAsync(v.App, v.Page, "/dogrulama/" + Uri.EscapeDataString(key));
+        string again = await p.Locator("main").InnerTextAsync();
+        await ObserveAsync("E2E-27", v.Path, v.Engine, v.Page, "kayıt, bağlantı, ikinci doğrulama (KK5)", "hesap açılır, bağlantıyla doğrulanır; aynı bağlantı ikinci kez açılınca \"zaten doğrulandı\" der, düğme yok", $"kayıtlı {registered}; doğrulanmış {verified}; ikinci açılış [{Regex.Replace(again, @"\s+", " ").Trim()}]", registered == 1 && verified == 1 && again.Contains("zaten doğrulandı", StringComparison.Ordinal));
+
+        // Steps 29, 30, 33 - the guest's cart and orders.
+        string first = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT p.name FROM variants x JOIN products p ON p.id = x.product_id ORDER BY x.id DESC LIMIT 1");
+        string second = first == "Kupa" ? "Tabak" : "Kupa";
+        const string guestEmail = "mehmet.misafir@example.com";
+        await AddToCartAsync(v, first);
+        await GoToAsync(v.App, v.Page, "/sepet");
+        string cart = await p.Locator("main").InnerTextAsync();
+        await ObserveAsync("E2E-29", v.Path, v.Engine, v.Page, "sepet", $"{first} sepette", $"sepet metni [{Regex.Replace(cart, @"\s+", " ").Trim()[..Math.Min(160, Regex.Replace(cart, @"\s+", " ").Trim().Length)]}]", cart.Contains(first, StringComparison.Ordinal));
+        await GoToAsync(v.App, v.Page, "/odeme");
+        await FillGuestCheckoutAsync(v, guestEmail);
+        await ConfirmOrderAsync(v);
+        string unconsented = await ErrorTextAsync(v.Page);
+        v.RawNames.AddRange(RawNamesIn(unconsented));
+        await ObserveAsync("E2E-30", v.Path, v.Engine, v.Page, "ödeme, onay kutusuz gönderim (P1-1)", "siparişi açmaz; hata görünen etiketle yazılır, ham alan adı yok", $"adres {new Uri(p.Url).AbsolutePath}; hata metni [{unconsented}]", !new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && unconsented.Length > 0 && RawNamesIn(unconsented).Count == 0);
+        await FillGuestCheckoutAsync(v, guestEmail);
+        ILocator boxes = p.Locator(".consents input[type=checkbox]");
+        for (int i = 0; i < await boxes.CountAsync(); i++)
+        {
+            await boxes.Nth(i).CheckAsync();
+        }
+
+        await ConfirmOrderAsync(v);
+        string firstNumber = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT order_number FROM orders WHERE contact_email = @e ORDER BY created_at LIMIT 1", ("e", guestEmail));
+        await ObserveAsync("E2E-31", v.Path, v.Engine, v.Page, "ödeme, onay kutularıyla gönderim", "sipariş açılır, teyit ekranına gider", $"adres {new Uri(p.Url).AbsolutePath}; hata [{await ErrorTextAsync(v.Page)}]", new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && firstNumber.Length > 0);
+
+        // Step 33 - a new order while the first one is unpaid.
+        await AddToCartAsync(v, second);
+        await GoToAsync(v.App, v.Page, "/odeme");
+        await FillGuestCheckoutAsync(v, guestEmail);
+        boxes = p.Locator(".consents input[type=checkbox]");
+        for (int i = 0; i < await boxes.CountAsync(); i++)
+        {
+            await boxes.Nth(i).CheckAsync();
+        }
+
+        string beforeSecond = await p.Locator("main").InnerTextAsync();
+        await ConfirmOrderAsync(v);
+        long guestOrders = await DataRecord.CountAsync(v.App.Dsn, "SELECT count(*) FROM orders WHERE contact_email = @e", ("e", guestEmail));
+        string secondErrors = await ErrorTextAsync(v.Page);
+        v.RawNames.AddRange(RawNamesIn(secondErrors));
+        await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödenmemiş siparişle ikinci sipariş (P0-2, KK5)", "ikinci sipariş açılır (kilit sırası bozulmaz); teyit ekranına gider; birincisi iptal edilir ya da açık kalır ama kayıt yazılır", $"adres {new Uri(p.Url).AbsolutePath}; misafirin sipariş sayısı {guestOrders}; hata [{secondErrors}]; ekran bilgisi [{(beforeSecond.Contains("iptal edilecek", StringComparison.Ordinal) ? "iptal uyarısı var" : "uyarı yok")}]", new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && guestOrders == 2);
     }
 
     /// <summary>Step 4: the company identity (a legal entity), step 7: the return address and the shipping fee, steps 8 and 9: the two legal texts published; the sales open by themselves (demo step 9).</summary>

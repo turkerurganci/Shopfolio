@@ -1,0 +1,117 @@
+# T607 — Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet
+
+**Faz:** F6 | **Durum:** ⏳ Devam ediyor (doğrulama bekliyor) | **Tarih:** 2026-12-02
+
+> Taslağı yapım chat'i doldurur; doğrulama chat'i finalize eder.
+
+---
+
+## Yapılan İşler
+
+- **P1-2** Marka rengi bloğu (`FrameStyle.BrandVariables`) `base.css`, `components.css`, `storefront.css` bağlantılarından sonra gelir; `base.css`'in `:root` varsayılanı artık markayı ezmez.
+- **P1-6** Sipariş sayfası kalem görseli küçük resimdir: işaretlemede `width/height 64`, stilde `.order-items__image` 4rem.
+- **P1-7** `RichText.Paragraphs`: kendi blok işareti olmayan, boş satırlı metin paragraflara, tek satır sonu `<br>`'a çevrilir (yalnız izin listesindeki iki etiket).
+- **P1-5 (K-1645)** Ürün sayfasında teslimat satırlarının altında cayma istisnası ve sebebi; metin `WithdrawalExemptions.ExemptionNote` (tek kural evi; özet, sipariş sayfası, ÖBF şablonu aynı yerden). İstisnasız üründe satır yok.
+- **P2-3** Firma telefonu kimlik bloğunda tek telefon biçimiyle (`DisplayFormat.Phone`) yazılır.
+- **P2-4 (K-1649)** Marka adı yokken vitrin "İşletme adı"nı, o da yoksa alan adını gösterir (`StorefrontFrameBuilder.WithBusinessNameFallback`); girilen marka adı kazanır; e-postalar kendi kuralında kalır.
+- **P2-7** Kayıtlı adresi olan üyede ödeme adımı açılırken adres seçili gelir; "Yeni adres" yalnız üye seçtiğinde.
+- **P2-8** "Bu formdaki bir değeri değiştirmek…" notu sepette bir kez yazılır.
+- **P2-9 (K-1643)** Sepet kuralı değişmedi (`02 §3.16.12`); sepette ve ödeme adımında sepetin, ödemesi beklenen siparişe bağlı olduğu ve yeni onayın onu iptal edeceği söylenir (`CartTexts.LinkedToUnpaidOrders`, `CartView.LinkedUnpaidOrderNumbers`).
+- **P2-14** Tükenmiş üründe "N iş günü içinde kargoya verilir" cümlesi yazılmaz (istisna satırı kalır).
+- **P2-19 (K-1644)** Sıralama EKLENMEDİ; park kaydı `11 §9` madde 3'te var, testle denetlenir.
+- **Belgeler:** K-1649 karar kaydı (K-260'ı daraltır); `02` v0.118 (§3.29.3, §3.27.22, 6.9.6), `04` v0.63 (2.2.3, 3.1.2 — E-01 üst bölüm), `PRODUCT_DISCOVERY_STATUS` sürüm satırları.
+
+## Etkilenen Modüller / Dosyalar
+
+- `src/Shopfolio.Web`: `Infrastructure/Security/RichText.cs`, `Modules/AfterSales/Contracts/WithdrawalExemptions.cs`, `Modules/Catalog` (`ProductPage`, `ProductPageReader`), `Modules/Ordering` (`Carts`, `CartContracts`, `ConfirmationSummaryText`), `Pages` (`Product*`, `Storefront/Cart`, `Checkout`, `ProductView`, `Frame/StorefrontFrameBuilder`, `Components/CartTexts`, `Orders/_OrderPage`, `Shared/_IdentityBlock`, `_StorefrontLayout`), `wwwroot/css/storefront.css`.
+- Testler: `tests/Shopfolio.Tests.Unit/Pages/StorefrontShowcaseT607Tests.cs`; Integration `CartPageTests.T607`, `CheckoutPageTests.T607`, `StorefrontFrameTests.T607`, `StorefrontSearchAndProductTests.T607`; tarayıcı `BrandColourObservationTests`, `OrderPageThumbnailObservationTests`, `BrowserSeed`.
+- Belgeler: `02`, `04`, `PRODUCT_DISCOVERY_STATUS`, `IMPLEMENTATION_STATUS`, `STATUS_CHANGELOG.d/T607.md`.
+
+## Kabul Kriterleri Kontrolü
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P1-2 hesaplanan `--brand-color` ayara eşit | ✓ | `BrandColourObservationTests` (chromium iki yol): `getComputedStyle(documentElement)` = #B5452F; duyuru bandı, "Sepete ekle", sepet rozeti de ölçülür |
+| 2 | P1-6 sipariş sayfası görseli küçük | ✓ | `OrderPageThumbnailObservationTests` (600x400 görsel → 64 x 64 px, chromium iki yol) |
+| 3 | P1-7 paragraflar ayrı | ✓ | Unit `...P17` (3 test) |
+| 4 | P1-5 istisna ürün sayfasında; `04 §5.4.8` hizalı | ✓ | Unit `...P15` (5 test), Integration `...P15` (HygieneSensitive, MadeToOrder + istisnasız) |
+| 5 | P2-3, P2-4 telefon biçimi; işletme adı | ✓ | Unit `...P23`, `...P24`; Integration `WithoutABrandName...P24`; K-1649 + `02`/`04` |
+| 6 | P2-7, P2-8 adres seçili; not bir kez | ✓ | Integration `...P27`, `...P28`; Unit `...P28` |
+| 7 | P2-9 sepet dolu; bağlı sipariş + iptal uyarısı | ✓ | Integration `ACartTiedToAnUnpaidOrder...P29`, olumsuz `ACartWithoutAnUnpaidOrder...P29`; Unit `...P29` |
+| 8 | P2-14 tükenmişte cümle yok | ✓ | Integration `ASoldOutProduct...P214`; Unit `...P214` (2) |
+| 9 | P2-19 sıralama yok; park kaydı var | ✓ | Unit `TheSortOrderOfProductLists_IsNotBuilt_AndItsParkRecordExists_P219`; `11 §9` madde 3 |
+
+### Öz denetim (bitiş kapısı 2)
+
+KK1–KK9 diff'te baştan denetlendi (`git diff origin/main -- src tests` + `grep -n`).
+
+| Madde | Sonuç | Kanıt (dosya, test adı) |
+|---|---|---|
+| KK1 hesaplanan marka rengi ayara eşit (P1-2) | ✓ | `_StorefrontLayout.cshtml` `<style>` üç `<link>`'ten sonra; Unit `TheBrandColourBlock_StandsAfter...P12`, `NoStyleSheetOtherThanBaseCss...P12`; Integration `StorefrontFrameTests...P12`; tarayıcı `BrandColourObservationTests`. Kırmızı: düzeltme geri alınınca hesaplanan "#1a56db" (varsayılan), beklenen #B5452F |
+| KK2 sipariş sayfası görsel boyutu (P1-6) | ✓ | `_OrderPage.cshtml:82` width/height 64; `storefront.css` `.order-items__image`; Unit `TheOrderPagesItemPicture_IsAThumbnail...P16`; tarayıcı `OrderPageThumbnailObservationTests`. Kırmızı: 600 x 400 px, düzeltmeyle 64 x 64 px |
+| KK3 paragraflar ayrı (P1-7) | ✓ | `RichText.Paragraphs`; Unit 3 test `...P17` (boş satır, tek satır sonu, kendi blok işareti olan metin dokunulmaz ve izin listesi yine temizler). Kırmızı: 3 test |
+| KK4 ürün sayfasında istisna satırı; `04` metni (P1-5) | ✓ | `Product.cshtml` `delivery__exemption`; `WithdrawalExemptions.ExemptionNote` tek ev (`ConfirmationSummaryText.ExemptionNote` ona yönlenir; Unit `TheExemptionTextIsWrittenInOnePlaceOnly_P15` ikinci kopyayı tarar); `04 §5.4.8` v0.62'de hizalı. Kırmızı: Unit 5 teori + kaynak testi, Integration HygieneSensitive/MadeToOrder |
+| KK5 telefon biçimi; marka adı yedeği (P2-3, P2-4) | ✓ | `_IdentityBlock.cshtml:18`; `WithBusinessNameFallback` (boş/boşluklu işletme adı alan adına düşer; girilen marka adı kazanır); K-1649, `02` §3.29.3, §3.27.22, 6.9.6, `04` 2.2.3, 3.1.2. Kırmızı: Unit P23 kimlik bloğu, Integration `...P24` |
+| KK6 adres seçili; not bir kez (P2-7, P2-8) | ✓ | `Checkout.cshtml` `selectedBookId` (gönderilmiş formda üyenin seçimi korunur); `Cart.cshtml` `changeNoticeShown`. Kırmızı: Integration `...P27`, `...P28`; Unit P28 |
+| KK7 sepet dolu; bağlı sipariş ve iptal uyarısı (P2-9) | ✓ | `Carts.cs` `linkedUnpaid`; `Cart.cshtml`, `Checkout.cshtml` aynı cümle ailesi; `02 §3.16.12` değişmedi. Kırmızı: Unit + Integration `...P29`; olumsuz test yeşil kalır (beklenen) |
+| KK8 tükenmişte cümle yok (P2-14) | ✓ | `ProductViews.DeliveryOf(..., soldOut)`; `Product.cshtml.cs:341`. Kırmızı: Unit + Integration `...P214` |
+| KK9 sıralama yok; park kaydı var (P2-19; K-1644) | ✓ | `Category.cshtml`'e "Sırala" eklenince Unit `...P219` kırmızı; `11 §9` madde 3 park kaydı |
+| `09 §25` ilgili satırlar | ✓ | tek kural evi (istisna metni, telefon biçimi: `DisplayFormat.Phone`); düzenli ifadeler `matchTimeoutMilliseconds` taşır; yeni komut/yazma yolu yok |
+| Eşitlik/tarama (sık FAIL 1) | ✓ | P1-5 taraması iki yönlü: sayfa istisna cümlesini tek evden alır ve kaynakta ikinci kopya aranır; P1-2 taraması yalnız `base.css`'in değişken tanımlamasına izin verir (diğer iki dosya yasak) |
+| Hedefi bu task olan backlog | ✓ | D-1892–D-1896 gerekmedi: P1-6 ölçümü yapıldı; ertelenen kalem yok |
+
+Kırmızı kanıtı yöntemi: bütün src düzeltmeleri birlikte bozuldu (`git checkout -- src` ile geri alındı), derlendi, ilgili testler kırmızı görüldü, geri getirilip yeşil koşuldu (devir-2).
+
+## Test Sonuçları
+
+| Tür | Sonuç | Komut | Çıktı özeti |
+|---|---|---|---|
+| Unit TAM | aşağıda | `dotnet test tests/Shopfolio.Tests.Unit` ad alanı süzgeçli parçalar | bkz. "Unit TAM koşusu" |
+| Integration (TAM: CI) | ✓ 217 + 117 yeşil | tek çağrı çok sınıf süzgeci | 217: `CartPageTests`, `CheckoutPageTests`, `CheckoutFormsTests`, `StorefrontFrameTests`, `StorefrontSearchAndProductTests`, `OrderPageTests`, `OrderConfirmationTests`, `PageFormPatternTests`, `FormSecurityTests`. 117: `AccessibilityRecordTests`, `CompanyIdentityTests`, `HomepageAndIdentityTrailTests`, `LegalTextPageTests`, `ContentPagesTests`, `RichTextSanitizerTests`, `ProductPageModelTests`, `ArchivedProductPageTests`, `BrandColourObservationTests`, `OrderPageThumbnailObservationTests`, `ProductPageObservationTests` |
+| Tarayıcı | ✓ chromium iki yol (betikli/betiksiz) | — | firefox/webkit CI E2E'de; üç motor sonucu burada iddia edilmez |
+
+### Unit TAM koşusu
+
+UNIT_PLACEHOLDER
+
+## Doğrulama
+
+| Alan | Sonuç |
+|---|---|
+| Doğrulama durumu | bekliyor |
+| Bulgu sayısı | — |
+| Düzeltme gerekli mi | — |
+| Bloke-etmeyen not (K) sayısı | — |
+
+## Altyapı Değişiklikleri
+
+- **Şema/migration:** Yok
+- **Config / ortam değişkeni:** Yok
+- **Paketleme / dağıtım:** Yok
+- **Yeni bağımlılık:** Yok
+
+## Commit & PR
+
+- **Branch:** `task/T607-vitrin-ve-musteri`
+- **Commit:** son baş PR açılışında
+- **PR:** PR açılışında
+- **CI:** işçi okumaz
+- **Post-merge run'lar:** *(validator doldurur)*
+
+## Dış Varsayımlar
+
+| # | Varsayım | Kanıt | Sonuç |
+|---|---|---|---|
+| 1 | Dış varsayım: yok | — | — |
+
+## Known Limitations / Follow-up
+
+| # | Kalem | Backlog ID | Neden ertelendi |
+|---|---|---|---|
+| 1 | Ürün listelerinde sıralama | `11 §9` park (K-1644) | MVP'ye girmez; sahip kararı |
+
+## Notlar
+
+- **K-1649 / `02 §3.29.3` (K-260) çelişkisi:** yönetici kararıyla plan kabul kriteri geçerli; K-260 daraltıldı, belgeler hizalandı.
+- **Ortak dosya:** `components.css` ve doğrulama mesajı altyapısına dokunulmadı; yalnız `storefront.css`'e kendi kuralları eklendi.
+- **Diğer:** `dotnet format --include` değişen `.cs` dosyalarında koşulur (bkz. Unit TAM koşusu bölümü).

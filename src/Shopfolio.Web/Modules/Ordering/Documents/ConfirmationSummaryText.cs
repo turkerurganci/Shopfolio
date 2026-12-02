@@ -20,9 +20,6 @@ internal static class ConfirmationSummaryText
 {
     public const string Heading = "SİPARİŞ ÖZETİ";
 
-    /// <summary>The condition a conditional exemption's customer reads (02 7.3.4; K-509).</summary>
-    public const string ConditionalWithdrawalNote = "koruyucu ambalajı açılmamışsa cayabilirsiniz";
-
     /// <summary>The line of an item before the order exists (02 3.24.3): the price that applies, the list price while a discount runs, the coupon's share from the price calculation.</summary>
     public static ConfirmationSummaryLine LineOf(OrderItemSource source, int quantity, ItemAmounts amounts)
     {
@@ -152,7 +149,5 @@ internal static class ConfirmationSummaryText
     /// The exemption of a line as the summary and the withdrawal summary say it (02 3.24.3; K-206, K-509): an absolute reason says the right does not exist and why; a conditional one
     /// keeps the right under the condition of the unopened protective packaging.
     /// </summary>
-    public static string ExemptionNote(WithdrawalExemptionReason reason) => WithdrawalExemptions.IsConditional(reason)
-        ? $"Cayma hakkı istisnası ({ReasonName(reason)}): {ConditionalWithdrawalNote}."
-        : $"Cayma hakkı yoktur: {ReasonName(reason)}.";
+    public static string ExemptionNote(WithdrawalExemptionReason reason) => WithdrawalExemptions.ExemptionNote(reason);
 }

@@ -104,7 +104,7 @@ internal sealed class LegalTextGenerator
             returnAddress = $"{settings.ReturnRecipientName}, {settings.ReturnAddressLine}, {settings.ReturnDistrict} / {province}";
             if (settings.ReturnPhone is not null)
             {
-                returnAddress += $", Telefon: {settings.ReturnPhone}";
+                returnAddress += $", Telefon: {DisplayFormat.Phone(settings.ReturnPhone)}"; // grouped like every other telephone (04 8.2.6; T607, P2-3)
             }
         }
 
@@ -118,7 +118,7 @@ internal sealed class LegalTextGenerator
             ["CompanyProvince"] = PlaceholderFiller.Inert(CompanyProvince()),
             ["CompanyDistrict"] = PlaceholderFiller.Inert(company.District),
             ["CompanyAddressLine"] = PlaceholderFiller.Inert(company.AddressLine),
-            ["CompanyPhone"] = PlaceholderFiller.Inert(company.Phone),
+            ["CompanyPhone"] = PlaceholderFiller.Inert(company.Phone is null ? null : DisplayFormat.Phone(company.Phone)), // grouped like every other telephone (04 8.2.6; T607, P2-3)
             ["CompanyEmail"] = PlaceholderFiller.Inert(company.Email),
             ["CompanyKepAddress"] = PlaceholderFiller.Inert(company.KepAddress),
             ["ReturnAddress"] = PlaceholderFiller.Inert(returnAddress),

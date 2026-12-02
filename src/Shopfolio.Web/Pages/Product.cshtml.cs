@@ -338,7 +338,7 @@ public sealed class ProductModel : PageModel
             lead,
             others,
             shownPrice,
-            ProductViews.DeliveryOf(page, periods.DefaultShippingPeriod, periods.Area),
+            ProductViews.DeliveryOf(page, periods.DefaultShippingPeriod, periods.Area, mode == BuyMode.SoldOut || shown is { IsSoldOut: true }),
             options,
             buy,
             ProductViews.DescriptionOf(page.Description),

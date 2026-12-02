@@ -36,6 +36,18 @@ public static class CartTexts
     /// <summary>The label of the payment step's button (04 5.12.2).</summary>
     public const string ProceedLabel = "Ödeme adımına geç";
 
+    /// <summary>
+    /// The cart is still tied to the order(s) whose payment is awaited (02 3.16.12: the cart empties when the payment is confirmed, so after a bank transfer order it stays full): said on the cart so the full cart
+    /// is not a puzzle, with what a new confirmation does to them (T607, P2-9; K-1643). The payment step says the same of the same order (04 5.13).
+    /// </summary>
+    public static string LinkedToUnpaidOrders(IReadOnlyList<string> orderNumbers)
+    {
+        ArgumentNullException.ThrowIfNull(orderNumbers);
+        return orderNumbers.Count == 1
+            ? $"Sepetinin ödemesi beklenen {orderNumbers[0]} numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir."
+            : $"Sepetinin ödemesi beklenen {string.Join(", ", orderNumbers)} numaralı siparişlere bağlı; yeni bir sipariş onayladığında onlar iptal edilir.";
+    }
+
     /// <summary>02 3.16.9: the product's per-order limit, told as a number ("Bu üründen bir siparişte en fazla 2 adet alınabilir").</summary>
     public static string OverOrderLimit(int limit) => "Bu üründen bir siparişte en fazla " + DisplayFormat.Number(limit) + " adet alınabilir";
 

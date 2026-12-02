@@ -1,3 +1,5 @@
+using Shopfolio.Modules.AfterSales.Contracts;
+
 namespace Shopfolio.Modules.Catalog.Contracts;
 
 /// <summary>A variant on the product page: the visitor sees only the Published ones; the administrator's preview adds the Draft ones, marked by <see cref="Status"/> (02 3.7.5).</summary>
@@ -40,6 +42,9 @@ public sealed record ProductPage(
 
     /// <summary>The product's own shipping period in business days; null when it sets none and the firm default applies (02 3.20.5).</summary>
     public int? ShippingPeriod { get; init; }
+
+    /// <summary>The physical product's withdrawal exemption (02 7.3.4); null when it has none or is not physical. The product page says it under the delivery line (04 5.4.8; K-1645).</summary>
+    public WithdrawalExemptionReason? WithdrawalExemptionReason { get; init; }
 
     /// <summary>A service's performance period in days from the payment's confirmation (02 3.2.2); null when none.</summary>
     public int? FulfilmentPeriod { get; init; }

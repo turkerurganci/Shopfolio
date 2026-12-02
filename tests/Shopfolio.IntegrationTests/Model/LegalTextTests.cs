@@ -255,6 +255,25 @@ public sealed class LegalTextTests : IAsyncLifetime
         Assert.Equal(1, await VersionCountAsync(LegalTextType.PreInformationForm));
     }
 
+    /// <summary>T607 P2-3 (DEMO_E2E_F6 step 25; 04 8.2.6): the firm's telephone - and the return address's - is grouped in the generated texts and in the placeholder of the firm-edited ones, as on every screen.</summary>
+    [Fact]
+    public async Task TheFirmTelephone_IsGroupedInTheGeneratedTexts_AndInTheFilledPrivacyNotice_P23()
+    {
+        await RunAsync(m => m.SaveReturnAddressAsync(new ReturnAddressInput("Depo Sorumlusu", _provinceId, "Çankaya", "Depo Sk. 4", "3121234567"), 1, Ct));
+        await RunAsync(m => m.SaveCompanyIdentityAsync(CompleteInput() with { Phone = "2125550000" }, 1, Ct));
+
+        string form = await ScalarAsync<string>("SELECT text FROM legal_text_versions WHERE legal_text_type = 'PreInformationForm' AND published_at IS NOT NULL ORDER BY version_number DESC LIMIT 1");
+        string contract = await ScalarAsync<string>("SELECT text FROM legal_text_versions WHERE legal_text_type = 'DistanceSalesContract' AND published_at IS NOT NULL ORDER BY version_number DESC LIMIT 1");
+        LegalTextPublishResult notice = await PublishAsync(LegalTextType.PrivacyNotice, "<p>{{Phone}}</p>", "Avrupa");
+        LegalTextVersionInfo shown = (await RunAsync(m => m.GetLegalTextVersionAsync(notice.VersionId!.Value, Ct)))!;
+
+        Assert.Contains("Telefon: 0212 555 00 00", form, StringComparison.Ordinal);
+        Assert.Contains("Telefon: 0212 555 00 00", contract, StringComparison.Ordinal);
+        Assert.DoesNotContain("2125550000", form + contract, StringComparison.Ordinal);
+        Assert.Contains("Telefon: 0312 123 45 67", form, StringComparison.Ordinal);
+        Assert.Equal("<p>0212 555 00 00</p>", shown.Text);
+    }
+
     [Fact]
     public async Task ConcurrentIdentityAndReturnAddressSaves_LeaveALastVersionCarryingBoth()
     {

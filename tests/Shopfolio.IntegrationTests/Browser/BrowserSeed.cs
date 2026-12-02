@@ -132,15 +132,18 @@ internal static class BrowserSeed
     /// <summary>A real 1 x 1 PNG; the seeded images (VAL-B100) all show it, so the pages load them without a browser error.</summary>
     private const string PixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
+    /// <summary>A real 600 x 400 PNG: a picture shown at its own size would fill the width of a page (T607, P1-6), which the 1 x 1 picture cannot show.</summary>
+    private const string LargePng = "iVBORw0KGgoAAAANSUhEUgAAAlgAAAGQCAIAAAD9V4nPAAAE0UlEQVR42u3VMQ0AAAgEsZeDRCQiCxNsNKmCWy7VAwBvRQIAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAI1QBACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEACMEwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBwAgBMEIVADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCADBCAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQAIwQACOUAAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBAAjBMAIVQDACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAHACAEwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgAwQgC4sH7uqTtgCgNuAAAAAElFTkSuQmCC";
+
     private static string _imagesDirectory = string.Empty;
 
     /// <summary>An image row whose source copy is on disk (the key is the fingerprint's shape, 64 hexadecimal digits).</summary>
-    private static Image SeededImage(string name)
+    private static Image SeededImage(string name, bool large = false)
     {
         string key = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("t551-" + name)));
         Directory.CreateDirectory(_imagesDirectory);
-        File.WriteAllBytes(Path.Combine(_imagesDirectory, key), Convert.FromBase64String(PixelPng));
-        return Image.Create(key, ImageFormat.Png, 1, 1, Now);
+        File.WriteAllBytes(Path.Combine(_imagesDirectory, key), Convert.FromBase64String(large ? LargePng : PixelPng));
+        return large ? Image.Create(key, ImageFormat.Png, 600, 400, Now) : Image.Create(key, ImageFormat.Png, 1, 1, Now);
     }
 
     public static async Task<BrowserSeedData> RunAsync(string dsn, string imagesDirectory)
@@ -372,6 +375,21 @@ internal static class BrowserSeed
         await db.SaveChangesAsync(CancellationToken.None);
         await db.Database.ExecuteSqlAsync($"UPDATE orders SET order_status = 'Delivered', payment_status = 'Paid' WHERE id = {id}", CancellationToken.None);
         return (new SeededOrder(label, id, number, accessKey, OrderStatus.Delivered, PaymentStatus.Paid), [.. items]);
+    }
+
+    /// <summary>One more guest order whose one item carries a large picture (T607, P1-6: the order page shows it as a thumbnail, not at the page's width).</summary>
+    public static async Task<SeededOrder> NewOrderWithPictureAsync(string dsn, string label)
+    {
+        (Guid id, string number, string accessKey) = await TestSessions.OrderAsync(dsn, null);
+        await using AppDbContext db = NewContext(dsn);
+        Image image = SeededImage($"{label}-order-item", large: true);
+        db.Images.Add(image);
+        OrderItem item = OrderItem.Create(id, null, null, ProductType.Physical, "Resimli kalem", 1, 50m, 20m, 8.33m, Now);
+        item.ImageId = image.Id;
+        db.OrderItems.Add(item);
+        await db.SaveChangesAsync(CancellationToken.None);
+        await db.Database.ExecuteSqlAsync($"UPDATE orders SET order_status = 'Placed', payment_status = 'Paid' WHERE id = {id}", CancellationToken.None);
+        return new SeededOrder(label, id, number, accessKey, OrderStatus.Placed, PaymentStatus.Paid);
     }
 
     /// <summary>A verified customer with a known password (the sign-in of VAL-B110 needs an account that can sign in).</summary>

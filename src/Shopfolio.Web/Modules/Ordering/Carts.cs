@@ -312,7 +312,13 @@ internal sealed class Carts
         }
 
         ShippingAssessment shipping = CartRules.AssessShipping(lines, shippingTerms);
-        return new CartView(cartId, lines, removed, [.. mergeAdded.Distinct()], CartRules.PaymentBlockOf(lines, shipping), CartRules.OrderableSubtotal(lines), shipping, paymentNotice);
+        // The cart stays full after a bank transfer order until its payment is confirmed (02 3.16.12); the orders it is still tied to are named on the cart and the payment step (T607, P2-9; K-1643).
+        List<string> linkedUnpaid = await _db.Orders.AsNoTracking()
+            .Where(o => o.CartId == cartId && o.OrderStatus == OrderStatus.Placed && o.PaymentStatus == PaymentStatus.Pending)
+            .OrderBy(o => o.Id)
+            .Select(o => o.OrderNumber)
+            .ToListAsync(ct);
+        return new CartView(cartId, lines, removed, [.. mergeAdded.Distinct()], CartRules.PaymentBlockOf(lines, shipping), CartRules.OrderableSubtotal(lines), shipping, paymentNotice, linkedUnpaid);
     }
 
     public async Task<CartAddResult> AddAsync(CartOwner owner, Guid variantId, int quantity, CancellationToken ct)

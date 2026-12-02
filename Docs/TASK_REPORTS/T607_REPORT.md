@@ -78,10 +78,26 @@ Tek koşuda tamamı (ad alanı bölmesi gerekmedi): 8351 başarılı, 0 kırmız
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | ✗ FAIL — tur 2 (2026-12-02, baş `e5e80a08`); tur 1 ✗ FAIL (baş `dd9b9cd3`) |
-| Bulgu sayısı | Tur 2: 1 (S1 DÜŞÜK: K-1649 bir belge cümlesine daha yansımamış — `07` `04` 3.1.2 eşleme satırı). Tur 1: 2 (S1 ORTA K-1649 belge yansıması; S1 DÜŞÜK yasal metinlerde firma telefonu) — tur 1'in Bulgu 2'si kapandı, Bulgu 1'in bir cümlesi kaldı |
-| Düzeltme gerekli mi | Evet (tek tablo hücresi + `07` sürüm satırı). İkinci iterasyon FAIL: `12 §8.5` eskalasyon |
+| Doğrulama durumu | ✓ PASS — tur 3 (2026-12-02, baş `8f770c5e`); tur 2 ✗ FAIL (baş `e5e80a08`); tur 1 ✗ FAIL (baş `dd9b9cd3`) |
+| Bulgu sayısı | Tur 3: 0 (tur 2 bulgusu kapandı). Tur 2: 1 (S1 DÜŞÜK: K-1649 bir belge cümlesine daha yansımamış — `07` `04` 3.1.2 eşleme satırı). Tur 1: 2 (S1 ORTA K-1649 belge yansıması; S1 DÜŞÜK yasal metinlerde firma telefonu) — tur 1'in Bulgu 2'si kapandı, Bulgu 1'in bir cümlesi kaldı |
+| Düzeltme gerekli mi | Hayır (tur 3). Tur 2'de: evet (tek tablo hücresi + `07` sürüm satırı); ikinci iterasyon FAIL, `12 §8.5` eskalasyonuyla tur 3 açıldı |
 | Bloke-etmeyen not (K) sayısı | 0 |
+
+### Doğrulayıcı kanıtları (tur 3)
+
+| # | Kriter | Sonuç | Kanıt |
+|---|---|---|---|
+| 1 | P1-2 marka rengi (adım 11, 21) | ✓ | `BrandColourObservationTests` yerelde 3 motor × 2 yol yeşil; CI E2E (run 46819780799) 6 + 30 + 784 yeşil. Stil bloğu stil dosyalarından önceye alınınca tarayıcı P12 ×2 (chromium), Integration P12, Unit P12 kırmızı |
+| 2 | P1-6 görsel boyutu (adım 31) | ✓ | `OrderPageThumbnailObservationTests` 3 motor × 2 yol yeşil; CSS ve width/height kaldırılınca tarayıcı P16 ×2 ve Unit P16 kırmızı |
+| 3 | P1-7 paragraflar (adım 24) | ✓ | Ekran (chromium, iki yol) `/hakkimizda`: `Birinci paragraf.<br>Ayni paragrafin ikinci satiri.` · `Ikinci paragraf.` · `Ucuncu paragraf.`; `Paragraphs` atlanınca Unit P17 ×3 kırmızı |
+| 4 | P1-5 istisna satırı (adım 23) | ✓ | Ekran: hijyen "Cayma hakkı istisnası (…): koruyucu ambalajı açılmamışsa cayabilirsiniz.", kişiye özel "Cayma hakkı yoktur: …", istisnasız satır 0; satır teslimat satırının altında (`04 §5.4.8`). Bozulunca Unit P15 ×5 + Integration P15 ×2 kırmızı |
+| 5 | P2-3, P2-4 (adım 25, 1, 10) | ✓ | Ekran: `/iletisim` "Telefon 0312 123 45 67" (kimlik bloğu, altbilgi aynı partial); marka adı yok + işletme adı "Demo Atölye" → üst bölüm ve sekme "Demo Atölye"; ikisi de yok → "localhost"; marka adı girilince "Örnek Mağaza". Firma telefonunun her gösterimi `DisplayFormat.Phone`'dan (kimlik bloğu, ÖBF/MSS, firma metinleri, e-posta). Tur 2 bulgusu kapandı (`07`:1082); "alan ad" taramasında D-1892 dışında çelişen cümle yok. Bozulunca Unit P23, Integration P23, P24 kırmızı |
+| 6 | P2-7, P2-8 (adım 30, 29) | ✓ | Ekran: radyolar "Ev adresi:true, İş adresi:false, Yazlık adres:false, Yeni adres:false"; üç satırlı sepette `change-notice` 1 (betikli yolda metin 1 kez; betiksizde tasarım gereği gizli). Bozulunca Integration P27, P28, Unit P28 kırmızı |
+| 7 | P2-9 (adım 31, 33) | ✓ | Ekran: misafir havale siparişi (2026-7BY64G / 2026-XRWQAJ; Placed, Pending, sepete bağlı) sonrası sepet 3 satırla dolu + "Sepetinin ödemesi beklenen … numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir."; `/odeme` "Bu sepet, ödemesi beklenen … numaralı siparişinize bağlı; bu onay o siparişi iptal edecek." Bozulunca Integration P29 + Unit P29 kırmızı |
+| 8 | P2-14 (adım 56) | ✓ | Ekran: stok 0 "Tükendi" var, "kargoya verilir" yok; stoklu üründe var. Bozulunca Integration P214 + Unit P214 kırmızı |
+| 9 | P2-19 (adım 22) | ✓ | Sıralama kontrolü yok; `11 §9` madde 3 park kaydı (K-1644) |
+
+Koşular: build `-warnaserror` 0 uyarı; format (22 `.cs`) çıkış 0; Unit 2644 + 5707 = 8351/8351; Integration (TAM: CI) 178/178 (T607 sınıfları + iki tarayıcı sınıfı, 3 motor) ve 193/193 (PageFormPatternTests, ContactPageTests, ContentPagesTests, OrderPageTests, FrameLayoutTests, CompanyIdentityTests, LegalTextPageTests, StorefrontReadersTests, ConfirmationStepIntegrationTests, ContentPanelPageTests, CustomerNoticeQueueTests, OneTimeValueTests). Yapım raporu uyuşmazlığı (bloke etmez): öz denetim tablosundaki "D-1892–D-1896 gerekmedi" satırı düzeltme 1'den önce yazılmış; D-1892 düzeltme 1'de açıldı.
 
 ### Doğrulayıcı kanıtları (tur 2)
 

@@ -170,3 +170,15 @@ Dış varsayım: yok — iş veritabanı ve sayfa katmanında; dış sistem ça�
 5. `ProcessRefund` ikinci kayıt 422, yabancı anahtar 404 (`07` hata kodu kuralı).
 6. Tarayıcı (E2E) senaryosu bu task'ta yazılmadı: demo adımlarının tarayıcı testi T608'in kapsamıdır (K-1642 — T608 bütün bulguları uçtan uca tarar); bu task Integration (sayfa HTML'i + veritabanı) ve Unit testleriyle kanıtlar.
 7. (CI düzeltmesi 1) Malı hiç çıkmamış siparişte iade malını reddetmek de teslim almayla birlikte kapalıdır: red teslim almanın formunda seçilir (04 9.9.27) ve `04 2.5.1` "iade malını teslim alma işlemleri sunulmaz" der; teslim işaretli fiziksel kalemi olan sipariş "malı hiç çıkmamış" sayılmaz.
+
+## Doğrulama — tur 1 (2026-12-02, bağımsız doğrulayıcı)
+
+**Verdict: ✗ FAIL** — 3 bulgu, düzeltme gerekli.
+
+| # | Bulgu | Sınıf / önem | Kanıt |
+|---|---|---|---|
+| 1 | Müşteri sipariş sayfasında indirme hakkı dolunca `04 §5.16.13`'ün kalıcı mesajı ("İndirme hakkınız doldu…") çıkmıyor; yerine "Kalan indirme hakkı: 0" yazıyor. `_OrderPage.cshtml`'e eklenen `@if (… DownloadsLeft …)` bloğu var olan `else if (download is { IsAvailable: false })` dalını kendine bağladı; izinli her dijital kalemde mesaj dalı ölü. | S2 · ORTA | Tarayıcı (chromium): `download_count = 3` → mesaj YOK, "Kalan indirme hakkı: 0", İndir düğmesi 0 |
+| 2 | CI E2E (advisory) üç motorda 18 testte kırmızı (`AccessibilityAuditTests` ×6, `ValidationStateTests` ×6, `AccessibilityStatesTests` ×6): `form#correct-carrier-form` beklenirken zaman aşımı. Tarayıcı tohumunun "delivered" siparişi (Teslim edildi, kargo bilgisi ve teslim işareti yok) yeni kuralla "kargolanmadan kapandı" sayılıyor, kargo düzeltme formu kalkıyor. main'de E2E yeşil. | S2 · ORTA | run 46794654848 job 143168619084; yerelde `ValidationStateTests…_KK2` (E-37 CorrectCarrier) chromium iki yolda aynı hatayla kırmızı |
+| 3 | Panel üye kaydının sipariş listesi (`Members.cshtml.cs:334`) `StatusBadges.ForOrder`'ı bayraksız çağırıyor; `CustomerOrderRow` kargolanmadan kapanma bilgisini taşımıyor — kargolanmadan kapanan sipariş orada "Teslim edildi" görünür (`04 §2.5.1` notu, K-1647 (4); KK6). Öz denetimin "tek kural evi" satırı bu çağıranı kaçırmış. | S1 · DÜŞÜK | `grep -rn "ForOrder(" src` — tek bayraksız çağıran |
+
+Karşılanan: KK1, KK2, KK3, KK4, KK5, KK7 ekranda (tarayıcı) ve testte; KK6 ve KK8 bulgu 3 ve 1 dışında karşılandı. Değişinim kırmızı–yeşil doğrulayıcı tarafından iki turda yeniden yapıldı (11 düzeltme). K-notu: D-1900 (tetikleyici eşzamanlı iki işlemde tutmuyor; uygulama yolu sipariş kilidiyle güvende). Ayrıntı: doğrulama raporu r1.

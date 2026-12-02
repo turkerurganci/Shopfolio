@@ -75,6 +75,10 @@ public sealed partial class ProductFormPageTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Contains($"<option value=\"{PendingOptionValueKey.For(0, 1):D}\" selected", html, StringComparison.Ordinal);
         Assert.Contains($"<option value=\"{PendingOptionValueKey.For(0, 0):D}\"", html, StringComparison.Ordinal);
+
+        // The blank value row the form sent (Values[2]) is not kept: the two typed values and the one spare slot are drawn, no fourth row (a kept blank row would push the spare slot to number 3).
+        Assert.Contains("name=\"Input.Options[0].Values[2].Value\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"Input.Options[0].Values[3].Value\"", html, StringComparison.Ordinal);
         Assert.Equal(0, await ProductCountAsync());
     }
 
@@ -146,8 +150,9 @@ public sealed partial class ProductFormPageTests
         Assert.Contains($"<img class=\"product-form__thumb\" src=\"/gorsel/{imageId:D}\"", html, StringComparison.Ordinal);
 
 
-        // The blank option rows the browser sent are dropped: the filled row and the form's one spare slot are drawn, no third row (kept blank rows would push the spare slot to number 2).
+        // The blank rows the browser sent are dropped: the filled option holds its one value and the form's one spare value slot (Values[1]), no third slot (the kept blank value row would push the spare slot to number 2).
         Assert.Contains("name=\"Input.Options[0].Name\" value=\"Renk\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"Input.Options[2].Name\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"Input.Options[0].Values[1].Value\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"Input.Options[0].Values[2].Value\"", html, StringComparison.Ordinal);
     }
 }

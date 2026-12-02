@@ -20,6 +20,9 @@ public sealed partial class CouponsPageTests
         Assert.Contains("Asgari sepet tutarı", text, StringComparison.Ordinal);
         Assert.DoesNotContain("sabit tutarlı kuponda zorunlu (isteğe bağlı)", text, StringComparison.Ordinal);
         Assert.DoesNotContain("kuponda zorunlu — ", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Asgari sepet tutarı —", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Yüzde —", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Tutar —", text, StringComparison.Ordinal);
         Assert.Contains("Sabit tutarlı kuponda zorunludur; yüzdesel kuponda boş bırakılabilir.", text, StringComparison.Ordinal);
     }
 }

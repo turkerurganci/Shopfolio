@@ -43,14 +43,33 @@ Administration, Catalog, Notifications, Ordering, Settings; `Infrastructure/Vali
 | KK1 ham ad taraması temiz (P1-1) | ✓ | `RawFieldNameScan.In(html)` boş; `FieldLabelRuleTests` bütün formlar |
 | KK2 iz okunur, tek kayıt (P1-1, P2-17) | ✓ | `AuditValueTextsTests`; `AdminEmailChanges.cs:145` |
 | KK3 iki renkli ürün tek kayıtta (P1-3) | ✓ | `ProductFormPageTests.T606.cs` ilk test |
-| KK4 tip, küçük resim, boş satır, terim (P1-3) | ✓ | yukarıdaki üç test; boş satır testi `Options[2]` yokluğunu sınar |
+| KK4 tip, küçük resim, boş satır, terim (P1-3) | ✓ | yukarıdaki üç test; boş satır: `Values[3]` / `Values[2]` yokluğu, değişinimle kırmızı (aşağıdaki tablo) |
 | KK5 konum, yer tutucu kapısı (P1-4) | ✓ | `LegalTextPageTests.T606.cs`; `LegalTextTests` (konum bölümü eklendi, beklenen metin güncellendi) |
 | KK6 IBAN kutusu, e-posta konusu, kupon (P2-1, 2, 5) | ✓ | ilgili sınıflar (aşağıda) |
 | KK7 takip numarası, satış durumu (P2-6, P2-15) | ✓ | `OrderDetailPageTests.T606.cs`, `…Gate.cs` K799 testi ("long" kolu artık `InvalidTrackingNumber`) |
 | KK8 kaldırma mesajı, davet bildirimi, cevap bağlantısı (P2-16, P2-18) | ✓ | `AdminAccountsPageTests.T606.cs`, `RequestsPageTests.T606.cs` |
-| KK9 imaj çıktısında hata yok (P2-20) | ~ | CI "7. Paketleme" işine atıf (yukarıda) |
+| KK9 imaj çıktısında hata yok (P2-20) | ~ | paket öncesi 0, sonrası `libgssapi_krb5.so.2` (aşağıdaki tablo); tam imaj ve `create-admin` çıktısı CI "7. Paketleme" |
 
-**Bulgu başına kırmızı kanıtı (değişinim):** bu turda KOŞULMADI. Önceki işçilerin turlarında bulgu başına kırmızı koşu kaydı yok; değişinim koşusu (her düzeltmeyi geri alıp ilgili testin kırmızı olduğunu gösterme) kalan iştir — devir notu `impl/T606/devir-3.md`. Yeni testlerin bir kısmı kendiliğinden kırmızıydı: ilk tam Integration koşusunda `UploadImage_OnTheNewForm…` beklentim yanlıştı (form bir yedek seçenek satırı çizer; test `Options[2]` yokluğuna çevrildi).
+**Bulgu başına kırmızı kanıtı (değişinim):** her düzeltme src'de geçici bozuldu (Unit ve Integration ayrı birer derleme), ilgili testler koşuldu, `git checkout -- src` ile geri getirildi, yeniden koşuldu. Unit bozma: 13 kırık / 99 test; Integration bozma (ikinci koşu, testler güçlendirildikten sonra): 17 kırık / 22 test. Geri getirdikten sonra: Unit 99/99, Integration 22/22 yeşil.
+
+| Bulgu | Geçici bozma (src) | Kırmızı olan test | Yeşil |
+|---|---|---|---|
+| P1-1 | `FieldLabelCatalog`'dan `AcceptPreInformation` çıkarıldı (Unit); `FieldTargets` katalog aramasını bıraktı (Integration); `AuditTexts.ValueNameOf` ham adı döndürdü | `FieldLabelRuleTests.Application_EveryInputAndQueryField_HasAVisibleName`, `AuditValueTextsTests.ARowWithKeysAndCodes_…`; `ProductFormPageTests…_T606_P11`, `CheckoutPageTests…T509_KK8` | ✓ |
+| P2-17 | `AdminEmailChanges` iz satırı eski → yeni değişikliğe döndürüldü; `RequestedEmail` adı kaldırıldı | `MyAccountPageTests…T523_KK7`, `AuditValueTextsTests.TheRequestedAddress_IsAValueOfItsOwn_…` | ✓ |
+| P1-3 (iki renk, tek kayıt) | `ProductSaves` bekleyen değer anahtarını gerçek anahtara çevirmedi (`Created(key) => key`) | `ProductFormPageTests.SaveNewProduct_WithTwoColoursTypedOnTheSameForm_…_T606_P13` | ✓ |
+| P1-3 (anahtar yeniden numaralama) | `OmitBlankOptions` anahtarları yeniden numaralamadı | `T606FormRuleTests.OmittingBlankOptionRows_RenumbersThePendingKeysOfTheVariants` | ✓ |
+| P1-3 (boş satır) | `OmitBlankOptions` çağrıları (kayıt ve görsel yükleme yolu) kaldırıldı | `SaveNewProduct_Refused_…NoBlankOptionRowGrows_T606_P13`, `UploadImage_OnTheNewForm_…LeavesNoBlankOptionRow_T606_P13`. İlk bozma koşusunda ikisi YEŞİL kaldı: `Options[2]` assert'i `OptionDimensionMax = 2` yüzünden ayırt etmiyordu; testler değer satırı (`Values[3]` / `Values[2]` yokluğu) ile güçlendirildi, ikinci koşuda kırmızı |
+| P1-4 | `UnfilledPlaceholders` hep false; konum yazımı kapalı; Integration'da kapı ve görüntüleme adımı kapalı | `T606FormRuleTests.HostingLocation_*`, `Placeholders_LeftInAText_AreFound` (3 vaka); `LegalTextPageTests…_T606_P14` (genel metin + 2 yayın vakası) | ✓ |
+| P2-1 | `IsBankTransferEnabledShown` bağlayıcının okuduğu değeri kullanmadı | `PaymentAndShippingPagesTests.ThePaymentSave_RefusesTransferWithoutIban_…_KK3` | ✓ |
+| P2-2 | konu satırı sabit "değiştirildi" | `CompanyNoticeTemplateTests.F5_SaysTheSameVerbInTheSubjectAsInTheBody_T606_P22` | ✓ |
+| P2-5 | kupon etiketi "— sabit tutarlı kuponda zorunlu"a döndürüldü | `CouponsPageTests.TheCouponForm_MinimumBasketLabel_…_T606_P25` (ilk koşuda yeşil kaldı: yalnız başka bir eki arıyordu; `Asgari sepet tutarı —`, `Yüzde —`, `Tutar —` yokluğuyla güçlendirildi) | ✓ |
+| P2-6 | `IsTrackingNumber` rakam şartı kalktı (Unit); sayfa ve modül denetimi kapandı (Integration) | `T606FormRuleTests.TrackingNumber_WithoutADigit…("abc", "abcdefghij")`; `OrderDetailPageTests.MarkShipped_WithATrackingNumberThatIsNotOne_…_T606_P26` (abc, ---, TR#1001) | ✓ |
+| P2-15 | `ClosureConditionName` eski ada döndürüldü | `ClosureConditionTextTests.TheClosureCondition_NameIsNotTheNegationOfItsOwnSentence` | ✓ |
+| P2-16 | kaldırma yönlendirmesi bildirimsiz; davet kabulünde F-6 kuyruğa yazılmadı | `AdminAccountsPageTests.Removing_AnotherAdministrator_…_T606_P216`, `AcceptingAnInvitation_QueuesTheF6Notice…_T606_P216` | ✓ |
+| P2-18 | `RequestDetail.cshtml`'den cevap bağlantısı çıkarıldı | `RequestsPageTests.TheDetail_CarriesTheReplyLink_…_T606_P218` | ✓ |
+| P2-20 | (imaj) | Öncesi: `shopfolio-app:demo` (mevcut taban) içinde `ldconfig -p \| grep -c gssapi_krb5` → 0. Sonrası: Dockerfile'ın komutu (`apt-get install --no-install-recommends -y libgssapi-krb5-2`) aynı imajda koşulunca `libgssapi_krb5.so.2 (libc6,x86-64) => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2`. Tam imaj derlemesi ve `create-admin` çıktısı CI "7. Paketleme" işinde | ✓ (paket) |
+
+Bu turun testi güçlendirmeleri: `ProductFormPageTests.T606.cs` (iki test), `CouponsPageTests.T606.cs`; ürün koduna dokunulmadı.
 
 ## ⚠ Yönetici kabulü
 
@@ -64,8 +83,8 @@ Administration, Catalog, Notifications, Ordering, Settings; `Infrastructure/Vali
 | Tür | Sonuç | Komut | Çıktı özeti |
 |---|---|---|---|
 | Unit TAM | ✓ (düzeltmeden sonra) | `dotnet test --project tests/Shopfolio.UnitTests --no-build` | 8367 test, ilk koşuda 2 kırık (`ChunkedUploadScriptTests` — `product-form.js` `document.querySelector` yokluğunda patlıyordu; `CompanyNoticeTemplateTests` kayıt sayısı 7→8); ikisi düzeltildi, iki sınıf yeniden koşuldu 74/74. Önceki 7 kırığın (ErrorCodeConsistency, Navigation, FormField*) hepsi bu koşuda yeşil |
-| Integration (süzgeçli, A) | 4 kırığın 4'ü düzeltildi | `ProductFormPageTests`, `LegalTextPageTests`, `LegalTextTests`, `OrderDetailPageTests`, `AdminAccountsPageTests`, `AuditTrailPageTests` | 215 test, 4 kırık (2× `LegalTextTests` konum bölümü, `AnInvalidCarrierValue` "long" kolu, yeni küçük resim testi beklentisi) → düzeltilip tek tek yeniden koşuldu; düzeltmeden sonra üç yeşil, küçük resim testi son hâliyle yeniden koşulmadı (devir-3) |
-| Integration B | KOŞULMADI | `CheckoutPageTests`, `CouponsPageTests`, `PaymentAndShippingPagesTests`, `MyAccountPageTests`, `PageFormPatternTests`, `ForgeryProtectionTests`, `CompanyNoticeQueueTests`, `NotificationMapQueueTests` | süre bütçesi — devir-3 |
+| Integration (süzgeçli, A) | ✓ 225/225 | `ProductFormPageTests`, `LegalTextPageTests`, `LegalTextTests`, `OrderDetailPageTests`, `AdminAccountsPageTests`, `AuditTrailPageTests` | tek çağrı, düzeltmeler ve güçlendirilen testlerden sonra bütünüyle yeniden koşuldu: 225 test, 0 kırık |
+| Integration (süzgeçli, B) | ✓ 183/183 | `CheckoutPageTests`, `CouponsPageTests`, `PaymentAndShippingPagesTests`, `MyAccountPageTests`, `PageFormPatternTests`, `ForgeryProtectionTests`, `CompanyNoticeQueueTests`, `NotificationMapQueueTests` | tek çağrı, 183 test, 0 kırık (Postgres `t606-pg`, `track_commit_timestamp=on`) |
 | Integration TAM | CI | — | TAM: CI |
 
 ## Altyapı Değişiklikleri

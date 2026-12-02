@@ -146,10 +146,12 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
         long children = await DataRecord.CountAsync(app.Dsn, "SELECT count(*) FROM categories c JOIN categories p ON p.id = c.parent_category_id WHERE p.name = 'Seramik'");
         await ObserveAsync("E2E-12", path, engine, page, "Seramik'in iki alt kategorisi", "Kupalar ve Tabaklar Seramik'in altına yazılır", $"alt kategori sayısı {children}", children == 2);
 
+        await SetupSalesAsync(new FlowRun(app, page, engine, path, rawNames));
+
         // KK2 - no error text of the whole run carried a raw field name.
         await ObserveAsync("E2E-KK2", path, engine, page, "akışın bütün hata metinleri (KK2, P1-1)", "hiçbir hata özetinde ham alan adı kalıbı yoktur", $"ham ad {string.Join(",", rawNames)}", rawNames.Count == 0);
 
-        Assert.Empty(Failures);
+        Assert.True(Failures.Count == 0, string.Join(" || ", Failures));
     }
 
     [Fact]

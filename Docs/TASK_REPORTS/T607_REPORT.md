@@ -24,7 +24,7 @@
 ## Etkilenen Modüller / Dosyalar
 
 - `src/Shopfolio.Web`: `Infrastructure/Security/RichText.cs`, `Modules/AfterSales/Contracts/WithdrawalExemptions.cs`, `Modules/Catalog` (`ProductPage`, `ProductPageReader`), `Modules/Ordering` (`Carts`, `CartContracts`, `ConfirmationSummaryText`), `Pages` (`Product*`, `Storefront/Cart`, `Checkout`, `ProductView`, `Frame/StorefrontFrameBuilder`, `Components/CartTexts`, `Orders/_OrderPage`, `Shared/_IdentityBlock`, `_StorefrontLayout`), `wwwroot/css/storefront.css`.
-- Testler: `tests/Shopfolio.Tests.Unit/Pages/StorefrontShowcaseT607Tests.cs`; Integration `CartPageTests.T607`, `CheckoutPageTests.T607`, `StorefrontFrameTests.T607`, `StorefrontSearchAndProductTests.T607`; tarayıcı `BrandColourObservationTests`, `OrderPageThumbnailObservationTests`, `BrowserSeed`.
+- Testler: `tests/Shopfolio.UnitTests/Pages/StorefrontShowcaseT607Tests.cs`; Integration `CartPageTests.T607`, `CheckoutPageTests.T607`, `StorefrontFrameTests.T607`, `StorefrontSearchAndProductTests.T607`; tarayıcı `BrandColourObservationTests`, `OrderPageThumbnailObservationTests`, `BrowserSeed`.
 - Belgeler: `02`, `04`, `PRODUCT_DISCOVERY_STATUS`, `IMPLEMENTATION_STATUS`, `STATUS_CHANGELOG.d/T607.md`.
 
 ## Kabul Kriterleri Kontrolü
@@ -66,13 +66,13 @@ Kırmızı kanıtı yöntemi: bütün src düzeltmeleri birlikte bozuldu (`git c
 
 | Tür | Sonuç | Komut | Çıktı özeti |
 |---|---|---|---|
-| Unit TAM | aşağıda | `dotnet test tests/Shopfolio.Tests.Unit` ad alanı süzgeçli parçalar | bkz. "Unit TAM koşusu" |
+| Unit TAM | ✓ 8351 yeşil | `dotnet test tests/Shopfolio.UnitTests --no-build` | 8351 başarılı, 0 kırmızı, 0 atlanan; 8 dk 21 sn |
 | Integration (TAM: CI) | ✓ 217 + 117 yeşil | tek çağrı çok sınıf süzgeci | 217: `CartPageTests`, `CheckoutPageTests`, `CheckoutFormsTests`, `StorefrontFrameTests`, `StorefrontSearchAndProductTests`, `OrderPageTests`, `OrderConfirmationTests`, `PageFormPatternTests`, `FormSecurityTests`. 117: `AccessibilityRecordTests`, `CompanyIdentityTests`, `HomepageAndIdentityTrailTests`, `LegalTextPageTests`, `ContentPagesTests`, `RichTextSanitizerTests`, `ProductPageModelTests`, `ArchivedProductPageTests`, `BrandColourObservationTests`, `OrderPageThumbnailObservationTests`, `ProductPageObservationTests` |
 | Tarayıcı | ✓ chromium iki yol (betikli/betiksiz) | — | firefox/webkit CI E2E'de; üç motor sonucu burada iddia edilmez |
 
 ### Unit TAM koşusu
 
-UNIT_PLACEHOLDER
+Tek koşuda tamamı (ad alanı bölmesi gerekmedi): 8351 başarılı, 0 kırmızı, 0 atlanan, 8 dk 21 sn. Önceki turların Regex zaman aşımı kırmızıları (`RedirectSourceScanTests`, `NavigationConsistencyTests`, `AddressSourceScanTests`) makine yüküyle ilgiliydi; bu koşuda yeşil, main karşılaştırması gerekmedi. `dotnet format --verify-no-changes --include` (değişen 19 `.cs`): yalnız `StorefrontShowcaseT607Tests.cs` içe aktarma sırası uyarısı verdi, düzeltildi, sınıf 26/26 yeşil, yeniden denetim temiz.
 
 ## Doğrulama
 

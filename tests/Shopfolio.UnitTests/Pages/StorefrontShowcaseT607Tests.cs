@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 
 using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Security;
-using Shopfolio.UnitTests.Support;
 using Shopfolio.Modules.AfterSales.Contracts;
 using Shopfolio.Modules.Catalog.Contracts;
 using Shopfolio.Modules.CorporateContent.Contracts;
@@ -11,6 +10,7 @@ using Shopfolio.Modules.Settings.Contracts;
 using Shopfolio.Pages.Components;
 using Shopfolio.Pages.Frame;
 using Shopfolio.Pages.Storefront;
+using Shopfolio.UnitTests.Support;
 
 namespace Shopfolio.UnitTests.Pages;
 

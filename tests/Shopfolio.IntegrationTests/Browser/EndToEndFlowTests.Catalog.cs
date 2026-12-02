@@ -207,6 +207,250 @@ public sealed partial class EndToEndFlowTests
         await OrderPageThumbnailAsync(run);
         await OptionProductAsync(run, seramik);
         await TypeChangeAsync(run, seramik);
+        await ExemptProductAsync(run, seramik);
+        await CouponsAsync(run);
+        await CorporateContentAsync(run);
+        await HomeAndMenuAsync(run);
+        await VisitorPagesAsync(run);
         await StorefrontAsync(run);
+    }
+
+    private static string Day(int offset) => DateTime.UtcNow.AddDays(offset).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Step 10 (P2-4): with no brand name typed yet, the storefront's top-left shows the firm's business name from the identity, not the domain name. A run of its own: the main flow types the brand first.</summary>
+    [Theory]
+    [MemberData(nameof(Ways))]
+    public async Task TheStorefront_WithNoBrandName_ShowsTheBusinessName_Step10(string engine, ScriptPath path)
+    {
+        await using BrowserHost app = await Host.FreshEmptyAsync();
+        await BrowserSeed.NewAdminWithPasswordAsync(app.Dsn, AdminEmail, AdminPassword);
+        await using IBrowserContext context = await app.ContextAsync(engine, path);
+        WatchedPage page = await NewPageAsync(context);
+        await GoToAsync(app, page, "/panel/giris");
+        await page.Page.Locator("[name='Input.Email']").FillAsync(AdminEmail);
+        await page.Page.Locator("[name='Input.Password']").FillAsync(AdminPassword);
+        await NavigateAsync(page, () => page.Page.Locator("form button.button--primary[type=submit]").ClickAsync());
+        FlowRun run = new(app, page, engine, path, []);
+        await SetupSalesAsync(run);
+        IPage p = P(run);
+        await GoToAsync(app, page, "/");
+        string header = Spaced(await p.Locator("header").First.InnerTextAsync());
+        await ObserveAsync("E2E-10", path, engine, page, "marka adı yokken vitrin (P2-4)", "üst bölümde firma kimliğindeki işletme adı \"Demo Atölye\" yazar", $"üst bölüm [{header[..Math.Min(120, header.Length)]}]", header.Contains("Demo Atölye", StringComparison.Ordinal));
+        Assert.True(Failures.Count == 0, string.Join(" || ", Failures));
+    }
+
+    /// <summary>Step 23 (P1-5): a product with a withdrawal exemption, made on the form, shows the exemption and its reason on its page; a product without one shows no such line.</summary>
+    private async Task ExemptProductAsync(FlowRun run, string categoryId)
+    {
+        IPage p = P(run);
+        string id = await NewProductAsync(run, "Isimli Kupa", "Physical", "180", "10", categoryId, async () =>
+        {
+            await p.Locator("select[name='Input.WithdrawalExemptionReason']").SelectOptionAsync(new SelectOptionValue { Value = "MadeToOrder" });
+            await p.Locator("[name='Input.ShippingPeriod']").FillAsync("7");
+        });
+        string errors = await ErrorTextAsync(run.Page);
+        bool saved = Guid.TryParse(id, out _);
+        string status = saved ? await PublishProductAsync(run, id) : "kayıt yok";
+        string reason = saved ? await DataRecord.ScalarAsync(run.App.Dsn, "SELECT withdrawal_exemption_reason FROM products WHERE id = @id", ("id", Guid.Parse(id))) : string.Empty;
+        await ObserveAsync("E2E-16", run.Path, run.Engine, run.Page, "Isimli Kupa: cayma istisnası panelden", "ürün istisnalı kaydedilir ve yayına alınır", $"istisna {reason}; yayın {status}; hata [{errors}]", saved && reason == "MadeToOrder" && status == "Published" && errors.Length == 0);
+    }
+
+    /// <summary>Step 17: the coupons - a percentage coupon, a fixed one with no minimum basket amount (refused in words), then with one.</summary>
+    private async Task CouponsAsync(FlowRun run)
+    {
+        IPage p = P(run);
+        await GoToAsync(run.App, run.Page, "/panel/kuponlar/yeni");
+        await p.Locator("[name='Input.Code']").FillAsync("HOSGELDIN10");
+        await p.Locator("[name='Input.CouponType']").SelectOptionAsync(new SelectOptionValue { Value = "Percentage" });
+        await p.Locator("[name='Input.Percentage']").FillAsync("10");
+        await p.Locator("[name='Input.StartDate']").FillAsync(Day(-1));
+        await p.Locator("[name='Input.EndDate']").FillAsync(Day(30));
+        await p.Locator("[name='Input.TotalUsageLimit']").FillAsync("100");
+        string percentErrors = await SaveAsync(run, "#coupon-form form");
+
+        await GoToAsync(run.App, run.Page, "/panel/kuponlar/yeni");
+        await p.Locator("[name='Input.Code']").FillAsync("SABIT50");
+        await p.Locator("[name='Input.CouponType']").SelectOptionAsync(new SelectOptionValue { Value = "Amount" });
+        await p.Locator("[name='Input.Amount']").FillAsync("50");
+        await p.Locator("[name='Input.StartDate']").FillAsync(Day(-1));
+        await p.Locator("[name='Input.EndDate']").FillAsync(Day(30));
+        await p.Locator("[name='Input.TotalUsageLimit']").FillAsync("100");
+        string noMinimum = await SaveAsync(run, "#coupon-form form");
+        long afterRefusal = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM coupons WHERE code = 'SABIT50'");
+        await ObserveAsync("E2E-17", run.Path, run.Engine, run.Page, "sabit tutarlı kupon, asgari tutarsız", "\"Asgari sepet tutarı\" hatası görünen etiketle; kupon yazılmaz; ham alan adı yok", $"hata [{noMinimum}]; SABIT50 kaydı {afterRefusal}", noMinimum.Contains("Asgari sepet tutarı", StringComparison.Ordinal) && afterRefusal == 0 && RawNamesIn(noMinimum).Count == 0);
+        await p.Locator("[name='Input.MinimumBasketAmount']").FillAsync("500");
+        string withMinimum = await SaveAsync(run, "#coupon-form form");
+        long coupons = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM coupons");
+        await GoToAsync(run.App, run.Page, "/panel/kuponlar");
+        string list = Spaced(await p.Locator("#coupon-list").InnerTextAsync());
+        await ObserveAsync("E2E-17", run.Path, run.Engine, run.Page, "iki kupon kaydedilir, listede görünür", "HOSGELDIN10 ve SABIT50 yazılır; listede iki kod; hata yok", $"kupon {coupons}; hata [{percentErrors}] [{withMinimum}]; liste [{list[..Math.Min(160, list.Length)]}]", coupons == 2 && list.Contains("HOSGELDIN10", StringComparison.Ordinal) && list.Contains("SABIT50", StringComparison.Ordinal) && percentErrors.Length == 0 && withMinimum.Length == 0);
+    }
+
+    /// <summary>Saves a new content record's form (the caller has filled it), returns the record's id; throws with the page's error text when the save stays on the empty form.</summary>
+    private static async Task<string> SaveContentAsync(FlowRun run)
+    {
+        string errors = await SaveAsync(run, "#content-save");
+        string id = new Uri(P(run).Url).AbsolutePath.Split('/')[^1];
+        if (!Guid.TryParse(id, out _))
+        {
+            throw new InvalidOperationException($"içerik kaydı yazılmadı: adres {P(run).Url}; hata [{errors}]");
+        }
+
+        return id;
+    }
+
+    private static async Task PublishContentAsync(FlowRun run) => await SendAsync(run.Page, "#content-move", "button[type=submit]");
+
+    /// <summary>Step 18 and 24: the corporate content - About, two services (one on the home page, one linked to a product), a reference, two questions, a branch, a general page in the menu, the announcement; each saved, then published.</summary>
+    private async Task CorporateContentAsync(FlowRun run)
+    {
+        IPage p = P(run);
+        const string twoParagraphs = "Birinci paragraf metni burada.\n\nİkinci paragraf metni burada.";
+
+        await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/hakkimizda/yeni");
+        await p.Locator("[name='Input.ShortIntroduction']").FillAsync("Demo Atölye, el yapımı seramik üretir.");
+        await p.Locator("[name='Input.LongText']").FillAsync(twoParagraphs);
+        await SaveContentAsync(run);
+        await PublishContentAsync(run);
+
+        string offeringId = string.Empty;
+        foreach ((string name, bool home) in new[] { ("Özel Sipariş Atölyesi", true), ("Tamir Hizmeti", false) })
+        {
+            await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/hizmet/yeni");
+            await p.Locator("[name='Input.Name']").FillAsync(name);
+            await p.Locator("[name='Input.ShortDescription']").FillAsync(name + " kısa açıklaması.");
+            await p.Locator("[name='Input.Text']").FillAsync(twoParagraphs);
+            if (home)
+            {
+                await p.Locator("#content-homepage-mark").CheckAsync();
+            }
+
+            string id = await SaveContentAsync(run);
+            if (home)
+            {
+                offeringId = id;
+                await p.Locator("#content-product-search").FillAsync("Kupa");
+                await PaceAsync(run.Page);
+                await NavigateAsync(run.Page, () => p.Locator("#content-products button[formaction*='SearchProducts']").ClickAsync());
+                ILocator hit = p.Locator("#content-product-hits input[name='Input.AddProducts']");
+                if (await hit.CountAsync() > 0)
+                {
+                    await hit.First.CheckAsync();
+                }
+
+                await SaveAsync(run, "#content-save");
+            }
+
+            await PublishContentAsync(run);
+        }
+
+        await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/referans/yeni");
+        await p.Locator("[name='Input.Title']").FillAsync("Otel Seti Projesi");
+        await p.Locator("[name='Input.Text']").FillAsync("Bir otel için üretilen tabak seti.");
+        await SaveContentAsync(run);
+        await PublishContentAsync(run);
+
+        foreach ((string q, string a) in new[] { ("Kargo ne kadar sürer?", "Siparişler iki iş gününde kargoya verilir."), ("İade nasıl yapılır?", "Cayma hakkınızı sipariş sayfasından kullanabilirsiniz.") })
+        {
+            await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/sss/yeni");
+            await p.Locator("[name='Input.Question']").FillAsync(q);
+            await p.Locator("[name='Input.Answer']").FillAsync(a);
+            await SaveContentAsync(run);
+            await PublishContentAsync(run);
+        }
+
+        await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/sube/yeni");
+        await p.Locator("[name='Input.Name']").FillAsync("Çankaya Şubesi");
+        await PickProvinceAsync(p.Locator("select[name='Input.ProvinceId']"));
+        await p.Locator("[name='Input.District']").FillAsync("Çankaya");
+        await p.Locator("[name='Input.AddressLine']").FillAsync("Atölye Sok. 5");
+        await p.Locator("[name='Input.Phone']").FillAsync("02125550001");
+        await p.Locator("[name='Input.WorkingHours']").FillAsync("Hafta içi 09:00-18:00");
+        await p.Locator("[name='Input.MapUrl']").FillAsync("https://maps.example.com/demo");
+        await SaveContentAsync(run);
+        await PublishContentAsync(run);
+
+        await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/sayfa/yeni");
+        await p.Locator("[name='Input.Title']").FillAsync("Bakım Rehberi");
+        await p.Locator("[name='Input.Text']").FillAsync(twoParagraphs);
+        await p.Locator("#content-menu-mark").CheckAsync();
+        await SaveContentAsync(run);
+        await PublishContentAsync(run);
+
+        await GoToAsync(run.App, run.Page, "/panel/kurumsal-icerik/duyuru/yeni");
+        await p.Locator("[name='Input.Text']").FillAsync("Aralık kampanyası başladı.");
+        await p.Locator("[name='Input.LinkUrl']").FillAsync("https://example.com/kampanya");
+        await p.Locator("[name='Input.StartDate']").FillAsync(Day(-1));
+        await p.Locator("[name='Input.EndDate']").FillAsync(Day(30));
+        await SaveContentAsync(run);
+        await PublishContentAsync(run);
+
+        long Published(string table) => DataRecord.CountAsync(run.App.Dsn, $"SELECT count(*) FROM {table} WHERE publish_status = 'Published'").GetAwaiter().GetResult();
+        long linked = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM offering_products WHERE offering_id = @id", ("id", Guid.Parse(offeringId)));
+        string counts = $"hakkımızda {Published("about_pages")}; hizmet {Published("offerings")}; referans {Published("portfolio_items")}; sss {Published("faq_items")}; şube {Published("branches")}; sayfa {Published("custom_pages")}; duyuru {Published("announcements")}; ürün bağı {linked}";
+        bool all = Published("about_pages") == 1 && Published("offerings") == 2 && Published("portfolio_items") == 1 && Published("faq_items") == 2 && Published("branches") == 1 && Published("custom_pages") == 1 && Published("announcements") == 1 && linked >= 1;
+        await ObserveAsync("E2E-18", run.Path, run.Engine, run.Page, "kurumsal içerik panelden yazılır ve yayına alınır (adım 18)", "hakkımızda, iki hizmet (biri ürüne bağlı), referans, iki soru, şube, genel sayfa ve duyuru yayında", counts, all);
+    }
+
+    /// <summary>Steps 19 and 20: the home page and menu - the layout, an address with no scheme refused in words with the entries kept, then the links; the panel's home then has no warning and no setup list.</summary>
+    private async Task HomeAndMenuAsync(FlowRun run)
+    {
+        IPage p = P(run);
+        await GoToAsync(run.App, run.Page, "/panel/ana-sayfa-ve-menu");
+        await p.Locator("#layout-store-first").CheckAsync();
+        await p.Locator("[name='Input.SocialLinks[0].Url']").FillAsync("instagram.com/demoatolye");
+        await p.Locator("[name='Input.WhatsAppNumber']").FillAsync("05321234567");
+        string refused = await SaveAsync(run, "main form.form");
+        string kept = await p.Locator("[name='Input.SocialLinks[0].Url']").InputValueAsync();
+        await ObserveAsync("E2E-19", run.Path, run.Engine, run.Page, "şemasız bağlantı (adım 19)", "\"http:// ya da https://\" hatası; yazılan adres korunur; ham alan adı yok", $"hata [{refused}]; korunan [{kept}]", refused.Contains("https://", StringComparison.Ordinal) && kept == "instagram.com/demoatolye" && RawNamesIn(refused).Count == 0);
+        await p.Locator("[name='Input.SocialLinks[0].Url']").FillAsync("https://instagram.com/demoatolye");
+        string saved = await SaveAsync(run, "main form.form");
+        long links = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM social_links WHERE url = 'https://instagram.com/demoatolye'");
+        string layout = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT count(*)::text FROM social_links");
+        await ObserveAsync("E2E-19", run.Path, run.Engine, run.Page, "ana sayfa ve menü kaydedilir", "Instagram bağlantısı yazılır; hata yok", $"bağlantı {links}; toplam {layout}; hata [{saved}]", links == 1 && saved.Length == 0);
+
+        await GoToAsync(run.App, run.Page, "/panel");
+        long warnings = await p.Locator("#home-warnings").CountAsync();
+        long checklist = await p.Locator("#setup-checklist").CountAsync();
+        string home = Spaced(await p.Locator("main").InnerTextAsync());
+        await ObserveAsync("E2E-20", run.Path, run.Engine, run.Page, "kurulum sonrası panel (adım 20)", "uyarı bölümü ve kurulum listesi yoktur", $"uyarı {warnings}; liste {checklist}; metin [{home[..Math.Min(200, home.Length)]}]", warnings == 0 && checklist == 0);
+    }
+
+    /// <summary>Steps 21 (announcement, social links), 23 (the exemption on the product page) and 24 (paragraphs of the content pages), read by a visitor.</summary>
+    private async Task VisitorPagesAsync(FlowRun run)
+    {
+        await using IBrowserContext context = await run.App.ContextAsync(run.Engine, run.Path);
+        WatchedPage visitor = await NewPageAsync(context);
+        FlowRun v = run with { Page = visitor };
+        IPage p = P(v);
+
+        await GoToAsync(v.App, v.Page, "/");
+        string band = Spaced(await p.Locator(".announcement").First.InnerTextAsync());
+        string bandLink = await p.Locator(".announcement a").First.GetAttributeAsync("href") ?? string.Empty;
+        long instagram = await p.Locator(".social-list a[href='https://instagram.com/demoatolye']").CountAsync();
+        long whatsApp = await p.Locator(".social-list a[href*='wa.me']").CountAsync();
+        await ObserveAsync("E2E-21", v.Path, v.Engine, v.Page, "ziyaretçi ana sayfası: duyuru ve sosyal bağlantılar (adım 21)", "duyuru bandı metni ve bağlantısıyla görünür; Instagram ve WhatsApp bağlantıları var", $"bant [{band}]; bağlantı {bandLink}; Instagram {instagram}; WhatsApp {whatsApp}", band.Contains("Aralık kampanyası", StringComparison.Ordinal) && bandLink == "https://example.com/kampanya" && instagram >= 1 && whatsApp >= 1);
+
+        string exempt = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT slug FROM products WHERE name = 'Isimli Kupa'");
+        await GoToAsync(v.App, v.Page, "/urun/" + exempt);
+        string line = Spaced(await p.Locator(".delivery__exemption").First.InnerTextAsync());
+        string plain = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT slug FROM products WHERE name = 'Kupa'");
+        await GoToAsync(v.App, v.Page, "/urun/" + plain);
+        long plainLines = await p.Locator(".delivery__exemption").CountAsync();
+        await ObserveAsync("E2E-23", v.Path, v.Engine, v.Page, "ürün sayfasında cayma istisnası (P1-5, adım 23)", "istisnalı üründe \"Cayma hakkı yoktur\" ve sebebi yazar; istisnasız üründe satır yoktur", $"satır [{line}]; istisnasız üründe satır {plainLines}", line.Contains("Cayma hakkı yoktur", StringComparison.Ordinal) && line.Contains("tüketicinin istekleri", StringComparison.Ordinal) && plainLines == 0);
+
+        string service = await DataRecord.ScalarAsync(v.App.Dsn, "SELECT slug FROM offerings WHERE name = 'Özel Sipariş Atölyesi'");
+        foreach ((string path, string title) in new[] { ("/hakkimizda", "Hakkımızda"), ("/hizmet/" + service, "Hizmet"), ("/sayfa/" + await DataRecord.ScalarAsync(v.App.Dsn, "SELECT slug FROM custom_pages LIMIT 1"), "Genel sayfa") })
+        {
+            IResponse? response = await p.GotoAsync(v.App.BaseUrl + path, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 30000 });
+            IReadOnlyList<string> paragraphs = await p.Locator(".content-page__body p").AllInnerTextsAsync();
+            bool split = paragraphs.Any(t => t.Contains("Birinci paragraf", StringComparison.Ordinal) && !t.Contains("İkinci paragraf", StringComparison.Ordinal)) && paragraphs.Any(t => t.Contains("İkinci paragraf", StringComparison.Ordinal) && !t.Contains("Birinci paragraf", StringComparison.Ordinal));
+            await ObserveAsync("E2E-24", v.Path, v.Engine, v.Page, $"{title} sayfası, paragraflar (P1-7, adım 24)", "iki paragraf ayrı paragraf öğeleridir", $"yanıt {response?.Status}; paragraf sayısı {paragraphs.Count}", response?.Status == 200 && split);
+        }
+
+        string serviceSlug = service;
+        await p.GotoAsync(v.App.BaseUrl + "/hizmet/" + serviceSlug, new PageGotoOptions { WaitUntil = WaitUntilState.Load, Timeout = 30000 });
+        string related = Spaced(await p.Locator("main").InnerTextAsync());
+        await ObserveAsync("E2E-24", v.Path, v.Engine, v.Page, "hizmet sayfasında bağlı ürün (adım 24)", "\"İlgili ürünler\" bölümünde Kupa görünür", $"bölüm {related.Contains("İlgili ürünler", StringComparison.Ordinal)}; Kupa {related.Contains("Kupa", StringComparison.Ordinal)}", related.Contains("İlgili ürünler", StringComparison.Ordinal) && related.Contains("Kupa", StringComparison.Ordinal));
     }
 }

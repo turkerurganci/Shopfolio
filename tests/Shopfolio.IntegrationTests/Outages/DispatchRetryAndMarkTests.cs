@@ -561,7 +561,7 @@ public sealed class DispatchRetryAndMarkTests : IAsyncLifetime
             DispatchType.B10 => new AddressCorrectedNotice(order, AddressType.ShippingAddress, address),
             DispatchType.B11 => new ItemRemovedNotice(order, item),
             DispatchType.B12 => new CarrierCorrectedNotice(order, "ArasKargo", null, "A-9", false),
-            DispatchType.B13 => new StatusCorrectedNotice(order, OrderStatus.Placed, null),
+            DispatchType.B13 => new StatusCorrectedNotice(order, OrderStatus.Placed, null, false),
             DispatchType.B14 => new RefundIbanRequestedNotice(order, RefundIbanRequestReason.TransferFailed),
             DispatchType.B15 => new OrderEmailChangedNotice(order, Start),
             DispatchType.B16 => new ReturnRejectedNotice(order, item, WithdrawalExemptionReason.HygieneSensitive),

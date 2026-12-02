@@ -100,8 +100,11 @@ internal sealed partial class OrderTransitions
                 break;
         }
 
-        // Every correction tells the customer the order's state after it (02 10.4.6; 08 2.2.6 B-13).
-        await QueueNoticeAsync(order.Id, new StatusCorrectedNotice(order.Id, order.OrderStatus, newWindowEnd), ct);
+        // Every correction tells the customer the order's state after it (02 10.4.6; 08 2.2.6 B-13), by the badge's one rule: a Teslim edildi order whose physical goods never
+        // went out is "Kargolanmadan kapandı" (ShipmentClosure; K-1647 (4); T605). The rule reads the items' saved delivery marks; only S6 changes them here, and it leaves the order
+        // short of Teslim edildi, where the rule reads nothing.
+        bool closedWithoutShipping = (await ShipmentClosure.FindAsync(_db, [order], ct)).Contains(order.Id);
+        await QueueNoticeAsync(order.Id, new StatusCorrectedNotice(order.Id, order.OrderStatus, newWindowEnd, closedWithoutShipping), ct);
         return Applied(new TransitionOutcome(null, outcome.TransitionRecordIds, closure), itemIds);
     }
 

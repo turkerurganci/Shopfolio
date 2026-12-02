@@ -3,6 +3,7 @@ using System.Net;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 using Npgsql;
 
@@ -177,6 +178,45 @@ public sealed partial class OrderDetailPageTests
 
         PostgresException database = Assert.IsType<PostgresException>(refused.InnerException);
         Assert.Equal((PostgresErrorCodes.CheckViolation, "refunds_withdrawal_quantity"), (database.SqlState, database.ConstraintName));
+    }
+
+    /// <summary>
+    /// D-1900 (T605 validation round 1, K1): the rule holds for two open transactions that skip the order's lock - each writes one refund of the same withdrawn unit. The trigger
+    /// locks the withdrawal's row before it sums, so the second waits for the first, sees its row once it commits and is refused; without the lock both committed (2 units of 1).
+    /// </summary>
+    [Fact]
+    public async Task TwoOpenTransactions_EachWritingARefundOfTheSameWithdrawnUnit_TheSecondWaitsAndIsRefused_D1900()
+    {
+        (_, Guid adminId) = await TestSessions.AdminAsync(_database.Dsn);
+        Seeded seeded = await SeedPaidAsync(PaymentMethod.BankTransfer, withIban: false, withdrawal: true);
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        Return receipt = Return.ForWithdrawal(seeded.ItemId, seeded.CauseId, 1, DateOnly.FromDateTime(now.UtcDateTime), adminId, "Yönetici", now);
+        await using (AppDbContext db = NewContext())
+        {
+            db.Returns.Add(receipt);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await using AppDbContext first = NewContext();
+        await using AppDbContext second = NewContext();
+        await using IDbContextTransaction firstTransaction = await first.Database.BeginTransactionAsync(Ct);
+        await using IDbContextTransaction secondTransaction = await second.Database.BeginTransactionAsync(Ct);
+        first.Refunds.Add(WithdrawalRefund(seeded, adminId, null, now));
+        await first.SaveChangesAsync(Ct);
+
+        // The second insert's trigger waits on the withdrawal's row the first transaction holds; it goes on only when the first commits.
+        second.Refunds.Add(WithdrawalRefund(seeded, adminId, receipt.Id, now));
+        Task secondWrite = second.SaveChangesAsync(Ct);
+        await Task.WhenAny(secondWrite, Task.Delay(TimeSpan.FromSeconds(1), Ct));
+        await firstTransaction.CommitAsync(Ct);
+
+        DbUpdateException refused = await Assert.ThrowsAsync<DbUpdateException>(() => secondWrite);
+        PostgresException database = Assert.IsType<PostgresException>(refused.InnerException);
+        Assert.Equal((PostgresErrorCodes.CheckViolation, "refunds_withdrawal_quantity"), (database.SqlState, database.ConstraintName));
+        await secondTransaction.RollbackAsync(Ct);
+
+        await using AppDbContext check = NewContext();
+        Assert.Equal(1, await check.Refunds.AsNoTracking().CountAsync(r => r.WithdrawalId == seeded.CauseId, Ct));
     }
 
     [Fact]

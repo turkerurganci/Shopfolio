@@ -10,7 +10,7 @@
 
 | Dosya | Ne yapar | Tetikleyici |
 |---|---|---|
-| `.github/workflows/ci.yml` | 0. Guard → 1. Lint → 2. Build → 3. Unit → 4. Integration → 5. Contract → 6. Migration dry-run → 7. Paketleme → 8. E2E (advisory) → **CI Gate** | `pull_request` (**base filtresi yok**) + `push` (main) |
+| `.github/workflows/ci.yml` | 0. Guard → 1. Lint → 2. Build → 3. Unit → 4. Integration → 5. Contract → 6. Migration dry-run → 7. Paketleme → 8. E2E (advisory) → 8. E2E ana akış (bloklayıcı) → **CI Gate** | `pull_request` (**base filtresi yok**) + `push` (main) |
 | `.github/workflows/publish.yml` | Ana dala merge sonrası ve sürüm etiketinde imaj yayınlama; yama etiketinde (`YAMA > 0`) imajdan önce `patch-migration-check` işi göç eklenmişse yayını düşürür (`migration-fix: K-<no>` istisnası; ilk etikette koşmaz) | `push` (main) + `push` etiketi `vX.Y.Z` + manuel |
 | `.github/ci-commands.env` | Teknoloji-spesifik komutlar (SETUP.md §4) | — |
 | `.github/ci-run.sh` | Adım çalıştırıcı + eksik komut kapısı | — |
@@ -19,13 +19,15 @@
 ### Job bağımlılıkları
 
 ```
-lint → build → { unit, integration, contract, migration-dry-run, package, e2e }
+lint → build → { unit, integration, contract, migration-dry-run, package, e2e, e2e-main }
 guard (yalnız push) ─┐
                      ├─► CI Gate  (tek toplu kapı — dal korumasında required)
 tüm zorunlu job'lar ─┘
 ```
 
 **E2E advisory'dir:** `continue-on-error` + `ci-gate.needs` dışında. Buna karşılık E2E **harness kodu** lint/build adımlarında bloke-edicidir — harness çürümez, yalnız çalıştırma advisory'dir.
+
+**E2E ana akış bloklayıcıdır (T608, KK7):** `e2e-main` işi (`E2E_MAIN_CMD`) boş kurulumdan raporlara uçtan uca akışı (`EndToEndFlowTests`) yalnız chromium'da koşar ve `ci-gate.needs` içindedir; kırılınca merge durur. Aynı sınıf `e2e` (advisory) işinde üç motorda da koşmaya devam eder. Gerekçe: tek motor iş süresini ve kararsızlığı sınırlar, motorlar arası fark advisory'de görünür; firefox/webkit bloklayıcı yapılırsa Firefox'un yük altındaki çökmesi (D-1736) merge'ü yanlış durdurur. İş ayni şablonla (`ci-run.sh` + `ci-commands.env` anahtarı + `ci-gate.needs`; §5 son madde) eklenmiştir; mevcut adımların adı ve sırası değişmedi.
 
 **Test ortamı değişkenleri (T604, tek yer):** entegrasyon ve tarayıcı testlerinin okuduğu ortam değişkenleri aşağıdadır; başka yerde (ör. `.github/ci-commands.env` yorumu) bu tabloya atıf yapılır, ikinci liste tutulmaz.
 

@@ -239,6 +239,47 @@ jobs:
           if-no-files-found: warn
 
   # --------------------------------------------------------------------------
+  # 8. E2E ana akis — BLOKE EDICI (T608, KK7).
+  #
+  # Bos kurulumdan raporlara uctan uca akis (EndToEndFlowTests) TEK motorda (chromium) kosar ve
+  # ci-gate.needs ICINDEDIR: kirilinca merge durur. Ote yandan "8. E2E (advisory)" ayni sinifi uc
+  # motorda ve tum tarayici siniflariyle kosmaya devam eder (advisory kalir). Gerekce: tek motor
+  # sure ve kararsizligi sinirlar; motorlar arasi fark advisory'de gorunur. Adim adlari/sirasi
+  # degismedi; bu is ayni sablonla (ci-run.sh + ci-commands.env anahtari) eklenen yeni bir kapidir.
+  # --------------------------------------------------------------------------
+  e2e-main:
+    name: 8. E2E ana akış (blocking)
+    needs: [build]
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      SHOPFOLIO_TEST_DATABASE: Host=localhost;Port=5432;Username=postgres;Database=postgres
+      SHOPFOLIO_BROWSER_OUT: ${{ github.workspace }}/browser-observations-main
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - run: bash .github/ci-run.sh E2E_MAIN_CMD "8. E2E ana akış"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-observations-main
+          path: browser-observations-main
+          if-no-files-found: warn
+
+  # --------------------------------------------------------------------------
   # CI Gate — tek toplu kapi. Dal korumasi (varsa) bu job'u required isaretler.
   # --------------------------------------------------------------------------
   ci-gate:
@@ -253,6 +294,7 @@ jobs:
       - contract-test
       - migration-dry-run
       - package-build
+      - e2e-main
     runs-on: ubuntu-latest
     steps:
       - name: Aggregate results

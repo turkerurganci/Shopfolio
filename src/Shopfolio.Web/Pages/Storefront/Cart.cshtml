@@ -37,7 +37,12 @@ else
     CartView view = Model.View!; // non-null: IsEmpty is true when there is no view
     ThresholdMessage? freeShipping = ThresholdMessages.FreeShipping(view.Shipping);
     ThresholdMessage? minimum = ThresholdMessages.MinimumOrder(view.Shipping);
+    bool changeNoticeShown = false; // the quantity forms send themselves by a change; their one notice is written once on the page, in the first such form (T607, P2-8)
     <div class="cart" data-js="cart">
+        @if (view.LinkedUnpaidOrderNumbers is { Count: > 0 } linkedOrders)
+        {
+            <partial name="_Message" model="Messages.InPlace(MessageMeaning.Info, CartTexts.LinkedToUnpaidOrders(linkedOrders))" />
+        }
         <ul class="cart__lines">
             @foreach (CartLine line in view.Lines)
             {
@@ -68,7 +73,11 @@ else
                     @if (line.ProductType != ProductType.Digital)
                     {
                         <form method="post" asp-antiforgery="true" action="@(FramePaths.Cart)?handler=UpdateCartItem" class="cart-line__quantity" data-js="submit-once">
-                            <partial name="_ChangeNotice" />
+                            @if (!changeNoticeShown)
+                            {
+                                <partial name="_ChangeNotice" />
+                                changeNoticeShown = true;
+                            }
                             @if (refused && summary.HasContent)
                             {
                                 <partial name="_FormErrorSummary" model="new FormErrorSummary([new FormFieldError(quantityId, summary.Fields[0].Text)])" />

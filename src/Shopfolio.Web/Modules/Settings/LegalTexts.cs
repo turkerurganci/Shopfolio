@@ -271,7 +271,7 @@ internal sealed class LegalTexts
             ["ProvinceId"] = Encode(identity.ProvinceName),
             ["District"] = Encode(identity.District),
             ["AddressLine"] = Encode(identity.AddressLine),
-            ["Phone"] = Encode(identity.Phone),
+            ["Phone"] = Encode(identity.Phone is null ? null : DisplayFormat.Phone(identity.Phone)), // grouped like every other telephone (04 8.2.6; T607, P2-3)
             ["Email"] = Encode(identity.Email),
             ["KepAddress"] = Encode(identity.KepAddress),
             ["ChamberName"] = Encode(company.ChamberName),

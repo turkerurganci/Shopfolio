@@ -79,6 +79,7 @@ internal sealed class StorefrontFrameBuilder
 
         SalesGate gate = await _settings.GetSalesGateAsync(ct);
         LegalIdentity identity = await _settings.GetLegalIdentityAsync(ct);
+        brand = WithBusinessNameFallback(brand, identity);
         IReadOnlyList<LegalTextSummary> legalTexts = await _settings.GetLegalTextsAsync(ct);
         string? whatsApp = await _settings.GetWhatsAppNumberAsync(ct);
         IReadOnlyList<SocialLinkItem> social = await _content.ListSocialLinksAsync(ct);
@@ -96,6 +97,19 @@ internal sealed class StorefrontFrameBuilder
             isAdministrator ? new FrameAdminStrip(FramePaths.Panel) : null,
             mergeAdded,
             isCheckout);
+    }
+
+    /// <summary>
+    /// The name the storefront shows until a brand name is entered (T607, P2-4; K-1649): the company identity's "İşletme adı" when the firm filled it, else the installation's domain (02 3.29.3). A brand name
+    /// that is entered always wins; the e-mails keep their own rule (no name, no brand line).
+    /// </summary>
+    internal static BrandIdentity WithBusinessNameFallback(BrandIdentity brand, LegalIdentity identity)
+    {
+        ArgumentNullException.ThrowIfNull(brand);
+        ArgumentNullException.ThrowIfNull(identity);
+        return !brand.HasBrandName && !string.IsNullOrWhiteSpace(identity.BusinessName)
+            ? brand with { DisplayName = identity.BusinessName.Trim() }
+            : brand;
     }
 
     // The customer identity of the request, or null: only the customer scheme counts - the panel's session is no session of the storefront (04 2.9.4).

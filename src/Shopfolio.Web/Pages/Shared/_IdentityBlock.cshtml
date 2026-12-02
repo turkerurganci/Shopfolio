@@ -15,7 +15,7 @@
         ("MERSİS numarası", identity.MersisNumber),
         ("Ticaret sicil numarası", identity.TradeRegistryNumber),
         ("Adres", string.Join(" ", new[] { identity.AddressLine, identity.District, identity.ProvinceName }.Where(part => !string.IsNullOrWhiteSpace(part)))),
-        ("Telefon", identity.Phone),
+        ("Telefon", string.IsNullOrWhiteSpace(identity.Phone) ? identity.Phone : Shopfolio.Infrastructure.DisplayFormat.Phone(identity.Phone)), // grouped like every other telephone (04 8.2.6; T607, P2-3)
         ("E-posta", identity.Email),
         ("KEP adresi", identity.KepAddress),
         ("Meslek odası", identity.ChamberName),

@@ -1028,6 +1028,7 @@
 }
 
 .delivery__line,
+.delivery__exemption,
 .delivery__restriction {
     margin: 0;
 }
@@ -1439,4 +1440,13 @@
 .cart-line__options {
     margin: 0;
     color: var(--color-text-muted);
+}
+
+/* The order page's item picture is a thumbnail like the cart line's, never the page width (T607, P1-6; DEMO_E2E_F6 step 31). */
+.order-items__image {
+    display: block;
+    inline-size: 4rem;
+    block-size: 4rem;
+    max-inline-size: 100%;
+    object-fit: cover;
 }

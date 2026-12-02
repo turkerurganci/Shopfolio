@@ -172,6 +172,35 @@ Doğrulama tur 1 FAIL'ının (Bulgu 1 ORTA, Bulgu 2 DÜŞÜK; ikisi KK5) düzelt
 |---|---|---|---|
 | 1 | Ürün listelerinde sıralama | `11 §9` park (K-1644) | MVP'ye girmez; sahip kararı |
 
+## Düzeltme 2
+
+Doğrulama tur 2 FAIL'ının (Bulgu 1 DÜŞÜK, KK5) düzeltmesi. Dal `task/T607-vitrin-ve-musteri`, başlangıç `6f1cd2cf`. Kod değişmedi.
+
+**Bulgu 1:** `Docs/07_API_DESIGN.md:1082` eşleme satırı "Logo, marka adı, işletme adı ya da alan adı → E-01" oldu (`04` 3.1.2 ile aynı). `07` sürümü v0.53 (başlık, son satır) ve `PRODUCT_DISCOVERY_STATUS` `07` satırı; K-1649 etki listesi `04` 3.1.2 eşlemesini de sayar.
+
+**Tarama:** `grep -niE "alan ad" Docs/*.md` (381 satır) tek tek okundu; marka/vitrin/logo/işletme adı/sekme/başlık geçen 92 satır ayrıca elle denetlendi, kalan 289 satırın hepsi alan adı = DNS adresi ya da alan adı = form/model alanı anlamındadır (marka yedeği yok). Sonuç:
+
+| Dosya:satır | Durum |
+|---|---|
+| `02`:373, 964 (§3.27.22), 998 (§3.29.3), 1582 (6.9.6); `03`:906, 1529; `04`:1412, 2419 (2.2.3), 2731 (3.1.2); `06`:4303; `07`:2779 | K-1649 ile uyumlu (işletme adı → alan adı) |
+| `07`:1082 | DÜZELTİLDİ (Bulgu 1) |
+| `02`:1815 (9.1.4), `06`:1484, `08`:403, 647, 667, `11`:1794, 1805, 4131 | e-posta gönderen adı / bağlantı: marka adı yoksa alan adı — K-1649 e-postayı kapsam dışı bırakır (doğru) |
+| `08`:463 (e-posta başlığı: logo yoksa marka adı), `04`:5310 / `07`:6438 sürüm satırları | vitrin yedeği söylemez / sürüm geçmişi |
+| `04`:5071 (9.15.3 (1)), `07`:1518 (onun eşlemesi), `07`:6060, `11`:3218 (T362), `11`:5263 (T537) | D-1892 kapsamında (panel ipucu kodu + bu cümleler F6 faz kapısında aynı turda); D-1892 metnine `07`:1518 eklendi |
+| `PRODUCT_DISCOVERY_STATUS`:96 (K-20), 336 (K-260), 347 (K-271) vb. karar kaydı | tarihçe; K-1649 K-260'ı daraltır (kayıt satırında yazılı) |
+| `01`, `05`, `09`, `10`, `12`, `DEPLOY_RUNBOOK`, `DEFERRED_BACKLOG` | alan adı = DNS adresi / form alanı; marka yedeği yok |
+
+**Koşular:** `Consistency` ad alanı Unit 701/701 yeşil (belge sürüm/izlenebilirlik sınıfları dahil).
+
+### Öz denetim (düzeltme 2)
+
+| Madde | Durum | Kanıt |
+|---|---|---|
+| KK1–KK4, KK6–KK9 | ✓ | Kod değişmedi; yalnız belge hücresi ve sürüm satırları |
+| KK5 marka adı yedeği (P2-4; K-1649) | ✓ | `07`:1082 düzeltildi; yukarıdaki tarama tablosunda D-1892 dışında kalan vitrin cümlesi yok |
+| KK5 telefon biçimi (P2-3) | ✓ | Değişmedi |
+| `09 §25` kod belge çelişkisi | ✓ | Vitrin adını söyleyen her cümle K-1649 ile uyumlu ya da D-1892 kapsamında |
+
 ## Notlar
 
 - **K-1649 / `02 §3.29.3` (K-260) çelişkisi:** yönetici kararıyla plan kabul kriteri geçerli; K-260 daraltıldı, belgeler hizalandı.

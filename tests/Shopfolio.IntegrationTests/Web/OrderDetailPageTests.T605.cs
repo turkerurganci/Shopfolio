@@ -218,6 +218,7 @@ public sealed partial class OrderDetailPageTests
             OrderItem digital = OrderItem.Create(seeded.OrderId, null, null, ProductType.Digital, "E-kitap", 1, 40m, 20m, 6.67m, now);
             digital.DownloadAllowance = 3;
             digital.DeliveryMarkedAt = now;
+            digital.DeliveryDate = DateOnly.FromDateTime(now.UtcDateTime);
             db.OrderItems.Add(digital);
             db.LateDeliveryTerminations.Add(LateDeliveryTermination.ByBuyer(seeded.ItemId, 2, DateOnly.FromDateTime(now.UtcDateTime), new ItemAmounts(100m, 0m, 16.67m), null, now));
             await db.SaveChangesAsync(Ct);

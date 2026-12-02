@@ -176,6 +176,7 @@ public sealed partial class AfterSalesScreenTests
         OrderItem digital = OrderItem.Create(orderId, null, null, ProductType.Digital, "E-kitap", 1, 40m, 20m, 6.67m, now);
         digital.DownloadAllowance = 3;
         digital.DeliveryMarkedAt = now;
+        digital.DeliveryDate = TurkeyTime.DateOf(now);
         db.OrderItems.Add(digital);
         db.LateDeliveryTerminations.Add(LateDeliveryTermination.ByBuyer(physicalId, 1, TurkeyTime.DateOf(now), new ItemAmounts(100m, 0m, 16.67m), null, now));
         await db.SaveChangesAsync(Ct);

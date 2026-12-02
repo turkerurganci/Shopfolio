@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using Shopfolio.Infrastructure;
+using Shopfolio.Modules.AfterSales.Contracts;
 using Shopfolio.Modules.Catalog.Contracts;
 
 namespace Shopfolio.Modules.Catalog;
@@ -57,6 +58,7 @@ internal sealed class ProductPageReader
             Type = product.ProductType,
             Slug = product.Slug,
             ShippingPeriod = product.ShippingPeriod,
+            WithdrawalExemptionReason = product.ProductType == ProductType.Physical ? product.WithdrawalExemptionReason : null,
             FulfilmentPeriod = product.FulfilmentPeriod,
             PrimaryCategoryId = primaryCategory,
             Options = options,

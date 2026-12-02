@@ -33,7 +33,7 @@ public sealed class LegalTextDefinition : ICollectionFixture<CollectionDatabaseF
 public sealed class LegalTextTests : IAsyncLifetime
 {
     /// <summary>T606 (P1-4): a notice published with the hosting location "Avrupa" and no section of its own is shown with the section at its end.</summary>
-    private const string AvrupaSection = "\n<h3>Barındırma ve e-posta altyapısının konumu</h3>\n<p>Avrupa</p>";
+    private const string AvrupaSection = "\n<h2>Barındırma ve e-posta altyapısının konumu</h2>\n<p>Avrupa</p>";
 
     private static readonly DateTimeOffset Now = new(2026, 11, 7, 9, 0, 0, TimeSpan.Zero);
 

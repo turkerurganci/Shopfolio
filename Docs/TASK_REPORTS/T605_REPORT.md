@@ -1,6 +1,6 @@
 # T605 — Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük
 
-**Faz:** F6 | **Durum:** ⏳ Devam ediyor (PR açık, doğrulama bekliyor) | **Tarih:** 2026-12-02
+**Faz:** F6 | **Durum:** ✓ Tamamlandı (doğrulama tur 2 ✓ PASS) | **Tarih:** 2026-12-02
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -255,3 +255,13 @@ Otomatik birleşenler: `_OrderPage.cshtml` (T607 küçük resim `width/height` +
 - Sonuç: kod ve test değiştirilmedi (süre artırılmadı). Firefox gezinme zaman aşımı; yerel firefox ve chromium koşuları yeşil; CI yeniden koşusunda bakılacak. Yeniden görülürse kayıt artefaktından (`browser-observations`) düşen formun anahtarı okunur.
 
 **Öz denetim (birleştirme sonrası, değişen satırlar).** Birleştirmenin `src` altında dala getirdiği 20 dosyanın hiçbiri para dosyası değil (geri ödeme, cayma, UC-27, tetikleyici dosyaları değişmedi; `git diff origin/task/T605-siparis-ve-para HEAD --stat -- src`). Para kuralları yerinde: tetikleyici + `FOR NO KEY UPDATE` (`AddRefundWithdrawalQuantityRule.cs`), ödenen toplam tavanı (`PanelRefundSteps.cs`), UC-27 kilit sırası (`OrderConfirmation.cs:181` `DeferReleases`), rozetler (`StatusBadges.cs:56, 59`). Kabul kriterleri KK1–KK8'in testleri birleştirilmiş kodla yeşil (yukarıdaki Integration ve Unit satırları: `OrderDetailPageTests`, `AfterSalesScreenTests`, `OrderPageTests`, `OrderConfirmationTests`, `ConcurrencyTests`, `MigrationBundleTests`). T607 davranışı da korunuyor: T607'nin sınıfları (`CartPageTests`, `CheckoutPageTests`, `StorefrontFrameTests`, `StorefrontSearchAndProductTests`, `LegalTextTests`, `OrderPageThumbnailObservationTests`) yeşil. `dotnet format --include BrowserSeed.cs` değişiklik yok. Yeni backlog kalemi yok.
+
+## Doğrulama — tur 2 (2026-12-02, bağımsız doğrulayıcı)
+
+**Verdict: ✓ PASS** — doğrulanan uç `6a2f0cf2` (main `f539eccf` birleşik); bulgu yok, üç K-notu backlog'a.
+
+- **Tur 1 bulguları kapandı:** (1) hak dolunca `04 §5.16.13`'ün kalıcı mesajı ekranda düğmenin yerinde, kalan hak satırı yok; (2) E2E CI koşusu 46932355198'de üç motor iki yolda yeşil (6 + 30 + 784), `form#correct-carrier-form` kargolanmış Teslim edildi siparişte var, kargolanmadan kapanmışta yok; (3) panel üye kaydı listesinde "Kargolanmadan kapandı". D-1900: iki açık psql bağlantısında ikinci ekleme birincinin bitişini ~4 sn bekledi, 23514 `refunds_withdrawal_quantity` ile reddedildi, tek satır kaldı.
+- **Ekran (chromium, betikli):** adım 36 (kalan hak 2; dolan hakta kalıcı mesaj; geri ödeme listesi), 37 (kargo ücretsiz fesih ekranında kargo cümlesi yok; kargolanmadan kapanan sipariş müşteri sayfası, panel ayrıntı, panel liste ve üye kaydında "Kargolanmadan kapandı", panelde kargo düzeltme formu yok; fesihli kalemde iade teslim alma düğmesinin yokluğu `OrderDetailPageTests…_P211_KK6` ile), 38 (teslim günü cayma: "malın firmaya ulaşmasından"), 39 ("Ayıplı adet: 1"), 40 ("İptal edildi · Ödenmedi" müşteri, panel ayrıntı, panel liste), 42/58 (beyanda ödenmiş caymanın teslim alımında ikinci geri ödeme adımı yok, panel ana sayfada sipariş yok, DB tek satır). Adım 33 bu turda ekranda tekrarlanmadı: UC-27 kodu tur 1'den beri değişmedi (tur 1'de ekranda iki yön), `OrderConfirmationTests.Uc27` yeşil, `DeferReleases` bozulunca küçük kimlik ve kuponlu kırmızı.
+- **Değişinim (14 bozma):** 13'ünde ilgili test kırmızı; `OrderTransitions.Correction.cs` B-13 bayrağı `false` yapılınca hiçbir test kırmızı olmadı (D-1913).
+- **K-notları:** D-1912 (göç taramasının `OF` istisnası), D-1913 (B-13 bağlanış testi), D-1914 (K-1647'deki belge sürüm anmaları).
+- **Yapım raporu karşılaştırması:** öz denetim tabloları ve kanıtlar var; uyuşmazlık: K-1647 satırındaki sürüm anmaları yeni numaralara çekilmemiş (D-1914); B-13 satırı kırmızı–yeşili şablon testine dayanıyor, bağlanışın değişinimi yapılmamış (D-1913).

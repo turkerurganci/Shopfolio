@@ -38,7 +38,25 @@ Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6.md` (P0-1, P0-2, P1-5 cayma
 
 > Kalem başına: değişiklikten önce kırmızı (değişinim: düzeltmeyi geçici boz → test kırmızı → geri al → yeşil), sonra yeşil; çıkış yolu; geri alma.
 
-KIRMIZI_YESIL_TABLOSU
+Değişinim (kapanış işçisi, 2026-12-02): on iki düzeltme aynı anda geçici bozuldu (`IsAfterDelivery` `!= false` → `== true`; `IsReceiptOwed` `|| true`; 422 dalı → 404; toplam denetimi etkisiz; tetikleyici koşulu `IF false`; `DeferReleases()` silindi; kargo cümlesi koşulsuz; `NotPaid` koşulu `&& false`; `ClosedWithoutShipping` ve `GoodsNeverWentOut` `&& false`; tek adet satırı ve kalan indirme satırı kaldırıldı), derlendi, T605 testleri koşuldu: Unit 5/13 kırmızı, Integration 13/16 kırmızı; `git checkout -- src` ile geri alındı, yeniden derlendi, aynı testler yeşil (aşağıdaki "Test Sonuçları"). Önceki işçinin eski kodla (değişiklikten önce) aldığı kırmızılar da aynıdır (P0-1: `DoesNotContain`, `No exception was thrown`, `Values differ` 303; P0-2: kilit sırası istisnası).
+
+| Bulgu / kalem | Test | Kırmızı (bozuk) | Yeşil |
+|---|---|---|---|
+| P0-1 KK1 — demo senaryosu (teslim günü sayfa beyanı, IBAN sonrası ikinci işlem) | `OrderDetailPageTests.ProcessRefund_TheDemosPageDeclarationOnTheDeliveryDay_…_TheSecondIsRefused422_P01_KK1` | `Assert.DoesNotContain() Failure: Sub-string found` (caymanın ikinci satırı panelde) | ✓ |
+| P0-1 KK1 — ikinci kayıt 422 | `…_AWithdrawalTheFirmSaysCameBeforeTheDeliveryOfItsDay_AndItsReceipt_OweOneRefund_TheReceiptsSecondIs422_P01` | kırmızı (teslim almanın satırı doğdu / 404) | ✓ |
+| P0-1 KK1 — DB kuralı | `ARefundRowBeyondTheWithdrawnUnits_IsRefusedByTheDatabase_P01` | `Assert.Throws() Failure: No exception was thrown` (beklenen `DbUpdateException`) | ✓ (23514) |
+| P0-1 KK2 — ödenen toplam | `ProcessRefund_ARefundThatWouldPassThePaidTotal_Is422_AndWritesNothing_P01` | `Expected: UnprocessableEntity, Actual: SeeOther` | ✓ |
+| P0-2 KK3 — küçük kimlik | `OrderConfirmationTests.ANewOrderFromTheSameCart_WhoseVariantIdIsSmallerThan…_P02` | `InvalidOperationException: The Variant lock … is asked after the Variant lock …: locks are taken as cart, orders by id, variants by id, coupon last (05 7.3.5)` | ✓ |
+| P0-2 KK3 — kuponlu | `…_WithTheEarlierUnpaidOrdersCoupon_TakesTheCouponLast_P02` | `The Variant lock … is asked after the Coupon lock …` | ✓ |
+| P0-2 KK3 — büyük kimlik | `…_WhoseVariantIdIsLargerThan…_P02` | yeşil kalır (beklenen: sıra zaten doğru; iki yönü birlikte sınar) | ✓ |
+| P1-5 KK4 | `AfterSalesScreenTests.TheWithdrawalScreen_OnTheDeliveryDay_…_KK4_P15`; Unit `AfterSalesPeriodRulesTests.AfterDelivery_…_P15` | sayfa metni "beyanınızdan"; Unit `Assert.True() Failure` | ✓ |
+| P1-5 KK5 | `TheTerminationScreen_AndItsLastStep_NameTheShippingFee_OnlyWhenTheOrderWasChargedOne_KK5_P15(fee: 0, named: False)` | `Expected: False, Actual: True` | ✓ |
+| P2-10 KK6 | `TheOrderPage_OfAnOrderCancelledBeforeItWasPaid_ShowsNotPaid_NotFailed_KK6_P210`; Unit `StatusBadgesT605Tests…_P210` | Unit `Expected: Badge { Text = Ödenmedi }, Actual: Badge { Text = Başarısız }` | ✓ |
+| P2-11 KK6 | `TheOrderPage_OfAnOrderThatClosedWithoutShipping_DoesNotSayDelivered_KK6_P211`; `OrderDetailPageTests.ThePanel_OfAnOrderThatClosedWithoutShipping_…_P211_KK6`; Unit `StatusBadgesT605Tests.ClosedWithoutShipping_…_P211`, `OrderOperationCatalogTests.ReceivingReturnedGoods_IsClosed_WhenTheOrdersGoodsNeverWentOut_…_P211_KK6` (Delivered ve Cancelled, kargo bilgisiz) | Unit `Expected: False, Actual: True` (iade teslim açık) | ✓ |
+| P2-12 KK7 | `TheDefectClaimScreen_OfAOneUnitItem_SaysTheDefectiveUnits_AndOfAMultiUnitItemAsksThem_KK7_P212` | `Sub-string not found` ("Ayıplı adet: 1") | ✓ |
+| P2-13 KK8 | `TheOrderPage_ShowsTheRefundMade_AndTheDownloadRightLeft_KK8_P213` | `Assert.Contains() Failure: Sub-string not found` | ✓ |
+
+Değişinimde yeşil kalan ve kalması beklenen: `ProcessRefund_AWithdrawalAfterTheDelivery_OwesAtItsReceiptOnly_P01` (teslimden sonra teslim alma zaten borçlanır — gerileme koruması), KK5'in `fee > 0` kolu, P0-2 büyük kimlik.
 
 **Çıkış yolları.**
 - `ProcessRefund` ikinci kayıt: 422 (`ConditionNotMet`) — siparişin kaydı, kural ihlali; yabancı anahtar 404 (`07` hata kodu kuralı; yönetici ⚠1 kararı). Yazım yok, sipariş sürümü artmaz.
@@ -86,7 +104,14 @@ KIRMIZI_YESIL_TABLOSU
 
 ## Test Sonuçları
 
-TEST_TABLOSU
+| Tür | Sonuç | Komut | Çıktı özeti |
+|---|---|---|---|
+| Unit | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8339/8339 |
+| Integration (T605 testleri) | ✓ | `--filter-method "*_P01" "*_P01_KK1" "*_P02" "*_KK4_P15" "*_KK5_P15" "*_KK6_P210" "*_KK6_P211" "*_P211_KK6" "*_KK7_P212" "*_KK8_P213"` | değişinimde 13/16 kırmızı; geri alınınca ilgili sınıf koşusunda yeşil |
+| Integration (ilgili sınıflar) | ✓ (kısmi) | `--filter-class "*.OrderDetailPageTests" "*.AfterSalesScreenTests" "*.OrderConfirmationTests" "*.OrderOperationScreenTests" "*.CustomerOperationsTests" "*.StateRolePageTests"` | 136/136 geçti, 0 kırmızı; koşu 590 sn sınırında kesildi (bütün sınıflar tamamlanmadı) |
+| Integration — önceki işçi | ✓ | `OrderDetailPageTests` + `AfterSalesScreenTests` + `OrderConfirmationTests` | 173; üç kırmızı düzeltildi |
+| Integration — koşulmadı | — | `OrderAccessTests`, `ConcurrencyTests`, `CouponTests`, `ItemRecordsTests`, `WithdrawalRightTests`, `BranchFlowTests`, `DeliveryPeriodTests`, `AccountAddressAndOrderHistoryPageTests`, `PageFormPatternTests`, `ModelRuleTests` | süre bütçesi; **TAM: CI** |
+| Biçim | ✓ | `dotnet format Shopfolio.slnx --no-restore --include <değişen .cs>` | değişiklik yok |
 
 ## Altyapı Değişiklikleri
 

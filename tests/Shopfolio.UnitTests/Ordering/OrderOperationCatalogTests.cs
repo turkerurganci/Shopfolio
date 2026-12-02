@@ -343,10 +343,27 @@ public sealed class OrderOperationCatalogTests
     {
         // T605 P2-11 (DEMO_E2E_F6 step 37): terminated units of goods that never left the firm are no goods on their way back - on an order closed to Teslim edildi and on one
         // cancelled whole before S5 wrote the shipment's info; a termination after the shipment keeps the info and its receipt.
-        OperationItemFacts item = Item(ProductType.Physical, open: 0, period: NoPeriod() with { ReceivableUnits = 2 });
+        OperationItemFacts item = Item(ProductType.Physical, open: 0, period: NoPeriod() with { ReceivableUnits = 2, RejectableUnits = 1 });
         OrderOperationFacts facts = Order(status, PaymentStatus.Paid, PaymentMethod.Card, item) with { HasShippingInfo = hasShippingInfo };
 
         Assert.Equal(expectedOpen, IsOpen(facts, OrderOperation.ReceiveReturnedGoods, item.ItemId, 2));
+
+        // T605 CI fix 1: the rejection is chosen in the receipt's form (04 9.9.27), so it is open exactly when the receipt is - never a form for the rejection alone.
+        Assert.Equal(expectedOpen, IsOpen(facts, OrderOperation.RejectReturnedGoods, item.ItemId, 1));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Cancelled)]
+    [InlineData(OrderStatus.Delivered)]
+    public void ReceivingReturnedGoods_StaysOpen_WhenAPhysicalItemCarriesTheDeliveryMark_EvenWithoutShippingInfo_P211_KK6(OrderStatus status)
+    {
+        // T605 CI fix 1 (04 2.5.1 "teslim işaretli fiziksel kalemi yok"): a physical item with the delivery mark went out, so its withdrawn units are on their way back on either axis.
+        OperationItemFacts item = Item(ProductType.Physical, open: 0, marked: true, period: NoPeriod() with { ReceivableUnits = 1, RejectableUnits = 1 });
+        OrderOperationFacts facts = Order(status, PaymentStatus.Paid, PaymentMethod.Card, item) with { HasShippingInfo = false };
+
+        Assert.False(facts.GoodsNeverWentOut);
+        Assert.True(IsOpen(facts, OrderOperation.ReceiveReturnedGoods, item.ItemId, 1));
+        Assert.True(IsOpen(facts, OrderOperation.RejectReturnedGoods, item.ItemId, 1));
     }
 
     [Fact]

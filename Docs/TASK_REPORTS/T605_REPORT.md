@@ -82,9 +82,30 @@ Değişinimde yeşil kalan ve kalması beklenen: `ProcessRefund_AWithdrawalAfter
 | 7 | P2-12 ayıplı adet | ✓ | `AfterSalesScreenTests.TheDefectClaimScreen_OfAOneUnitItem_SaysTheDefectiveUnits_AndOfAMultiUnitItemAsksThem_KK7_P212` (`04 §5.19.3`: tek adette alan görünmez, talep o adedi taşır) |
 | 8 | P2-13 geri ödeme ve kalan indirme hakkı | ✓ | `AfterSalesScreenTests.TheOrderPage_ShowsTheRefundMade_AndTheDownloadRightLeft_KK8_P213` |
 
+### CI düzeltmesi 1 (2026-12-02)
+
+PR #606'nın CI Integration işinde (run 46783969771) var olan üç test kırmızıydı (4849'dan 3); üçü yerelde aynı iletilerle yeniden üretildi.
+
+| Test | Kırmızı ileti | Kök neden | Karar |
+|---|---|---|---|
+| `StateRolePageTests.ThePanelsDetail_DrawsExactlyTheFormsOfTheOpenOperations_InEveryPairOfTheRows_KK2` | 6.3.9.9–6.3.9.10 `[Returns]` İptal edildi çiftlerinde "ReceiveReturnedGoods / RejectReturnedGoods is open but the page draws none of [receive-return-form-]" | **Ürün hatası (T605).** `ShipmentClosure.GoodsNeverWentOut`'un İptal edildi dalı teslim işaretli fiziksel kalemi görmüyordu: teslim işaretli kalemi olan kargo bilgisiz İptal siparişinde teslim almayı kapatıyor, reddetmeyi açık bırakıyordu; panel ikisini tek formda (`receive-return-form-`, 04 9.9.27) yalnız teslim alma açıkken çizdiğinden açık red çizilmiyordu. | Ürün düzeltildi: İptal dalı da "teslim işaretli fiziksel kalemi yok" koşulunu arar (`04 2.5.1`'in tanımı; `ShipmentClosure.cs:25-27`); red, teslim almanın formunda seçildiği için `GoodsNeverWentOut`'ta onunla birlikte kapanır (`OrderOperationCatalog.cs:87-89`). Test değişmedi. |
+| `ItemRecordsTests.AwaitingReturnGoods_ShowsWhileUnitsAreOnTheWay_AndGoesWithTheLastOne` | `Assert.False() Failure — Expected: False, Actual: True` | **Testin beklentisi eski davranış.** Tohum teslim günü firma cevapsız beyanı "teslimden önce" sayıyordu; T605 P1-5 (K-1647 (2)) bu beyanı belgenin kuralıyla teslimden sonra sayar. | Spec gereği değişti (aşağıdaki tablo). |
+| `PaymentAndShippingPagesTests.TheReturnAddressConfirmation_CountsTheItemsMarkedAwaitingTheReturnGoods_NotTheOtherAwaitedOnes_KK10` | `Expected [True, True, False], Actual [True, True, True]` | **Testin beklentisi eski davranış.** Üçüncü kalemin işaretsizliği aynı eski kurala (cevapsız teslim günü beyanı = teslimden önce) dayanıyordu. | Spec gereği değişti (aşağıdaki tablo). |
+
+**Spec gereği değişen testler**
+
+| Test | Değişiklik | Gerekçe ve belge atfı |
+|---|---|---|
+| `ItemRecordsTests.AwaitingReturnGoods_…` | Teslim günü beyanı firmanın "teslim beyandan sonra" cevabını taşır (`IsDeliveredBeforeDeclaration = false`) — işaret yine doğmaz; sona ters yön eklendi: cevap kaldırılınca (sayfa beyanı) işaret doğar (`ItemRecordsTests.cs:462-465, 486-488`). Beklenti gevşemedi, bir iddia arttı. | `02 §7.4.1` ve `06 §4.31` `IsDeliveredBeforeDeclaration`: cevapsız tek aynı gün beyanı teslim işaretinden sonra sayfadan gelen beyandır, teslimden sonra sayılır; "teslim beyandan sonra" cevabı beyanı teslimden önce sayar (K-608); K-1647 (2). |
+| `PaymentAndShippingPagesTests.TheReturnAddressConfirmation_…_KK10` | İşaretsiz üçüncü kalemin teslim günü beyanı firmanın "teslim beyandan sonra" cevabını taşır (`PaymentAndShippingPagesTests.cs:816-823`); beklenen `[True, True, False]` ve onay cümlesindeki 2 değişmedi. | Aynı: `02 §7.4.1`, `06 §4.31`, K-608, K-1647 (2). Testin ölçtüğü şey (yalnız işaretli kalemler sayılır) korunur. |
+
+Kırmızı → yeşil (ürün düzeltmesi): düzeltme geri alınmış kodla Unit `OrderOperationCatalogTests` 3/30 kırmızı (`…_StaysOpen_WhenAPhysicalItemCarriesTheDeliveryMark_…(Cancelled)` `Expected: False, Actual: True` — `GoodsNeverWentOut`; `…_IsClosed_WhenTheOrdersGoodsNeverWentOut_…(Delivered/Cancelled, false)` red açık), düzeltmeyle 30/30; Integration `StateRolePageTests` önce 1/1 kırmızı (yukarıdaki ileti), sonra 2/2 yeşil.
+
+Tarayıcı gözlem testi (KK1 ekran davranışı) bu turda eklenmedi: KK1'in ekran davranışı (panel listesinde caymanın ikinci satırı yok, müşteride ikinci IBAN isteği yok) `OrderDetailPageTests.T605` KK1 testinde sunucunun çizdiği HTML ve veritabanı üzerinden zaten sınanıyor; tarayıcı düzeneğiyle aynı tohumu kurmak (panel oturumu + cayma → teslim → geri ödeme → IBAN zinciri) bu turun süre bütçesine sığmadı ve demo adımlarının tarayıcı senaryosu T608'in kapsamıdır (K-1642; aşağıdaki ⚠ 6).
+
 ### Öz denetim (bitiş kapısı 2)
 
-> Bütün maddeler bu kapanış işçisi tarafından baştan, diff üzerinde `grep -n` ile denetlendi (önceki işçilerin bitmiş saydıkları dahil).
+> Bütün maddeler bu kapanış işçisi tarafından baştan, diff üzerinde `grep -n` ile denetlendi (önceki işçilerin bitmiş saydıkları dahil). CI düzeltmesi 1'de KK1–KK8 yeniden denetlendi; yalnız KK6 satırı ve "Sık FAIL (3), (4)" satırları değişti.
 
 | Madde (kabul kriteri / KK) | Sonuç | Kanıt (dosya:satır, test adı) |
 |---|---|---|
@@ -93,24 +114,26 @@ Değişinimde yeşil kalan ve kalması beklenen: `ProcessRefund_AWithdrawalAfter
 | KK3 — P0-2 iki kimlik sırası | ✓ | `OrderConfirmation.cs:181-191`, `OrderCounters.cs:88-110`; `OrderConfirmationTests.Uc27.cs` (küçük, büyük, kuponlu) |
 | KK4 — cayma süresi metni | ✓ | `AfterSalesPeriodRules.cs:93`; `OrderScreenTexts.cs:85-92` (`fromGoodsArrival`); `…_KK4_P15`, Unit `…_P15` |
 | KK5 — kargo cümlesi koşullu | ✓ | `_OperationScreen.cshtml` `screen.IsShippingFeeCharged`; `OrderScreenModels.cs:391`; `…_KK5_P15` |
-| KK6 — P2-10, P2-11 | ✓ | `StatusBadges.cs` `NotPaid`, `ClosedWithoutShipping`, `ForOrder`; `ShipmentClosure.cs` (tek kural evi: `ClosedWithoutShipping`, `GoodsNeverWentOut`); `OrderOperationCatalog.cs:82, 87`; bu kapanışta ek: bütünüyle iptal edilmiş, kargo bilgisi olmayan siparişte de iade teslim alma kapalı (`GoodsNeverWentOut`) |
+| KK6 — P2-10, P2-11 | ✓ | `StatusBadges.cs` `NotPaid`, `ClosedWithoutShipping`, `ForOrder`; `ShipmentClosure.cs` (tek kural evi: `ClosedWithoutShipping`, `GoodsNeverWentOut`); `OrderOperationCatalog.cs:82, 87-89`; bu kapanışta ek: bütünüyle iptal edilmiş, kargo bilgisi olmayan siparişte de iade teslim alma kapalı (`GoodsNeverWentOut`). **CI düzeltmesi 1:** İptal dalı da teslim işaretli fiziksel kalemi arar (`ShipmentClosure.cs:25-27`; `04 2.5.1`), red teslim almayla birlikte kapanır (aynı form, 04 9.9.27); Unit `…_StaysOpen_WhenAPhysicalItemCarriesTheDeliveryMark_…_P211_KK6`, `…_IsClosed_WhenTheOrdersGoodsNeverWentOut_…` (red iddiası); Integration `StateRolePageTests` KK2 yeşil |
 | KK7 — P2-12 adet | ✓ | `_DefectClaimScreen.cshtml` (çok adette alan, tek adette "Ayıplı adet: 1"); `…_KK7_P212` |
 | KK8 — P2-13 görünürlük | ✓ | `_OrderPage.cshtml:118-122`, `:174-175`; `…_KK8_P213` |
 | `09 §25` ilgili satırlar; güvenlik taraması | ✓ | PR açıklamasında soru–cevap; yeni uç yok, yetki denetimi değişmedi (panel adımları var olan yetkiyle), SQL göçte sabit metin, kullanıcı girdisi yok |
 | Sık FAIL (1) tarama istisnası dar mı | ✓ | `MigrationSourceScan.RowUpdate` istisnası yalnız `UPDATE OF … ON`; `AuditTrail.cs` karşı örneği hâlâ ihlal |
 | Sık FAIL (2) hedefi bu task olan kalem | ✓ | `grep -rn "T605" Docs/DEFERRED_BACKLOG.md Docs/DEFERRED_BACKLOG.d/` — hedefi T605 olan açık kalem yok |
-| Sık FAIL (3) tek kural evi | ✓ | Teslim sırası `AfterSalesPeriodRules.IsAfterDelivery` (bütün çağıranlar aynı işlev); kargolanmadan kapanış `ShipmentClosure`; rozet `StatusBadges.ForOrder` |
-| Sık FAIL (4) var olan testler | ✓ | "Test Sonuçları"ndaki sınıflar |
+| Sık FAIL (3) tek kural evi | ✓ | Teslim sırası `AfterSalesPeriodRules.IsAfterDelivery` (bütün çağıranlar aynı işlev); kargolanmadan kapanış `ShipmentClosure` (`ClosedWithoutShipping` ve `GoodsNeverWentOut` aynı "teslim işaretli fiziksel kalem yok" koşulunu taşır — CI düzeltmesi 1); rozet `StatusBadges.ForOrder` |
+| Sık FAIL (4) var olan testler | ✓ | CI'daki üç kırmızı kök nedeniyle kapatıldı (CI düzeltmesi 1); önceki işçinin koşamadığı sınıflar dahil "Test Sonuçları"ndaki bütün sınıflar yeşil |
 
 ## Test Sonuçları
 
 | Tür | Sonuç | Komut | Çıktı özeti |
 |---|---|---|---|
+| Unit (CI düzeltmesi 1) | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8341/8341 |
+| Integration (CI düzeltmesi 1) | ✓ | üç çağrı: `--filter-class "*.ItemRecordsTests" "*.PaymentAndShippingPagesTests" "*.OrderAccessTests" "*.ConcurrencyTests" "*.CouponTests" "*.WithdrawalRightTests"` · `"*.BranchFlowTests" "*.DeliveryPeriodTests" "*.AccountAddressAndOrderHistoryPageTests" "*.PageFormPatternTests" "*.ModelRuleTests"` · `"*.StateRolePageTests"` | 207/207 · 72/72 · 2/2; CI'daki üç kırmızı yeşil. **TAM: CI** |
 | Unit | ✓ | `dotnet test --project tests/Shopfolio.UnitTests --no-build` (TAM) | 8339/8339 |
 | Integration (T605 testleri) | ✓ | `--filter-method "*_P01" "*_P01_KK1" "*_P02" "*_KK4_P15" "*_KK5_P15" "*_KK6_P210" "*_KK6_P211" "*_P211_KK6" "*_KK7_P212" "*_KK8_P213"` | değişinimde 13/16 kırmızı; geri alınınca ilgili sınıf koşusunda yeşil |
 | Integration (ilgili sınıflar) | ✓ (kısmi) | `--filter-class "*.OrderDetailPageTests" "*.AfterSalesScreenTests" "*.OrderConfirmationTests" "*.OrderOperationScreenTests" "*.CustomerOperationsTests" "*.StateRolePageTests"` | 136/136 geçti, 0 kırmızı; koşu 590 sn sınırında kesildi (bütün sınıflar tamamlanmadı) |
 | Integration — önceki işçi | ✓ | `OrderDetailPageTests` + `AfterSalesScreenTests` + `OrderConfirmationTests` | 173; üç kırmızı düzeltildi |
-| Integration — koşulmadı | — | `OrderAccessTests`, `ConcurrencyTests`, `CouponTests`, `ItemRecordsTests`, `WithdrawalRightTests`, `BranchFlowTests`, `DeliveryPeriodTests`, `AccountAddressAndOrderHistoryPageTests`, `PageFormPatternTests`, `ModelRuleTests` | süre bütçesi; **TAM: CI** |
+| Integration — önceki turda koşulmayanlar | ✓ | `OrderAccessTests`, `ConcurrencyTests`, `CouponTests`, `ItemRecordsTests`, `WithdrawalRightTests`, `BranchFlowTests`, `DeliveryPeriodTests`, `AccountAddressAndOrderHistoryPageTests`, `PageFormPatternTests`, `ModelRuleTests` | CI düzeltmesi 1'de koşuldu (yukarıdaki satır); **TAM: CI** |
 | Biçim | ✓ | `dotnet format Shopfolio.slnx --no-restore --include <değişen .cs>` | değişiklik yok |
 
 ## Altyapı Değişiklikleri
@@ -146,3 +169,4 @@ Dış varsayım: yok — iş veritabanı ve sayfa katmanında; dış sistem ça�
 4. Var olan test tohumunun sipariş toplamı düzeltildi (`OrderDetailPageTests.Refunds.cs`); test beklentisi değişmedi.
 5. `ProcessRefund` ikinci kayıt 422, yabancı anahtar 404 (`07` hata kodu kuralı).
 6. Tarayıcı (E2E) senaryosu bu task'ta yazılmadı: demo adımlarının tarayıcı testi T608'in kapsamıdır (K-1642 — T608 bütün bulguları uçtan uca tarar); bu task Integration (sayfa HTML'i + veritabanı) ve Unit testleriyle kanıtlar.
+7. (CI düzeltmesi 1) Malı hiç çıkmamış siparişte iade malını reddetmek de teslim almayla birlikte kapalıdır: red teslim almanın formunda seçilir (04 9.9.27) ve `04 2.5.1` "iade malını teslim alma işlemleri sunulmaz" der; teslim işaretli fiziksel kalemi olan sipariş "malı hiç çıkmamış" sayılmaz.

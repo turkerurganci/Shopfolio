@@ -459,8 +459,10 @@ public sealed partial class ItemRecordsTests : IAsyncLifetime
         (Order order, OrderItem item) = await SeedDeliveredAsync(3, WithdrawalExemptionReason.HygieneSensitive);
         Assert.False((await MarksAsync(item)).AwaitingReturnGoods);
 
-        // A declaration on the delivery day without the firm's answer does not start the return; one after the delivery does.
+        // A declaration on the delivery day the firm answered came before the delivery does not start the return (02 7.4.1; K-608); one after the delivery does - the delivery
+        // day's page declaration without the answer included (K-1647 (2)).
         Withdrawal sameDay = Withdrawal.ByBuyer(item.Id, 1, DeliveryDay, null, Amounts, null, Start);
+        sameDay.IsDeliveredBeforeDeclaration = false;
         await SaveAsync(c => c.Withdrawals.Add(sameDay));
         Assert.False((await MarksAsync(item)).AwaitingReturnGoods);
 
@@ -480,6 +482,10 @@ public sealed partial class ItemRecordsTests : IAsyncLifetime
         Assert.True((await MarksAsync(item)).AwaitingReturnGoods);
         Assert.Null((await RunAsync((u, t) => u.RejectReturnAsync(Rejection(order.Id, item.Id, withdrawalId, 3, 1), t))).Refusal);
         Assert.False((await MarksAsync(item)).AwaitingReturnGoods);
+
+        // The same delivery day declaration without the firm's answer is the customer's page declaration after the delivery mark (K-1647 (2)): its unit is on the way.
+        await ExecuteAsync($"UPDATE withdrawals SET is_delivered_before_declaration = NULL WHERE id = '{sameDay.Id}'");
+        Assert.True((await MarksAsync(item)).AwaitingReturnGoods);
     }
 
     [Fact]

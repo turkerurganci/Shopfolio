@@ -324,7 +324,7 @@
 | T605 | Sipariş ve para: çift geri ödeme, onayda kilit sırası, satış sonrası durum ve görünürlük | ✓ | ✓ PASS (tur 2, 2026-12-02; tur 1 ✗ FAIL) | — | #606 |
 | T606 | Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri | ✓ | ✓ PASS (tur 2, 2026-12-02; tur 1 ✗ FAIL) | — | #607 |
 | T607 | Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet | ✓ | ✓ PASS (tur 3, 2026-12-02; tur 1–2 ✗ FAIL) | — | #605 |
-| T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ⏳ Düzeltme bekliyor | ✗ FAIL (tur 1, 2026-12-03) | — | #608 |
+| T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ⏳ Doğrulama bekliyor (tur 2) | ✗ FAIL (tur 1, 2026-12-03) | — | #608 |
 
 ---
 

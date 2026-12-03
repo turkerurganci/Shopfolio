@@ -3,7 +3,9 @@ using System.Net;
 
 using Microsoft.AspNetCore.Mvc.Testing;
 
+using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Notices;
+using Shopfolio.Modules.Catalog;
 using Shopfolio.Modules.Catalog.Contracts;
 using Shopfolio.Pages.Panel;
 using Shopfolio.UnitTests.Imaging;
@@ -67,5 +69,56 @@ public sealed partial class ProductFormPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains($"<span class=\"message__text\">{ProductFormModel.ImageUploadedText}</span>", html, StringComparison.Ordinal);
         Assert.DoesNotContain(ProductFormModel.ImageUploadedText, refusedHtml, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// T609 Y2 (K-1654; DEMO_E2E_F6_2 Y2): an image uploaded to the gallery and the "Yayına al" pressed without "Kaydet" - the demo's product went live with no image. The move is sent as the
+    /// upload's answer draws it (the button and the form it belongs to), so the test follows the page, not a handler chosen by the test.
+    /// </summary>
+    [Fact]
+    public async Task AnUploadedImage_PublishedWithoutSave_IsKeptOnTheProduct_Y2()
+    {
+        (Guid productId, _) = await AddProductAsync("Kupa", PublishStatus.Draft, PublishStatus.Published, (10m, 7));
+        Category category = Category.Create("Mutfak", $"mutfak-{Guid.NewGuid():N}"[..20], null, 1, Base);
+        await using (AppDbContext seed = ListSeed.Open(_database.Dsn))
+        {
+            seed.Categories.Add(category);
+            seed.ProductCategories.Add(ProductCategory.Create(productId, category.Id, true, Base));
+            await seed.SaveChangesAsync(Ct);
+        }
+
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+        (_, string shown) = await GetAsync(client, ProductFormModel.PathOf(productId));
+        (string Name, string Value)[] entries = [.. SaveFormFieldsOf(shown).Where(f => f.Name is not ("Input.ImageTarget" or "Input.ImageFile"))];
+
+        using HttpResponseMessage uploaded = await UploadAsync(client, ProductFormModel.PathOf(productId), ImageFixtures.Png(120, 80), ProductFormModel.GalleryTarget, entries);
+        string answer = WebUtility.HtmlDecode(await uploaded.Content.ReadAsStringAsync(Ct));
+        (string handler, bool sendsTheForm) = PublishMoveOf(answer, PublishStatus.Published);
+        (string Name, string Value)[] sent = sendsTheForm
+            ? [.. SaveFormFieldsOf(answer), ("Input.PublishStatus", nameof(PublishStatus.Published))]
+            : [("Input.PublishStatus", nameof(PublishStatus.Published))];
+        using HttpResponseMessage moved = await PostAsync(client, productId, handler, sent);
+
+        Assert.Equal(HttpStatusCode.OK, uploaded.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, moved.StatusCode);
+        Assert.Equal(1, await GalleryCountAsync(productId));
+        Assert.Equal(PublishStatus.Published, await StatusOfAsync(productId));
+    }
+
+    /// <summary>The handler a publish move of the drawn form posts to and whether it sends the save form's entries (a button of <c>product-save</c>) or only the move (its own form).</summary>
+    private static (string Handler, bool SendsTheForm) PublishMoveOf(string html, PublishStatus target)
+    {
+        System.Text.RegularExpressions.Match button = System.Text.RegularExpressions.Regex.Match(
+            html, $"<button[^>]*form=\"product-save\"[^>]*formaction=\"[^\"]*handler=(?<h>\\w+)\"[^>]*name=\"Input.PublishStatus\" value=\"{target}\"", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
+        if (button.Success)
+        {
+            return (button.Groups["h"].Value, true);
+        }
+
+        System.Text.RegularExpressions.Match form = System.Text.RegularExpressions.Regex.Match(
+            html, $"<form[^>]*action=\"[^\"]*handler=(?<h>\\w+)\"[^>]*>\\s*<input[^>]*name=\"Input.PublishStatus\" value=\"{target}\"", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromSeconds(5));
+        Assert.True(form.Success, $"The form draws no move to {target}.");
+        return (form.Groups["h"].Value, false);
     }
 }

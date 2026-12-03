@@ -78,7 +78,8 @@ public sealed partial class EndToEndFlowTests
         await NavigateAsync(run.Page, () => p.Locator("#product-images button[name='Input.ImageTarget']").ClickAsync(), 60000);
         int thumbnails = await p.Locator("#product-images img").CountAsync();
         string unsavedNote = Flat(await p.Locator(".product-form__side").InnerTextAsync());
-        await SendAsync(run.Page, ".product-form__side", "button[name='Input.PublishStatus'][value='Published']");
+        // The button by its visible words, as the demo pressed it - whichever form the page draws it in (the save form's button with unsaved entries, its own form without).
+        await SendAsync(run.Page, ".product-form__side", "button:text-is('Yayına al')");
         string publishErrors = await ErrorTextAsync(run.Page);
         run.RawNames.AddRange(RawNamesIn(publishErrors));
         string status = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT publish_status FROM products WHERE id = @id", ("id", Guid.Parse(id)));

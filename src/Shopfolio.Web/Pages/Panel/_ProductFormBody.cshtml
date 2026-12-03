@@ -23,6 +23,10 @@
     }
     <a class="product-form__back" href="@Model.ReturnPath">Ürünler</a>
 </div>
+@if (Model.Notice is not null)
+{
+    <partial name="_Message" model="Model.Notice" />
+}
 @if (Model.Refusal is not null)
 {
     <partial name="_Message" model="Model.Refusal" />

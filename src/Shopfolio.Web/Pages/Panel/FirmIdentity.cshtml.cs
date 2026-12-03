@@ -145,6 +145,21 @@ public sealed class FirmIdentityModel : PageModel
 
     public const string ClosureConditionName = "Satış kapalı değil";
 
+    /// <summary>
+    /// T609 (P2-13; DEMO_E2E_F6_2 step 56): the closure row's unmet text says "Eksik" as its siblings do - the line read "Satış kapalı değil: Satış geçici olarak kapatıldı", which has no mark and reads as a
+    /// contradiction.
+    /// </summary>
+    public const string ClosureMissingText = "Eksik: satış geçici olarak kapatıldı";
+
+    /// <summary>The company type's visible name: the identity form's options and the operation trail read it here (T609 P2-11).</summary>
+    public static string CompanyTypeText(CompanyType type) => type switch
+    {
+        CompanyType.Tradesman => "Esnaf",
+        CompanyType.NaturalPersonMerchant => "Gerçek kişi tacir",
+        CompanyType.LegalEntity => "Tüzel kişi",
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Not a company type."),
+    };
+
     /// <summary>The element id of the identity form's section; the identity condition links to it.</summary>
     public const string IdentitySectionId = "firma-kimligi";
 
@@ -342,7 +357,7 @@ public sealed class FirmIdentityModel : PageModel
             new(PaymentConditionName, !Unmet(SalesGateCondition.PaymentMethod), "Eksik: açık ödeme yöntemi yok", PanelFramePaths.PaymentMethods),
             new(LegalTextsConditionName, !Unmet(SalesGateCondition.PrivacyNotice) && !Unmet(SalesGateCondition.CookiePolicy), LegalMissing(), PanelFramePaths.LegalTexts),
             new(ReturnAddressConditionName, !Unmet(SalesGateCondition.ReturnAddress), "Eksik: iade adresi girilmedi", PanelFramePaths.ShippingAndDefaults),
-            new(ClosureConditionName, !Unmet(SalesGateCondition.TemporaryClosure), "Satış geçici olarak kapatıldı", null),
+            new(ClosureConditionName, !Unmet(SalesGateCondition.TemporaryClosure), ClosureMissingText, null),
         ];
     }
 
@@ -359,12 +374,7 @@ public sealed class FirmIdentityModel : PageModel
             return type is null ? Fields.AsReadOnly(view) : view;
         }
 
-        List<FieldOption> typeOptions =
-        [
-            new(nameof(CompanyType.Tradesman), "Esnaf"),
-            new(nameof(CompanyType.NaturalPersonMerchant), "Gerçek kişi tacir"),
-            new(nameof(CompanyType.LegalEntity), "Tüzel kişi"),
-        ];
+        List<FieldOption> typeOptions = [.. Enum.GetValues<CompanyType>().Select(t => new FieldOption(t.ToString(), CompanyTypeText(t)))];
         string? provinceValue = Pick(sent?.ProvinceId, identity.ProvinceId?.ToString());
         List<FieldView> fields =
         [

@@ -22,11 +22,11 @@ public static class EmailRevertLandings
 
     /// <summary>04 5.28.3: the revert step - what the button does, in one sentence (K-839; 02 3.13.14).</summary>
     public const string RevertStep =
-        "Geri alırsanız hesabın e-postası bu adrese döner, hesabın bütün oturumları kapanır, değişiklik süresince bağlanan Google girişi kaldırılır ve hesabın şifresi varsa geçersiz olur; şifresi varsa bu adrese bir şifre sıfırlama bağlantısı gönderilir. Değişiklik süresince hesaba bağlanan siparişler hesapta kalır.";
+        "Geri alırsanız hesabın e-postası bu adrese döner, hesabın bütün oturumları kapanır, değişiklik süresince bağlanan Google girişi kaldırılır, hesabın şifresi geçersiz olur ve bu adrese bir şifre sıfırlama bağlantısı gönderilir; yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kalır.";
 
     /// <summary>04 5.28.3: the result after the button - on the address of a used link that carries the result code (K-1186 (1)).</summary>
     public const string Reverted =
-        "E-posta değişikliği geri alındı. Hesabın e-postası bu adrese döndü ve bütün oturumları kapandı. Değişiklik süresince bağlanan Google girişi kaldırıldı; hesabın şifresi varsa geçersiz oldu ve bu adrese bir şifre sıfırlama bağlantısı gönderildi, yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kaldı.";
+        "E-posta değişikliği geri alındı. Hesabın e-postası bu adrese döndü ve bütün oturumları kapandı. Değişiklik süresince bağlanan Google girişi kaldırıldı, hesabın şifresi geçersiz oldu ve bu adrese bir şifre sıfırlama bağlantısı gönderildi; yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kaldı.";
 
     /// <summary>04 5.28.3, 6.2.28.3: the earlier address belongs to another verified account now; the revert is not applied and the consumption is taken back (K-1210).</summary>
     public const string NotApplied =

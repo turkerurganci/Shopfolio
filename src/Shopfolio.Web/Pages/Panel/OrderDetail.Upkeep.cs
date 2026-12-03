@@ -36,6 +36,13 @@ public sealed partial class OrderDetailModel
     /// <summary>The service fulfilment period beside the primary service button (04 9.9.5, 2.6.3; Z-39), with the overrun's legal interest warning.</summary>
     internal IReadOnlyList<PeriodIndicator> ServicePeriods => [.. RunningPeriods.Where(p => p.Period == CountedPeriod.ServiceFulfilmentPeriod)];
 
+    /// <summary>
+    /// The running periods of the marks' place (04 9.9.4): every one, but the service periods the primary service button already shows beside it - "Hizmetin ifa süresi" stands once
+    /// (T609 P2-2; DEMO_E2E_F6_2 step 39).
+    /// </summary>
+    internal IReadOnlyList<PeriodIndicator> MarkPeriods =>
+        PrimaryServiceItem is null ? RunningPeriods : [.. RunningPeriods.Where(p => p.Period != CountedPeriod.ServiceFulfilmentPeriod)];
+
     /// <summary>The note the field shows and its <c>Original</c> twin carries: the stored note, or after a conflict the note as it is now (K-1051); empty when there is none.</summary>
     public string ShownNoteText => Facts.PersonalDataDisposed ? string.Empty : Facts.InternalNote?.Text ?? string.Empty;
 

@@ -110,8 +110,8 @@ internal static class OrderExportColumns
         // Late payment: PaymentRecord.CreatedAt, Order.Total, Refund.SentAt, Refund.Amount - only on an order that a late card payment came to
         new("Geç ödeme tarihi", CsvColumnKind.Date, r => r.LatePayment?.PaidAt),
         new("Geç ödeme tutarı", CsvColumnKind.Amount, r => r.LatePayment is null ? null : r.Frozen.Total),
-        new("Geri ödeme tarihi", CsvColumnKind.Date, r => r.LatePayment?.RefundSentAt),
-        new("Geri ödeme tutarı", CsvColumnKind.Amount, r => r.LatePayment?.RefundAmount),
+        new("Geç ödeme iadesi tarihi", CsvColumnKind.Date, r => r.LatePayment?.RefundSentAt), // K-1652: the late payment's refund only (09 10.10)
+        new("Geç ödeme iadesi tutarı", CsvColumnKind.Amount, r => r.LatePayment?.RefundAmount),
     ];
 
     /// <summary>The shipping fee's VAT as <c>rate=amount</c> pairs joined with <c>|</c> (<c>20=12,50|10=3,20</c>); empty when the fee has none (09 10.10 item 5).</summary>

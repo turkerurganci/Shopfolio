@@ -40,6 +40,12 @@ public static class ShippingPromise
         return longest;
     }
 
+    /// <summary>
+    /// Whether an order's promise is still to be kept (T609 P2-2; DEMO_E2E_F6_2 steps 39-41): the order has not gone to the carrier, nor been closed or cancelled, and a physical unit
+    /// is still open to ship. After a termination, a delivery, a closing or a cancellation the order page and the panel neither say "kargoya verilir" nor count the promise.
+    /// </summary>
+    public static bool IsDue(OrderStatus status, bool hasOpenPhysicalUnit) => status is OrderStatus.Placed or OrderStatus.Preparing && hasOpenPhysicalUnit;
+
     /// <summary>The storefront's promise text (04 5.4.5; 02 3.20.4): the period in business days, as "N iş günü içinde kargoya verilir".</summary>
     public static string Text(int businessDays)
     {

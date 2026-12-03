@@ -309,8 +309,8 @@ public sealed partial class DataExportTests : IAsyncLifetime
 
         Assert.Equal([Day(Today.AddDays(-2))], file.Values("Geç ödeme tarihi"));
         Assert.Equal([total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')], file.Values("Geç ödeme tutarı"));
-        Assert.Equal([Day(Today.AddDays(-1))], file.Values("Geri ödeme tarihi"));
-        Assert.Equal(["540,00"], file.Values("Geri ödeme tutarı"));
+        Assert.Equal([Day(Today.AddDays(-1))], file.Values("Geç ödeme iadesi tarihi"));
+        Assert.Equal(["540,00"], file.Values("Geç ödeme iadesi tutarı"));
         Assert.Equal([number], file.Values("Sipariş numarası"));
     }
 

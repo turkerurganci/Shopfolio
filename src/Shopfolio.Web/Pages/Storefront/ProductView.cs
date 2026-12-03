@@ -165,6 +165,12 @@ internal static class ProductViews
             : new ProductPriceBlock(DisplayFormat.Amount(label.Price), null, null, null, since, unitPrice, origin);
     }
 
+    /// <summary>
+    /// Whether the product page writes the shipping promise (04 5.4.5): only while the product can be bought now - not "Tükendi" (T607 P2-14), not while the sales are closed (T609 P2-2;
+    /// DEMO_E2E_F6_2 step 56).
+    /// </summary>
+    public static bool PromisesShipping(BuyMode mode, bool shownSoldOut) => mode is not (BuyMode.SoldOut or BuyMode.SalesClosed) && !shownSoldOut;
+
     /// <summary>The delivery information by the product's type (04 5.4.5).</summary>
     public static ProductDelivery DeliveryOf(ProductPage page, int defaultShippingPeriod, DeliveryArea area, bool soldOut = false)
     {
@@ -173,7 +179,8 @@ internal static class ProductViews
         switch (page.Type)
         {
             case ProductType.Physical:
-                // A sold-out product is not shipped: the promise of "N iş günü içinde kargoya verilir" is not written beside "Tükendi" (T607, P2-14; DEMO_E2E_F6 step 56).
+                // A sold-out product is not shipped: the promise of "N iş günü içinde kargoya verilir" is not written beside "Tükendi" (T607, P2-14; DEMO_E2E_F6 step 56), nor while
+                // the sales are closed (T609 P2-2; DEMO_E2E_F6_2 step 56) - the caller passes both as not buyable now.
                 int? period = soldOut ? null : ShippingPromise.Effective(page.Type, page.ShippingPeriod, defaultShippingPeriod);
                 string? exemption = page.WithdrawalExemptionReason is { } reason ? WithdrawalExemptions.ExemptionNote(reason) : null;
                 return new ProductDelivery(period is { } days ? ShippingPromise.Text(days) : null, area.RestrictionLine(), exemption);

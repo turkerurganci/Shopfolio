@@ -84,9 +84,9 @@
                     <span class="order-items__name">@item.Name</span>
                     <span class="order-items__quantity">
                         @DisplayFormat.Number(item.Quantity) adet
-                        @if (item.OpenQuantity != item.Quantity)
+                        @if (OrderPageModel.OpenUnitsText(item) is string openUnits)
                         {
-                            <span class="order-items__open">(açık: @DisplayFormat.Number(item.OpenQuantity) adet)</span>
+                            <span class="order-items__open">@openUnits</span>
                         }
                     </span>
                     <span class="order-items__price">Birim fiyat: @DisplayFormat.Amount(item.UnitPrice)</span>
@@ -188,7 +188,7 @@
     {
         <section class="order-page__delivery" aria-labelledby="order-delivery-title">
             <h2 id="order-delivery-title">Teslimat</h2>
-            @if (Model.Shipping?.PromiseText is string promise)
+            @if (Model.PromiseText is string promise)
             {
                 <p>@promise</p>
             }

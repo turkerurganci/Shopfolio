@@ -103,7 +103,7 @@
                                         <span>@address.AddressLine</span>
                                         @if (address.Phone is not null)
                                         {
-                                            <span>@address.Phone</span>
+                                            <span>@Shopfolio.Infrastructure.DisplayFormat.Phone(address.Phone)</span>
                                         }
                                     </li>
                                 }

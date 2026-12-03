@@ -217,7 +217,7 @@ public sealed class ConfirmationStepIntegrationTests : IAsyncLifetime
         // The form is the summary, word for word, and then the generated text with the customer's own values.
         Assert.StartsWith(view.SummaryText + "\n\n", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Equal(ConfirmationSummaryText.Render(summary), view.SummaryText);
-        Assert.Contains("Teslimat bilgileri: Ali Veli, 5321234567, Atatürk Bulvarı 1, Çankaya / İl 1", view.PreInformationFormText, StringComparison.Ordinal);
+        Assert.Contains("Teslimat bilgileri: Ali Veli, 0532 123 45 67, Atatürk Bulvarı 1, Çankaya / İl 1", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("Sipariş numarası: sipariş onayında verilir", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("yalnızca satıcının teslimat yaptığı illere", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("Meslek odası: <CompanyChamberName>", view.PreInformationFormText, StringComparison.Ordinal);

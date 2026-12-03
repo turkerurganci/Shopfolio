@@ -108,8 +108,9 @@ internal sealed class OrderPeriods
             .Where(i => ids.Contains(i.OrderId) && (i.ProductType == ProductType.Physical || (i.ProductType == ProductType.Service && i.DeliveryMarkedAt == null)))
             .Select(i => new { i.Id, i.OrderId, i.ProductType, i.Quantity, i.FulfilmentPeriod })
             .ToListAsync(ct);
-        Guid[] services = [.. items.Where(i => i.ProductType == ProductType.Service).Select(i => i.Id)];
-        IReadOnlyDictionary<Guid, int> closed = services.Length == 0 ? new Dictionary<Guid, int>() : await _afterSales.ClosedQuantitiesAsync(services, ct);
+        // The records' closed units of the service and the physical items: a physical item whose units a termination, a cancellation or a removal closed has nothing left to ship (T609 P2-2).
+        Guid[] counted = [.. items.Select(i => i.Id)];
+        IReadOnlyDictionary<Guid, int> closed = counted.Length == 0 ? new Dictionary<Guid, int>() : await _afterSales.ClosedQuantitiesAsync(counted, ct);
 
         List<OrderRunningPeriod> periods = [];
         foreach (var order in orders)
@@ -119,8 +120,8 @@ internal sealed class OrderPeriods
                 continue;
             }
 
-            if (order.OrderStatus == OrderStatus.Preparing && order.ShippingPeriod is { } businessDays
-                && items.Any(i => i.OrderId == order.Id && i.ProductType == ProductType.Physical))
+            if (order.ShippingPeriod is { } businessDays
+                && ShippingPromise.IsDue(order.OrderStatus, items.Any(i => i.OrderId == order.Id && i.ProductType == ProductType.Physical && i.Quantity - closed.GetValueOrDefault(i.Id) > 0)))
             {
                 periods.Add(new OrderRunningPeriod(order.Id, CountedPeriod.ShippingPeriod, DeliveryPeriodRules.ShippingLastDay(approvedAt, businessDays, BusinessCalendar.Product)));
             }

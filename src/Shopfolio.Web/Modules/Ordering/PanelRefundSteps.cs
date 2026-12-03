@@ -263,7 +263,8 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
         decimal left = order.Total - await _payment.CommittedRefundTotalAsync(order.Id, ct) - owedTotal;
         if (request.Amount <= 0m || request.Amount > left)
         {
-            return new PanelRefundStepResult(TransitionRefusal.InvalidInput) { Obstacle = PanelRefundObstacle.AmountExceeded };
+            // T609 P2-4 (DEMO_E2E_F6_2 step 44): the refusal carries the most that may be given back, so the message says it.
+            return new PanelRefundStepResult(TransitionRefusal.InvalidInput) { Obstacle = PanelRefundObstacle.AmountExceeded, Amount = Math.Max(0m, left) };
         }
 
         if (!request.Confirmed)
@@ -305,7 +306,8 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
             return new PanelRefundStepResult(TransitionRefusal.InvalidInput) { Obstacle = PanelRefundObstacle.ItemNotSelected };
         }
 
-        if (!OrderOperationCatalog.Check(facts, OrderOperation.RequestRefundIban, null, null).IsAllowed)
+        if (!OrderOperationCatalog.Check(facts, OrderOperation.RequestRefundIban, null, null).IsAllowed
+            || (await RefundSettledItemsAsync(order.Id, facts, ct)).Contains(request.Key))
         {
             return new PanelRefundStepResult(TransitionRefusal.ConditionNotMet);
         }
@@ -421,6 +423,30 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
         OrderTransitions.RaiseVersionOnce(_db, order);
         await WriteAsync(AuditOperation.MarkCardRefundNotCompleted, order.Id, RefundValues(request.Key, null, null), ct);
         return PanelRefundStepResult.Done;
+    }
+
+    public async Task<IReadOnlySet<Guid>> RefundSettledItemsAsync(Guid orderId, CancellationToken ct) =>
+        await _operations.ReadFactsAsync(orderId, ct) is { } facts ? await RefundSettledItemsAsync(orderId, facts, ct) : new HashSet<Guid>();
+
+    /// <summary>
+    /// The items whose refund is over (T609 P2-1; DEMO_E2E_F6_2 step 43; 03 1.11.39 "IBAN'ı olmayan bir geri ödeme işlenecekken"): a refund of the item was sent and nothing more is owed on it -
+    /// no pending refund, no record still owing its refund step (UC-131), no open defect claim (its money-needing answer) and no open "mal dönmedi" closure (K-1105). The IBAN request
+    /// on such an item has nothing to be paid with it: the form does not offer it and the step refuses it. An item with no refund yet stays open - the amount based refund may still need it.
+    /// </summary>
+    private async Task<IReadOnlySet<Guid>> RefundSettledItemsAsync(Guid orderId, OrderOperationFacts facts, CancellationToken ct)
+    {
+        HashSet<Guid> refunded = [.. (await _payment.ListSentRefundsAsync(orderId, ct)).Select(r => r.OrderItemId).OfType<Guid>()];
+        if (refunded.Count == 0)
+        {
+            return refunded;
+        }
+
+        Guid[] ids = [.. refunded];
+        refunded.ExceptWith((await _payment.ListPendingRefundsAsync(orderId, ct)).Select(r => r.OrderItemId).OfType<Guid>());
+        refunded.ExceptWith((await _afterSales.ListOwedRefundRecordsAsync(ids, ct)).Select(r => r.OrderItemId));
+        refunded.ExceptWith((await _afterSales.ListOpenNotReturnedClosuresAsync(ids, ct)).Select(c => c.OrderItemId));
+        refunded.ExceptWith(facts.Items.Where(i => i.Period.DefectClaim == DefectClaimStatus.Open).Select(i => i.ItemId));
+        return refunded;
     }
 
     /// <summary>

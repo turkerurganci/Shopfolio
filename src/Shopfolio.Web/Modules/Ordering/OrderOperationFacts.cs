@@ -61,6 +61,23 @@ internal sealed record OrderOperationFacts(
     public bool GoodsNeverWentOut =>
         ShipmentClosure.GoodsNeverWentOut(OrderStatus, HasShippingInfo, HasPhysicalItem, Items.Any(i => i.ProductType == ProductType.Physical && i.IsDeliveryMarked));
 
+    /// <summary>
+    /// The item's units whose goods the firm may still take in (03 1.11.28): the after-sales read's, none when the goods never went out (T609 Y1) - the one number behind the panel's
+    /// "İade malını teslim al" and its "İade malı bekleniyor" line.
+    /// </summary>
+    public int ReceivableUnitsOf(OperationItemFacts item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return GoodsNeverWentOut ? 0 : item.Period.ReceivableUnits;
+    }
+
+    /// <summary>The item's units on their way back that a rejection may take (03 1.11.29); none when the goods never went out (T609 Y1).</summary>
+    public int RejectableUnitsOf(OperationItemFacts item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return GoodsNeverWentOut ? 0 : item.Period.RejectableUnits;
+    }
+
     /// <summary>The order carries a physical item (frozen at confirmation; a cancelled one counts).</summary>
     public bool HasPhysicalItem => Items.Any(i => i.ProductType == ProductType.Physical);
 

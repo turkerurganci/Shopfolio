@@ -49,6 +49,13 @@ public sealed partial class OrderDetailModel
     /// <summary>07 UC-133 (<c>AmountBasedRefundExceeded</c>; 04 7.2.13.1): the field's message.</summary>
     public const string AmountExceededText = "Tutar sıfırdan büyük olmalı ve siparişte ödenmiş, henüz geri ödenmemiş tutarı aşmamalı.";
 
+    /// <summary>T609 P2-4 (DEMO_E2E_F6_2 step 44): the sentence before the most that may be given back now, which the amount based refund's refusal names.</summary>
+    public const string AmountLeftLead = "Geri ödenebilecek en çok tutar:";
+
+    /// <summary>The field's message with the amount still refundable when the server named it (T609 P2-4): "… aşmamalı. Geri ödenebilecek en çok tutar: 531 TL."</summary>
+    public static string AmountExceededMessage(decimal? left) =>
+        left is { } most ? $"{AmountExceededText} {AmountLeftLead} {DisplayFormat.Amount(most)}." : AmountExceededText;
+
     public const string AmountMissingText = "Geri ödenecek tutarı girin.";
 
     public const string AmountInvalidText = "Tutarı rakamla ve en çok iki ondalık haneyle girin.";
@@ -90,6 +97,9 @@ public sealed partial class OrderDetailModel
 
     /// <summary>The order's open "mal dönmedi" closures the amount based refund can be bound to (04 7.2.13.2; 07 UC-133 <c>NotReturnedClosureId</c>; K-1105).</summary>
     public IReadOnlyList<OpenNotReturnedClosure> OpenClosures { get; private set; } = [];
+
+    /// <summary>The items the IBAN request's form offers (T609 P2-1): the order's items but those whose refund is over - the step refuses them by the same rule.</summary>
+    public IReadOnlyList<OrderPageItem> IbanRequestItems { get; private set; } = [];
 
     /// <summary>The amount based refund form as sent, kept on a refusal (04 9.9.41).</summary>
     public ProcessAmountBasedRefundInput AmountBased { get; private set; } = new();
@@ -236,7 +246,10 @@ public sealed partial class OrderDetailModel
 
     private async Task LoadRefundLinesAsync(Guid id, CancellationToken ct)
     {
-        RefundLines = await HttpContext.RequestServices.GetRequiredService<IPanelRefundSteps>().ReadLinesAsync(id, ct);
+        IPanelRefundSteps steps = HttpContext.RequestServices.GetRequiredService<IPanelRefundSteps>();
+        RefundLines = await steps.ReadLinesAsync(id, ct);
+        IReadOnlySet<Guid> settled = await steps.RefundSettledItemsAsync(id, ct);
+        IbanRequestItems = [.. Detail.Items.Where(i => !settled.Contains(i.OrderItemId))];
         OpenClosures = await _afterSales.ListOpenNotReturnedClosuresAsync([.. Detail.Items.Select(i => i.OrderItemId)], ct);
     }
 
@@ -244,7 +257,7 @@ public sealed partial class OrderDetailModel
     private async Task<IActionResult> AnswerRefundAsync(Guid id, PanelRefundStepResult result, CancellationToken ct) => result.Obstacle switch
     {
         PanelRefundObstacle.IbanMissing => await RefuseAsync(id, RefundIbanMissingText, ErrorCode.RefundIbanMissing, ct),
-        PanelRefundObstacle.AmountExceeded => await RefuseAsync(id, AmountExceededText, ErrorCode.AmountBasedRefundExceeded, ct),
+        PanelRefundObstacle.AmountExceeded => await RefuseAsync(id, AmountExceededMessage(result.Amount), ErrorCode.AmountBasedRefundExceeded, ct),
         PanelRefundObstacle.ItemNotSelected => await RefuseAsync(id, ItemNotSelectedText, ErrorCode.FieldRequired, ct),
         PanelRefundObstacle.ClosureNotOpen => await RefuseAsync(id, ClosureNotOpenText, ErrorCode.InvalidListValue, ct),
         PanelRefundObstacle.ItemNotOfOrder => await RefuseAsync(id, ItemNotOfOrderText, ErrorCode.InvalidListValue, ct),

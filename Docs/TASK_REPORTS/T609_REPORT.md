@@ -1,0 +1,103 @@
+# T609 — İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi
+
+**Faz:** F6 | **Durum:** ⏳ PR bekliyor (PR #610), doğrulama sırada | **Tarih:** 2026-12-04
+
+> Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
+> Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
+
+Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6_2.md` (Y1–Y3, P2-1…P2-19, K-1652). İş üç yapım parçasında (A: sipariş ve para, B: ürün formu, ödeme, e-posta adı, form küçükleri, C: işlem izi, başarı mesajları, panel küçükleri) ve bir kapanış turunda yapıldı; bu rapor bütün task'ı anlatır.
+
+---
+
+## Yapılan İşler
+
+- **Y1 (KK1, KK2) — mal hiç çıkmadı kuralı kalem düzeyinde.** `ShipmentClosure.GoodsNeverWentOut` sipariş kapanışından bağımsız, kalemin birim gerçeğini okur (kargo bilgisi yazılmadan feshedilen fiziksel birim). Katalog (iade malı teslim alma/ret), panel adımları, fesih stok kararı ve stok ekleme komutu bu tek kuralı okur; sunucu da reddeder. Fesih stoğu tek işlemde iade eder; teslim almayla ikinci kez eklenmez.
+- **Y2 (KK3, KK4) — Kaydet'siz yayın.** Ürün formu kaydedilmemiş girdileri gösterirken yan sütunun geçiş düğmeleri kaydetme formunun düğmesi olur (K-1654); yüklenen görsel yayına alınca üründe kalır. `SaveProductInput.PublishStatus` (`07`).
+- **Y3 (KK5, KK6) — ödeme önizlemesi.** İlk açılışta seçili kayıtlı adres model tarafında seçilir; ÖBF/MSS önizlemesi aynı adresten dolar.
+- **P2-1, P2-4, P2-5, P2-17 (KK7).** Geri ödemesi bitmiş kalemde IBAN isteği reddedilir; tutar hatası kalan en çok tutarı söyler; iptal sonrası işlemsiz ipucu yok; e-posta geçmişinde bildirim adları.
+- **P2-2, P2-3 (KK8).** Bayat "kargoya verilir" sözü ve sayacı yok (`ShippingPromise.IsDue`, `PromisesShipping`); "Hizmetin ifa süresi" ve teslim tarihi bir kez; "açık: 0 adet" yok.
+- **P2-6…P2-10 (KK9).** Telefon `DisplayFormat.Phone` ile gruplu; marka adı yokken e-posta işletme adını yazar (K-1651, `02 §3.29.3`, §9.1.4, `08`); sepet notu "siz" dilinde; geri alma metinleri koşulsuz; ürün kaydı, yayın hareketi (arşiv dahil), görsel yükleme ve cayma beyanı başarı mesajı taşır (K-1655, `07 §6.3.1`).
+- **P2-11…P2-13 (KK10).** İşlem izi tek kural evinde okunur (`AuditTexts`); e-posta değişikliği iki adlı; satış durumu cümlesi "Eksik: …".
+- **P2-14…P2-16, P2-18 (KK11).** "Üretim yeri" fizikselde zorunlu etiketli; tutar alanı "89,90"; arşiv hatası "varyant" der; P2-14 yeniden üretilemedi (⚠ 1).
+- **P2-19 (KK12).** Kurumsal içerik başlığı kaydın adı; yeniden doğrulamada "Vazgeç".
+- **K-1652 (KK13).** Dışa aktarma sütunları "Geç ödeme iadesi tarihi / tutarı".
+- **Tarayıcı:** (a) karışık sipariş feshi (E2E-39), (b) Kaydet'siz yayın (E2E-23), (c) ilk açılış önizlemesi (E2E-30) ana akışa eklendi; işlem izi ham değer taraması E-53 gözlemine genişledi.
+
+## Etkilenen Modüller / Dosyalar
+
+- Ordering: `ShipmentClosure.cs`, `OrderOperationFacts.cs`, `OrderOperationCatalog.cs`, `OrderTransitions.Returns.cs`, `OrderTransitions.LateDeliveryTermination.cs`, `PanelRefundSteps.cs`, `Contracts/IPanelRefundSteps.cs`, `Contracts/ShippingPromise.cs`, `OrderPeriods.cs`, `OrderExport.cs`, `PanelOrderReader.cs`, `Documents/OrderDocuments.cs`
+- Panel sayfaları: `OrderDetail.*` (ItemSteps, Refunds, Upkeep, cshtml, cshtml.cs), `ProductForm.cshtml.cs`, `_ProductFormBody.cshtml`, `_ProductVariantEntry.cshtml`, `SaveProductInput.cs`, `AuditTrail.cshtml.cs`, `ContentForm.cshtml.cs`, `FirmIdentity.cshtml.cs`, `Reauth.cshtml`, `ShippingAndDefaults.cshtml.cs`, `Coupons.cshtml.cs`, `Members.cshtml`, `RequestDetail.cshtml`, `PanelAccessTexts.cs`
+- Vitrin ve ortak: `Storefront/Checkout.cshtml(.cs)`, `ProductView.cs`, `Product.cshtml.cs`, `OrderPageModels.cs`, `_OrderPage.cshtml`, `AfterSalesScreenModels.cs`, `AuditTexts.cs`, `CartTexts.cs`, `EmailRevertTexts.cs`, `RequestFormat.cs`, `NoticeRoutes.cs`, `StorefrontFrameBuilder.cs`, `wwwroot/js/pages/panel/product-form.js`
+- Bildirim/Branding: `BrandingContracts.cs`, `DispatchSender.cs`
+- Belgeler: `02` v0.121, `07` v0.55, `08` v0.27 (sürüm notları), `PRODUCT_DISCOVERY_STATUS.md` (K-1654, K-1655; belge tablosu hücreleri), `DEFERRED_BACKLOG.d/T609.md` (D-1940, D-1941), `STATUS_CHANGELOG.d/T609.md`
+
+## Para kalemleri
+
+> Kalem başına: düzeltmeyi geçici boz → test kırmızı → geri al → yeşil; çıkış yolu; geri alma.
+
+- **Y1 stok.** Kırmızı (düzeltme geri çevrilince): Unit 11/104 kırmızı; Integration 12/12 kırmızı; fesihten sonra stok beklenen 21, gelen 19 (`OrderOperationsTests.TheGoodsOfALateDeliveryTermination_AreTakenIn_1_11_28`: `Assert.False` ← True); panelde "İade malını teslim al" bulundu. Tarayıcıda (E2E-39) geri çevrili hâlde stok önce 14, fesihten sonra 12, panelden sonra 14 (iki kez eklenmiş). Yeşil: Unit ✓, Integration ✓; tarayıcıda stok bir kez artar (betikli ✓, betiksiz ✓). Çıkış yolu: fesih stoğu tek işlemde iade eder; `AddReturnedStock` `ConditionNotMet` ile yazmadan döner. Geri alma: değişiklik yalnız okuma kuralı ve ret dalıdır; yazılan veri yoktur (stok satırı artışı fesihteki tek iadeyle sınırlı).
+- **P2-1 / P2-4 geri ödeme.** P2-1 kırmızı: sunucu denetimi kaldırılınca beklenen 422, gelen 303 SeeOther (`RequestRefundIban_OnAnItemWhoseRefundIsOver_…_T609_P21_KK7`). P2-4 kırmızı: ret tutarsız, "Geri ödenebilecek en çok tutar: 50 TL." yok (`TheAmountBasedRefundsRefusal_NamesTheMostThatIsLeft_T609_P24_KK7`). Yeşil: ikisi de Integration ✓. Çıkış yolu: ret yazmadan döner, B14 (IBAN isteği e-postası) gitmez, kayıt yazılmaz (testte doğrulanır). Geri alma: yazma yolu eklenmedi, yalnız ret koşulu.
+
+## Kabul Kriterleri Kontrolü (öz denetim)
+
+Her satır bulgu adıyla; kırmızı = düzeltme geçici geri çevrilince (parça işçilerinin kaydı, devir notları); yeşil = son hâl.
+
+| Bulgu | KK | Test | Kırmızı çıktı özeti | Düzeltme | Yeşil |
+|---|---|---|---|---|---|
+| Y1 | KK1 | `SecondDemoOrderTextsTests.GoodsNeverWentOut_IsTheUnitsFact_NotTheOrdersClosing_Y1`; `OrderOperationCatalogTests.ReceivingReturnedGoods_IsClosed…`; `LateDeliveryAndFirmCancellationTests.Termination_OfAMixedPreparingOrder_GivesTheStockBackOnce_…`; `OrderDetailPageTests.T609A.ThePanel_OfAMixedPreparingOrder_…`; `OrderOperationsTests…_1_11_28` | Preparing için beklenen True, gelen False; fesih sonrası stok 21 beklenen, 19 gelen; panelde "İade malını teslim al" bulundu | `ShipmentClosure.cs`, `OrderOperationFacts.cs`, `OrderTransitions.Returns.cs`, `.LateDeliveryTermination.cs`, `OrderDetail.ItemSteps.cs` | ✓ Unit, Integration |
+| Y1 (a) | KK2 | `EndToEndFlowTests.T609A` `MixedOrderLateTerminationAsync` (E2E-39) | Y1 geri çevrili, betiksiz: teslim alma formu 1, stok 14 → 12 → 14 | test kurulumu (ifa süresi, uyarı ayıklama) | ✓ chromium betikli ve betiksiz |
+| Y2 | KK3 | `ProductFormPageTests.T609.AnUploadedImage_PublishedWithoutSave_IsKeptOnTheProduct_Y2` | Integration: galeri 1 beklendi, 0 | `ProductForm.cshtml.cs`, `_ProductFormBody.cshtml`, `SaveProductInput.cs` | ✓ Integration 234/234 |
+| Y2 (b) | KK4 | E2E-23 (`EndToEndFlowTests.SecondDemoForms.cs`) | "küçük resim 1; not False; durum Published; ürünün görsel kaydı 0; vitrinde görsel 0" | aynı | ✓ chromium betikli (HEAD); betiksiz ⚠ 3 |
+| Y3 | KK5 | E2E-30; `CheckoutPageTests` (T607 sınıfı) | ÖBF/MSS dolu False; "Teslimat bilgileri: , , , /" | `Storefront/Checkout.cshtml(.cs)` | ✓ chromium betikli; CheckoutPageTests ✓ |
+| Y3 (c) | KK6 | E2E-30 üye adım 28, ilk açılış | "seçili kayıtlı adres 1; ÖBF dolu False; MSS dolu False" (demo adımı 30 birebir) | aynı | ✓ chromium betikli |
+| P2-1 | KK7 | `OrderDetailPageTests.T609A.RequestRefundIban_OnAnItemWhoseRefundIsOver_…_T609_P21_KK7` | beklenen 422, gelen 303 | `PanelRefundSteps.RefundSettledItemsAsync`, `OrderDetail.Refunds.cs` | ✓ Integration |
+| P2-4 | KK7 | `…TheAmountBasedRefundsRefusal_NamesTheMostThatIsLeft_T609_P24_KK7` | "Geri ödenebilecek en çok tutar: 50 TL." yok | `PanelRefundSteps`, `OrderDetail.Refunds.cs` | ✓ Integration |
+| P2-5 | KK7 | `…ThePanel_OfAnUnpaidOrderTheFirmCancelled_KeepsNoNotShippedHint_T609_P25_KK7` | "Kalem kargoya verilmemiş; …" bulundu | `OrderDetail.ItemSteps.cs` | ✓ Integration |
+| P2-17 | KK7 | `SecondDemoOrderTextsTests.TheEmailHistory_NamesEveryCustomerNotice_WithItsCodeBeside_P217` | beklenen "Sipariş alındı (B-1)", gelen "B-1" | `OrderDetail.cshtml.cs` | ✓ Unit |
+| P2-2 | KK8 | `TheShippingPromise_IsDue_…_P22`; `TheProductPage_PromisesShipping_…_P22`; `ThePanel_AfterTheTerminationBeforeShipping_…_T609_P22_KK8` | `IsDue` Preparing/açık birim True beklenirken eski; SalesClosed True; panelde "Kargoya verme sözü" bulundu | `ShippingPromise.cs`, `OrderPeriods.cs`, `ProductView.cs`, `OrderPageModels.cs`, `OrderDetail.cshtml` | ✓ Unit, Integration |
+| P2-3 | KK8 | `TheDeliveryDate_IsNotWrittenTwice_…_P23`; `TheOpenUnits_…_P23` | "3 Aralık 2026" ikinci kez; "(açık: 0 adet)" | `OrderPageModels.cs`, `_OrderPage.cshtml` | ✓ Unit |
+| P2-6 | KK9 | `ThePanel_WritesTheDeliveryTelephoneGrouped_T609_P26_KK9`; `ConfirmationStepTests` (Unit + Integration); `RequestsPageTests` ayrıntı | ham telefon: "0532 555 11 22" yok; "5551112233" | `OrderDetail.cshtml`, `RequestDetail.cshtml`, `Members.cshtml`, `OrderDocuments.cs` | ✓ Unit, Integration |
+| P2-7 | KK9 | `SecondDemoFormsT609Tests.WithoutABrandName_TheEmailGoesByTheBusinessName_AsTheStorefrontDoes_P27` | emailName null ≠ "Demo Atölye" | `BrandingContracts.cs`, `DispatchSender.cs`, `StorefrontFrameBuilder.cs` | ✓ Unit |
+| P2-8 | KK9 | `TheCartSentenceOfTheUnpaidOrder_SpeaksInTheSizVoice_P28` | "Sepetinin" ile başlıyor | `CartTexts.cs` | ✓ Unit |
+| P2-9 | KK9 | `EmailRevertLandingsTests.TheRevertSentences_AreUnconditional_P2_9` | metinde "varsa" | `EmailRevertTexts.cs` | ✓ Unit |
+| P2-10 | KK9 | `ProductFormPageTests.T609` (kayıt, arşiv, yükleme); `AfterSalesScreenTests.T609.TheConfirmedWithdrawal_…_P2_10` | adreste notice yok, mesaj çizilmiyor | `ProductForm.cshtml.cs`, `_ProductFormBody.cshtml`, `AfterSalesScreenModels.cs`, `NoticeRoutes.cs`, `07 §6.3.1` (K-1655) | ✓ Integration |
+| P2-11 | KK10 | `AuditValueTextsTests.*_P2_11`; `EndToEndFlowTests.Trail.TheTrailScan_…_P2_11` (E-53) | "PublishStatus: Draft → Published", "Announcement", GUID, "ContentFirst → StoreFirst" | `AuditTexts.cs`, `AuditTrail.cshtml.cs` | ✓ Unit |
+| P2-12 | KK10 | `AuditValueTextsTests.TheEmailChangeRequest_AndTheChange_HaveTwoNames_P2_12` | iki satır da "…değiştirdi" | `AuditTexts.OperationOf` | ✓ Unit |
+| P2-13 | KK10 | `FirmSettingsPureRulesTests` | "Satış geçici olarak kapatıldı" (eksik: yok) | `FirmIdentity.cshtml.cs` | ✓ Unit |
+| P2-14 | KK11 | E2E-13 iki satır (yeni form, kayıtlı seçenekli ürün) | YOK: yeniden üretilemedi (⚠ 1) | — (kod değişmedi) | ✓ chromium betikli |
+| P2-15 | KK11 | `TheOriginField_IsMarkedRequired_ForAPhysicalProduct_P215` + E2E-13 | Unit: Physical/null Optional ≠ Required; E2E-13 Dijital "(zorunlu)" kaldı | `ProductForm.cshtml.cs`, `product-form.js` | ✓ Unit, betikli |
+| P2-16 | KK11 | `AnAmountField_ShowsBothKurusDigits_AndReadsBackTheSameValue_P216` | "89,9" ≠ "89,90", "0,5" ≠ "0,50" | `RequestFormat.cs`, `ShippingAndDefaults`, `_ProductVariantEntry`, `Coupons` | ✓ Unit, Integration |
+| P2-18 | KK11 | `ThePublishRefusalsOfAVariant_SayVaryant_NotSecenek_P218` | "varyant" bulunamadı | `ProductForm.cshtml.cs` | ✓ Unit |
+| P2-19 | KK12 | `PanelHeadingAndCancelTests.*_P2_19` | başlık "Hizmetlerimiz"/"SSS"; Vazgeç yok | `ContentForm.cshtml.cs`, `Reauth.cshtml`, `PanelAccessTexts.cs` | ✓ Unit |
+| K-1652 | KK13 | `OrderExportTests.TheLatePaymentsRefundColumns_SayWhatTheyCarry_…_K1652`; `DataExportTests` | "Geç ödeme iadesi tarihi" yok (eski sütun adları) | `OrderExport.cs` | ✓ Unit, Integration |
+
+`09 §25` ilgili satırlar: PR gövdesinde. Bu belgenin kendi `09`'a dokunan değişikliği yok.
+
+## Test Sonuçları
+
+- **Unit TAM (Release, kapanış turu, birleştirilmiş son hâl):** 8470 / 8470 ✓ (`Architecture*` ad alanı 1955 ✓ + geri kalanı 6515 ✓; Consistency dahil).
+- **Dotnet build** (Unit, Release): 0 uyarı, 0 hata. `dotnet format Shopfolio.slnx --no-restore --verify-no-changes --include <dalın değiştirdiği 73 .cs>`: temiz.
+- **Integration (parça işçileri, ilgili sınıflar; TAM: CI):** A: `OrderDetailPageTests`, `LateDeliveryAndFirmCancellationTests`, `OrderOperationsTests` 148/148; `DataExportTests`, `RequestsPageTests`, `ConfirmationStepIntegrationTests` 81/81. B: `ProductFormPageTests`, `CheckoutPageTests`, `CartPageTests`, `CouponsPageTests`, `CouponTests`, `DispatchRetryAndMarkTests`, `PageFormPatternTests` 234/234. C: ürün formu ve satış sonrası ekran sınıfları 56 + 194 ✓. Integration TAM: CI.
+- **Tarayıcı (chromium):** A: tam akış betikli ✓ ve betiksiz ✓ (5 dk 54 sn / 6 dk) — Y1 geri çevrilince yalnız E2E-39 kırmızı. B: son hâlde betikli tam akış ✓ (5 dk 28 sn, 118 gözlem); E2E-23 ve E2E-30 kırmızıları ayrı koşularda görüldü. Kapanış turunda tarayıcı koşulmadı; CI `e2e-main` koşar.
+- Kırmızı yöntem: düzeltme geçici geri çevrildi, test koşuldu, `git checkout -- src` ile geri alındı; hiçbiri commit'e girmedi.
+
+## Altyapı Değişiklikleri
+
+Yok (göç, CI iskeleti, imaj değişmedi).
+
+## Known Limitations / Follow-up
+
+- **D-1940** (T609 C, ⚪): şifresiz hesapta geri alma metni sıfırlama bağlantısı gitti der (DÜŞÜK) — `DEFERRED_BACKLOG.d/T609.md`, açık.
+- **D-1941** (T609 C, ⚪): işlem izi alan adı eşitliği tek yönlü korunuyor (DÜŞÜK) — aynı dosya, açık.
+- **K-1651, K-1652** önceden kayıtlı (`PRODUCT_DISCOVERY_STATUS.md` satır 1719–1720); **K-1654, K-1655** bu task'ta eklendi (satır 1721–1722); **K-1653**: karar kaydında ve belgelerde bulunmuyor (`grep -rn "K-1653" Docs` boş), bu task onu kullanmadı.
+- D-1936…D-1939 açılmadı (boş).
+
+## ⚠ Kararlar ve açık noktalar
+
+1. **P2-14 yeniden üretilemedi.** Demodaki "Varyant ekle ile eklenen satırda seçenek değeri kutusu yok" `main`'in `product-form.js`'iyle iki biçimde de yeşil: yeni form ("ilk satırda Mavi 1; eklenen satırda Mavi 1") ve kayıtlı seçenekli Vazo (aynı). Temiz derlemeli kırmızı denemesi (B parçası, `90bf48db` işaretlemesi + js) yeşil çıktı; E2E-13'e iki satır olarak kalıcı eklendi (gerileme koruması). Kod değiştirilmedi. `Varyant ekle` ölçümündeki sabit 200 ms bekleme D-1704 taramasını kırdığı için eklenen satırın seçenekleri dolana dek koşullu beklemeye çevrildi.
+2. **Y2 yolu (K-1654, ⚠ öneriyle).** "Yayına al" kaydedilmemiş değişiklik varken kaydetme formunun düğmesi olur (görsel yükleme kayda bağlanmaz — K-1100, K-1171 (5) korunur).
+3. **P2-1 "bitmiş" tanımı** (`PanelRefundSteps.RefundSettledItemsAsync`): kaleme geri ödeme gönderilmiş ve üstünde bekleyen geri ödeme, geri ödeme adımı borçlu kayıt (UC-131), açık ayıp talebi ve açık "mal dönmedi" kapanışı (K-1105) yok. Henüz hiç geri ödenmemiş kalem açık kalır (tutar bazlı geri ödemede IBAN gerekebilir).
+4. **P2-3 ifadesi.** Teslim tarihi iade kaydı aynı günü gösteriyorsa ikinci kez yazılmaz; "(açık: N adet)" yalnız bazı birimler kapalı bazıları açıkken (N ≥ 1) yazılır.
+5. **Tarayıcı betiksiz yol (b, c) yerelde koşulmadı.** B'nin son değişiklikleri (Y2 düğme seçicisi, D-1704 koşullu bekleme) yalnız betikli yolu etkiler; betiksiz yol devir-B2'de (öncesinde) yeşildi, son hâlde yerelde koşulmadı. C'nin akış değişiklikleri (E-53 iz taraması) de yerelde koşulmadı. Her ikisi CI `e2e-main`'de görülür.
+6. **Birleştirme:** parçaların dalları birleştirilirken `STATUS_CHANGELOG.d/T609.md` add/add çakışması satırlar birlikte tutularak çözüldü.
+7. **K-1653:** karar kaydında yok (yukarıda); bu task kullanmadı.

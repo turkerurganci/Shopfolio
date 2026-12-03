@@ -1,6 +1,6 @@
 # T608 — Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı
 
-**Faz:** F6 | **Durum:** ⏳ PR #608 açık, doğrulama bekliyor (tur 2) | **Tarih:** 2026-12-03
+**Faz:** F6 | **Durum:** ✓ Doğrulama tur 2 PASS, merge bekliyor (PR #608) | **Tarih:** 2026-12-03
 
 ---
 
@@ -85,7 +85,7 @@ Değişmedi (kırmızı denemeler her seferinde `git checkout -- src` ile geri a
 
 ## Known Limitations / Follow-up
 
-- P2-6, P2-7, P2-8, P2-20 için akışta satır yok (yukarıda); istenirse küçük adım eklenir.
+- P2-20 için akışta satır yok (yukarıda, gerekçeli). P2-6, P2-7, P2-8 satırları Düzeltme 1'de eklendi (doğrulama tur 2 düzeltmesi: bu madde ilk sürümde dördünü de "satır yok" diyordu).
 - Akış ~4 dk; süre ve kararsızlık izlenir (D-1736).
 - Backdate (`orders.created_at` −31 gün) akıştaki tek doğrudan DB yazması (adım 37; demodaki betikle aynı).
 
@@ -139,3 +139,13 @@ K1'in kalanı (gerekçeli): adım 30'da kuponlu sipariş verilmez, kupon ödeme 
 - `dotnet build` (Integration ve Unit) `-warnaserror`: 0 uyarı, 0 hata. `dotnet format --verify-no-changes` (değişen 8 dosya): rc 0.
 - Unit: Consistency ad alanı 701/701, `BrowserWaitScanTests` 22/22. Integration: `AccessibilityClusterTests` 11/11. TAM: CI.
 - Yeni bekleme yok: sabit bekleme eklenmedi; yeni adımlar koşul beklemesini (`PaceAsync`, `NavigateAsync`) kullanır.
+
+## Doğrulama — tur 2 (2026-12-03, bağımsız doğrulayıcı)
+
+**Verdict: ✓ PASS** — bulgu yok; 2 K-notu backlog'a (D-1930, D-1931).
+
+- Tur 1 bulguları kapandı: B1 (KK6) — eklenen satırlar beklenen davranışı ölçüyor; B2 — adım 58 P0-1 yolu (müşteri sayfasından IBAN'lı cayma) eklendi, E2E-42/58 eski satırlarından P0-1 etiketi kalktı; K2 (`Day()` `TurkeyToday`) kapandı; K1 kısmen (kalan kısım D-1930).
+- KK1: chromium betikli 58/58 adım, 115 satır, 0 kırmızı (4 dk 50 sn); betiksiz 57/58 (adım 36 VAL-B112 gerekçeli), 113 satır, 0 kırmızı (4 dk 45 sn). Firefox betikli de yerelde yeşil (5 dk 05 sn).
+- Kırmızı–yeşil (doğrulayıcının kendi bozmaları, `src` geri alındı): koşu A — P0-2 (`DeferReleases` ertelemez) → E2E-33 "adres /siparis-takibi; misafirin sipariş sayısı 1"; P2-9 (sepet cümlesi kalktı) → E2E-33 "bağlı sipariş cümlesi False"; P1-2 (stil bloğu CSS'ten önce) → E2E-21 `"#1a56db"`. Koşu B — P0-1 (`IsAfterDelivery` `== true` + `IsReceiptOwed` süzgeci etkisiz) → E2E-38 "geri ödeme satırı 2; işleme düğmesi 2", E2E-58 IBAN yolu "geri ödeme satırı 2; işleme düğmesi 2" ve "kalan bekleyen 1"; P2-6 (sayfanın takip numarası denetimi etkisiz) → E2E-35 hata cümlesi farklı (modülün genel reddi), kırmızı.
+- K-notları: D-1930 (akış sırası demo sırasından sapar; adım 16/30/36/42 inceltmeleri — hiçbir bulgunun beklenen davranışı bunlara bağlı değil), D-1931 (gözlem metnindeki iki `@"s+"` kalıbı, `Account.cs` yorumunda "sipariş verilir" denmesi). Bu bölümdeki "Known Limitations" maddesi düzeltildi (P2-6/7/8 satırları artık var).
+- CI run 47032025665: Lint, Build, Unit, Integration, Contract, Migration, Paketleme, "8. E2E ana akış (blocking)" (total 5, failed 0), CI Gate pass; "8. E2E (advisory)" okuma anında koşuyordu.

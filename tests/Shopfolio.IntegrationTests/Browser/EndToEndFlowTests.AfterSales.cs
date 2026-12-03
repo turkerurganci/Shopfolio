@@ -108,7 +108,7 @@ public sealed partial class EndToEndFlowTests
         long lines = await p.Locator(".order-detail__refund").CountAsync();
         long offered = await p.Locator("form[action*='handler=ProcessRefund']").CountAsync();
         long recordsBefore = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL", ("id", id));
-        await ObserveAsync("E2E-42", run.Path, run.Engine, run.Page, "iade malı teslim alınır (P0-1, KK5)", "panelde bu iade için tek bir bekleyen geri ödeme satırı vardır (aynı adet için ikinci kayıt yok), tek işleme düğmesi", $"geri ödeme satırı {lines}; işleme düğmesi {offered}; kayıtlı geri ödeme {recordsBefore}; hata [{receiveErrors}]", lines == 1 && offered == 1 && recordsBefore == 0);
+        await ObserveAsync("E2E-42", run.Path, run.Engine, run.Page, "iade malı teslim alınır (KK5)", "panelde bu iade için tek bir bekleyen geri ödeme satırı vardır (aynı adet için ikinci kayıt yok), tek işleme düğmesi", $"geri ödeme satırı {lines}; işleme düğmesi {offered}; kayıtlı geri ödeme {recordsBefore}; hata [{receiveErrors}]", lines == 1 && offered == 1 && recordsBefore == 0);
 
         // Step 58 - the refund is processed once; a second press of the same button (a page opened before) is turned away, no second refund is made, none is left on the screen.
         WatchedPage stale = await NewPageAsync(p.Context);
@@ -122,12 +122,13 @@ public sealed partial class EndToEndFlowTests
         long total = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL", ("id", id));
         long stillOffered = await p.Locator("form[action*='handler=ProcessRefund']").CountAsync();
         long awaitingIban = await p.Locator(".order-detail__iban-awaited").CountAsync();
-        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "geri ödeme işlenir, ikinci geri ödeme olmaz (P0-1, KK5)", "bir geri ödeme işlenir; eski sayfadan ikinci basış yeni kayıt açmaz; panelde bekleyen satır yoktur", $"gönderilmiş {sent}; toplam {total}; panelde sunulan {stillOffered}; IBAN bekleyen satır {awaitingIban}; hata [{processErrors}]; eski sayfa [{secondText[..Math.Min(200, secondText.Length)]}]", total == 1 && sent == 1 && stillOffered == 0 && awaitingIban == 0);
+        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "geri ödeme işlenir, ikinci geri ödeme olmaz (KK5)", "bir geri ödeme işlenir; eski sayfadan ikinci basış yeni kayıt açmaz; panelde bekleyen satır yoktur", $"gönderilmiş {sent}; toplam {total}; panelde sunulan {stillOffered}; IBAN bekleyen satır {awaitingIban}; hata [{processErrors}]; eski sayfa [{secondText[..Math.Min(200, secondText.Length)]}]", total == 1 && sent == 1 && stillOffered == 0 && awaitingIban == 0);
     }
 
     /// <summary>
-    /// Step 58, the demo's own path (P0-1): the owner records the withdrawal on the panel with no IBAN, takes the goods in, the customer is asked for the IBAN and types it on his order page, and the owner processes
-    /// the refund. The demo showed two refunds for the one unit here ("2 x 224,91 TL", both of type Withdrawal): one tied to the declaration, one to the receipt.
+    /// Step 58, the demo's own path (P0-1): the customer declares the withdrawal on his page on the delivery day (the declaration carries no firm answer on which came first - the case the demo broke on) with his IBAN,
+    /// the owner takes the goods in, the customer opens his order page (the IBAN he typed can be corrected until the refund is processed; he is not asked a second time) and the owner processes the refund. The demo
+    /// showed two refunds for the one unit here ("2 x 224,91 TL", both of type Withdrawal): one tied to the declaration, one to the receipt - and the customer was asked for the IBAN again.
     /// </summary>
     private async Task IbanRequestRefundAsync(FlowRun run)
     {
@@ -144,18 +145,13 @@ public sealed partial class EndToEndFlowTests
         Guid id = Guid.Parse(orderId);
         string orderPath = "/panel/siparisler/" + orderId;
 
-        await GoToAsync(run.App, run.Page, orderPath);
-        await owner.Locator("#record-withdrawal-form input[name$='OrderItemId']").First.CheckAsync();
-        await owner.Locator("#record-withdrawal-form input[name$='Quantity']").First.FillAsync("1");
-        await owner.Locator("#withdrawal-date").FillAsync(today);
-        await owner.Locator("#record-withdrawal-form input[name='Input.IsFromContactEmail']").CheckAsync();
-        string declareErrors = await SaveAsync(run, "#record-withdrawal-form", "button[type=submit]");
-        ILocator deliveryOrder = owner.Locator("#record-withdrawal-form input[name='Input.IsDeliveredBeforeDeclaration'][value='true']");
-        if (await deliveryOrder.CountAsync() > 0)
-        {
-            await deliveryOrder.CheckAsync();
-            declareErrors = await SaveAsync(run, "#record-withdrawal-form", "button[type=submit]");
-        }
+        string access = await OpenByTrackingAsync(v, number, email);
+        await GoToAsync(v.App, v.Page, access + "/cayma");
+        ILocator itemRow = p.Locator(".operation-screen__item:has-text('Kupa')");
+        await itemRow.Locator("input[type=checkbox]").CheckAsync();
+        await p.Locator("[name=Iban]").FillAsync(TestIban);
+        string declareErrors = await SaveAsync(v, ".operation-screen__form", "button.button--primary");
+        long declared = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM withdrawals w JOIN order_items i ON i.id = w.order_item_id WHERE i.order_id = @id", ("id", id));
 
         await GoToAsync(run.App, run.Page, orderPath);
         if (await owner.Locator("[id^='arrival-date-']").CountAsync() > 0)
@@ -164,25 +160,27 @@ public sealed partial class EndToEndFlowTests
             await SaveAsync(run, "form[id^='receive-return-form-']", "button[type=submit]:not([formaction])");
         }
 
-        long waitingLines = await owner.Locator(".order-detail__refund").CountAsync();
-        long waitingButtons = await owner.Locator("form[action*='handler=ProcessRefund']").CountAsync();
-        long waitingNotes = await owner.Locator(".order-detail__iban-awaited").CountAsync();
-        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "cayma IBAN'sız yazılır, iade malı alınır: IBAN beklenir (P0-1, adım 58)", "panelde bu birim için tek bekleyen geri ödeme satırı vardır, işleme düğmesi yoktur, \"Müşterinin IBAN'ı bekleniyor\" yazar", $"geri ödeme satırı {waitingLines}; işleme düğmesi {waitingButtons}; IBAN bekleniyor notu {waitingNotes}; hata [{declareErrors}]", waitingLines == 1 && waitingButtons == 0 && waitingNotes == 1);
+        long lines = await owner.Locator(".order-detail__refund").CountAsync();
+        long buttons = await owner.Locator("form[action*='handler=ProcessRefund']").CountAsync();
+        long notes = await owner.Locator(".order-detail__iban-awaited").CountAsync();
+        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "müşteri sayfadan cayar (IBAN'lı), iade malı alınır: tek geri ödeme (P0-1, adım 58)", "panelde bu birim için tek bekleyen geri ödeme satırı ve tek işleme düğmesi vardır; \"Müşterinin IBAN'ı bekleniyor\" satırı yoktur", $"cayma kaydı {declared}; geri ödeme satırı {lines}; işleme düğmesi {buttons}; IBAN bekleniyor notu {notes}; hata [{declareErrors}]", declared == 1 && lines == 1 && buttons == 1 && notes == 0);
 
-        string access = await OpenByTrackingAsync(v, number, email);
-        string asked = Flat(await p.Locator("form.order-iban").First.InnerTextAsync());
-        await p.Locator("form.order-iban [name=Iban]").First.FillAsync(TestIban);
-        string ibanErrors = await SaveAsync(v, "form.order-iban", "button[type=submit]");
-        _ = access;
+        await OpenByTrackingAsync(v, number, email);
+        long ibanForms = await p.Locator("form.order-iban").CountAsync();
+        string askedAgain = Flat(await p.Locator("main").InnerTextAsync());
+        string ibanErrors = string.Empty;
+        if (ibanForms > 0)
+        {
+            await p.Locator("form.order-iban [name=Iban]").First.FillAsync(TestIban);
+            ibanErrors = await SaveAsync(v, "form.order-iban", "button[type=submit]");
+        }
 
         await GoToAsync(run.App, run.Page, orderPath);
-        long typedLines = await owner.Locator(".order-detail__refund").CountAsync();
-        long typedButtons = await owner.Locator("form[action*='handler=ProcessRefund']").CountAsync();
-        string processErrors = typedButtons == 1 ? await SaveAsync(run, "form[action*='handler=ProcessRefund']", "button[type=submit]") : "işleme düğmesi yok";
+        string processErrors = await SaveAsync(run, "form[action*='handler=ProcessRefund']", "button[type=submit]");
         long total = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL", ("id", id));
         long sent = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM refunds WHERE order_id = @id AND voided_at IS NULL AND sent_at IS NOT NULL", ("id", id));
         await GoToAsync(run.App, run.Page, orderPath);
         long left = await owner.Locator("form[action*='handler=ProcessRefund']").CountAsync() + await owner.Locator(".order-detail__iban-awaited").CountAsync();
-        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "müşteri IBAN girer, panel işler: tek geri ödeme (P0-1, adım 58)", "müşteri sayfası \"Bu ürünün geri ödemesi için IBAN'ınızı girin\" der; IBAN girilince panelde tek satır ve tek işleme düğmesi çıkar; işlenince toplam bir geri ödeme, bekleyen satır yok", $"müşteri sorusu [{asked[..Math.Min(120, asked.Length)]}]; IBAN hatası [{ibanErrors}]; satır {typedLines}; düğme {typedButtons}; işleme hatası [{processErrors}]; toplam {total}; gönderilmiş {sent}; kalan bekleyen {left}", asked.Contains("Bu ürünün geri ödemesi için IBAN'ınızı girin", StringComparison.Ordinal) && ibanErrors.Length == 0 && typedLines == 1 && typedButtons == 1 && total == 1 && sent == 1 && left == 0);
+        await ObserveAsync("E2E-58", run.Path, run.Engine, run.Page, "müşteri IBAN'ını doğrular, panel işler: tek geri ödeme (P0-1, adım 58)", "müşteriye ikinci kez IBAN sorulmaz (\"Bu ürünün geri ödemesi için IBAN'ınızı girin\" yok); işlenince toplam bir geri ödeme, bekleyen satır yok", $"müşteri yeniden sorulmuş {askedAgain.Contains("Bu ürünün geri ödemesi için IBAN'ınızı girin", StringComparison.Ordinal)}; IBAN formu {ibanForms}; IBAN hatası [{ibanErrors}]; işleme hatası [{processErrors}]; toplam {total}; gönderilmiş {sent}; kalan bekleyen {left}", !askedAgain.Contains("Bu ürünün geri ödemesi için IBAN'ınızı girin", StringComparison.Ordinal) && total == 1 && sent == 1 && left == 0);
     }
 }

@@ -87,3 +87,14 @@ Değişmedi (kırmızı denemeler her seferinde `git checkout -- src` ile geri a
 - P2-6, P2-7, P2-8, P2-20 için akışta satır yok (yukarıda); istenirse küçük adım eklenir.
 - Akış ~4 dk; süre ve kararsızlık izlenir (D-1736).
 - Backdate (`orders.created_at` −31 gün) akıştaki tek doğrudan DB yazması (adım 37; demodaki betikle aynı).
+
+## Doğrulama — tur 1 (2026-12-03, bağımsız doğrulayıcı)
+
+**Verdict: ✗ FAIL** — 2 bulgu, düzeltme gerekli.
+
+| # | Bulgu | Sınıf / önem | Kanıt |
+|---|---|---|---|
+| 1 | KK6 karşılanmadı: T605–T607 bulgularının bir kısmının demo adımı akışta beklenen davranışı sınamıyor. KK6 tablosunda eşlenen altı P2 satırı o davranışı ölçmüyor: P2-2 (E2E-06 yalnız F-5 kaydını sayar; konu ve gövde yok), P2-5 (E2E-17 kupon etiketine bakmaz), P2-9 (E2E-33 sepetteki bağlı sipariş cümlesini sınamaz; bilgi alanı demo metni "iptal edilecek"i arar, T607 cümlesi "iptal edilir" — "uyarı yok" yazar), P2-14 (E2E-56 kargo cümlesine bakmaz), P2-16 (E2E-49 başarı mesajına ve kabul bildirimine bakmaz), P2-18 (E2E-41 cevap bağlantısına bakmaz). P2-6 (adım 35 takip "abc"), P2-7 (adım 30 kayıtlı adres seçili), P2-8 (adım 29 tekrar eden not) akışta hiç yok; ⚠ "süre" gerekçesi KK6'nın "her bulgu" ölçüsüne uymaz (P2-20'nin tarayıcı adımı yok, kabul edilebilir). P1-4'ün yer tutucu kapısı (adım 8 "konumsuz yayına al → hata") ve P1-3'ün "boş satır" ve "terim" parçaları da sınanmıyor. | S1 · ORTA | `EndToEndFlowTests.Catalog.cs` (`IbanMailAsync`, `CouponsAsync`), `Closing.cs` (adım 41, 56), `Management.cs` (adım 49), `Steps.cs` (adım 33); `CartTexts.LinkedToUnpaidOrders` |
+| 2 | P0-1 etiketli E2E-42 ve E2E-58 satırları P0-1 düzeltmesini ayırt etmiyor: `IsAfterDelivery` eski hâline döndürülüp `IsReceiptOwed` süzgeci kaldırılınca ikisi de yeşil kaldı (panelden kaydedilen caymada firma cevabı "teslimden sonra"). P0-1'i yalnız E2E-38'in ikinci satırı kırmızıya çeviriyor ("geri ödeme satırı 2; işleme düğmesi 2"). Rapor tablosu üçünü de P0-1 satırı sayıyor. | S1 · DÜŞÜK | Doğrulayıcının kırmızı koşusu (chromium betikli) |
+
+Karşılanan: KK1 (58 satır betikli, 57 betiksiz — adım 36 VAL-B112 gerekçeli; boş kurulum; doğrudan yazma yalnız yönetici satırı ve adım 37'nin geri tarihlemesi), KK2, KK3, KK4, KK5, KK7 (`e2e-main` CI'da 5/5 yeşil, run 47017431863; `ci-gate.needs` içinde). Doğrulayıcının kırmızı–yeşil denemesi: P0-1 (E2E-38), P0-2 (E2E-33), P1-2 (E2E-21) kırmızı, geri alınınca yeşil. Yerel: akış chromium iki yol yeşil; Unit 8417/8417; `PageFormPatternTests` + `FormSecurity*` 27/27; `EmptyStateTests` chromium 52/52. K-notları (düzeltme turunda bu PR'da kapanır): akış sırası demo sırasından sapıyor (adım 21 adım 12'den, 4/7/8/9 adım 5 ve 11'den sonra; kuponlar siparişlerden sonra, adım 30 kuponsuz) ve bazı adımlar inceltilmiş (adım 16 örtü/yastık, 29 stok hatası, 35 iç not/ileri tarih, 36 hizmet tamamlandı, 42 ayıp çözüldü, 58 IBAN iste yolu). Ayrıntı: doğrulama raporu r1.

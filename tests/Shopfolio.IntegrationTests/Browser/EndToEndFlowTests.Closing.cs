@@ -80,6 +80,7 @@ public sealed partial class EndToEndFlowTests
         string firstRead = Flat(await p.Locator("#sales-state").InnerTextAsync());
         await GoToAsync(run.App, run.Page, "/panel/firma-kimligi-ve-satis");
         string stateClosed = Flat(await p.Locator("#sales-state").InnerTextAsync());
+        string dbAfterReload = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT is_sales_temporarily_closed::text || '/' || count(*) OVER () FROM company_settings LIMIT 1");
         string reasonClosed = await p.Locator("#sales-temporary-closure").CountAsync() > 0 ? Flat(await p.Locator("#sales-temporary-closure").InnerTextAsync()) : string.Empty;
         await GoToAsync(run.App, run.Page, "/urun/" + sellable);
         string shop = Flat(await p.Locator("main").InnerTextAsync());
@@ -97,6 +98,6 @@ public sealed partial class EndToEndFlowTests
         string stateOpen = Flat(await p.Locator("#sales-state").InnerTextAsync());
         await GoToAsync(run.App, run.Page, "/urun/" + sellable);
         long buyable = await p.Locator("form.buy-form button[type=submit]").CountAsync();
-        await ObserveAsync("E2E-57", run.Path, run.Engine, run.Page, "satışı geçici kapat, yeniden aç", "kapalıyken ürün sayfası \"Satış şu anda kapalı.\" der; durum satırı kendi kendisiyle çelişmez; açınca satın alma düğmesi döner", $"kapatma yanıtında durum [{firstRead}]; yeniden yüklenince [{stateClosed}]; neden [{reasonClosed}]; vitrinde ileti {shop.Contains("Satış şu anda kapalı.", StringComparison.Ordinal)}; açık durum [{stateOpen}]; satın alma düğmesi {buyable}; hata [{closeSalesErrors}] [{reopenSalesErrors}]", shop.Contains("Satış şu anda kapalı.", StringComparison.Ordinal) && !stateClosed.Contains("kapatılmadı", StringComparison.Ordinal) && buyable == 1);
+        await ObserveAsync("E2E-57", run.Path, run.Engine, run.Page, "satışı geçici kapat, yeniden aç", "kapalıyken ürün sayfası \"Satış şu anda kapalı.\" der; durum satırı kendi kendisiyle çelişmez; açınca satın alma düğmesi döner", $"kapatma yanıtında durum [{firstRead}]; yeniden yüklenince [{stateClosed}] kayıt {dbAfterReload}; neden [{reasonClosed}]; vitrinde ileti {shop.Contains("Satış şu anda kapalı.", StringComparison.Ordinal)}; açık durum [{stateOpen}]; satın alma düğmesi {buyable}; hata [{closeSalesErrors}] [{reopenSalesErrors}]", shop.Contains("Satış şu anda kapalı.", StringComparison.Ordinal) && !stateClosed.Contains("kapatılmadı", StringComparison.Ordinal) && buyable == 1);
     }
 }

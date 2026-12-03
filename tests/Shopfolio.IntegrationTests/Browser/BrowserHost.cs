@@ -71,6 +71,7 @@ public sealed class BrowserHost : IAsyncLifetime
     private IPlaywright? _playwright;
 
     private readonly bool _empty;
+    private readonly bool _realGate;
     private readonly SemaphoreSlim _companionLock = new(1, 1);
     private BrowserHost? _companion;
 
@@ -79,10 +80,11 @@ public sealed class BrowserHost : IAsyncLifetime
         _template = template;
     }
 
-    private BrowserHost(TemplateDatabaseFixture template, bool empty)
+    private BrowserHost(TemplateDatabaseFixture template, bool empty, bool realGate = false)
     {
         _template = template;
         _empty = empty;
+        _realGate = realGate;
     }
 
     /// <summary>
@@ -115,7 +117,7 @@ public sealed class BrowserHost : IAsyncLifetime
     /// </summary>
     public async Task<BrowserHost> FreshEmptyAsync()
     {
-        BrowserHost made = new(_template, empty: true);
+        BrowserHost made = new(_template, empty: true, realGate: true);
         await made.InitializeAsync();
         return made;
     }
@@ -172,17 +174,21 @@ public sealed class BrowserHost : IAsyncLifetime
     {
         _databaseName = await _template.CreateDatabaseFromTemplateAsync(CancellationToken.None);
         Dsn = _template.DsnFor(_databaseName);
-        // The sales gate is open for the run (the gate's own conditions are the integration tests' subject, 07 8.2.1); everything else is the application as it is.
+        // The sales gate is open for the run, except in the end-to-end flow's host, which opens it through the setup steps like a real installation (the gate's own conditions are the integration tests' subject, 07 8.2.1); everything else is the application as it is.
         _root = new ShopfolioWebApplicationFactory(Dsn);
         _factory = _root.WithWebHostBuilder(b => b.ConfigureServices(s =>
         {
             // The browser connects straight to the application: the tool plays the reverse proxy, so the loopback is trusted for the forwarded headers (the application trusts the proxy network only, 09 15.1 item 8).
             s.Configure<ForwardedHeadersOptions>(o => o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse("127.0.0.0/8")));
-            s.RemoveAll<ISettingsModule>();
+            if (!_realGate)
+            {
+                s.RemoveAll<ISettingsModule>();
+                s.AddScoped(sp => CheckoutPageTests.GateSettings.Create(ActivatorUtilities.CreateInstance<SettingsModule>(sp), true));
+            }
+
             // The upload sections of the file store are made-up directories of the run (the default ones are the container volumes, which a Windows host does not have).
             s.RemoveAll<Shopfolio.Infrastructure.Files.FileStoreDirectories>();
             s.AddSingleton(new Shopfolio.Infrastructure.Files.FileStoreDirectories(System.IO.Path.Combine(_filesDirectory, "images"), System.IO.Path.Combine(_filesDirectory, "digital")));
-            s.AddScoped(sp => CheckoutPageTests.GateSettings.Create(ActivatorUtilities.CreateInstance<SettingsModule>(sp), true));
             // The card line of the conditional settings follows the run's switch (OpenCard): closed as the installation has it, open for the one observation that needs a second open payment method (VAL-B099).
             ServiceDescriptor original = s.Last(d => d.ServiceType == typeof(IReadOnlyList<Shopfolio.Infrastructure.InstallationSettings.ConditionalLine>));
             s.Remove(original);

@@ -33,7 +33,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
     private static async Task<string> ErrorTextAsync(WatchedPage page)
     {
         IReadOnlyList<string> texts = await page.Page.Locator(".error-summary, .message--error, .field__error, [role=alert]").AllInnerTextsAsync();
-        return string.Join(" | ", texts.Select(t => Regex.Replace(t, @"\s+", " ").Trim()));
+        return string.Join(" | ", texts.Select(t => Regex.Replace(t, @"\s+", " ").Trim()).Where(t => !t.Contains("Uyarı:", StringComparison.Ordinal)));
     }
 
     private static async Task GoToAsync(BrowserHost app, WatchedPage page, string path)

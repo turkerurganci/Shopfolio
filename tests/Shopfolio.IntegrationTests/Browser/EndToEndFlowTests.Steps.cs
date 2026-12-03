@@ -269,6 +269,15 @@ public sealed partial class EndToEndFlowTests
         run.RawNames.AddRange(RawNamesIn(privacyErrors));
         long privacyPublished = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM legal_text_versions WHERE legal_text_type = 'PrivacyNotice' AND published_at IS NOT NULL");
         await ObserveAsync("E2E-08", run.Path, run.Engine, run.Page, "aydınlatma metnini yayına al", "metin yayında; hata özeti yoktur", $"yayında sürüm {privacyPublished}; hata [{privacyErrors}]; eksikler [{string.Join(" / ", await p.Locator(".legal-section__completion").AllInnerTextsAsync())}]", privacyPublished >= 1 && !privacyErrors.Contains("Hata:", StringComparison.Ordinal));
+        // The gate is the real one in this flow (no test double): a run that did not do step 5 opens the bank transfer here, so the cookie policy is the last condition.
+        if (await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM company_settings WHERE is_bank_transfer_enabled AND bank_transfer_iban IS NOT NULL") == 0)
+        {
+            await GoToAsync(run.App, run.Page, "/panel/odeme-yontemleri");
+            await p.Locator("#transfer-switch").CheckAsync();
+            await p.Locator("[name='Input.BankTransferIban']").FillAsync(TestIban);
+            await SaveAsync(run, "main form");
+        }
+
         await GoToAsync(run.App, run.Page, "/panel/yasal-metinler");
         await p.Locator("#cookie-policy-text").FillAsync("Sitemiz yalnız oturum için zorunlu çerezleri kullanır.");
         await SendAsync(run.Page, "#cookie-policy form", "button.button--primary");
@@ -277,6 +286,8 @@ public sealed partial class EndToEndFlowTests
         long cookiePublished = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM legal_text_versions WHERE legal_text_type = 'CookiePolicy' AND published_at IS NOT NULL");
         await GoToAsync(run.App, run.Page, "/panel");
         string panelText = await p.Locator("body").InnerTextAsync();
-        await ObserveAsync("E2E-09", run.Path, run.Engine, run.Page, "çerez politikasını yayına al; satış kendiliğinden açılır", "politika yayında; panelde \"Satış kapalı\" yazmaz", $"yayında sürüm {cookiePublished}; panelde 'Satış kapalı' {panelText.Contains("Satış kapalı", StringComparison.Ordinal)}; hata [{cookieErrors}]", cookiePublished >= 1 && !cookieErrors.Contains("Hata:", StringComparison.Ordinal) && !panelText.Contains("Satış kapalı", StringComparison.Ordinal));
+        await GoToAsync(run.App, run.Page, "/panel/firma-kimligi-ve-satis");
+        string gateConditions = Regex.Replace(await p.Locator("#sales-conditions").InnerTextAsync(), @"s+", " ").Trim();
+        await ObserveAsync("E2E-09", run.Path, run.Engine, run.Page, "çerez politikasını yayına al; satış kendiliğinden açılır", "politika yayında; panelde \"Satış kapalı\" yazmaz", $"yayında sürüm {cookiePublished}; panelde 'Satış kapalı' {panelText.Contains("Satış kapalı", StringComparison.Ordinal)}; koşullar [{gateConditions}]; hata [{cookieErrors}]", cookiePublished >= 1 && !cookieErrors.Contains("Hata:", StringComparison.Ordinal) && !panelText.Contains("Satış kapalı", StringComparison.Ordinal));
     }
 }

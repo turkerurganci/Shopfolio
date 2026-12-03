@@ -77,5 +77,11 @@ public sealed partial class EndToEndFlowTests
         await GoToAsync(run.App, run.Page, "/panel/islem-izi");
         string trail = Flat(await P(run).Locator("main").InnerTextAsync());
         await ObserveAsync("E2E-53", run.Path, run.Engine, run.Page, "işlem izi (P2: teknik değerler)", "işlem izi okunur; \"RefundId:\", \"ItemId:\", \"TransitionCode:\" gibi teknik anahtar yok", $"metin {trail.Length} karakter; teknik anahtar {string.Join(",", System.Text.RegularExpressions.Regex.Matches(trail, @"\b(?:RefundId|ItemId|TransitionCode|OrderId)\b").Select(x => x.Value).Distinct())}", trail.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(trail, @"\b(?:RefundId|ItemId|TransitionCode|OrderId)\b"));
+
+        // T609 (P2-11; DEMO_E2E_F6_2 step 52): the raw-name scan (KK2) runs over the whole trail too - a stored name ("PublishStatus", "BrandName", "Announcement" is one capital only and has its own
+        // check), a record's key, a transition code, an amount in the stored "162.00" form; none of them is in the rows. "WhatsApp" is the product's own name on its form.
+        List<string> trailRaw = [.. TrailRawValuesIn(trail)];
+        run.RawNames.AddRange(trailRaw);
+        await ObserveAsync("E2E-53", run.Path, run.Engine, run.Page, "işlem izinde ham ad, kimlik, kod ve tutar (P2-11, ikinci demo adım 52)", "işlem izinde ham alan adı, kayıt adı, GUID, geçiş kodu ve \"0.00\" biçimli tutar yoktur", $"ham değer {string.Join(",", trailRaw)}", trailRaw.Count == 0);
     }
 }

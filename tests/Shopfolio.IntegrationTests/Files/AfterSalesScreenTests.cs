@@ -186,7 +186,7 @@ public sealed partial class AfterSalesScreenTests : IAsyncLifetime
             Assert.Contains("name=\"Confirmed\" value=\"true\"", html, StringComparison.Ordinal);
             Assert.Contains(OrderScreenTexts.WithdrawalConfirmLabel, html, StringComparison.Ordinal);
             Assert.Equal(0, afterLastStep);
-            Assert.Equal((HttpStatusCode.SeeOther, OrderRoutes.AccessPath(key)), (confirmed.StatusCode, confirmed.Headers.Location!.OriginalString));
+            Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.Saved)), (confirmed.StatusCode, confirmed.Headers.Location!.OriginalString));
             await using AppDbContext db = host.NewContext();
             Withdrawal row = await db.Withdrawals.SingleAsync(w => w.OrderItemId == itemId, Ct);
             Assert.Equal((2, "Depo Sokak 3"), (row.Quantity, row.ReturnAddressLine));
@@ -250,7 +250,7 @@ public sealed partial class AfterSalesScreenTests : IAsyncLifetime
         using HttpResponseMessage first = await PostAsync(host, screen, "SubmitWithdrawal", form);
         using HttpResponseMessage again = await PostAsync(host, screen, "SubmitWithdrawal", form);
 
-        Assert.Equal((HttpStatusCode.SeeOther, OrderRoutes.AccessPath(key)), (first.StatusCode, first.Headers.Location!.OriginalString));
+        Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.Saved)), (first.StatusCode, first.Headers.Location!.OriginalString));
         Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.QuantityExceedsOpen)), (again.StatusCode, again.Headers.Location!.OriginalString));
         Assert.Equal(1, await WithdrawalCountAsync(host, itemId));
     }

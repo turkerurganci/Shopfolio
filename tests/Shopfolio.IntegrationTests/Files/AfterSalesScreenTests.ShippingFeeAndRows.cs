@@ -100,7 +100,7 @@ public sealed partial class AfterSalesScreenTests
         Assert.DoesNotContain(OrderScreenTexts.ShippingFeeText, WebUtility.HtmlDecode(await freePage.Content.ReadAsStringAsync(Ct)), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, freeStep.StatusCode);
         Assert.DoesNotContain(FeeLine, await freeStep.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
-        Assert.Equal((HttpStatusCode.SeeOther, OrderRoutes.AccessPath(key)), (first.StatusCode, first.Headers.Location!.OriginalString));
+        Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.Saved)), (first.StatusCode, first.Headers.Location!.OriginalString));
         Assert.Equal(HttpStatusCode.OK, rest.StatusCode);
         Assert.Contains(FeeLine, await rest.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
     }

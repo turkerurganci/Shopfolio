@@ -129,14 +129,23 @@ public sealed class AuditValueTextsTests
                 new AuditValueChange("ReturnProvinceId", null, "34"),
                 new AuditValueChange("DeliveryProvinces", "06", "06,34"),
                 new AuditValueChange("ShippingFee", "89.90", "162.00"),
-                new AuditValueChange("IsSalesTemporarilyClosed", "false", "true"),
                 new AuditValueChange("CompanyType", null, "LegalEntity"),
             ]));
 
         Assert.Equal(
             "Ana sayfa düzeni: Tanıtım öncelikli → Mağaza öncelikli; WhatsApp numarası: — → 05325551122; İade ili: — → İstanbul; Teslimat illeri: Ankara → Ankara, İstanbul; "
-            + "Kargo ücreti: 89,90 TL → 162 TL; Satışı geçici kapatma: Hayır → Evet; Firma türü: — → Tüzel kişi",
+            + "Kargo ücreti: 89,90 TL → 162 TL; Firma türü: — → Tüzel kişi",
             values);
+        AssertReadable(values);
+    }
+
+    /// <summary>The switch is named only where the gate is decided (11 T331 criterion 8); its row's only change is named by the row's record name, the setting itself.</summary>
+    [Fact]
+    public void TheSalesSwitchRow_NamesItsOnlyChangeByTheSetting_AndReadsTheValuesAsYesNo_P2_11()
+    {
+        string values = ValuesOf(new AuditDetails("Satışı geçici kapatma", [new AuditValueChange("IsSalesTemporarilyClosed", "false", "true")]));
+
+        Assert.Equal("Satışı geçici kapatma: Hayır → Evet", values);
         AssertReadable(values);
     }
 

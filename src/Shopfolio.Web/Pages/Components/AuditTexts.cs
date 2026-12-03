@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 using Shopfolio.Modules.Administration.Contracts;
 
 namespace Shopfolio.Pages.Components;
@@ -92,7 +94,6 @@ public static class AuditTexts
         ["ReturnAddressLine"] = "İade adresi",
         ["ReturnPhone"] = "İade telefonu",
         ["DeliveryProvinces"] = "Teslimat illeri",
-        ["IsSalesTemporarilyClosed"] = "Satışı geçici kapatma",
         ["IsBankTransferEnabled"] = "Havale",
         ["BankTransferIban"] = "Havale IBAN'ı",
         ["CompanyType"] = "Firma türü",
@@ -108,22 +109,28 @@ public static class AuditTexts
         ["BusinessName"] = "İşletme adı",
         ["ProfessionalConductRules"] = "Meslek kuralları",
         ["EtbisVerificationUrl"] = "ETBİS doğrulama adresi",
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>The settings whose stored value is an amount ("162.00"); the trail writes it as the screens do (04 8.2.4: "162 TL").</summary>
-    private static readonly HashSet<string> AmountNames = new(StringComparer.Ordinal) { "Amount", "ShippingFee", "FreeShippingThreshold", "MinimumOrderAmount" };
+    private static readonly FrozenSet<string> AmountNames = FrozenSet.ToFrozenSet(["Amount", "ShippingFee", "FreeShippingThreshold", "MinimumOrderAmount"], StringComparer.Ordinal);
 
     /// <summary>The fields whose stored value is a record's key (an image, a file): no reader can use one - the trail says only that it was added, changed or removed.</summary>
-    private static readonly HashSet<string> KeyChangeNames = new(StringComparer.Ordinal) { "LogoId", "FaviconId", "ImageId", "DigitalFileId" };
+    private static readonly FrozenSet<string> KeyChangeNames = FrozenSet.ToFrozenSet(["LogoId", "FaviconId", "ImageId", "DigitalFileId"], StringComparer.Ordinal);
 
     /// <summary>
     /// One changed field of a trail row, as the row shows it (T609, P2-11): the field's words, then the old and the new value read by <see cref="ValueOf(string, string?, IReadOnlyDictionary{string, string}?)"/>.
-    /// A record's key is never shown: the line says that the image was added, changed or removed.
+    /// A record's key is never shown: the line says that the image was added, changed or removed. A code name the trail has no words for (joined capitals), when it is the row's only change, is named by the row's record name
+    /// - a switch row ("Satışı geçici kapatma") is the setting itself, and the switch is named only where the gate is decided (11 T331 criterion 8).
     /// </summary>
-    public static string ChangeOf(AuditValueChange change, IReadOnlyDictionary<string, string>? provinceNames = null)
+    public static string ChangeOf(AuditValueChange change, IReadOnlyDictionary<string, string>? provinceNames = null, string? onlyChangeOf = null)
     {
         ArgumentNullException.ThrowIfNull(change);
         string name = ValueNameOf(change.Field);
+        if (name == change.Field && IsCodeName(change.Field) && onlyChangeOf is { Length: > 0 } recordName)
+        {
+            name = recordName;
+        }
+
         if (KeyChangeNames.Contains(change.Field))
         {
             return name + ": " + (change.OldValue, change.NewValue) switch
@@ -137,6 +144,10 @@ public static class AuditTexts
 
         return $"{name}: {ValueOf(change.Field, change.OldValue, provinceNames)} → {ValueOf(change.Field, change.NewValue, provinceNames)}";
     }
+
+    /// <summary>A stored code name (ASCII letters with a capital after the first letter, "IsSalesTemporarilyClosed"); a word written for the reader ("Ad") is not one.</summary>
+    private static bool IsCodeName(string field) =>
+        field.Length > 1 && char.IsAsciiLetterUpper(field[0]) && field.All(char.IsAsciiLetter) && field.Skip(1).Any(char.IsAsciiLetterUpper);
 
     /// <summary>The trail's own words for a record that carries no name of its own (the about page, the announcement): the content module stores the type's name.</summary>
     public static string RecordNameOf(string displayName)

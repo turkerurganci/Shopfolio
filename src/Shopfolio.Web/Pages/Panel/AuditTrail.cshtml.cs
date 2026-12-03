@@ -175,7 +175,7 @@ public sealed class AuditTrailModel : PageModel
 
         // T606 (P1-1; DEMO_E2E_F6 step 53): the names and the codes are read as the words the screens use, and a record's key (a GUID) is left to the record column.
         // T609 (P2-11; DEMO_E2E_F6_2 step 52): a change's values are read by the same rule as a value (closed values, amounts, provinces, image keys).
-        IEnumerable<string> changes = details.Changes.Select(c => AuditTexts.ChangeOf(c, provinceNames));
+        IEnumerable<string> changes = details.Changes.Select(c => AuditTexts.ChangeOf(c, provinceNames, details.Changes.Count == 1 ? details.DisplayName : null));
         IEnumerable<string> values = details.Values.Where(v => !AuditTexts.IsKeyValue(v.Name)).Select(v => $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value, provinceNames)}");
         return string.Join("; ", changes.Concat(values));
     }

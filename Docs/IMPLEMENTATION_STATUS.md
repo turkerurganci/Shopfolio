@@ -1,6 +1,6 @@
 # Shopfolio — Implementation Status
 
-**Son güncelleme:** 2026-12-02 — Uçtan uca demo bulguları F6'ya dört task olarak eklendi: T605 (sipariş ve para), T606 (panel ve formlar), T607 (vitrin ve müşteri), T608 (uçtan uca tarayıcı testi) ⬚ Bekliyor; T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır (K-1642…K-1646).
+**Son güncelleme:** 2026-12-03 — İkinci uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T609 ⬚ Bekliyor (K-1651, K-1652); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.
 
 > ⚠️ **Bu dosya task durumu için TEK OTORİTER KAYNAKTIR.** Hafıza snapshot'ı bilgilendiricidir, otoriter değildir.
 > ⚠️ **"Son güncelleme" bloğu prepend-only changelog'a DÖNÜŞTÜRÜLMEZ.** Yalnız en son giriş burada durur; tarihsel geçmiş [`STATUS_CHANGELOG.md`](STATUS_CHANGELOG.md)'de.
@@ -36,7 +36,7 @@
 | F3 | İş mantığı | `T301`–`T390` (90) | ✓ PASS | `phase/F3-pass` | [GATE_CHECK_F3](CHECKPOINT_REPORTS/GATE_CHECK_F3.md) |
 | F4 | Entegrasyonlar | `T401`–`T412` (12) | ✓ (E ölçütü OWNER_INPUT — T410) | `phase/F4-pass` | [GATE_CHECK_F4](CHECKPOINT_REPORTS/GATE_CHECK_F4.md) |
 | F5 | Kullanıcı arayüzü | `T501`–`T552` (52) | ✓ (DV-5 ve Kontrol Listesi A payı OWNER_INPUT — D-1466, D-1727) | `phase/F5-pass` | [GATE_CHECK_F5](CHECKPOINT_REPORTS/GATE_CHECK_F5.md) |
-| F6 | Uçtan uca doğrulama | `T601`–`T608`, `T601b` (9) | ⬚ | — | |
+| F6 | Uçtan uca doğrulama | `T601`–`T609`, `T601b` (10) | ⬚ | — | |
 
 ---
 
@@ -325,6 +325,7 @@
 | T606 | Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri | ✓ | ✓ PASS (tur 2, 2026-12-02; tur 1 ✗ FAIL) | — | #607 |
 | T607 | Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet | ✓ | ✓ PASS (tur 3, 2026-12-02; tur 1–2 ✗ FAIL) | — | #605 |
 | T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ✓ | ✓ PASS (tur 2, 2026-12-03; tur 1 ✗ FAIL) | — | #608 |
+| T609 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | ⬚ Bekliyor | — | — | — |
 
 ---
 

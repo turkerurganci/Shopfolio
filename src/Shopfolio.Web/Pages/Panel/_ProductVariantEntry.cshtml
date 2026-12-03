@@ -53,7 +53,7 @@
     <label for="product-variant-@i-sku">Stok kodu</label>
     <input type="text" id="product-variant-@i-sku" name="Input.Variants[@i].SKU" value="@row.SKU" />
     <label for="product-variant-@i-price">Fiyat (TL)</label>
-    <input type="text" inputmode="decimal" id="product-variant-@i-price" name="Input.Variants[@i].Price" value="@Decimal(row.Price)" />
+    <input type="text" inputmode="decimal" id="product-variant-@i-price" name="Input.Variants[@i].Price" value="@(row.Price is { } price ? Shopfolio.Infrastructure.RequestFormat.FormatAmount(price) : string.Empty)" />
     @* T606 P1-3: the stock field and the file field are drawn for every type and hidden for the types they are not for; the script shows them when the type is chosen, without a send (data-js="type-only"). *@
     <div class="product-form__stock" data-js="type-only" data-product-types="Physical Service" hidden="@digital">
         <label for="product-variant-@i-stock" data-js="stock-label">@(entries.ProductType == ProductType.Service ? "Kontenjan" : "Stok")</label>

@@ -26,9 +26,8 @@
     PlaceOrderInput form = Model.Form;
     FormErrorSummary errors = FormErrorSummary.From(ViewData.ModelState);
     string action = FramePaths.Checkout + "?handler=";
-    // A member with a saved address finds it chosen when the step opens; "Yeni adres" is chosen only when the member chose it (a sent form) or no saved address can be used (T607, P2-7).
-    bool stepJustOpened = !ViewContext.HttpContext.Request.HasFormContentType;
-    Guid? selectedBookId = form.AddressBookId ?? (stepJustOpened ? Model.AddressBook.FirstOrDefault(entry => entry.Selectable)?.Id : null);
+    // The saved address chosen when the step opens is the model's choice (T607 P2-7; T609 Y3: CheckoutModel.ShowAsync) - the same address the preview below was made of.
+    Guid? selectedBookId = form.AddressBookId;
     IReadOnlyList<string> boxOrder = ConsentBoxes.FormOrder(CheckoutModel.BoxPrefix, Model.Basket);
     ConsentBoxesView boxes = ConsentBoxes.Create(CheckoutModel.BoxPrefix, Model.Basket, Model.SentBoxes, Model.BoxReset, errors);
     AddressFormView shipping = AddressForms.Create(AddressVariant.Delivery, "Shipping", Model.Provinces,

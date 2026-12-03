@@ -443,6 +443,14 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
             AddressBook = [.. (await _membership.GetAddressBookAsync(customerId, ct)).Select(AddressBookChoice.From)];
         }
 
+        // T609 Y3 (T607 P2-7): a member with a saved address finds it chosen when the step opens; "Yeni adres" is chosen only when the member chose it (a sent form) or no saved
+        // address can be used. The choice is made here, once, before the summary is read: the preview of the form and the contract, the radio the page draws chosen and the
+        // confirmation that sends it are all of the same address - the preview is never read without the address the page shows chosen.
+        if (form.AddressBookId is null && !Request.HasFormContentType && AddressBook.FirstOrDefault(entry => entry.Selectable) is { } firstUsable)
+        {
+            form.AddressBookId = firstUsable.Id;
+        }
+
         PartyAddress? shipping = await ShippingOfAsync(owner, form, ct);
         PartyAddress? billing = form.IsBillingSameAsShipping && shipping is not null
             ? shipping with { Phone = null }

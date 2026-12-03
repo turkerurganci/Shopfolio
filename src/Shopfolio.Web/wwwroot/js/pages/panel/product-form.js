@@ -165,6 +165,13 @@ function applyType(type) {
     for (const label of document.querySelectorAll('[data-js="stock-label"]')) {
         label.textContent = type === "Service" ? "Kontenjan" : "Stok";
     }
+
+    // 04 7.2.4.12 (T609 P2-15): the origin is required for a physical product, optional for the others - the server's ProductFormModel.OriginRequirementOf, the words from the form's data.
+    const form = document.getElementById("product-save");
+    const originRequirement = document.querySelector("label[for='Input_OriginCountryId'] .field__requirement");
+    if (form && originRequirement) {
+        originRequirement.textContent = type === "Digital" || type === "Service" ? form.dataset.optionalText : form.dataset.requiredText;
+    }
 }
 
 const typeSelect = document.getElementById("Input_ProductType") ?? document.querySelector?.("select[name='Input.ProductType']");

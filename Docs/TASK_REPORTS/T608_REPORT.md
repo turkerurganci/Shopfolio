@@ -1,6 +1,6 @@
 # T608 — Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı
 
-**Faz:** F6 | **Durum:** ⏳ PR açık, doğrulama bekliyor | **Tarih:** 2026-12-03
+**Faz:** F6 | **Durum:** ⏳ PR #608 açık, doğrulama bekliyor | **Tarih:** 2026-12-03
 
 ---
 

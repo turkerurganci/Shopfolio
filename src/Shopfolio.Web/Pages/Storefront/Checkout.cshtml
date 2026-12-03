@@ -32,10 +32,11 @@
     ConsentBoxesView boxes = ConsentBoxes.Create(CheckoutModel.BoxPrefix, Model.Basket, Model.SentBoxes, Model.BoxReset, errors);
     AddressFormView shipping = AddressForms.Create(AddressVariant.Delivery, "Shipping", Model.Provinces,
         new AddressValuesView(null, form.ShippingRecipientName, form.ShippingProvinceId?.ToString("D"), form.ShippingDistrict, form.ShippingAddressLine, form.ShippingPhone)).Bind(errors);
+    // The box "same as the delivery address" is the model's value, the one the preview below was read with (T609 Y3: CheckoutModel.OnGetAsync sets it when nothing was sent).
     AddressFormView billing = AddressForms.Create(AddressVariant.Billing, "Billing", Model.Provinces,
         new AddressValuesView(null, form.BillingRecipientName, form.BillingProvinceId?.ToString("D"), form.BillingDistrict, form.BillingAddressLine),
         offerSameAsShipping: step.HasPhysicalItem, sameAsShippingName: nameof(PlaceOrderInput.IsBillingSameAsShipping),
-        sameAsShippingChecked: !ViewContext.HttpContext.Request.HasFormContentType || form.IsBillingSameAsShipping).Bind(errors);
+        sameAsShippingChecked: form.IsBillingSameAsShipping).Bind(errors);
 }
 @section Head {
     @* A closed screen (02 3.30.5 item 1): noindex, the tab title is the screen's name and the brand name. *@

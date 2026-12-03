@@ -176,8 +176,10 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
             return FormResults.SeeOther(FramePaths.Cart);
         }
 
+        // T609 Y3 (02 3.14.2; 03 2.4.3): a step that opens with nothing sent has the billing address the same as the delivery address. The value is set here, in the model: the preview of the form
+        // and the contract is read with it and the page draws the box from it - one value, so the confirmed text is the text the order keeps. A form kept across the sign-in keeps its own (04 3.6.2).
         CheckoutCookieValues? kept = ReadCookie();
-        PlaceOrderInput form = kept is null ? new PlaceOrderInput() : PlaceOrderInputs.From(kept);
+        PlaceOrderInput form = kept is null ? new PlaceOrderInput { IsBillingSameAsShipping = true } : PlaceOrderInputs.From(kept);
         return await ShowAsync(owner, form, appliesCoupon: false, ct) ?? Page();
     }
 

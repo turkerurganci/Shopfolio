@@ -110,3 +110,50 @@ Yok (göç, CI iskeleti, imaj değişmedi).
 - **Kabul kriterleri:** 1 (Y1), 2 (Y2), 4–10 kodda, testte ve kırmızı denemede ✓ (Y1 üç ayrı değişinim: kural, katalog, "Stoğa ekle" bekçisi; P2-1 sunucu reddi, P2-4, P2-2, P2-6, P2-8, P2-13, P2-15, P2-18, P2-19, K-1652 kırmızı); 3 (Y3) ✗; 8'in P2-16 kısmı test yönünden `~`.
 - **Testler:** Unit 7769/7769 + Consistency 701/701, betik testleri 4/4; build `-warnaserror` temiz, format temiz; Integration (TAM: CI) 738/738 — dokunulan ve ilgili 20 sınıf; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; dal CI run `47210912411` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" sürüyor.
 - **K-notu:** D-1944 (main'de advisory E2E işi 6 saatte iptal).
+
+## Düzeltme 1 (2026-12-04)
+
+Doğrulama tur 1'in iki bulgusu. Her parçada önce test yazıldı, düzeltmenin gövdesi geçici olarak eski davranışa çevrilip testin kırmızı verdiği görüldü (derleme kırmızısı değil, test kırmızısı), sonra dosya geri alındı.
+
+### B1 — Y3 fatura satırı ve "ALICI" (KK3, KK5, KK6)
+
+- **Neden:** sayfa "fatura adresi teslimat adresiyle aynı" kutusunu ilk açılışta işaretli çiziyordu (`Checkout.cshtml`: `!HasFormContentType || form.IsBillingSameAsShipping`), model ise değeri `false` okuyup önizlemedeki faturayı boş alanlardan kuruyordu. Onaylanan metin ≠ siparişte saklanan metin.
+- **Düzeltme:** değer tek yerde, modelde kurulur: hiçbir şey gönderilmeden açılan adımda `CheckoutModel.OnGetAsync` formu `IsBillingSameAsShipping = true` ile açar (`02 §3.14.2`, `03 2.4.3`: varsayılan teslimat adresiyle aynı); girişten dönen müşterinin saklanan formu kendi değerini korur (`04 §3.6.2`). Görünüm kutuyu yalnız `form.IsBillingSameAsShipping`'ten çizer — önizleme ve kutu aynı değerden. Form kural kanıtı (`FormFieldRuleEvidence` 7.1.5.5, "kaldırılınca fatura formu açılır") görünüm satırından modelin satırına taşındı.
+- **Testler:**
+  - `CheckoutPageTests.TheFirstPreview_OfAMemberWithASavedAddress_CarriesTheBillingLineAndTheBuyer_AsTheTickedBoxSays_T609_Y3` (yeni): ilk GET'te kutu işaretli, ÖBF teslimat satırı, "Fatura bilgileri: Ali Veli, Atatürk Bulvarı 1, Çankaya / Ankara" ve MSS "ALICI: Ali Veli".
+  - E2E-30 (`EndToEndFlowTests.SecondDemoForms.cs` `FirstPreviewAsync`): teslimat satırı, fatura satırı ve "ALICI: Ayşe Müşteri" ayrı ayrı ölçülür; ardından üye yalnız onay kutularını işaretleyip onaylar, sipariş sayfasındaki ÖBF'nin alıcı bölümü ve MSS'nin ALICI satırı onaylanan önizlemeyle karşılaştırılır.
+- **Kırmızı (eski kod):** sayfa testi `Not found: "Fatura bilgileri: Ali Veli, Atatürk Bulvarı 1, Çan…"` (kutu ve teslimat satırı geçti); E2E-30 chromium betikli iki satır ✗: "fatura [, , /]; MSS ALICI []" ve "onaylanan […Fatura bilgileri: , , /]; saklanan […Fatura bilgileri: Ayşe Müşteri, Atatürk Cad. 5, Çankaya / Ankara]" — doğrulamanın gördüğü ayrılık birebir.
+- **Yeşil:** sayfa testi ✓; E2E-30 betikli ve betiksiz: "fatura [Ayşe Müşteri, Atatürk Cad. 5, Çankaya / Ankara]; MSS ALICI [Ayşe Müşteri]"; onaylanan = saklanan.
+
+### B2 — P2-16 sayfa bağlantısı (KK11)
+
+Her yerin kendi çağrısını ölçen sayfa testi; her biri o çağrı `FormatDecimal`'a döndürülünce kırmızı:
+
+| Yer | Test | Kırmızı (çağrı eski biçimde) |
+|---|---|---|
+| `ShippingAndDefaults.Amount()` (kargo ücreti, ücretsiz kargo eşiği, asgari sipariş) | `PaymentAndShippingPagesTests.TheSavedShippingAmounts_AreDrawnWithTheirKurusDigits_AfterTheSave_T609_P216` — kayıttan sonra `Input.ShippingFee` "89,90", eşik "750,50", asgari "120,10" | `Expected "89,90" Actual "89,9"` |
+| `_ProductVariantEntry` varyant fiyatı | `ProductFormPageTests.TheVariantPrice_IsDrawnWithItsKurusDigits_P2_16` — `Input.Variants[0].Price` "89,90" | `Not found: name="Input.Variants[0].Price" value="89,90"` |
+| `Coupons` tutar | `CouponsPageTests.AnAmountCouponsForm_DrawsTheAmountAndTheMinimumBasket_WithTheirKurusDigits_T609_P216` — `Input.Amount` "89,90" | `Expected "89,90" Actual "89,9"` |
+| `Coupons` asgari sepet | aynı test — `Input.MinimumBasketAmount` "150,50" (tutar çağrısı doğruyken ayrı denendi) | `Expected "150,50" Actual "150,5"` |
+
+### Öz denetim (düzeltme 1)
+
+| Madde | Durum | Kanıt |
+|---|---|---|
+| B1 — ilk açılışta teslimat, fatura, ALICI dolu | ✓ | `CheckoutPageTests…T609_Y3`; E2E-30 iki yol; kırmızı yukarıda |
+| B1 — kutu ve model aynı kaynaktan | ✓ | `Checkout.cshtml` `sameAsShippingChecked: form.IsBillingSameAsShipping`; değer `OnGetAsync`'te; sayfa testi kutuyu ve fatura satırını aynı yanıtta ölçer |
+| B1 — onaylanan önizleme = saklanan ÖBF/MSS | ✓ | E2E-30 ikinci satır (alıcı bölümü ve ALICI karşılaştırması); eski kodda ✗ |
+| B2 — kargo ayarı sayfa bağlantısı | ✓ | `PaymentAndShippingPagesTests…T609_P216`; kırmızı |
+| B2 — varyant fiyatı | ✓ | `ProductFormPageTests…P2_16`; kırmızı |
+| B2 — kupon tutarı / asgari sepet | ✓ | `CouponsPageTests…T609_P216`; iki ayrı kırmızı |
+| KK5 (Y3) | ✓ | B1 satırları |
+| KK6 (T608 (c) senaryosu fatura/ALICI'yı ölçer) | ✓ | E2E-30 ölçümü genişletildi, eski kodda kırmızı |
+| KK11 (P2-14…-16, -18) | ✓ | P2-16 için yukarıdaki dört kırmızı; P2-14, -15, -18 değişmedi (tur 1'de ✓) |
+| Var olan testler | ✓ | `FormInventoryConsistencyTests`, `FormFieldEnforcementTests` kanıt satırı taşınınca yeşil; Unit TAM yeşil |
+
+### Testler (düzeltme 1)
+
+- Unit TAM: 8470/8470 (Consistency dahil).
+- Integration (TAM: CI): `CheckoutPageTests`, `PaymentAndShippingPagesTests`, `ProductFormPageTests`, `CouponsPageTests` — 163/163.
+- Tarayıcı: `EndToEndFlowTests` chromium, `SHOPFOLIO_BROWSER_PATHS=Scripted` 4/4 ve `Scriptless` 4/4 (ayrı çağrılar); firefox/webkit CI'da.
+- `dotnet format --verify-no-changes --include <değişen .cs>`: çıkış 0; build 0 uyarı.

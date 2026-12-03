@@ -113,7 +113,8 @@ public sealed partial class EndToEndFlowTests
 
     /// <summary>
     /// Scenario (c), step 30 (Y3): the member of step 28 (her address saved in the book) signs in again, puts the product of (b) in the cart and opens the paying step - and does nothing: the previews carry
-    /// the recipient and the address of the chosen entry.
+    /// the recipient and the address of the chosen entry - the delivery line, the billing line and the contract's buyer. Then she ticks the consents only and confirms: the order's page shows the same
+    /// buyer block the preview she confirmed showed (T609 düzeltme 1, B1: the confirmed text is the kept text).
     /// </summary>
     private async Task FirstPreviewAsync(FlowRun run)
     {
@@ -130,22 +131,66 @@ public sealed partial class EndToEndFlowTests
         long chosen = await mp.Locator("input[type=radio][name=AddressBookId]:checked:not([value=''])").CountAsync();
         string preInformation = Flat(await mp.Locator("[aria-labelledby=checkout-pre-information] pre").InnerTextAsync());
         string contract = Flat(await mp.Locator("[aria-labelledby=checkout-distance-sales] pre").InnerTextAsync());
-        bool formFilled = preInformation.Contains("Ayşe Müşteri", StringComparison.Ordinal) && preInformation.Contains("Atatürk Cad. 5", StringComparison.Ordinal) && !preInformation.Contains("Teslimat bilgileri: ,", StringComparison.Ordinal);
-        bool contractFilled = contract.Contains("Ayşe Müşteri", StringComparison.Ordinal) && contract.Contains("Atatürk Cad. 5", StringComparison.Ordinal);
+        string delivery = Between(preInformation, "Teslimat bilgileri:", "Fatura bilgileri:");
+        string billing = Between(preInformation, "Fatura bilgileri:", "E-posta:");
+        string buyer = Between(contract, "ALICI:", "Teslimat:");
+        bool deliveryFilled = delivery.Contains("Ayşe Müşteri", StringComparison.Ordinal) && delivery.Contains("Atatürk Cad. 5", StringComparison.Ordinal);
+        bool billingFilled = billing.Contains("Ayşe Müşteri", StringComparison.Ordinal) && billing.Contains("Atatürk Cad. 5", StringComparison.Ordinal);
+        bool buyerFilled = buyer == "Ayşe Müşteri";
+        bool contractFilled = contract.Contains("Atatürk Cad. 5", StringComparison.Ordinal);
         await ObserveAsync(
             "E2E-30",
             m.Path,
             m.Engine,
             m.Page,
             "kayıtlı adresli üye ödeme adımını açar, hiçbir işlem yapmaz (Y3, KK5, KK6)",
-            "kayıtlı adres seçili gelir; Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi önizlemesinde alıcının adı ve adresi yazar (\"Teslimat bilgileri: , , , /\" yok)",
-            $"seçili kayıtlı adres {chosen}; ÖBF dolu {formFilled}; MSS dolu {contractFilled}; ÖBF parçası [{Around(preInformation, "Teslimat bilgileri")}]",
-            chosen == 1 && formFilled && contractFilled);
+            "kayıtlı adres seçili gelir; Ön Bilgilendirme Formu önizlemesinde teslimat ve fatura satırı alıcının adı ve adresiyle dolu, Mesafeli Satış Sözleşmesinde \"ALICI: Ayşe Müşteri\" (\"Fatura bilgileri: , , /\" ve boş \"ALICI:\" yok)",
+            $"seçili kayıtlı adres {chosen}; teslimat [{delivery}]; fatura [{billing}]; MSS ALICI [{buyer}]; MSS adres {contractFilled}",
+            chosen == 1 && deliveryFilled && billingFilled && buyerFilled && contractFilled);
+
+        // The same member ticks the consents only and confirms: the order's page shows the buyer block of the form and the buyer of the contract as the preview she confirmed showed them.
+        ILocator boxes = mp.Locator(".consents input[type=checkbox]");
+        for (int i = 0; i < await boxes.CountAsync(); i++)
+        {
+            await boxes.Nth(i).CheckAsync();
+        }
+
+        await ConfirmOrderAsync(m);
+        string number = await DataRecord.ScalarAsync(m.App.Dsn, "SELECT o.order_number FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.email = @e ORDER BY o.created_at DESC LIMIT 1", ("e", MemberEmail));
+        string keptForm = string.Empty;
+        string keptContract = string.Empty;
+        if (number.Length > 0)
+        {
+            await GoToAsync(m.App, m.Page, "/siparis/" + number);
+            keptForm = Flat(await mp.Locator("#order-document-pre-information .order-document__text").TextContentAsync() ?? string.Empty);
+            keptContract = Flat(await mp.Locator("#order-document-contract .order-document__text").TextContentAsync() ?? string.Empty);
+        }
+
+        string confirmedBlock = Between(preInformation, "Teslimat bilgileri:", "E-posta:");
+        string keptBlock = Between(keptForm, "Teslimat bilgileri:", "E-posta:");
+        string keptBuyer = Between(keptContract, "ALICI:", "Teslimat:");
+        await ObserveAsync(
+            "E2E-30",
+            m.Path,
+            m.Engine,
+            m.Page,
+            "üye yalnız onay kutularını işaretler ve onaylar; sipariş sayfasındaki belgeler (Y3, KK5, KK6)",
+            "sipariş sayfasındaki Ön Bilgilendirme Formunun alıcı bölümü ve sözleşmenin ALICI satırı onaylanan önizlemeyle aynıdır",
+            $"sipariş {number}; onaylanan [{confirmedBlock}]; saklanan [{keptBlock}]; saklanan ALICI [{keptBuyer}]",
+            number.Length > 0 && confirmedBlock.Length > 0 && confirmedBlock == keptBlock && keptBuyer == buyer);
     }
 
-    private static string Around(string text, string marker)
+    /// <summary>The text between <paramref name="start"/> and the next <paramref name="end"/>, trimmed; empty when <paramref name="start"/> is not in the text.</summary>
+    private static string Between(string text, string start, string end)
     {
-        int at = text.IndexOf(marker, StringComparison.Ordinal);
-        return at < 0 ? string.Empty : text[at..Math.Min(text.Length, at + 120)];
+        int at = text.IndexOf(start, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return string.Empty;
+        }
+
+        at += start.Length;
+        int stop = text.IndexOf(end, at, StringComparison.Ordinal);
+        return (stop < 0 ? text[at..] : text[at..stop]).Trim();
     }
 }

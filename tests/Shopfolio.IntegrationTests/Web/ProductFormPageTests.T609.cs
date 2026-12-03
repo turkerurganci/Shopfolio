@@ -121,4 +121,18 @@ public sealed partial class ProductFormPageTests
         Assert.True(form.Success, $"The form draws no move to {target}.");
         return (form.Groups["h"].Value, false);
     }
+
+    /// <summary>T609 düzeltme 1, B2 (P2-16): the variant row's price field draws a saved price with its kuruş digits - the partial's own call is measured, not only the format function.</summary>
+    [Fact]
+    public async Task TheVariantPrice_IsDrawnWithItsKurusDigits_P2_16()
+    {
+        (Guid productId, _) = await AddProductAsync("Kupa", PublishStatus.Draft, PublishStatus.Draft, (89.90m, 7));
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+
+        (HttpStatusCode status, string html) = await GetAsync(client, ProductFormModel.PathOf(productId));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("name=\"Input.Variants[0].Price\" value=\"89,90\"", html, StringComparison.Ordinal);
+    }
 }

@@ -101,15 +101,13 @@ internal sealed class StorefrontFrameBuilder
 
     /// <summary>
     /// The name the storefront shows until a brand name is entered (T607, P2-4; K-1649): the company identity's "İşletme adı" when the firm filled it, else the installation's domain (02 3.29.3). A brand name
-    /// that is entered always wins; the e-mails keep their own rule (no name, no brand line).
+    /// that is entered always wins. The rule is <see cref="BrandNames.NameOf"/>, which the e-mails read too (T609 P2-7; K-1651).
     /// </summary>
     internal static BrandIdentity WithBusinessNameFallback(BrandIdentity brand, LegalIdentity identity)
     {
         ArgumentNullException.ThrowIfNull(brand);
         ArgumentNullException.ThrowIfNull(identity);
-        return !brand.HasBrandName && !string.IsNullOrWhiteSpace(identity.BusinessName)
-            ? brand with { DisplayName = identity.BusinessName.Trim() }
-            : brand;
+        return BrandNames.NameOf(brand, identity.BusinessName) is { } name ? brand with { DisplayName = name } : brand;
     }
 
     // The customer identity of the request, or null: only the customer scheme counts - the panel's session is no session of the storefront (04 2.9.4).

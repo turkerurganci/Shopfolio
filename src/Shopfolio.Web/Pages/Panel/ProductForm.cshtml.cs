@@ -85,12 +85,15 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     public static string GateRefusal(string conditions) => $"Ürün yayına alınamadı: {conditions}.";
 
     /// <summary>K-799: the refusal of the last Published variant of a published product, with its way out.</summary>
-    public const string LastPublishedVariantText = "Bu, yayındaki ürünün yayında kalan son seçeneği. Önce ürünü taslağa ya da arşive alın.";
+    public const string LastPublishedVariantText = "Bu, yayındaki ürünün yayında kalan son varyantı. Önce ürünü taslağa ya da arşive alın.";
 
     /// <summary>07 UC-115: a variant whose price is zero is not published under a published product (02 3.7.3).</summary>
-    public const string ZeroPriceVariantText = "Seçenek yayına alınamadı: yayındaki üründe fiyatı sıfır olan seçenek yayına alınamaz. Önce fiyatı girin.";
+    public const string ZeroPriceVariantText = "Varyant yayına alınamadı: yayındaki üründe fiyatı sıfır olan varyant yayına alınamaz. Önce fiyatı girin.";
 
     public const string GateHeading = "Yayın için eksik";
+
+    /// <summary>T609 Y2 (K-1654): said above the moves while the form shows unsaved entries; the move saves them first.</summary>
+    public const string UnsavedEntriesText = "Formda kaydedilmemiş değişiklikler var; yayın düğmesi önce onları kaydeder.";
 
     /// <summary>07 5.2.3: the upload target of the gallery.</summary>
     public const string GalleryTarget = "Images";
@@ -174,8 +177,20 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
     public IReadOnlyList<PublishMoveView> ProductMoves { get; private set; } = [];
 
+    /// <summary>
+    /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - an upload's answer or a refused save drew them. The side column's product moves are then
+    /// buttons of the save form: the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
+    /// </summary>
+    public bool HasUnsavedEntries { get; private set; }
+
     /// <summary>The in-place message of a refused publish move or deletion (K-799); null otherwise.</summary>
     public MessageView? Refusal { get; private set; }
+
+    /// <summary>The short-lived success (04 2.3.1.4; T609 P2-10): "Kaydedildi" after the save and the publish moves, <see cref="ImageUploadedText"/> after an upload; null otherwise.</summary>
+    public MessageView? Notice { get; private set; }
+
+    /// <summary>The success of an image upload (UC-117; 04 2.12.1.5): the upload answers in place with the form, so its success is told there.</summary>
+    public const string ImageUploadedText = "Görsel yüklendi";
 
     /// <summary>The confirmation state of a deletion (04 9.5.15); null when none waits.</summary>
     public ConfirmView? Confirmation { get; private set; }
@@ -452,6 +467,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return Page();
         }
 
+        // T609 (P2-10; DEMO_E2E_F6_2 step 55): the save and the publish moves (the archive among them) come back with "Kaydedildi" (07 6.3.1: UC-114, UC-115 -> UC-88).
+        Notice = Shopfolio.Infrastructure.Notices.NoticeParameter.Read(Request, Shopfolio.Infrastructure.Notices.NoticeKind.ShortLived) is { } code
+            && Shopfolio.Infrastructure.Notices.NoticeTexts.TryShortLived(code, out string? text)
+            ? Messages.ShortLivedSuccess(text)
+            : null;
         return await LoadAsync(id.Value, ct) ? Page() : NotFound();
     }
 
@@ -472,6 +492,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
         OmitBlankOptions(input);
         Form = input;
+        HasUnsavedEntries = true;
         int? variantRow = VariantRowOf(input.ImageTarget, input.Variants.Count);
         bool gallery = string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
         if (id is not null)
@@ -523,6 +544,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
         // The form is drawn from Form, not from the posted model state: the new image's id reaches its hidden field.
         ModelState.Clear();
+        Notice = Messages.ShortLivedSuccess(ImageUploadedText);
         return Page();
     }
 
@@ -548,6 +570,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             }
 
             Form = input;
+            HasUnsavedEntries = true;
             _rejections.Rejected(ErrorCode.InvalidListValue);
             ModelState.AddModelError("Input.Categories", ProductSaveRefusals.OnePrimaryCategoryText);
             return FormResults.Redisplay(this);
@@ -597,7 +620,17 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ProductSaveResult result = await _transactions.RunAsync(inner => _catalog.SaveProductAsync(command, inner), ct);
         if (!result.IsRejected && result.ProductId is { } savedId)
         {
-            return FormResults.SeeOther(FormAddress(savedId, returnUrl));
+            // T609 Y2 (K-1654): a move sent with the unsaved entries runs after the save, in its own transaction against the saved record - UC-115's path and answer; a refused
+            // move leaves the saved entries in place and says why.
+            if (id is not null && input.PublishStatus is { } target && Enum.IsDefined(target))
+            {
+                PublishChangeResult change = await _transactions.RunAsync(
+                    inner => AtCurrentVersionAsync(savedId, null, (version, t) => _transitions.ChangeProductStatusAsync(savedId, target, version, t), PublishChangeResult.NotFound, inner),
+                    ct);
+                return await PublishAnswerAsync(savedId, change, returnUrl, ct);
+            }
+
+            return FormResults.SeeOther(FormAddress(savedId, returnUrl), Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
         }
 
         ErrorCode code = result.Code ?? throw new InvalidOperationException("A rejected product save carries its code.");
@@ -627,6 +660,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return FormResults.Conflict(this);
         }
 
+        HasUnsavedEntries = true;
         ProductSaveRefusals.AddTo(ModelState, result.FieldErrors, field => VariantName(input, field));
         return FormResults.Redisplay(this);
     }
@@ -795,6 +829,13 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         return result.IsDone ? FormResults.SeeOther(FormAddress(productId, returnUrl)) : NotFound();
     }
 
+    /// <summary>
+    /// 04 7.2.4.12: the origin's requirement - required for a physical product (the module's <c>PhysicalProductWithoutOrigin</c>), optional for the other types. A form whose type is
+    /// not chosen yet is read as the first type of the list, the physical one.
+    /// </summary>
+    public static FieldRequirement OriginRequirementOf(ProductType? type) =>
+        (type ?? ProductType.Physical) == ProductType.Physical ? FieldRequirement.Required : FieldRequirement.Optional;
+
     /// <summary>The product's own fields of the form (04 9.5.2-9.5.4, 7.2.4): the entries of <see cref="Form"/>, each with its message after a refusal (04 2.3.2).</summary>
     public IReadOnlyList<FieldView> ProductFields()
     {
@@ -819,7 +860,8 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ];
         if (countries.Count > 0)
         {
-            fields.Add(Fields.ClosedList("Input.OriginCountryId", "Üretim yeri", FieldRequirement.Optional, countries, Form.OriginCountryId?.ToString("D")));
+            // 04 7.2.4.12 (T609 P2-15): required for a physical product, optional otherwise; the script changes the word when the type is chosen (product-form.js applyType).
+            fields.Add(Fields.ClosedList("Input.OriginCountryId", "Üretim yeri", OriginRequirementOf(Form.ProductType), countries, Form.OriginCountryId?.ToString("D")));
         }
 
         fields.AddRange(
@@ -935,7 +977,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     {
         if (!result.IsRejected)
         {
-            return FormResults.SeeOther(FormAddress(productId, returnUrl));
+            return FormResults.SeeOther(FormAddress(productId, returnUrl), Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
         }
 
         ErrorCode code = result.Code ?? throw new InvalidOperationException("A rejected publish change carries its code.");

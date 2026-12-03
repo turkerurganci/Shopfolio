@@ -83,6 +83,12 @@ internal static class RequestFormat
     /// <summary>The text a form field shows for an amount or a decimal number (04 8.2.3): no group separator, the comma as the decimal separator.</summary>
     public static string FormatDecimal(decimal value) => value.ToString("0.############################", Culture);
 
+    /// <summary>
+    /// The text a form field shows for an amount of money (04 8.2.3; T609 P2-16): as <see cref="DisplayFormat.Amount"/> writes it, without the currency - a whole amount with no fraction, any other
+    /// with both kuruş digits ("89,90", never "89,9"). The parse reads it back as the same value: the zeros it adds change nothing.
+    /// </summary>
+    public static string FormatAmount(decimal value) => value.ToString(value % 1 == 0 ? "0" : "0.00############################", Culture);
+
     /// <summary>The value a date field carries (07 2.9.3): <c>yyyy-AA-GG</c>.</summary>
     public static string FormatDate(DateOnly value) => value.ToString(DateFormat, CultureInfo.InvariantCulture);
 

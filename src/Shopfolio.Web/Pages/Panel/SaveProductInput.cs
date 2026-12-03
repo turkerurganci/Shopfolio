@@ -59,6 +59,12 @@ public sealed class SaveProductInput : IFormInput
     /// <summary>UC-117: the form's image field the upload goes to - <c>Images</c> (the gallery) or <c>Variants[n].ImageId</c> (07 5.2.3).</summary>
     [SpecAssignedName]
     public string? ImageTarget { get; set; }
+
+    /// <summary>
+    /// T609 Y2 (K-1654): the side column's publish move sent with the form's unsaved entries - a gallery upload or a refused save drew them. The entries are saved first
+    /// (UC-114), then the move runs against the saved record (UC-115); the move is not the record's field and a plain save leaves it empty.
+    /// </summary>
+    public PublishStatus? PublishStatus { get; set; }
 }
 
 /// <summary>A category of the product (06 4.10; 04 7.2.4.3).</summary>

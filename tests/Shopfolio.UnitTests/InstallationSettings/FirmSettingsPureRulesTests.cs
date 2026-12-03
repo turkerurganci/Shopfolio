@@ -143,7 +143,7 @@ public sealed class FirmSettingsPureRulesTests
         Assert.Equal("Eksik: açık ödeme yöntemi yok", Row(rows, FirmIdentityModel.PaymentConditionName).MissingText);
         Assert.Equal("Eksik: aydınlatma metni tamamlanıp yayına alınmadı; çerez politikası yayına alınmadı", Row(rows, FirmIdentityModel.LegalTextsConditionName).MissingText);
         Assert.Equal("Eksik: iade adresi girilmedi", Row(rows, FirmIdentityModel.ReturnAddressConditionName).MissingText);
-        Assert.Equal("Satış geçici olarak kapatıldı", Row(rows, FirmIdentityModel.ClosureConditionName).MissingText);
+        Assert.Equal("Eksik: satış geçici olarak kapatıldı", Row(rows, FirmIdentityModel.ClosureConditionName).MissingText);
     }
 
     [Theory]

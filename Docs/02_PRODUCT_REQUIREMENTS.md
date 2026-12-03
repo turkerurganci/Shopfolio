@@ -995,7 +995,7 @@ Bu kuralların tamamı §7'dedir ve burada tekrarlanmaz (K-178, K-787…K-794 (k
 
 **3.29.2 Logo zorunlu değildir.** Logo yoksa marka adı yazıyla gösterilir — sitenin üst bölümünde, ana sayfanın kurumsal bloğunda ve e-postalarda. Tek bir logo yüklenir ve her yerde aynısı kullanılır; logoya görsel dosya kuralları uygulanır (§3.11.3, §3.27.15). Yasal kimlik alanları zorunlu kalır (§3.1.2) (K-259).
 
-**3.29.3 Marka adı unvandan ayrı ve zorunlu bir alandır;** bir kez girildikten sonra boşaltılamaz. Sitenin üst bölümünde (logo yoksa), tarayıcı sekmesinde ve e-postalarda görünen addır. Unvan altbilgideki yasal bilgilerde ve sözleşmede durur. **Marka adı girilene kadar vitrin firma kimliğindeki "İşletme adı"nı, o da girilmemişse site alan adını gösterir** (K-260, K-1649; e-postalar bu kuralı izlemez, kendi kuralları §9.1.4'tedir).
+**3.29.3 Marka adı unvandan ayrı ve zorunlu bir alandır;** bir kez girildikten sonra boşaltılamaz. Sitenin üst bölümünde (logo yoksa), tarayıcı sekmesinde ve e-postalarda görünen addır. Unvan altbilgideki yasal bilgilerde ve sözleşmede durur. **Marka adı girilene kadar vitrin ve e-postalar firma kimliğindeki "İşletme adı"nı, o da girilmemişse site alan adını gösterir** (K-260, K-1649, K-1651; e-postanın öteki kuralları §9.1.4'tedir).
 
 **3.29.4 Site simgesi isteğe bağlıdır;** yüklenmezse marka adının baş harfi marka rengi zemin üzerinde gösterilir. Firmanın sitesinde Shopfolio simgesi çıkmaz (K-261).
 
@@ -1812,7 +1812,7 @@ Dokuz limit vardır; her birinin eşiği ve — sayma limitlerinde — zaman pen
 
 **9.1.3 İşlem bildirimleri ticari elektronik ileti değildir ve kapatılamaz.** Bu bölümdeki bildirimler mevcut bir sözleşme ilişkisinin yürütülmesine ilişkindir: ayrı onay istemez ve İYS'ye kaydedilmez. Ne müşteri ne firma onları kapatabilir; panelde ya da hesap ayarlarında bildirim tercihi ekranı yoktur (K-326, K-377).
 
-**9.1.4 Gönderen ve yanıt.** Gönderen adı firmanın marka adıdır — marka adı girilmemişse alan adı; platform adı hiçbir yerde geçmez. Gönderen adresi kurulumdan gelir ve panelden değiştirilemez. E-postalar yanıtlanabilir: "yanıtlamayın" adresi kullanılmaz ve müşterinin yanıtı firma kimliğindeki iletişim e-postasına düşer; yanıt sisteme girmez ve iletişim talebi açmaz (K-376, K-379, K-260, K-264, K-08). E-postalar firmanın logosunu — logo yoksa marka adını — ve marka rengini taşır (K-264, K-259).
+**9.1.4 Gönderen ve yanıt.** Gönderen adı firmanın marka adıdır — marka adı girilmemişse vitrinle aynı kuralla firma kimliğindeki "İşletme adı", o da girilmemişse alan adı (§3.29.3; K-1651); konu ve e-postanın başlığı da bu adı taşır; platform adı hiçbir yerde geçmez. Gönderen adresi kurulumdan gelir ve panelden değiştirilemez. E-postalar yanıtlanabilir: "yanıtlamayın" adresi kullanılmaz ve müşterinin yanıtı firma kimliğindeki iletişim e-postasına düşer; yanıt sisteme girmez ve iletişim talebi açmaz (K-376, K-379, K-260, K-264, K-08). E-postalar firmanın logosunu — logo yoksa marka adını — ve marka rengini taşır (K-264, K-259).
 
 **9.1.5 Çalışan bir e-posta gönderim yapılandırması her kurulumun dış ön koşuludur;** yapılandırma olmadan ürün canlıya alınamaz (`10 §4.1` ÖK-3; K-378).
 

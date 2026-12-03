@@ -44,8 +44,8 @@ public static class CartTexts
     {
         ArgumentNullException.ThrowIfNull(orderNumbers);
         return orderNumbers.Count == 1
-            ? $"Sepetinin ödemesi beklenen {orderNumbers[0]} numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir."
-            : $"Sepetinin ödemesi beklenen {string.Join(", ", orderNumbers)} numaralı siparişlere bağlı; yeni bir sipariş onayladığında onlar iptal edilir.";
+            ? $"Sepetiniz ödemesi beklenen {orderNumbers[0]} numaralı siparişe bağlı; yeni bir sipariş onayladığınızda o sipariş iptal edilir."
+            : $"Sepetiniz ödemesi beklenen {string.Join(", ", orderNumbers)} numaralı siparişlere bağlı; yeni bir sipariş onayladığınızda onlar iptal edilir.";
     }
 
     /// <summary>02 3.16.9: the product's per-order limit, told as a number ("Bu üründen bir siparişte en fazla 2 adet alınabilir").</summary>

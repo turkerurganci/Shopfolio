@@ -177,6 +177,12 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// <summary>The in-place message of a refused publish move or deletion (K-799); null otherwise.</summary>
     public MessageView? Refusal { get; private set; }
 
+    /// <summary>The short-lived success (04 2.3.1.4; T609 P2-10): "Kaydedildi" after the save and the publish moves, <see cref="ImageUploadedText"/> after an upload; null otherwise.</summary>
+    public MessageView? Notice { get; private set; }
+
+    /// <summary>The success of an image upload (UC-117; 04 2.12.1.5): the upload answers in place with the form, so its success is told there.</summary>
+    public const string ImageUploadedText = "Görsel yüklendi";
+
     /// <summary>The confirmation state of a deletion (04 9.5.15); null when none waits.</summary>
     public ConfirmView? Confirmation { get; private set; }
 
@@ -452,6 +458,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return Page();
         }
 
+        // T609 (P2-10; DEMO_E2E_F6_2 step 55): the save and the publish moves (the archive among them) come back with "Kaydedildi" (07 6.3.1: UC-114, UC-115 -> UC-88).
+        Notice = Shopfolio.Infrastructure.Notices.NoticeParameter.Read(Request, Shopfolio.Infrastructure.Notices.NoticeKind.ShortLived) is { } code
+            && Shopfolio.Infrastructure.Notices.NoticeTexts.TryShortLived(code, out string? text)
+            ? Messages.ShortLivedSuccess(text)
+            : null;
         return await LoadAsync(id.Value, ct) ? Page() : NotFound();
     }
 
@@ -523,6 +534,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
         // The form is drawn from Form, not from the posted model state: the new image's id reaches its hidden field.
         ModelState.Clear();
+        Notice = Messages.ShortLivedSuccess(ImageUploadedText);
         return Page();
     }
 
@@ -597,7 +609,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ProductSaveResult result = await _transactions.RunAsync(inner => _catalog.SaveProductAsync(command, inner), ct);
         if (!result.IsRejected && result.ProductId is { } savedId)
         {
-            return FormResults.SeeOther(FormAddress(savedId, returnUrl));
+            return FormResults.SeeOther(FormAddress(savedId, returnUrl), Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
         }
 
         ErrorCode code = result.Code ?? throw new InvalidOperationException("A rejected product save carries its code.");
@@ -935,7 +947,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     {
         if (!result.IsRejected)
         {
-            return FormResults.SeeOther(FormAddress(productId, returnUrl));
+            return FormResults.SeeOther(FormAddress(productId, returnUrl), Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
         }
 
         ErrorCode code = result.Code ?? throw new InvalidOperationException("A rejected publish change carries its code.");

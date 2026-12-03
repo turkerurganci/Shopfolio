@@ -155,6 +155,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
         await AfterSalesAsync(run);
         await AccountAndReportsAsync(run);
         await CatalogueExtrasAsync(run);
+        await CustomerAfterSalesAsync(run);
         await AccountLifecycleAsync(run);
         await ClosingAsync(run);
 

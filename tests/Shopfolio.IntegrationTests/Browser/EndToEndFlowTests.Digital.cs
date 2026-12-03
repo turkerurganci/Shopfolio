@@ -125,6 +125,7 @@ public sealed partial class EndToEndFlowTests
         await DigitalDownloadAsync(run);
         await LateTerminationAsync(run);
         await MemberOperationsAsync(run);
+        await IbanRequestRefundAsync(run);
     }
 
     /// <summary>Step 36: the digital file is uploaded on the panel (the script's chunked upload; the script-free path has no upload, VAL-B112), the product is published and bought, and the paid order's page offers the download.</summary>

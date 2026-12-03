@@ -42,6 +42,31 @@ public sealed partial class EndToEndFlowTests
         long entries = await p.Locator("#address-list li").CountAsync();
         await ObserveAsync("E2E-28", m.Path, m.Engine, m.Page, "üye adres defterine adres ekler", "adres kaydedilir ve listede görünür; telefon biçimli; ham alan adı yok", $"giriş sonrası adres {signedIn}; listede kayıt {entries}; hata [{addressErrors}]; ham ad {string.Join(",", RawNamesIn(book))}", entries == 1 && addressErrors.Length == 0 && RawNamesIn(book).Count == 0);
 
+        // Steps 29 and 30 as the member: a quantity the stock does not hold is told on the cart line, the paying step opens with the saved address chosen (P2-7), the coupon of step 17 is applied, then the order is placed.
+        await AddLineAsync(m, "Kupa", "1");
+        await GoToAsync(m.App, m.Page, "/sepet");
+        ILocator quantity = p.Locator("main input[name$='Quantity']:not([type=hidden])").First;
+        await quantity.FillAsync("99");
+        await PaceAsync(m.Page);
+        await NavigateAsync(m.Page, () => quantity.PressAsync("Enter"));
+        string memberCart = Flat(await p.Locator("main").InnerTextAsync());
+        await ObserveAsync("E2E-29", m.Path, m.Engine, m.Page, "üye sepeti, stoktan fazla adet", $"\"{Shopfolio.Pages.Components.CartTexts.NoStock}\" satırda yazar", $"sepet metni [{memberCart[..Math.Min(200, memberCart.Length)]}]", memberCart.Contains(Shopfolio.Pages.Components.CartTexts.NoStock, StringComparison.Ordinal));
+        quantity = p.Locator("main input[name$='Quantity']:not([type=hidden])").First;
+        await quantity.FillAsync("1");
+        await PaceAsync(m.Page);
+        await NavigateAsync(m.Page, () => quantity.PressAsync("Enter"));
+
+        await GoToAsync(m.App, m.Page, "/odeme");
+        long chosenBooks = await p.Locator("input[type=radio][name=AddressBookId]:checked").CountAsync();
+        string chosenValue = chosenBooks > 0 ? await p.Locator("input[type=radio][name=AddressBookId]:checked").First.GetAttributeAsync("value") ?? string.Empty : string.Empty;
+        bool newChosen = await p.Locator("#book-new").CountAsync() > 0 && await p.Locator("#book-new").IsCheckedAsync();
+        await ObserveAsync("E2E-30", m.Path, m.Engine, m.Page, "ödeme adımı, kayıtlı adresli üye (P2-7)", "kayıtlı adres seçili gelir; \"Yeni adres\" seçili değildir", $"seçili adres seçeneği {chosenBooks} (değer {(chosenValue.Length > 0 ? "var" : "boş")}); Yeni adres seçili {newChosen}", chosenBooks == 1 && chosenValue.Length > 0 && !newChosen);
+        await p.Locator("[name=CouponCode]").FillAsync("HOSGELDIN10");
+        await PaceAsync(m.Page);
+        await NavigateAsync(m.Page, () => p.Locator("button[formaction*='ApplyCoupon']").ClickAsync());
+        string applied = await p.Locator(".coupon__applied").CountAsync() > 0 ? Flat(await p.Locator(".coupon__applied").InnerTextAsync()) : "kupon uygulanmadı";
+        await ObserveAsync("E2E-30", m.Path, m.Engine, m.Page, "ödeme adımı, kupon HOSGELDIN10 (adım 30)", "kupon uygulanır; kod ve indirim görünür", $"kupon satırı [{applied}]", applied.Contains("HOSGELDIN10", StringComparison.Ordinal));
+
         // Step 52 - the sales summary.
         await GoToAsync(run.App, run.Page, "/panel/satis-ozeti");
         string summary = Flat(await P(run).Locator("main").InnerTextAsync());

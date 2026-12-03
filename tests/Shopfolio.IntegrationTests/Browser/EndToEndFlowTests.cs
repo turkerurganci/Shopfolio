@@ -151,6 +151,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
         FlowRun run = new(app, page, engine, path, rawNames);
         await SetupSalesAsync(run);
         await CatalogueAsync(run);
+        await CouponsAsync(run);
         await CustomersAsync(run);
         await AfterSalesAsync(run);
         await AccountAndReportsAsync(run);

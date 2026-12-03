@@ -1,6 +1,13 @@
 using System.Text.RegularExpressions;
 
+using Microsoft.Extensions.Options;
 using Microsoft.Playwright;
+
+using Shopfolio.Infrastructure.EmailComposition;
+using Shopfolio.Infrastructure.InstallationSettings;
+using Shopfolio.Infrastructure.SearchEngine;
+using Shopfolio.Modules.Notifications;
+using Shopfolio.Modules.Notifications.Contracts;
 
 namespace Shopfolio.IntegrationTests.Browser;
 
@@ -19,13 +26,16 @@ public sealed partial class EndToEndFlowTests
     private static string Spaced(string text) => Regex.Replace(text, @"\s+", " ").Trim();
 
     /// <summary>Uploads the 600 x 400 picture on the product's own form (the gallery's button) and saves the form, so the product carries the picture (KK4).</summary>
-    private static async Task<long> AttachPictureAsync(FlowRun run, string productId)
+    private static async Task<(long Pictures, int RowsBefore, int RowsAfter)> AttachPictureAsync(FlowRun run, string productId)
     {
         IPage p = P(run);
         await GoToAsync(run.App, run.Page, "/panel/urunler/" + productId);
+        const string optionRows = "[name^='Input.Options['][name$='.Name']";
+        int rowsBefore = await p.Locator(optionRows).CountAsync();
         await p.Locator("#product-image-file").SetInputFilesAsync(new FilePayload { Name = "urun.png", MimeType = "image/png", Buffer = BrowserSeed.LargePictureBytes() });
         await PaceAsync(run.Page);
         await NavigateAsync(run.Page, () => p.Locator("#product-images button[name='Input.ImageTarget']").ClickAsync(), 60000);
+        int rowsAfter = await p.Locator(optionRows).CountAsync();
         ILocator alt = p.Locator("[name='Input.Images[0].AltText']");
         if (await alt.CountAsync() > 0 && (await alt.InputValueAsync()).Length == 0)
         {
@@ -33,7 +43,7 @@ public sealed partial class EndToEndFlowTests
         }
 
         await SaveAsync(run, "#product-save", "button[type=submit]:not([formaction])");
-        return await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM product_images WHERE product_id = @id", ("id", Guid.Parse(productId)));
+        return (await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM product_images WHERE product_id = @id", ("id", Guid.Parse(productId))), rowsBefore, rowsAfter);
     }
 
     /// <summary>Step 6: the e-mail the first IBAN makes - every administrator is told, with the last four digits (the mail is queued as a F-5 dispatch; the outbox sends it a few seconds later).</summary>
@@ -41,6 +51,15 @@ public sealed partial class EndToEndFlowTests
     {
         long queued = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM dispatch_records WHERE dispatch_type::text = 'F5' AND recipient_email = @e AND event_values::text LIKE '%1326%'", ("e", AdminEmail));
         await ObserveAsync("E2E-06", run.Path, run.Engine, run.Page, "IBAN bildirimi", "yöneticiye \"IBAN girildi, son dört hane 1326\" bildirimi kuyruğa yazılır", $"F-5 kaydı {queued}", queued >= 1);
+
+        // P2-2: the mail is composed from the stored row the way the sender does; the subject and the body tell the same verb (the demo's subject said "değiştirildi" over a body that said "girildi").
+        string values = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT event_values::text FROM dispatch_records WHERE dispatch_type::text = 'F5' AND recipient_email = @e AND event_values::text LIKE '%1326%' LIMIT 1", ("e", AdminEmail));
+        EmailLinks links = new(new SiteAddress(Options.Create(new SiteOptions { Domain = "magaza.example.com" })));
+        EmailContent? content = CompanyNoticeTemplates.Compose(DispatchType.F5, values, links);
+        string subject = content?.Title ?? string.Empty;
+        string body = string.Join(" ", content?.Blocks.OfType<EmailParagraph>().Select(b => b.Text) ?? []);
+        bool agree = subject.Contains("girildi", StringComparison.Ordinal) && body.Contains("girildi", StringComparison.Ordinal) && !subject.Contains("değiştirildi", StringComparison.Ordinal) && !body.Contains("değiştirildi", StringComparison.Ordinal);
+        await ObserveAsync("E2E-06", run.Path, run.Engine, run.Page, "IBAN bildirimi, konu ve gövde (P2-2)", "ilk girişte konu da gövde de \"girildi\" der; hiçbiri \"değiştirildi\" demez", $"konu [{subject}]; gövde [{body[..Math.Min(160, body.Length)]}]", agree);
     }
 
     /// <summary>Step 14 (D-1887): the product with an option, made on the empty form - the option and its value typed, the variant's choice made; the second value comes on the edit page.</summary>
@@ -208,14 +227,13 @@ public sealed partial class EndToEndFlowTests
         await OptionProductAsync(run, seramik);
         await TypeChangeAsync(run, seramik);
         await ExemptProductAsync(run, seramik);
-        await CouponsAsync(run);
         await CorporateContentAsync(run);
         await HomeAndMenuAsync(run);
         await VisitorPagesAsync(run);
         await StorefrontAsync(run);
     }
 
-    private static string Day(int offset) => DateTime.UtcNow.AddDays(offset).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Day(int offset) => BrowserSeed.TurkeyToday.AddDays(offset).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Step 10 (P2-4): with no brand name typed yet, the storefront's top-left shows the firm's business name from the identity, not the domain name. A run of its own: the main flow types the brand first.</summary>
     [Theory]
@@ -260,6 +278,8 @@ public sealed partial class EndToEndFlowTests
     {
         IPage p = P(run);
         await GoToAsync(run.App, run.Page, "/panel/kuponlar/yeni");
+        string formText = Spaced(await p.Locator("main").InnerTextAsync());
+        await ObserveAsync("E2E-17", run.Path, run.Engine, run.Page, "kupon formu, asgari tutar etiketi (P2-5)", "etiket \"Asgari sepet tutarı\"dır, \"zorunlu (isteğe bağlı)\" çelişkisi yoktur; koşul ipucu olarak yazılır", $"etiket {formText.Contains("Asgari sepet tutarı", StringComparison.Ordinal)}; çelişki {formText.Contains("zorunlu (isteğe bağlı)", StringComparison.Ordinal)}; ipucu {formText.Contains("Sabit tutarlı kuponda zorunludur; yüzdesel kuponda boş bırakılabilir.", StringComparison.Ordinal)}", formText.Contains("Asgari sepet tutarı", StringComparison.Ordinal) && !formText.Contains("zorunlu (isteğe bağlı)", StringComparison.Ordinal) && !formText.Contains("Asgari sepet tutarı —", StringComparison.Ordinal) && formText.Contains("Sabit tutarlı kuponda zorunludur; yüzdesel kuponda boş bırakılabilir.", StringComparison.Ordinal));
         await p.Locator("[name='Input.Code']").FillAsync("HOSGELDIN10");
         await p.Locator("[name='Input.CouponType']").SelectOptionAsync(new SelectOptionValue { Value = "Percentage" });
         await p.Locator("[name='Input.Percentage']").FillAsync("10");

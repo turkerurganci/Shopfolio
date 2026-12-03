@@ -80,6 +80,12 @@ public sealed partial class EndToEndFlowTests
         long admins = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM admins WHERE email = @e", ("e", SecondAdminEmail));
         await ObserveAsync("E2E-49", run.Path, run.Engine, run.Page, "yönetici daveti: gönder, listele, kabul et", "davet listede son günüyle görünür; kabulle ikinci yönetici hesabı oluşur", $"davet listesi [{invitationList}]; hata [{inviteErrors}] [{acceptErrors}]; yönetici satırı {admins}", invitationList.Contains("Son gün", StringComparison.Ordinal) && inviteErrors.Length == 0 && acceptErrors.Length == 0 && admins == 1);
 
+        // P2-16, the acceptance: every administrator is told in F-6 - the owner at his own address - and so is the new account.
+        string newAdminId = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT id FROM admins WHERE email = @e", ("e", SecondAdminEmail));
+        long ownerTold = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM dispatch_records WHERE dispatch_type::text = 'F6' AND recipient_email = @o AND related_record_id = @a", ("o", AdminEmail), ("a", Guid.Parse(newAdminId)));
+        long allTold = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM dispatch_records WHERE dispatch_type::text = 'F6' AND related_record_id = @a", ("a", Guid.Parse(newAdminId)));
+        await ObserveAsync("E2E-49", run.Path, run.Engine, run.Page, "davet kabulünde yöneticilere bildirim (P2-16)", "kabul bildirimi sahibin adresine ve yeni hesaba kuyruğa yazılır", $"sahibe bildirim {ownerTold}; kabul bildirimi toplam {allTold}", ownerTold == 1 && allTold == admins + adminsBefore);
+
         // Step 50 - the second administrator forgets the password.
         await using IBrowserContext resetContext = await run.App.ContextAsync(run.Engine, run.Path);
         WatchedPage resetPage = await NewPageAsync(resetContext);
@@ -132,5 +138,6 @@ public sealed partial class EndToEndFlowTests
         string removeState = Flat(await owner.Locator("main").InnerTextAsync());
         long left = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM admins");
         await ObserveAsync("E2E-49", run.Path, run.Engine, run.Page, "yöneticiyi kaldır (onaylı)", "kaldırma onay penceresinden geçer; davetten önceki yöneticiler kalır", $"hata [{removeErrors}]; kalan yönetici {left}; sayfa [{removeState[..Math.Min(500, removeState.Length)]}]", removeErrors.Length == 0 && left == adminsBefore);
+        await ObserveAsync("E2E-49", run.Path, run.Engine, run.Page, "yöneticiyi kaldırınca başarı mesajı (P2-16)", $"kaldırma sonrası sayfa \"Yönetici kaldırıldı\" der", $"sayfa \"Yönetici kaldırıldı\" {removeState.Contains("Yönetici kaldırıldı", StringComparison.Ordinal)}", removeState.Contains("Yönetici kaldırıldı", StringComparison.Ordinal));
     }
 }

@@ -87,8 +87,19 @@ public sealed partial class EndToEndFlowTests
             string errors = await ErrorTextAsync(run.Page);
             bool saved = Guid.TryParse(id, out _);
             await ObserveAsync("E2E-13", run.Path, run.Engine, run.Page, $"yeni ürün: {name} (seçeneksiz)", "ürün kaydedilir ve düzenleme sayfasına gider; hata özeti yoktur", $"adres {new Uri(P(run).Url).AbsolutePath}; hata [{errors}]", saved && errors.Length == 0);
-            long pictures = saved ? await AttachPictureAsync(run, id) : 0;
+            (long pictures, int rowsBefore, int rowsAfter) = saved ? await AttachPictureAsync(run, id) : (0, 0, 0);
             await ObserveAsync("E2E-14", run.Path, run.Engine, run.Page, $"{name}: görsel panelden yüklenir (KK4)", "görsel yüklenir ve kayıtlı ürün formunda küçük resmi görünür", $"ürünün görsel kaydı {pictures}; formda küçük resim {await P(run).Locator("#product-images img").CountAsync()}; hata [{await ErrorTextAsync(run.Page)}]", pictures == 1 && await P(run).Locator("#product-images img").CountAsync() >= 1);
+            await ObserveAsync("E2E-14", run.Path, run.Engine, run.Page, $"{name}: görsel yüklemeden sonra boş seçenek satırı çıkmaz (P1-3)", "görsel yükleme formu yeniden çizince seçenek satırı sayısı artmaz", $"seçenek satırı önce {rowsBefore}; sonra {rowsAfter}", saved && rowsAfter == rowsBefore);
+            if (saved && name == "Kupa")
+            {
+                // P1-3, the term: a draft product's own publishing is refused while no variant is published, and the refusal names the missing condition with the word "varyant" (the demo said "seçenek").
+                await GoToAsync(run.App, run.Page, "/panel/urunler/" + id);
+                await SendAsync(run.Page, "form.product-form__move:has(input[name='Input.PublishStatus'][value='Published'])", "button[type=submit]");
+                string refusal = Flat(await P(run).Locator("main").InnerTextAsync());
+                string refusedStatus = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT publish_status FROM products WHERE id = @id", ("id", Guid.Parse(id)));
+                await ObserveAsync("E2E-15", run.Path, run.Engine, run.Page, "yayın koşulu eksik: terim (P1-3)", "yayınlanmamış varyantlı ürünü yayına alma reddedilir; eksik koşul \"en az bir yayındaki varyant\" diye yazılır, \"yayındaki seçenek\" yazılmaz", $"ürün durumu {refusedStatus}; \"varyant\" koşulu {refusal.Contains("en az bir yayındaki varyant", StringComparison.Ordinal)}; \"seçenek\" koşulu {refusal.Contains("yayındaki seçenek", StringComparison.Ordinal)}", refusedStatus != "Published" && refusal.Contains("en az bir yayındaki varyant", StringComparison.Ordinal) && !refusal.Contains("yayındaki seçenek", StringComparison.Ordinal));
+            }
+
             string status = saved ? await PublishProductAsync(run, id) : "kayıt yok";
             await ObserveAsync("E2E-15", run.Path, run.Engine, run.Page, $"{name} yayına alınır", "ürün yayında", $"yayın durumu {status}; hata [{await ErrorTextAsync(run.Page)}]", status == "Published");
         }
@@ -200,6 +211,13 @@ public sealed partial class EndToEndFlowTests
 
         // Step 33 - a new order while the first one is unpaid.
         await AddToCartAsync(v, second);
+
+        // P2-9 and P2-8: the cart stays full after the bank transfer order and says why - with the sentence of the code, not the demo's - and its quantity forms carry one notice, not one per line.
+        await GoToAsync(v.App, v.Page, "/sepet");
+        string cartAfter = Regex.Replace(await p.Locator("main").InnerTextAsync(), @"\s+", " ").Trim();
+        string linkedSentence = Shopfolio.Pages.Components.CartTexts.LinkedToUnpaidOrders([firstNumber]);
+        long cartNotices = await p.Locator(".change-notice").CountAsync();
+        await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödenmemiş siparişten sonra sepet (P2-9, P2-8)", "sepet dolu kalır; \"…numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir.\" yazar; adet formlarının notu sayfada bir kez yazılır", $"sepette {first} {cartAfter.Contains(first, StringComparison.Ordinal)}; {second} {cartAfter.Contains(second, StringComparison.Ordinal)}; bağlı sipariş cümlesi {cartAfter.Contains(linkedSentence, StringComparison.Ordinal)}; değişiklik notu {cartNotices}", cartAfter.Contains(first, StringComparison.Ordinal) && cartAfter.Contains(second, StringComparison.Ordinal) && cartAfter.Contains(linkedSentence, StringComparison.Ordinal) && cartNotices == 1);
         await GoToAsync(v.App, v.Page, "/odeme");
         await FillGuestCheckoutAsync(v, guestEmail);
         boxes = p.Locator(".consents input[type=checkbox]");
@@ -209,11 +227,14 @@ public sealed partial class EndToEndFlowTests
         }
 
         string beforeSecond = await p.Locator("main").InnerTextAsync();
+        string payingSentence = $"Bu sepet, ödemesi beklenen {firstNumber} numaralı siparişinize bağlı; bu onay o siparişi iptal edecek.";
+        bool payingTold = Regex.Replace(beforeSecond, @"\s+", " ").Contains(payingSentence, StringComparison.Ordinal);
+        await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödeme adımı, bağlı sipariş (P2-9)", "ödeme adımı bekleyen siparişi ve onayın onu iptal edeceğini söyler", $"ödeme adımı cümlesi {payingTold}", payingTold);
         await ConfirmOrderAsync(v);
         long guestOrders = await DataRecord.CountAsync(v.App.Dsn, "SELECT count(*) FROM orders WHERE contact_email = @e", ("e", guestEmail));
         string secondErrors = await ErrorTextAsync(v.Page);
         v.RawNames.AddRange(RawNamesIn(secondErrors));
-        await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödenmemiş siparişle ikinci sipariş (P0-2, KK5)", "ikinci sipariş açılır (kilit sırası bozulmaz); teyit ekranına gider; birincisi iptal edilir ya da açık kalır ama kayıt yazılır", $"adres {new Uri(p.Url).AbsolutePath}; misafirin sipariş sayısı {guestOrders}; hata [{secondErrors}]; ekran bilgisi [{(beforeSecond.Contains("iptal edilecek", StringComparison.Ordinal) ? "iptal uyarısı var" : "uyarı yok")}]", new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && guestOrders == 2);
+        await ObserveAsync("E2E-33", v.Path, v.Engine, v.Page, "ödenmemiş siparişle ikinci sipariş (P0-2, KK5)", "ikinci sipariş açılır (kilit sırası bozulmaz); teyit ekranına gider; birincisi iptal edilir ya da açık kalır ama kayıt yazılır", $"adres {new Uri(p.Url).AbsolutePath}; misafirin sipariş sayısı {guestOrders}; hata [{secondErrors}]", new Uri(p.Url).AbsolutePath.EndsWith("/teyit", StringComparison.Ordinal) && guestOrders == 2);
     }
 
     /// <summary>Step 4: the company identity (a legal entity), step 7: the return address and the shipping fee, steps 8 and 9: the two legal texts published; the sales open by themselves (demo step 9).</summary>
@@ -258,6 +279,23 @@ public sealed partial class EndToEndFlowTests
         string fee = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT shipping_fee::text FROM company_settings LIMIT 1");
         long returnRows = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM company_settings WHERE return_recipient_name IS NOT NULL");
         await ObserveAsync("E2E-07", run.Path, run.Engine, run.Page, "kargo ücreti ve iade adresi", "ücret 89,90, eşik 750; iade adresi kaydedilir", $"ücret {fee}; iade adresi satırı {returnRows}; hata [{feeErrors}] [{returnErrors}]", fee.StartsWith("89.9", StringComparison.Ordinal) && returnRows == 1 && feeErrors.Length == 0 && returnErrors.Length == 0);
+
+        // Step 8, the gates (P1-4): a text that still holds a square-bracketed placeholder is not published, and neither is a text with no hosting location.
+        await GoToAsync(run.App, run.Page, "/panel/yasal-metinler");
+        await p.Locator("#privacy-notice-text").FillAsync("Kişisel verileriniz firmamız tarafından işlenir. [İletişim bilgisi]");
+        await p.Locator("#privacy-notice-hosting-location").FillAsync("Veriler Türkiye'deki sunucularda tutulur.");
+        await SendAsync(run.Page, "#privacy-notice form", "button.button--primary");
+        string bracketRefusal = Flat(await ErrorTextAsync(run.Page));
+        long bracketPublished = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM legal_text_versions WHERE legal_text_type = 'PrivacyNotice' AND published_at IS NOT NULL");
+        await ObserveAsync("E2E-08", run.Path, run.Engine, run.Page, "aydınlatma metni, köşeli parantezli yer tutucu (P1-4)", "yer tutucu kalmış metin yayına alınmaz; hata \"doldurulmamış köşeli parantezli yer tutucu\" der", $"hata [{bracketRefusal}]; yayında sürüm {bracketPublished}", bracketRefusal.Contains("doldurulmamış köşeli parantezli yer tutucu", StringComparison.Ordinal) && bracketPublished == 0);
+        await GoToAsync(run.App, run.Page, "/panel/yasal-metinler");
+        await p.Locator("#privacy-notice-text").FillAsync("Kişisel verileriniz firmamız tarafından sipariş ve hesap işlemleri için işlenir.");
+        await p.Locator("#privacy-notice-hosting-location").FillAsync(string.Empty);
+        await SendAsync(run.Page, "#privacy-notice form", "button.button--primary");
+        string noLocationRefusal = Flat(await ErrorTextAsync(run.Page));
+        long noLocationPublished = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM legal_text_versions WHERE legal_text_type = 'PrivacyNotice' AND published_at IS NOT NULL");
+        run.RawNames.AddRange(RawNamesIn(bracketRefusal + " " + noLocationRefusal));
+        await ObserveAsync("E2E-08", run.Path, run.Engine, run.Page, "aydınlatma metni, konumsuz yayın (P1-4, adım 8)", "konumsuz metin yayına alınmaz; hata görünür", $"hata [{noLocationRefusal}]; yayında sürüm {noLocationPublished}", noLocationRefusal.Length > 0 && noLocationPublished == 0);
 
         await GoToAsync(run.App, run.Page, "/panel/yasal-metinler");
         await p.Locator("#privacy-notice-text").FillAsync("Kişisel verileriniz firmamız tarafından sipariş ve hesap işlemleri için işlenir.");

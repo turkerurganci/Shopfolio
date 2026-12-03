@@ -1,5 +1,7 @@
 using Microsoft.Playwright;
 
+using Shopfolio.Pages.Panel;
+
 namespace Shopfolio.IntegrationTests.Browser;
 
 /// <summary>The closing steps of the flow (T608 continuation 3A): the requests (41), the order export (54), the archived product (55), the sold-out product (56) and the sales switched off and on (57).</summary>
@@ -27,6 +29,10 @@ public sealed partial class EndToEndFlowTests
         {
             await NavigateAsync(run.Page, () => rows.First.ClickAsync());
             string openText = Flat(await p.Locator("main").InnerTextAsync());
+            ILocator reply = p.Locator("a.request-detail__reply");
+            string replyHref = await reply.CountAsync() > 0 ? await reply.First.GetAttributeAsync("href") ?? string.Empty : "bağlantı yok";
+            string replyLabel = await reply.CountAsync() > 0 ? Flat(await reply.First.InnerTextAsync()) : string.Empty;
+            await ObserveAsync("E2E-41", run.Path, run.Engine, run.Page, "talep ayrıntısı, cevap bağlantısı (P2-18)", "gönderenin adresine e-posta bağlantısı (konu: talep konusu) \"E-posta ile cevapla\" yazar", $"bağlantı [{replyHref}]; yazı [{replyLabel}]", replyHref.StartsWith("mailto:ayse.musteri%40example.com?subject=", StringComparison.Ordinal) && replyLabel == RequestDetailModel.ReplyLabel);
             string closeErrors = await SaveAsync(run, "section[aria-label='İşlem'] form", "button[type=submit]");
             string closedText = Flat(await p.Locator("main").InnerTextAsync());
             string reopenErrors = await SaveAsync(run, "section[aria-label='İşlem'] form", "button[type=submit]");
@@ -50,12 +56,15 @@ public sealed partial class EndToEndFlowTests
         string id = await NewProductAsync(run, "Arşiv Kupası", "Physical", "120", "5", seramik);
         await PublishProductAsync(run, id);
         string slug = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT slug FROM products WHERE id = @id", ("id", Guid.Parse(id)));
+        await GoToAsync(run.App, run.Page, "/urun/" + slug);
+        string inStock = Flat(await p.Locator("main").InnerTextAsync());
         await GoToAsync(run.App, run.Page, "/panel/urunler/" + id);
         await p.Locator("#product-variant-0-stock").FillAsync("0");
         string stockErrors = await SaveAsync(run, "#product-save", "button[type=submit]:not([formaction])");
         await GoToAsync(run.App, run.Page, "/urun/" + slug);
         string soldOut = Flat(await p.Locator("main").InnerTextAsync());
-        await ObserveAsync("E2E-56", run.Path, run.Engine, run.Page, "stok sıfır", "ürün sayfasında \"Tükendi\" yazar; ham alan adı yok", $"\"Tükendi\" {soldOut.Contains("Tükendi", StringComparison.Ordinal)}; hata [{stockErrors}]; ham ad {string.Join(",", RawNamesIn(soldOut))}", soldOut.Contains("Tükendi", StringComparison.Ordinal) && stockErrors.Length == 0 && RawNamesIn(soldOut).Count == 0);
+        const string shipsSentence = "iş günü içinde kargoya verilir";
+        await ObserveAsync("E2E-56", run.Path, run.Engine, run.Page, "stok sıfır", "ürün sayfasında \"Tükendi\" yazar; stoklu iken yazan kargo cümlesi tükenmişte yazılmaz (P2-14); ham alan adı yok", $"\"Tükendi\" {soldOut.Contains("Tükendi", StringComparison.Ordinal)}; kargo cümlesi stoklu {inStock.Contains(shipsSentence, StringComparison.Ordinal)}, tükenmiş {soldOut.Contains(shipsSentence, StringComparison.Ordinal)}; hata [{stockErrors}]; ham ad {string.Join(",", RawNamesIn(soldOut))}", soldOut.Contains("Tükendi", StringComparison.Ordinal) && inStock.Contains(shipsSentence, StringComparison.Ordinal) && !soldOut.Contains(shipsSentence, StringComparison.Ordinal) && stockErrors.Length == 0 && RawNamesIn(soldOut).Count == 0);
         await GoToAsync(run.App, run.Page, "/panel/urunler/" + id);
         string archiveErrors = await SaveAsync(run, "form.product-form__move:has(input[name='Input.PublishStatus'][value='Archived'])", "button[type=submit]");
         string status = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT publish_status FROM products WHERE id = @id", ("id", Guid.Parse(id)));

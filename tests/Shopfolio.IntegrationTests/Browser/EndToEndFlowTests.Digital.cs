@@ -224,6 +224,21 @@ public sealed partial class EndToEndFlowTests
         long withdrawals = await DataRecord.CountAsync(v.App.Dsn, "SELECT count(*) FROM withdrawals w JOIN order_items i ON i.id = w.order_item_id WHERE i.order_id = @id", ("id", Guid.Parse(orderId)));
         await ObserveAsync("E2E-38", v.Path, v.Engine, v.Page, "üye cayma: iki kupadan biri, IBAN", "teslimden sonraki caymada ekran geri ödemeyi \"malın firmaya ulaşmasından\" başlatır (ÖBF ile aynı); cayma kaydı yazılır", $"geri ödeme cümlesi [{refundText[..Math.Min(220, refundText.Length)]}]; cayma kaydı {withdrawals}; hata [{withdrawErrors}]", refundText.Contains("malın firmaya ulaşmasından", StringComparison.Ordinal) && !refundText.Contains("Geri ödeme beyanınızdan", StringComparison.Ordinal) && withdrawals == 1 && withdrawErrors.Length == 0);
 
+        // Step 38 -> 40 (P0-1, KK5): the declaration came from the page on the day of the delivery, with no answer of the firm; when the owner takes the goods back, the panel shows ONE pending refund for the unit
+        // (the demo showed two: one tied to the declaration, one to the receipt) and offers ONE processing button.
+        IPage owner = P(run);
+        string memberOrderPath = "/panel/siparisler/" + orderId;
+        await GoToAsync(run.App, run.Page, memberOrderPath);
+        if (await owner.Locator("[id^='arrival-date-']").CountAsync() > 0)
+        {
+            await owner.Locator("[id^='arrival-date-']").First.FillAsync(BrowserSeed.TurkeyToday.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+            await SaveAsync(run, "form[id^='receive-return-form-']", "button[type=submit]:not([formaction])");
+        }
+
+        long memberLines = await owner.Locator(".order-detail__refund").CountAsync();
+        long memberOffered = await owner.Locator("form[action*='handler=ProcessRefund']").CountAsync();
+        await ObserveAsync("E2E-38", run.Path, run.Engine, run.Page, "üye caymasında iade malı alınır: tek bekleyen geri ödeme (P0-1, adım 38-40)", "panelde bu birim için tek bekleyen geri ödeme satırı ve tek işleme düğmesi vardır", $"geri ödeme satırı {memberLines}; işleme düğmesi {memberOffered}", memberLines == 1 && memberOffered == 1);
+
         // Step 39 - the defect claim for the plate (one unit: no quantity field, the row says the unit).
         await GoToAsync(v.App, v.Page, $"/siparis/{number}/ayip-talebi");
         ILocator plateRow = p.Locator(".operation-screen__item:has-text('Tabak')");

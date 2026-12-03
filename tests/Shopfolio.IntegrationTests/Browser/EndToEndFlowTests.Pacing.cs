@@ -53,7 +53,14 @@ public sealed partial class EndToEndFlowTests
                 return;
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(2));
+            // The window has room when its oldest submission is older than the window: the page is asked for that moment (a condition the browser polls), not made to sleep for a length of time (D-1704).
+            DateTime oldest = posts.Where(t => now - t < _paceWindow).Min();
+            long opensAt = new DateTimeOffset(oldest.ToUniversalTime(), TimeSpan.Zero).ToUnixTimeMilliseconds() + (long)_paceWindow.TotalMilliseconds + 100;
+            // The wait is asked of a page of a context of its own with the script on: the page of a scriptless run cannot evaluate a condition.
+            IBrowser browser = page.Context.Browser ?? throw new InvalidOperationException("The context has no browser.");
+            await using IBrowserContext waiting = await browser.NewContextAsync();
+            IPage waiter = await waiting.NewPageAsync();
+            await waiter.WaitForFunctionAsync("until => Date.now() >= until", opensAt, new PageWaitForFunctionOptions { PollingInterval = 500, Timeout = 90000 });
         }
     }
 }

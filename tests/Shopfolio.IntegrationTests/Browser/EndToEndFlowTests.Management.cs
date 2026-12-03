@@ -119,6 +119,13 @@ public sealed partial class EndToEndFlowTests
         long reverted = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM admins WHERE email = @e", ("e", SecondAdminEmail));
         await ObserveAsync("E2E-51", run.Path, run.Engine, run.Page, "yönetici e-posta değişikliği: yeniden doğrula, yeni adres, doğrula, geri al", "değişiklik bekler, doğrulayınca adres değişir, geri alınca eski adres döner", $"hata [{changeErrors}] [{verifyErrors}] [{revertErrors}]; bekleyen [{pending}]; yeni adres satırı {changed}; geri alınca eski adres satırı {reverted}", changeErrors.Length == 0 && verifyErrors.Length == 0 && revertErrors.Length == 0 && changed == 1 && reverted == 1);
 
+        // Step 51, the trail (P2-17): the e-mail change is told once per event - the request carries the requested address as its own value, the verification and the revert carry the change; no event is written twice.
+        await GoToAsync(run.App, run.Page, "/panel/islem-izi");
+        string trailText = Flat(await owner.Locator("main").InnerTextAsync());
+        int changeRows = System.Text.RegularExpressions.Regex.Count(trailText, "Yönetici e-postasını değiştirdi");
+        int requestedRows = System.Text.RegularExpressions.Regex.Count(trailText, "İstenen yeni e-posta");
+        await ObserveAsync("E2E-51", run.Path, run.Engine, run.Page, "işlem izinde e-posta değişikliği (P2-17, adım 51 gözlemi)", "istek, doğrulama ve geri alma üç ayrı satırdır; istenen adres bir kez yazılır; aynı değişiklik iki kez yazılmaz", $"\"Yönetici e-postasını değiştirdi\" satırı {changeRows}; \"İstenen yeni e-posta\" {requestedRows}", changeRows == 3 && requestedRows == 1);
+
         // Step 49, the end - the owner removes the second administrator with the confirmation.
         await GoToAsync(run.App, run.Page, "/panel/yonetici-hesaplari");
         string removeErrors = await SaveAsync(run, $"li:has-text('{SecondAdminEmail}') form", "button[type=submit]");

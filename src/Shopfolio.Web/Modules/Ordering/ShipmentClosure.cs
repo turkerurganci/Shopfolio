@@ -18,13 +18,24 @@ internal static class ShipmentClosure
         status == OrderStatus.Delivered && hasPhysicalItem && !hasShippingInfo && !anyPhysicalDelivered;
 
     /// <summary>
-    /// Whether the order's physical goods never went out, so none can come back (T605 P2-11; KK6): an order that closed without shipping, and an İptal edildi order with no
-    /// shipment info - its physical units cancelled or terminated before S5 ever wrote one. A termination after the shipment leaves the shipment's info, so its goods stay receivable;
-    /// a physical item with the delivery mark went out on either axis (04 2.5.1: "teslim işaretli fiziksel kalemi yok"; T605 CI fix 1), so its goods stay receivable too.
+    /// Whether the order's physical goods never went out, so none of its units can come back (T605 P2-11; T609 Y1, DEMO_E2E_F6_2 step 39): the one rule behind the termination's
+    /// stock, the panel's "İade malını teslim al" and "İade malı bekleniyor", and the "Stoğa ekle" step. It is the units' own fact, not the order's closing: S5 never wrote the
+    /// shipment's info, the order never stood on the carrier's axis (Kargoda, Teslim edilemedi) and no physical item carries the delivery mark (04 2.5.1; T605 CI fix 1) - so
+    /// a physical unit terminated (or cancelled) before the shipment left the firm never, whether the order is still Hazırlanıyor with an open service or digital item, closed
+    /// to Teslim edildi or İptal edildi. A termination after the shipment leaves the shipment's info, so its goods stay receivable. Its units went back to the stock with the
+    /// termination itself (03 1.4.4.5), so they are never received nor added again.
     /// </summary>
     public static bool GoodsNeverWentOut(OrderStatus status, bool hasShippingInfo, bool hasPhysicalItem, bool anyPhysicalDelivered) =>
-        ClosedWithoutShipping(status, hasShippingInfo, hasPhysicalItem, anyPhysicalDelivered)
-        || (status == OrderStatus.Cancelled && hasPhysicalItem && !hasShippingInfo && !anyPhysicalDelivered);
+        hasPhysicalItem && !hasShippingInfo && !anyPhysicalDelivered && status is not (OrderStatus.Shipped or OrderStatus.DeliveryFailed);
+
+    /// <summary>The rule on a stored order and its items (<see cref="GoodsNeverWentOut(OrderStatus, bool, bool, bool)"/>).</summary>
+    public static bool GoodsNeverWentOut(Order order, IEnumerable<OrderItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(items);
+        List<OrderItem> physical = [.. items.Where(i => i.ProductType == ProductType.Physical)];
+        return GoodsNeverWentOut(order.OrderStatus, HasShippingInfo(order), physical.Count > 0, physical.Any(i => i.DeliveryMarkedAt is not null));
+    }
 
     /// <summary>Whether the order carries the shipment's info (06 4.17 <c>Carrier</c>, <c>OtherCarrierName</c>, <c>IsOwnVehicleDelivery</c>).</summary>
     public static bool HasShippingInfo(Order order)

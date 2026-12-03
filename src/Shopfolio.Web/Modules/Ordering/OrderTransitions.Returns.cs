@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 using Shopfolio.Infrastructure;
 using Shopfolio.Modules.AfterSales.Contracts;
 using Shopfolio.Modules.Catalog.Contracts;
@@ -144,6 +146,13 @@ internal sealed partial class OrderTransitions
 
         // The step is not offered when the variant is gone (06 4.26 StockAddedAt): there is no counter to return the units to.
         if (item!.VariantId is not { } variant) // non-null: LockItemAsync returns the order and the item when it returns no refusal
+        {
+            return ItemRefused(TransitionRefusal.ConditionNotMet);
+        }
+
+        // T609 Y1: goods that never went out went back to the stock with their termination (1.4.4.5); a receipt of them - written before the rule closed it - adds nothing again.
+        List<OrderItem> items = await _db.OrderItems.Where(i => i.OrderId == order!.Id).ToListAsync(ct); // non-null: LockItemAsync returns the order and the item when it returns no refusal
+        if (ShipmentClosure.GoodsNeverWentOut(order!, items)) // non-null: LockItemAsync returns the order and the item when it returns no refusal
         {
             return ItemRefused(TransitionRefusal.ConditionNotMet);
         }

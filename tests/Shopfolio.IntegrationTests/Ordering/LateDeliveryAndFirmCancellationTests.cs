@@ -10,6 +10,7 @@ using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Files;
 using Shopfolio.Infrastructure.Imaging;
 using Shopfolio.Infrastructure.Jobs;
+using Shopfolio.Infrastructure.Operations;
 using Shopfolio.Infrastructure.Values;
 using Shopfolio.IntegrationTests.Database;
 using Shopfolio.IntegrationTests.Model;
@@ -134,6 +135,41 @@ public sealed class LateDeliveryAndFirmCancellationTests : IAsyncLifetime
         Assert.Equal((items[0].Id, 2), (termination.OrderItemId, termination.Quantity));
         Assert.Equal((OrderStatus.Preparing, 2), await OrderAsync(order.Id));
         Assert.Equal(7, (await VariantAsync(variant.Id)).Stock);
+    }
+
+    [Fact]
+    public async Task Termination_OfAMixedPreparingOrder_GivesTheStockBackOnce_AndItsGoodsAreNeverReceivedNorAdded_BeforeOrAfterTheServiceCompletes_T609_Y1_KK1()
+    {
+        // DEMO_E2E_F6_2 step 39: the physical units terminated before any shipment never left the firm - the open service keeps the order Hazırlanıyor, yet no receipt,
+        // no "iade malı bekleniyor" and no second stock entry; the service's completion closes the order and changes none of it.
+        Variant variant = await SeedVariantAsync(19);
+        (Order order, List<OrderItem> items) = await SeedAsync(
+            OrderStatus.Preparing, new Line(ProductType.Physical, 2, variant.Id), new Line(ProductType.Digital, 1, Delivered: true), new Line(ProductType.Service, 1));
+        _clock.SetUtcNow(Late);
+
+        Assert.False((await TerminateAsync(TerminateForLateDeliveryRequest.ByCustomer(order.Id))).IsRejected);
+        Assert.Equal(21, (await VariantAsync(variant.Id)).Stock);
+        Assert.Equal(OrderStatus.Preparing, (await OrderAsync(order.Id)).Status);
+        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id);
+
+        // A receipt written before the rule closed the step (the demo's) adds nothing again: the stock step refuses it by the same rule.
+        Guid terminationId;
+        await using (AppDbContext reader = NewContext())
+        {
+            terminationId = (await reader.LateDeliveryTerminations.SingleAsync(Ct)).Id;
+        }
+
+        Return legacy = Return.ForLateDeliveryTermination(items[0].Id, terminationId, 2, TurkeyTime.DateOf(Late), _admin!.Id, _admin.Name, Late);
+        await SaveAsync(c => c.Returns.Add(legacy));
+        int version = (await OrderAsync(order.Id)).Version;
+        ItemRecordResult restock = await RunAsync((unit, token) => unit.AddReturnedStockAsync(new AddReturnedStockRequest(order.Id, items[0].Id, legacy.Id, AdminCaller, version), token));
+        Assert.Equal(TransitionRefusal.ConditionNotMet, restock.Refusal);
+        Assert.Equal(21, (await VariantAsync(variant.Id)).Stock);
+
+        Assert.False((await RunAsync((unit, token) => unit.MarkServiceCompletedAsync(new MarkServiceCompletedRequest(order.Id, items[2].Id, AdminCaller, version), token))).IsRejected);
+        Assert.Equal(OrderStatus.Delivered, (await OrderAsync(order.Id)).Status);
+        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id);
+        Assert.Equal(21, (await VariantAsync(variant.Id)).Stock);
     }
 
     [Theory]
@@ -503,6 +539,19 @@ public sealed class LateDeliveryAndFirmCancellationTests : IAsyncLifetime
         Guid orderId, Guid itemId, int quantity, int version, CancellationReason reason, string? note = null, bool ownerConfirmed = false) =>
         RunAsync((unit, token) => unit.CancelItemByFirmAsync(
             new CancelItemByFirmRequest(orderId, itemId, quantity, AdminCaller, version, true, reason, note, ownerConfirmed), token));
+
+    /// <summary>The operation decision offers no receipt nor rejection of the item's goods and counts no units on their way back (T609 Y1).</summary>
+    private async Task AssertGoodsNotReceivableAsync(Guid orderId, Guid itemId)
+    {
+        await using AsyncServiceScope scope = _provider.CreateAsyncScope();
+        OrderOperationFacts facts = (await scope.ServiceProvider.GetRequiredService<OrderOperations>().ReadFactsAsync(orderId, Ct)) ?? throw new InvalidOperationException("The order exists.");
+        OperationItemFacts item = facts.Items.Single(i => i.ItemId == itemId);
+        Assert.Equal(2, item.Period.ReceivableUnits);
+        Assert.True(facts.GoodsNeverWentOut);
+        Assert.Equal(0, facts.ReceivableUnitsOf(item));
+        Assert.Equal(OperationDecision.Closed, OrderOperationCatalog.Check(facts, OrderOperation.ReceiveReturnedGoods, itemId, 1).Decision);
+        Assert.Equal(OperationDecision.Closed, OrderOperationCatalog.Check(facts, OrderOperation.RejectReturnedGoods, itemId, 1).Decision);
+    }
 
     /// <summary>A refused termination writes nothing: the status and the version stay, no record, no transition, no notice.</summary>
     private async Task AssertNothingTerminatedAsync(Guid orderId, OrderStatus status)

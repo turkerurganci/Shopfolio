@@ -118,10 +118,13 @@ public sealed partial class OrderDetailModel
     /// <summary>
     /// True while the order has not passed to "Kargoya verildi" and carries a physical item with open units (04 9.9.20; K-604; D-1604): such an item is not one the withdrawal record lists - the
     /// customer's giving it up is the "müşteriyle anlaşıldı" cancellation - and the withdrawal record's place says so, as the server's refusal of a forced send does (<see cref="NotShippedItemText"/>).
+    /// The note points to the firm's cancellation, so it stands only while that step is open on such an item (T609 P2-5; DEMO_E2E_F6_2 step 46): an order cancelled whole keeps no hint
+    /// without an operation.
     /// </summary>
     public bool ShowsNotShippedItemNote =>
         Summary.OrderStatus is not (OrderStatus.Shipped or OrderStatus.Delivered or OrderStatus.DeliveryFailed)
-        && Detail.Items.Any(i => i.ProductType == ProductType.Physical && (ItemFactsOf(i)?.OpenQuantity ?? 0) > 0);
+        && Detail.Items.Any(i => i.ProductType == ProductType.Physical && (ItemFactsOf(i)?.OpenQuantity ?? 0) > 0
+            && (Operations.IsOpen(OrderOperation.CancelByFirm, i.OrderItemId) || Operations.IsOpen(OrderOperation.CancelByFirm)));
 
     /// <summary>Today in Turkey as the date fields' upper bound (OB-16: no date in the future).</summary>
     public string TodayText => TurkeyTime.DateOf(Now).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -130,7 +133,9 @@ public sealed partial class OrderDetailModel
     public IReadOnlyList<ReturnReceiptFact> RestockableOf(OrderPageItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return [.. ReturnSteps.Receipts.Where(r => r.OrderItemId == item.OrderItemId && r.StockAddedAt is null)];
+
+        // T609 Y1: goods that never went out went back to the stock with the termination; the step's POST refuses them by the same rule (ShipmentClosure).
+        return Facts.GoodsNeverWentOut ? [] : [.. ReturnSteps.Receipts.Where(r => r.OrderItemId == item.OrderItemId && r.StockAddedAt is null)];
     }
 
     /// <summary>The item's units still on the way back (the receipt's and the closure's default; K-794).</summary>

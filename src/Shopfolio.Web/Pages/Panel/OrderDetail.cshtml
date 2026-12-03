@@ -40,7 +40,7 @@
 <section class="order-detail__section" id="isaretler" aria-label="İşaretler">
     <partial name="_PanelMarks" model="Model.Marks" />
     <partial name="_UndeliveredEmails" model="Model.UndeliveredEmails" />
-    @foreach (PeriodIndicator period in Model.RunningPeriods)
+    @foreach (PeriodIndicator period in Model.MarkPeriods)
     {
         <partial name="_PeriodIndicator" model="period" />
     }
@@ -232,7 +232,7 @@
 {
     <section class="order-detail__section" id="teslimat" aria-labelledby="order-delivery-heading">
         <h2 id="order-delivery-heading">Teslimat</h2>
-        @if (Model.Shipping?.PromiseText is { } promise)
+        @if (Model.PromiseText is { } promise)
         {
             <p>Kargoya verme sözü: @promise</p>
         }
@@ -256,7 +256,7 @@
         @if (Model.Detail.Addresses.Shipping is { } shipping)
         {
             <dt>Teslimat adresi</dt>
-            <dd>@shipping.RecipientName · @shipping.Phone · @shipping.AddressLine · @shipping.District / @shipping.ProvinceName</dd>
+            <dd>@shipping.RecipientName · @(shipping.Phone is { } shippingPhone ? DisplayFormat.Phone(shippingPhone) : null) · @shipping.AddressLine · @shipping.District / @shipping.ProvinceName</dd>
         }
         @if (Model.Detail.Addresses.Billing is { } billing)
         {
@@ -272,8 +272,8 @@
             {
                 <li>
                     @DisplayFormat.Date(change.At) · @(change.AddressType == AddressType.ShippingAddress ? "Teslimat adresi" : "Fatura adresi") · @change.AdminName
-                    <br />Eski: @change.Old.RecipientName · @change.Old.Phone · @change.Old.AddressLine · @change.Old.District / @change.Old.ProvinceName
-                    <br />Yeni: @change.New.RecipientName · @change.New.Phone · @change.New.AddressLine · @change.New.District / @change.New.ProvinceName
+                    <br />Eski: @change.Old.RecipientName · @(change.Old.Phone is { } oldPhone ? DisplayFormat.Phone(oldPhone) : null) · @change.Old.AddressLine · @change.Old.District / @change.Old.ProvinceName
+                    <br />Yeni: @change.New.RecipientName · @(change.New.Phone is { } newPhone ? DisplayFormat.Phone(newPhone) : null) · @change.New.AddressLine · @change.New.District / @change.New.ProvinceName
                 </li>
             }
         </ul>

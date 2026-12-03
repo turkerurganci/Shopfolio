@@ -40,7 +40,7 @@
         @if (!string.IsNullOrWhiteSpace(Model.Detail.Phone))
         {
             <dt>Telefon</dt>
-            <dd>@Model.Detail.Phone</dd>
+            <dd>@Shopfolio.Infrastructure.DisplayFormat.Phone(Model.Detail.Phone)</dd>
         }
     </dl>
     <p class="request-detail__searches">

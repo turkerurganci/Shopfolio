@@ -182,7 +182,7 @@ public sealed partial class RequestsPageTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("KVKK talebi", html, StringComparison.Ordinal);
         Assert.Contains("Ayşe Yılmaz", html, StringComparison.Ordinal);
-        Assert.Contains("5321234567", html, StringComparison.Ordinal);
+        Assert.Contains(DisplayFormat.Phone("5321234567"), html, StringComparison.Ordinal); // T609 P2-6: grouped like every other telephone (04 8.2.6)
         Assert.Contains("Birinci satır\nİkinci satır", html.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         Assert.Contains("request-detail__message", html, StringComparison.Ordinal);
         Assert.Contains(RequestDetailModel.ReceivedLabel, html, StringComparison.Ordinal);

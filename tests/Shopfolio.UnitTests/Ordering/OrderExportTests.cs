@@ -30,7 +30,18 @@ public sealed class OrderExportTests
         Assert.All(headers, h => Assert.False(string.IsNullOrWhiteSpace(h)));
         Assert.Equal(headers.Count, headers.Distinct(StringComparer.Ordinal).Count());
         Assert.Contains("Sipariş numarası", headers);
-        Assert.Contains("Geri ödeme tutarı", headers);
+        Assert.Contains("Geç ödeme iadesi tutarı", headers);
+    }
+
+    [Fact]
+    public void TheLatePaymentsRefundColumns_SayWhatTheyCarry_AndNoColumnCallsItselfTheRefund_K1652()
+    {
+        // DEMO_E2E_F6_2 step 54 (09 10.10): the two columns carry the late payment's refund only - a withdrawal's, a defect claim's or a termination's refund is not in the file (11 9 park).
+        IReadOnlyList<string> headers = [.. OrderExportColumns.All.Select(c => c.Header)];
+
+        Assert.Contains("Geç ödeme iadesi tarihi", headers);
+        Assert.Contains("Geç ödeme iadesi tutarı", headers);
+        Assert.DoesNotContain(headers, h => h.StartsWith("Geri ödeme", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -101,16 +112,16 @@ public sealed class OrderExportTests
 
         Assert.Equal("2026-11-08", Cell(late, "Geç ödeme tarihi"));
         Assert.Equal("1450,00", Cell(late, "Geç ödeme tutarı"));
-        Assert.Equal("2026-11-10", Cell(late, "Geri ödeme tarihi"));
-        Assert.Equal("1450,00", Cell(late, "Geri ödeme tutarı"));
-        foreach (string header in new[] { "Geç ödeme tarihi", "Geç ödeme tutarı", "Geri ödeme tarihi", "Geri ödeme tutarı" })
+        Assert.Equal("2026-11-10", Cell(late, "Geç ödeme iadesi tarihi"));
+        Assert.Equal("1450,00", Cell(late, "Geç ödeme iadesi tutarı"));
+        foreach (string header in new[] { "Geç ödeme tarihi", "Geç ödeme tutarı", "Geç ödeme iadesi tarihi", "Geç ödeme iadesi tutarı" })
         {
             Assert.Equal(string.Empty, Cell(none, header));
         }
 
         // The refund not yet sent: no refund date, the amount stays.
-        Assert.Equal(string.Empty, Cell(unsent, "Geri ödeme tarihi"));
-        Assert.Equal("1450,00", Cell(unsent, "Geri ödeme tutarı"));
+        Assert.Equal(string.Empty, Cell(unsent, "Geç ödeme iadesi tarihi"));
+        Assert.Equal("1450,00", Cell(unsent, "Geç ödeme iadesi tutarı"));
     }
 
     [Fact]

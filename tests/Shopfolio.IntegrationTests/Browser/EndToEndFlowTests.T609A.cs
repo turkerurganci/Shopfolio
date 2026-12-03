@@ -25,7 +25,13 @@ public sealed partial class EndToEndFlowTests
     {
         IPage owner = P(run);
         string serviceId = await DataRecord.ScalarAsync(run.App.Dsn, "SELECT id FROM products WHERE name = 'Atölye Dersi'");
-        await PublishProductAsync(run, serviceId);
+
+        // A service is published only with its fulfilment period (PublishGate); the owner writes it on the product form first, as the demo's owner did.
+        await GoToAsync(run.App, run.Page, "/panel/urunler/" + serviceId);
+        await owner.Locator("[name='Input.FulfilmentPeriod']").FillAsync("7");
+        string serviceErrors = await SaveAsync(run, "#product-save", "button[type=submit]:not([formaction])");
+        string serviceStatus = await PublishProductAsync(run, serviceId);
+        await ObserveAsync("E2E-39", run.Path, run.Engine, run.Page, "karışık sipariş için hizmet yayına alınır (KK2)", "ifa süresi yazılır, hizmet yayında", $"yayın durumu {serviceStatus}; hata [{serviceErrors}]", serviceStatus == "Published" && serviceErrors.Length == 0);
         long stockBefore = long.Parse(await DataRecord.ScalarAsync(run.App.Dsn, StockOfTabak), System.Globalization.CultureInfo.InvariantCulture);
 
         await using IBrowserContext context = await run.App.ContextAsync(run.Engine, run.Path);
@@ -74,7 +80,8 @@ public sealed partial class EndToEndFlowTests
 
         // The service is completed: the order closes, and the terminated units still have no receipt to take.
         await GoToAsync(run.App, run.Page, "/panel/siparisler/" + orderId);
-        string completeErrors = await SaveAsync(run, "form[id^='complete-service']", "button[type=submit]");
+        // The panel's legal-interest warning of the late termination (role=alert, OrderDetailModel.LegalInterestWarningText) stays on the page by design; it is not an error of the completion.
+        string completeErrors = string.Join(" | ", (await SaveAsync(run, "form[id^='complete-service']", "button[type=submit]")).Split(" | ").Where(t => t.Length > 0 && t != OrderDetailModel.LegalInterestWarningText));
         await GoToAsync(run.App, run.Page, "/panel/siparisler/" + orderId);
         long receiptAfterService = await owner.Locator("form[id^='receive-return-form-']").CountAsync();
         long restockAfterService = await owner.Locator("form[id^='restock-return-form-']").CountAsync();

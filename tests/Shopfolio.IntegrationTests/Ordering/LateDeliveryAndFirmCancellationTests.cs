@@ -150,7 +150,7 @@ public sealed class LateDeliveryAndFirmCancellationTests : IAsyncLifetime
         Assert.False((await TerminateAsync(TerminateForLateDeliveryRequest.ByCustomer(order.Id))).IsRejected);
         Assert.Equal(21, (await VariantAsync(variant.Id)).Stock);
         Assert.Equal(OrderStatus.Preparing, (await OrderAsync(order.Id)).Status);
-        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id);
+        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id, periodUnits: 2);
 
         // A receipt written before the rule closed the step (the demo's) adds nothing again: the stock step refuses it by the same rule.
         Guid terminationId;
@@ -168,7 +168,7 @@ public sealed class LateDeliveryAndFirmCancellationTests : IAsyncLifetime
 
         Assert.False((await RunAsync((unit, token) => unit.MarkServiceCompletedAsync(new MarkServiceCompletedRequest(order.Id, items[2].Id, AdminCaller, version), token))).IsRejected);
         Assert.Equal(OrderStatus.Delivered, (await OrderAsync(order.Id)).Status);
-        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id);
+        await AssertGoodsNotReceivableAsync(order.Id, items[0].Id, periodUnits: 0); // the legacy receipt took the two units into the period count; the step stays closed by the rule
         Assert.Equal(21, (await VariantAsync(variant.Id)).Stock);
     }
 
@@ -541,12 +541,12 @@ public sealed class LateDeliveryAndFirmCancellationTests : IAsyncLifetime
             new CancelItemByFirmRequest(orderId, itemId, quantity, AdminCaller, version, true, reason, note, ownerConfirmed), token));
 
     /// <summary>The operation decision offers no receipt nor rejection of the item's goods and counts no units on their way back (T609 Y1).</summary>
-    private async Task AssertGoodsNotReceivableAsync(Guid orderId, Guid itemId)
+    private async Task AssertGoodsNotReceivableAsync(Guid orderId, Guid itemId, int periodUnits)
     {
         await using AsyncServiceScope scope = _provider.CreateAsyncScope();
         OrderOperationFacts facts = (await scope.ServiceProvider.GetRequiredService<OrderOperations>().ReadFactsAsync(orderId, Ct)) ?? throw new InvalidOperationException("The order exists.");
         OperationItemFacts item = facts.Items.Single(i => i.ItemId == itemId);
-        Assert.Equal(2, item.Period.ReceivableUnits);
+        Assert.Equal(periodUnits, item.Period.ReceivableUnits);
         Assert.True(facts.GoodsNeverWentOut);
         Assert.Equal(0, facts.ReceivableUnitsOf(item));
         Assert.Equal(OperationDecision.Closed, OrderOperationCatalog.Check(facts, OrderOperation.ReceiveReturnedGoods, itemId, 1).Decision);

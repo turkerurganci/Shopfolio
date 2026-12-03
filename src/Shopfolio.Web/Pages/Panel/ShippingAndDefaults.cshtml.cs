@@ -218,7 +218,7 @@ public sealed class ShippingAndDefaultsModel : PageModel
     public IReadOnlyList<FieldView> DefaultsFields => Fields.BindAll(
     [
         Fields.Number("Input.DownloadAllowance", "Dijital kalemin indirme hakkı", FieldRequirement.Required, Sent<SaveProductDefaultsInput>(i => Whole(i.DownloadAllowance), Whole(Data.Defaults.DownloadAllowance))),
-        Fields.Text("Input.DefaultVatRate", "KDV oranının varsayılanı (%)", FieldRequirement.Required, Sent<SaveProductDefaultsInput>(i => Amount(i.DefaultVatRate), Amount(Data.Defaults.DefaultVatRate))),
+        Fields.Text("Input.DefaultVatRate", "KDV oranının varsayılanı (%)", FieldRequirement.Required, Sent<SaveProductDefaultsInput>(i => Rate(i.DefaultVatRate), Rate(Data.Defaults.DefaultVatRate))),
     ], Summary);
 
     public IReadOnlyList<FieldView> ReturnAddressFields
@@ -420,7 +420,10 @@ public sealed class ShippingAndDefaultsModel : PageModel
         where T : class =>
         _posted is T input ? fromSent(input) : fromStored;
 
-    private static string? Amount(decimal? value) => value is { } amount ? RequestFormat.FormatDecimal(amount) : null;
+    // An amount of money shows its kuruş digits ("89,90"; T609 P2-16), a rate its digits as typed.
+    private static string? Amount(decimal? value) => value is { } amount ? RequestFormat.FormatAmount(amount) : null;
+
+    private static string? Rate(decimal? value) => value is { } rate ? RequestFormat.FormatDecimal(rate) : null;
 
     private static string? Whole(int? value) => value?.ToString(CultureInfo.InvariantCulture);
 

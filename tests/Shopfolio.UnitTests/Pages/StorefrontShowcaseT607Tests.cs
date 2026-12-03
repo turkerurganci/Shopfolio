@@ -138,7 +138,7 @@ public sealed class StorefrontShowcaseT607Tests
     {
         string model = Read("src/Shopfolio.Web/Pages/Product.cshtml.cs");
 
-        Assert.Contains("mode == BuyMode.SoldOut || shown is { IsSoldOut: true }", model, StringComparison.Ordinal);
+        Assert.Contains("ProductViews.PromisesShipping(mode, shown is { IsSoldOut: true })", model, StringComparison.Ordinal);
     }
 
     // ---- P2-4: brand name fallback ----

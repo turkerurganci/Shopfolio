@@ -261,9 +261,9 @@ internal sealed class PanelRefundSteps : IPanelRefundSteps
         }
 
         decimal left = order.Total - await _payment.CommittedRefundTotalAsync(order.Id, ct) - owedTotal;
+        // T609 P2-4 (DEMO_E2E_F6_2 step 44): the refusal carries the most that may be given back, so the message says it.
         if (request.Amount <= 0m || request.Amount > left)
         {
-            // T609 P2-4 (DEMO_E2E_F6_2 step 44): the refusal carries the most that may be given back, so the message says it.
             return new PanelRefundStepResult(TransitionRefusal.InvalidInput) { Obstacle = PanelRefundObstacle.AmountExceeded, Amount = Math.Max(0m, left) };
         }
 

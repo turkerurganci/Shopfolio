@@ -58,7 +58,20 @@ public sealed partial class EndToEndFlowTests
         int rowsBefore = await p.Locator("#product-variant-entries > [data-js='row']").CountAsync();
         await p.Locator("button[data-js=row-add][data-template=product-variant-template]").ClickAsync();
         await p.Locator($"[name='Input.Variants[{rowsBefore}].SKU']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
-        await p.WaitForTimeoutAsync(200);
+        // The script fills the added row's choice after the press (product-form.js syncVariantChoices): wait until the row offers as many choices as the first row. A row that never does
+        // (the finding) is observed as it stands, so the wait ends and the observation below records it.
+        try
+        {
+            await p.WaitForFunctionAsync(
+                "index => { const choices = i => document.querySelector(`select[name='Input.Variants[${i}].FirstOptionValueId']`)?.options.length ?? 0; return choices(index) > 0 && choices(index) === choices(0); }",
+                rowsBefore,
+                new PageWaitForFunctionOptions { Timeout = 5000 });
+        }
+        catch (TimeoutException)
+        {
+            // The row did not get the choices; the counts below show what it offers.
+        }
+
         int added = await p.Locator($"select[name='Input.Variants[{rowsBefore}].FirstOptionValueId'] option", new PageLocatorOptions { HasText = value }).CountAsync();
         int first = await p.Locator("select[name='Input.Variants[0].FirstOptionValueId'] option", new PageLocatorOptions { HasText = value }).CountAsync();
         return (first, added);

@@ -1,6 +1,6 @@
 # T610 — Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş dili, e-posta metni, işlem izi
 
-**Faz:** F6 | **Durum:** ⏳ Doğrulama bekliyor | **Tarih:** 2026-12-04
+**Faz:** F6 | **Durum:** ✗ FAIL (doğrulama tur 1) — düzeltme bekliyor | **Tarih:** 2026-12-04
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -110,3 +110,12 @@ Yok (göç, CI iskeleti, imaj değişmedi).
 Son hâl: Integration 10 sınıf 268/268 (`ContentPanelPageTests` TAM dahil; TAM: CI), Unit TAM 8475/8475, format temiz. CI'ın kendi istisna kaydı log'da yoktu; kanıt yukarıdaki yeniden üretimdir.
 
 **Öz denetim:** KK1–KK12 karşılanıyor; `src` ve var olan testlerin beklentileri değişmedi (fark yalnız iki test dosyası ve kayıt). Tarayıcı senaryoları (KK10, KK11) bu turda yeniden koşulmadı; `BrowserHost` kendi dizinini kullanır.
+
+## Doğrulama — tur 1 (2026-12-04)
+
+- **Durum:** ✗ FAIL — 2 bulgu (ikisi S1; biri ORTA, biri DÜŞÜK), düzeltme gerekli. Doğrulanan uç `8360a389` (main `e3a966ed` dalda, birleştirme gerekmedi); ayrıntı: doğrulama raporu (yardımcının `dogrulama-raporu-r1.md`).
+- **Bulgu 1 (Y2-kalan; KK1; K-1654, K-1658; ORTA):** ürün formunda görsel yüklenip fiyata "yuz seksen" yazılarak "Kaydet"e basılınca cevap 422 "Fiyat geçerli bir tutar olmalıdır…"; görsel formda durur, ama `#product-unsaved` notu yoktur ve yayın düğmeleri kendi formlarında çizilir. Varyant satırının "Yayına al"ına basılınca "Kaydedildi" görünür, varyant yayına girer, görsel kaybolur (`product_images` 3 → 3). Chromium betiksiz yolda görüldü, HTTP ile yeniden üretildi. Neden: `ProductForm.LoadSentFormAsync` (bağlama/doğrulama süzgecinin 422'si ve sahtecilik 400'ü) `HasUnsavedEntries`'i kurmaz; `ContentForm.LoadSentFormAsync` kurar.
+- **Bulgu 2 (K-1658; DÜŞÜK):** `HasUnsavedEntries` reddedilen kayıtta (ürün, içerik), gönderilen formun yeniden çiziminde ve içerik ürün aramasında kapatılınca hiçbir test kırılmadı; yalnız yükleme yolu korunuyor.
+- **Kabul kriterleri:** KK1 ✗ (yükleme yolu ✓, reddedilen kayıt yolu ✗); KK2–KK12 ✓.
+- **Testler:** Unit 7774/7774 + Consistency 701/701; build `-warnaserror` ve format temiz; Integration (TAM: CI) 467/467; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; dal CI run `47382812735` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" son bakışta sürüyordu.
+- **K-notları:** D-1947 (ORTA), D-1948, D-1949.

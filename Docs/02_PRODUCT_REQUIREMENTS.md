@@ -270,7 +270,7 @@ Kuralın gerekçesi `03` ve `04`'ün `06`'dan **önce** yazılmasıdır: İngili
 | Türkçe terim | İngilizce kod karşılığı | Tanım |
 |---|---|---|
 | Sepet | `Cart` | Müşterinin satın almaya aday kalemlerini tuttuğu liste. **Üyenin sepeti hesabında yaşar** ve her cihazda aynıdır; misafirin sepeti bulunduğu tarayıcıya bağlıdır. Kendiliğinden boşalmaz — misafirinki tarayıcının verileri silinene, üyeninki hesap durdukça yaşar. Ödeme başarılı olduğunda siparişe giren kalemler sepetten çıkar (K-123, K-126, K-127). |
-| Sepet kalemi | `CartItem` | Sepetteki bir varyant ve adedi. **Canlıdır:** fiyatı ve satın alınabilirliği güncel üründen okunur — sipariş kalemi ise sipariş anında donar (K-80). Varyantın sepete **ilk eklendiği** andaki birim fiyatını referans olarak hatırlar; güncel fiyat bundan farklıysa satırda *"Sepete eklediğinden beri fiyatı değişti"* yazar, eski fiyat ve değişimin yönü gösterilmez (K-131). |
+| Sepet kalemi | `CartItem` | Sepetteki bir varyant ve adedi. **Canlıdır:** fiyatı ve satın alınabilirliği güncel üründen okunur — sipariş kalemi ise sipariş anında donar (K-80). Varyantın sepete **ilk eklendiği** andaki birim fiyatını referans olarak hatırlar; güncel fiyat bundan farklıysa satırda *"Sepete eklediğinizden beri fiyatı değişti"* yazar, eski fiyat ve değişimin yönü gösterilmez (K-131). |
 
 **Sipariş**
 
@@ -752,9 +752,9 @@ Dijital kalemin teslim hattı §5.7'de, iptal edilemezliği ve cayma istisnası 
 
 **3.16.3 Giriş anında iki sepet birleşir; aynı varyant toplanmaz.** Misafirken dolan sepet, girişte hesaptaki sepetle tek sepete iner. Aynı varyant iki tarafta da varsa adetler toplanmaz, **büyük olan kalır**; farklı varyantlar ayrı kalemler olarak yan yana durur. Kural giriş yolundan bağımsızdır (K-124). Birleşen sepet de adet ve stok kurallarından geçer (§3.16.8–§3.16.10); birleşmede adedi stoğu aşan kalem kaybolmaz, aynı mesajla sepette kalır (§3.16.8).
 
-**3.16.4 Birleştirme, müşterinin o ziyarette görmediği bir ürünü ya da adedi sepete eklediyse müşteriye bir kez söylenir** ve eklenen ürünler adıyla listelenir ("Önceki ziyaretinden sepetine 1 ürün eklendi: Kupa"). Birleştirme müşterinin gördüğü sepete bir şey eklemediyse mesaj yoktur. Mesajın metni ve yeri `04`'ün işidir (K-125).
+**3.16.4 Birleştirme, müşterinin o ziyarette görmediği bir ürünü ya da adedi sepete eklediyse müşteriye bir kez söylenir** ve eklenen ürünler adıyla listelenir ("Önceki ziyaretinizden sepetinize 1 ürün eklendi: Kupa"). Birleştirme müşterinin gördüğü sepete bir şey eklemediyse mesaj yoktur. Mesajın metni ve yeri `04`'ün işidir (K-125).
 
-**3.16.5 Sepet kalemi canlıdır:** fiyatını ve satın alınabilirliğini güncel üründen okur (K-80). Kalem, varyantın sepete **ilk** eklendiği andaki birim fiyatı hatırlar; güncel fiyat bundan farklıysa satırda "Sepete eklediğinden beri fiyatı değişti" yazar. Artışta da düşüşte de aynı metin yazar; eski fiyat ve değişimin yönü gösterilmez. İşaret fiyat referansa dönerse kalkar; sonradan adet artırmak referansı değiştirmez; birleştirmede daha önce eklenmiş olanın fiyatı referans kalır (K-131).
+**3.16.5 Sepet kalemi canlıdır:** fiyatını ve satın alınabilirliğini güncel üründen okur (K-80). Kalem, varyantın sepete **ilk** eklendiği andaki birim fiyatı hatırlar; güncel fiyat bundan farklıysa satırda "Sepete eklediğinizden beri fiyatı değişti" yazar. Artışta da düşüşte de aynı metin yazar; eski fiyat ve değişimin yönü gösterilmez. İşaret fiyat referansa dönerse kalkar; sonradan adet artırmak referansı değiştirmez; birleştirmede daha önce eklenmiş olanın fiyatı referans kalır (K-131).
 
 **3.16.6 Vitrinde görünen ama satın alınamayan kalem sepette "Tükendi" işaretiyle kalır ve siparişe girmez** — tükenmiş varyant ve kontenjanı dolmuş hizmet. Stok geri geldiğinde kalem yeniden satın alınabilir olur (K-130). Kalem müşteri onay özetini görmeden önce satın alınamaz olduysa özet onsuz hesaplanır; özet gösterildikten sonra olduysa onay anındaki fark §3.17.2'ye göre siparişin oluşmasını durdurur ve müşteri güncel özeti yeniden onaylar — kalemi düşmüş sipariş müşterinin onaylamadığı bir özetle oluşmaz (K-129).
 

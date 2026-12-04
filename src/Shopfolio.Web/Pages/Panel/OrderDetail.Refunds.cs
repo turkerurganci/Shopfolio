@@ -203,7 +203,7 @@ public sealed partial class OrderDetailModel
         PanelRefundStepResult result = await RunRefundStepAsync(
             (steps, token) => steps.RequestRefundIbanAsync(new PanelRefundRequest(id, input.OrderItemId ?? Guid.Empty, admin, input.Version), token),
             ct);
-        return await AnswerRefundAsync(id, result, ct);
+        return await AnswerRefundAsync(id, result, ct, Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
     }
 
     /// <summary>UC-135: a new card refund request; confirmed (03 1.6.1.4), K-798's warning on the line; unconfirmed 200, confirmed 303.</summary>
@@ -254,14 +254,14 @@ public sealed partial class OrderDetailModel
     }
 
     // The named refusals carry their own code and message (07 6.2.7); the rest is the line steps' one answer (409, 404, 422 "açık değil").
-    private async Task<IActionResult> AnswerRefundAsync(Guid id, PanelRefundStepResult result, CancellationToken ct) => result.Obstacle switch
+    private async Task<IActionResult> AnswerRefundAsync(Guid id, PanelRefundStepResult result, CancellationToken ct, Shopfolio.Infrastructure.Notices.NoticeCode? success = null) => result.Obstacle switch
     {
         PanelRefundObstacle.IbanMissing => await RefuseAsync(id, RefundIbanMissingText, ErrorCode.RefundIbanMissing, ct),
         PanelRefundObstacle.AmountExceeded => await RefuseAsync(id, AmountExceededMessage(result.Amount), ErrorCode.AmountBasedRefundExceeded, ct),
         PanelRefundObstacle.ItemNotSelected => await RefuseAsync(id, ItemNotSelectedText, ErrorCode.FieldRequired, ct),
         PanelRefundObstacle.ClosureNotOpen => await RefuseAsync(id, ClosureNotOpenText, ErrorCode.InvalidListValue, ct),
         PanelRefundObstacle.ItemNotOfOrder => await RefuseAsync(id, ItemNotOfOrderText, ErrorCode.InvalidListValue, ct),
-        _ => await AnswerAsync(id, new PanelStepResult(result.Refusal), ct),
+        _ => await AnswerAsync(id, new PanelStepResult(result.Refusal), ct, success),
     };
 
     // The page opens the operation's transaction (09 8.3 item 3); the module's write method locks, compares the version, asks the rule and writes. A rejected step rolls it back.

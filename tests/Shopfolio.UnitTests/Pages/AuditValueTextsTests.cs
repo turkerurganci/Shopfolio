@@ -133,7 +133,7 @@ public sealed class AuditValueTextsTests
             ]));
 
         Assert.Equal(
-            "Ana sayfa düzeni: Tanıtım öncelikli → Mağaza öncelikli; WhatsApp numarası: — → 05325551122; İade ili: — → İstanbul; Teslimat illeri: Ankara → Ankara, İstanbul; "
+            "Ana sayfa düzeni: Tanıtım öncelikli → Mağaza öncelikli; WhatsApp numarası: — → 0532 555 11 22; İade ili: — → İstanbul; Teslimat illeri: Ankara → Ankara, İstanbul; "
             + "Kargo ücreti: 89,90 TL → 162 TL; Firma türü: — → Tüzel kişi",
             values);
         AssertReadable(values);
@@ -178,5 +178,30 @@ public sealed class AuditValueTextsTests
 
         Assert.Equal("Yönetici e-postası için değişiklik istedi", AuditTrailModel.RowOf(request, Provinces).Cells[3]);
         Assert.Equal("Yönetici e-postasını değiştirdi", AuditTrailModel.RowOf(change, Provinces).Cells[3]);
+    }
+
+    /// <summary>
+    /// T610 (P3-8; DEMO_E2E_F6_3 step 52): the trail showed the telephones as "2125550000" and the IBAN without blanks; they read as every screen writes them (04 8.2.6), through the one formatter
+    /// (<see cref="Shopfolio.Infrastructure.DisplayFormat.Phone"/>, <see cref="Shopfolio.Infrastructure.DisplayFormat.Iban"/>; P2-6, K-1649).
+    /// </summary>
+    [Fact]
+    public void TheTelephones_AndTheIban_ReadGroupedAsTheScreensWriteThem_T610_P38()
+    {
+        string values = ValuesOf(new AuditDetails(
+            "Firma",
+            changes:
+            [
+                new AuditValueChange("Phone", null, "2125550000"),
+                new AuditValueChange("ReturnPhone", "2125550000", "2125550001"),
+                new AuditValueChange("WhatsAppNumber", null, "5321234567"),
+                new AuditValueChange("BankTransferIban", null, "TR330006100519786457841326"),
+            ]));
+
+        Assert.Contains("→ 0212 555 00 00", values, StringComparison.Ordinal);
+        Assert.Contains("0212 555 00 00 → 0212 555 00 01", values, StringComparison.Ordinal);
+        Assert.Contains("→ 0532 123 45 67", values, StringComparison.Ordinal);
+        Assert.Contains("→ TR33 0006 1005 1978 6457 8413 26", values, StringComparison.Ordinal);
+        Assert.DoesNotContain("2125550000", values, StringComparison.Ordinal);
+        Assert.DoesNotContain("TR330006100519786457841326", values, StringComparison.Ordinal);
     }
 }

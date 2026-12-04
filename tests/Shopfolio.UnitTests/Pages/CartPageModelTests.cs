@@ -16,15 +16,15 @@ public sealed class CartPageModelTests
     [Fact]
     public void TheMergeMessage_CountsAndNamesTheProducts_AndRefusesAnEmptyList()
     {
-        Assert.Equal("Önceki ziyaretinden sepetine 2 ürün eklendi: Lamba, Kupa", CartTexts.MergeAdded(["Lamba", "Kupa"]));
-        Assert.Equal("Önceki ziyaretinden sepetine 1 ürün eklendi: Lamba", CartTexts.MergeAdded(["Lamba"]));
+        Assert.Equal("Önceki ziyaretinizden sepetinize 2 ürün eklendi: Lamba, Kupa", CartTexts.MergeAdded(["Lamba", "Kupa"]));
+        Assert.Equal("Önceki ziyaretinizden sepetinize 1 ürün eklendi: Lamba", CartTexts.MergeAdded(["Lamba"]));
         Assert.Throws<ArgumentException>(() => CartTexts.MergeAdded([]));
     }
 
     [Fact]
     public void TheRemovedLineMessage_NamesTheProduct()
     {
-        Assert.Equal("Lamba artık satışta olmadığı için sepetinden çıkarıldı", CartTexts.RemovedFromShowcase("Lamba"));
+        Assert.Equal("Lamba artık satışta olmadığı için sepetinizden çıkarıldı", CartTexts.RemovedFromShowcase("Lamba"));
         Assert.Throws<ArgumentException>(() => CartTexts.RemovedFromShowcase(" "));
     }
 

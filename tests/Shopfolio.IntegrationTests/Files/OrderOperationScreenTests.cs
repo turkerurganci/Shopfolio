@@ -27,7 +27,7 @@ namespace Shopfolio.IntegrationTests.Files;
 /// "Kaydedildi", its 422 and the foreign item's 404. The module's rules themselves are <c>CustomerOperationsTests</c>'.
 /// </summary>
 [Collection(FileEndpointsDefinition.Name)]
-public sealed class OrderOperationScreenTests
+public sealed partial class OrderOperationScreenTests
 {
     private const string ValidIban = "TR330006100519786457841326";
 
@@ -242,7 +242,7 @@ public sealed class OrderOperationScreenTests
 
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
-        Assert.Equal((HttpStatusCode.SeeOther, root), (applied.StatusCode, applied.Headers.Location!.OriginalString));
+        Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(root, NoticeCode.Saved)), (applied.StatusCode, applied.Headers.Location!.OriginalString)); // T610 P3-1: 07 6.3.1 UC-41
         await using AppDbContext reader = host.NewContext();
         Assert.Equal(2, (await reader.LateDeliveryTerminations.SingleAsync(t => t.OrderItemId == itemId, Ct)).Quantity);
     }

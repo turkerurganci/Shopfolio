@@ -11,7 +11,7 @@ namespace Shopfolio.Modules.Ordering;
 internal static class CartRules
 {
     /// <summary>
-    /// Whether the line carries the "Sepete eklediğinden beri fiyatı değişti" mark (02 3.16.5): the price that applies now differs from the unit price of the first add - in either direction. The mark
+    /// Whether the line carries the "Sepete eklediğinizden beri fiyatı değişti" mark (02 3.16.5): the price that applies now differs from the unit price of the first add - in either direction. The mark
     /// goes when the price returns to the reference. A quantity increase never moves the reference, so it never shows here.
     /// </summary>
     public static bool PriceChanged(decimal firstAddedUnitPrice, decimal currentUnitPrice) => firstAddedUnitPrice != currentUnitPrice;

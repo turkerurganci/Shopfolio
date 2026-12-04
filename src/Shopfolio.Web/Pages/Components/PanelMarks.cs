@@ -48,6 +48,16 @@ public static class PanelMarks
         _ => throw new ArgumentOutOfRangeException(nameof(mark), mark, "Not a panel mark."),
     };
 
+    /// <summary>The view data key under which an item's drawing gives the units awaited back (T610 P3-4).</summary>
+    public const string ReturnGoodsPendingUnitsKey = "ReturnGoodsPendingUnits";
+
+    /// <summary>
+    /// The mark's text with the units it is about, when given (T610 P3-4; DEMO_E2E_F6_3 step 43): "İade malı bekleniyor: 1 adet" on the item - the one line, so the item does not say the mark and
+    /// then the same words again. Without units the text is <see cref="TextOf(PanelMark)"/>.
+    /// </summary>
+    public static string ItemTextOf(PanelMark mark, int? units) =>
+        units is int count && count > 0 ? TextOf(mark) + ": " + Shopfolio.Infrastructure.DisplayFormat.Number(count) + " adet" : TextOf(mark);
+
     /// <summary>Whether the mark has a place in <paramref name="place"/> (04 2.5.3 columns "Sipariş listesinde" and "Sipariş ayrıntısında").</summary>
     public static bool IsShownIn(PanelMark mark, PanelMarkPlace place) =>
         place == PanelMarkPlace.OrderDetail || mark is not (PanelMark.IbanPending or PanelMark.ReturnGoodsPending);

@@ -122,7 +122,7 @@ public sealed partial class OrderDetailPageTests
         (HttpStatusCode status, string? location) = await PostForLocationAsync(client, $"{OrdersPath}/{orderId:D}?handler=MarkPaid", [("Input.Version", "1"), ("Input.Confirmed", "true")], key);
 
         Assert.Equal(HttpStatusCode.SeeOther, status);
-        Assert.Equal($"{OrdersPath}/{orderId:D}", location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address($"{OrdersPath}/{orderId:D}", Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T610 P3-1: 07 6.3.1 UC-123
         await using AppDbContext db = NewContext();
         Order order = await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId, Ct);
         Assert.Equal(PaymentStatus.Paid, order.PaymentStatus);

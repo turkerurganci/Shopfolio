@@ -5334,7 +5334,7 @@ Müşterinin işlem ekranlarının (UC-38…UC-46) reddi sipariş sayfasına seb
 | Kod | Bildirim | Uçlar → hedef |
 |---|---|---|
 | `CartItemAdded` | "Sepete eklendi" | UC-05 → UC-04 |
-| `Saved` | "Kaydedildi" | UC-35, UC-43 → UC-33, UC-34 · UC-64 → UC-63 · UC-71, UC-72 → UC-70 · UC-114, UC-115 → UC-88 · UC-118, UC-119 → UC-89 · UC-122 → UC-90 · UC-158 (`SaveContent`) → UC-96 · UC-162 → UC-97 · UC-163 → UC-98 · UC-164 → UC-99 · UC-167 → UC-100 · UC-168…UC-172 → UC-101 · UC-173 → UC-102 · UC-178 → UC-104 |
+| `Saved` | "Kaydedildi" | UC-35, UC-41, UC-43, UC-45 → UC-33, UC-34 · UC-64 → UC-63 · UC-71, UC-72 → UC-70 · UC-114, UC-115 → UC-88 · UC-118, UC-119 → UC-89 · UC-122 → UC-90 · UC-123, UC-129, UC-134 → UC-92 · UC-158 (`SaveContent`) → UC-96 · UC-162 → UC-97 · UC-163 → UC-98 · UC-164 → UC-99 · UC-167 → UC-100 · UC-168…UC-172 → UC-101 · UC-173 → UC-102 · UC-178 → UC-104 |
 | `InvitationSent` | "Davet gönderildi" | UC-175 → UC-103 |
 | `ContactRequestClosed` · `ContactRequestReopened` | Talebin kapandığı ve yeniden açıldığı | UC-155, UC-156 → UC-94 |
 | `AdminRemoved` | "Yönetici kaldırıldı" | UC-177 → UC-103 |
@@ -5350,7 +5350,7 @@ Müşterinin işlem ekranlarının (UC-38…UC-46) reddi sipariş sayfasına seb
 | `PasswordResetCompleted` | Şifre kuruldu, bütün oturumlar kapandı | UC-59 → UC-58 · UC-112 → UC-84 |
 | `EmailVerified` | Doğrulama tamamlandı | UC-53 → UC-52 · UC-186 → UC-108 |
 | `GoogleLinkConfirmed` | Google girişinin teyidi tamamlandı, Google girişi hesaba bağlandı — oturum açılmadı (`04` 5.21.14; K-1281) | UC-53 → UC-52 |
-| `EmailChangeReverted` | Geri alma tamamlandı | UC-76 → UC-75 · UC-187 → UC-108 |
+| `EmailChangeReverted` · `EmailChangeRevertedGoogleRemoved` | Geri alma tamamlandı; ikincisi yalnız UC-76'da, geri alma bir Google girişini de kaldırdıysa — sonuç cümlesi Google girişinin kaldırıldığını yalnız o zaman söyler (`04` 5.28.3; K-1659) | UC-76 → UC-75 · UC-187 → UC-108 |
 | `PasswordChanged` | Şifre değişti, öteki oturumlar kapandı | UC-65 → UC-63 · UC-181 → UC-104 |
 | `AdminAccountCreated` | Davetle hesap açıldı — `acceptedInvitation` ile (K-1190 (2)) | UC-113 → UC-84 |
 | `CustomerDeleted` | Üye hesabı silindi (`04` 9.12.10) | UC-157 → UC-95 |

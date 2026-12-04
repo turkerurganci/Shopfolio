@@ -345,7 +345,7 @@ internal sealed class EmailChanges
             return EmailRevertResult.LinkInvalid(VerificationLinkStatus.Missing);
         }
 
-        var account = await _db.Customers.AsNoTracking().Where(c => c.Id == customerId).Select(c => new { c.NormalizedEmail, HasPassword = c.PasswordHash != null && c.PasswordHash != string.Empty }).SingleAsync(ct);
+        var account = await _db.Customers.AsNoTracking().Where(c => c.Id == customerId).Select(c => new { c.NormalizedEmail, HasPassword = c.PasswordHash != null && c.PasswordHash != string.Empty, HasGoogleLink = c.GoogleLinkedAt != null }).SingleAsync(ct);
         string normalizedPrevious = TextNormalizer.NormalizeIdentity(previousEmail);
 
         // The earlier address became another verified account's meanwhile: the revert is not applied and nothing is written (02 3.13.14; K-1210).
@@ -408,7 +408,7 @@ internal sealed class EmailChanges
             await _notifications.QueueAccountEmailAsync(new PasswordResetLinkEmail(DispatchRelatedRecordType.Customer, customerId, reset.Id, previousEmail, true), ct);
         }
 
-        return EmailRevertResult.Reverted(customerId, hadPassword);
+        return EmailRevertResult.Reverted(customerId, hadPassword, account.HasGoogleLink);
     }
 
     private static bool IsUniqueViolation(Exception? ex) => ex is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };

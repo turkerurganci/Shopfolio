@@ -41,4 +41,7 @@ public enum NoticeCode
     // 07 6.3.3 - the reason of a return to the order page
     OperationClosed,
     QuantityExceedsOpen,
+
+    // 07 6.3.2 - a result state added after the list was fixed (T610 P3-7; K-1659): appended, so no member moves
+    EmailChangeRevertedGoogleRemoved,
 }

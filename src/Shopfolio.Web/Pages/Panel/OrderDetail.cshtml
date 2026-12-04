@@ -28,6 +28,10 @@
 {
     <partial name="_Confirm" model="Model.Confirm" />
 }
+@if (Model.SuccessNotice is not null)
+{
+    <partial name="_Message" model="Model.SuccessNotice" />
+}
 <header class="order-detail__header" id="siparis-baslik">
     <h1>@Model.Summary.OrderNumber</h1>
     <partial name="_OrderBadges" model="Model.Badges" />
@@ -137,11 +141,8 @@
                 <partial name="_OrderItemUpkeep" model="(Model, item)" />
                 @if (Model.ItemFactsOf(item) is { } facts)
                 {
-                    <partial name="_PanelMarks" model="Model.ItemMarksOf(facts)" />
-                    @if (facts.ReturnGoodsPendingUnits > 0)
-                    {
-                        <p>İade malı bekleniyor: @facts.ReturnGoodsPendingUnits adet</p>
-                    }
+                    @* T610 (P3-4; DEMO_E2E_F6_3 step 43): the item's "İade malı bekleniyor" mark carries its units - one line, not the mark and the same words again under it. *@
+                    <partial name="_PanelMarks" model="Model.ItemMarksOf(facts)" view-data='new ViewDataDictionary(ViewData) { [PanelMarks.ReturnGoodsPendingUnitsKey] = facts.ReturnGoodsPendingUnits }' />
                     @if (facts.WithdrawalLastDay is { } withdrawalLastDay)
                     {
                         <partial name="_PeriodIndicator" model="Model.PeriodOf(OrderDetailModel.WithdrawalPeriodLabel, CountedPeriod.WithdrawalWindow, withdrawalLastDay)" />
@@ -205,7 +206,7 @@
         <dd>@DisplayFormat.Amount(Model.Detail.Breakdown.Vat)</dd>
         <dt>Kargo ücreti</dt>
         <dd>@(Model.Detail.Breakdown.IsShippingFree ? "Kargo ücretsiz" : DisplayFormat.Amount(Model.Detail.Breakdown.ShippingFee))</dd>
-        <dt>Ödenen toplam</dt>
+        <dt>@Model.TotalLabel</dt>
         <dd>@DisplayFormat.Amount(Model.Detail.Breakdown.Total)</dd>
     </dl>
     @if (Model.Detail.Refunds.Count > 0)
@@ -228,7 +229,7 @@
         </div>
     }
 </section>
-@if (Model.HasPhysicalItem)
+@if (Model.ShowsDelivery)
 {
     <section class="order-detail__section" id="teslimat" aria-labelledby="order-delivery-heading">
         <h2 id="order-delivery-heading">Teslimat</h2>

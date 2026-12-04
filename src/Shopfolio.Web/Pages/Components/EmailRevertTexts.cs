@@ -24,8 +24,15 @@ public static class EmailRevertLandings
     public const string RevertStep =
         "Geri alırsanız hesabın e-postası bu adrese döner, hesabın bütün oturumları kapanır, değişiklik süresince bağlanan Google girişi kaldırılır, hesabın şifresi geçersiz olur ve bu adrese bir şifre sıfırlama bağlantısı gönderilir; yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kalır.";
 
-    /// <summary>04 5.28.3: the result after the button - on the address of a used link that carries the result code (K-1186 (1)).</summary>
+    /// <summary>
+    /// 04 5.28.3: the result after the button - on the address of a used link that carries the result code (K-1186 (1)) - when the revert removed no Google sign-in (T610 P3-7: the removal is
+    /// told only when it happened; K-1659).
+    /// </summary>
     public const string Reverted =
+        "E-posta değişikliği geri alındı. Hesabın e-postası bu adrese döndü ve bütün oturumları kapandı. Hesabın şifresi geçersiz oldu ve bu adrese bir şifre sıfırlama bağlantısı gönderildi; yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kaldı.";
+
+    /// <summary>04 5.28.3: the result when the revert also removed a Google sign-in (the code <c>EmailChangeRevertedGoogleRemoved</c>; T610 P3-7, K-1659).</summary>
+    public const string RevertedWithGoogleRemoved =
         "E-posta değişikliği geri alındı. Hesabın e-postası bu adrese döndü ve bütün oturumları kapandı. Değişiklik süresince bağlanan Google girişi kaldırıldı, hesabın şifresi geçersiz oldu ve bu adrese bir şifre sıfırlama bağlantısı gönderildi; yeni şifre o bağlantıyla kurulur. Değişiklik süresince hesaba bağlanan siparişler hesapta kaldı.";
 
     /// <summary>04 5.28.3, 6.2.28.3: the earlier address belongs to another verified account now; the revert is not applied and the consumption is taken back (K-1210).</summary>
@@ -44,7 +51,7 @@ public static class EmailRevertLandings
     /// The landing for what the link reads now. <paramref name="done"/> is the result code of the button that was just pressed (the notice of the 303) and counts only on a link that is now used - the
     /// code alone, on the address of a valid or an unknown link, tells nothing (K-1186 (1)). <paramref name="notApplied"/> is the 422 of the button.
     /// </summary>
-    public static EmailRevertLanding Of(VerificationLinkStatus status, bool done, bool notApplied)
+    public static EmailRevertLanding Of(VerificationLinkStatus status, bool done, bool notApplied, bool googleRemoved = false)
     {
         if (notApplied)
         {
@@ -54,7 +61,7 @@ public static class EmailRevertLandings
         return status switch
         {
             VerificationLinkStatus.Valid => new(RevertStep, MessageMeaning.Info, ButtonLabel),
-            VerificationLinkStatus.Used when done => new(Reverted, MessageMeaning.Success, null),
+            VerificationLinkStatus.Used when done => new(googleRemoved ? RevertedWithGoogleRemoved : Reverted, MessageMeaning.Success, null),
             VerificationLinkStatus.Used => new(UsedEarlier, MessageMeaning.Warning, null),
             _ => new(Invalid, MessageMeaning.Warning, null),
         };

@@ -152,7 +152,7 @@ public abstract class CustomerOperationPageModel : PageModel, IOutcomeTarget
     /// <summary>
     /// The confirmed write in the page's transaction (07 8.1.2): applied - 303 to the root; refused - nothing written, 303 to the root with the reason, or 422 with the IBAN field's message.
     /// </summary>
-    protected async Task<IActionResult> RunAsync(Func<CancellationToken, Task<CustomerOperationResult>> write, CancellationToken ct)
+    protected async Task<IActionResult> RunAsync(Func<CancellationToken, Task<CustomerOperationResult>> write, CancellationToken ct, Shopfolio.Infrastructure.Notices.NoticeCode? success = null)
     {
         ArgumentNullException.ThrowIfNull(write);
         CustomerOperationResult? outcome = null;
@@ -166,7 +166,8 @@ public abstract class CustomerOperationPageModel : PageModel, IOutcomeTarget
             ct);
         if (!result.IsRejected)
         {
-            return FormResults.SeeOther(RootPath);
+            // T610 (P3-1; DEMO_E2E_F6_3 step 38): a write whose screen names a success code (07 6.3.1: the termination, UC-41 -> UC-33, UC-34) says it on the order page.
+            return success is { } code ? FormResults.SeeOther(RootPath, code) : FormResults.SeeOther(RootPath);
         }
 
         switch (outcome?.Outcome)
@@ -393,7 +394,7 @@ public abstract class LateDeliveryTerminationPageModel(ICustomerOperations opera
             return LastStep("Gecikme nedeniyle feshet", sentence, "SubmitLateDeliveryTermination", AllOpenUnits());
         }
 
-        return await RunAsync(stepCt => _operations.TerminateForLateDeliveryAsync(orderId, input.Iban, stepCt), ct);
+        return await RunAsync(stepCt => _operations.TerminateForLateDeliveryAsync(orderId, input.Iban, stepCt), ct, Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
     }
 }
 

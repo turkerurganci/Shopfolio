@@ -94,3 +94,19 @@ Yok (göç, CI iskeleti, imaj değişmedi).
 4. **Tarayıcı kapsamı.** A son sürümde tarayıcı koşmadı, B birleşimden sonra TAM koşmadı; bu kapanış turu birleşik son hâlde ana akışı iki yolda koştu (yeşil).
 5. **K-1659 sahip yerine öneriyle** alındı: `Saved` satırına altı uç, "Sipariş toplamı"/"Ödenen toplam" adı, sepet "siz", Google cümlesinin koşullu sonuç kodu.
 6. **Sürüm notları** `02` v0.122, `03` v0.52, `04` v0.67, `06` v0.52, `07` v0.56, `08` v0.28; `04` başlık satırı v0.65'te kalmıştı (eski sapma), v0.67'ye hizalandı.
+
+## Düzeltme 1 — CI Integration 500 (run 47283585137)
+
+**Neden (kanıtlı): test kurulumu.** Test fabrikası dosya deposunun dizinlerini değiştirmiyordu; görsel yükleyen test üretim varsayılanına (`/var/lib/shopfolio/images`) yazıyordu. CI kullanıcısı bu dizini açamaz, yükleme 500 + form döner. Windows'ta aynı yol `C:\var\lib\shopfolio\images` olarak açıldığı için test yerelde geçiyordu. Ürün kodu değişmedi: imaj bu dizini hazırlar (`FileStorePathsConsistencyTests`).
+
+| Adım | Sonuç |
+|---|---|
+| Kanıt | Aynı kod Linux'ta (SDK 10.0.400 konteyneri, Release, uid 1001, PostgreSQL 18) aynı satırda kırmızı: beklenen OK, gelen InternalServerError. Uygulama log'u: `UnexpectedOperationError`, `System.UnauthorizedAccessException`, yığın `Directory.CreateDirectory` |
+| Düzeltme | `ShopfolioWebApplicationFactory.FilesDirectory`: her fabrikaya kendi geçici dizini (log ve dışa aktarma dizinleri gibi, silinmesi de onlarla aynı) |
+| Kırmızı test | `ShopfolioWebApplicationFactoryTests.FileStore_OfATestHost_IsItsOwnTemporaryDirectory_NeverTheProductionOne`: dizin "/var/lib/shopfolio/images" idi |
+| Yeşil | Yeni test ve düşen test aynı Linux ortamında geçti |
+| Aynı kalıp | `WebApplicationFactory<Program>` türevi tek sınıftır; düzeltme bütün testleri kapsar. Kendi dizinini veren testler (`ProductFormPageTests`, `FileEndpointsHost`, `BrowserHost`) değişmedi |
+
+Son hâl: Integration 10 sınıf 268/268 (`ContentPanelPageTests` TAM dahil; TAM: CI), Unit TAM 8475/8475, format temiz. CI'ın kendi istisna kaydı log'da yoktu; kanıt yukarıdaki yeniden üretimdir.
+
+**Öz denetim:** KK1–KK12 karşılanıyor; `src` ve var olan testlerin beklentileri değişmedi (fark yalnız iki test dosyası ve kayıt). Tarayıcı senaryoları (KK10, KK11) bu turda yeniden koşulmadı; `BrowserHost` kendi dizinini kullanır.

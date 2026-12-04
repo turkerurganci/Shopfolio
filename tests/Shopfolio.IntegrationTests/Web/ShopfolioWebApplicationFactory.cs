@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Serilog.Core;
 
 using Shopfolio.Infrastructure;
+using Shopfolio.Infrastructure.Files;
 using Shopfolio.Infrastructure.InstallationSettings;
 using Shopfolio.Infrastructure.Integrations;
 using Shopfolio.Infrastructure.Jobs;
@@ -57,6 +58,7 @@ public sealed class ShopfolioWebApplicationFactory : WebApplicationFactory<Progr
         _withJobRunner = withJobRunner;
         LogDirectory = Path.Combine(Path.GetTempPath(), "shopfolio-test-logs-" + Guid.NewGuid().ToString("N"));
         ExportDirectory = Path.Combine(Path.GetTempPath(), "shopfolio-test-export-" + Guid.NewGuid().ToString("N"));
+        FilesDirectory = Path.Combine(Path.GetTempPath(), "shopfolio-test-files-" + Guid.NewGuid().ToString("N"));
     }
 
     /// <summary>
@@ -71,10 +73,16 @@ public sealed class ShopfolioWebApplicationFactory : WebApplicationFactory<Progr
     /// </summary>
     public string LogDirectory { get; }
 
+    /// <summary>
+    /// The root of the file store's two sections (<see cref="FileStoreDirectories"/>): one made-up directory per factory. The production default is under
+    /// <c>/var/lib</c>, which the CI runner's user cannot write (T610 fix 1). A test that reads the files registers its own directories.
+    /// </summary>
+    public string FilesDirectory { get; }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
-        foreach (string directory in new[] { LogDirectory, ExportDirectory })
+        foreach (string directory in new[] { LogDirectory, ExportDirectory, FilesDirectory })
         {
             try
             {
@@ -106,6 +114,12 @@ public sealed class ShopfolioWebApplicationFactory : WebApplicationFactory<Progr
         {
             builder.UseSetting(setting.Key, setting.Value);
         }
+
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<FileStoreDirectories>();
+            services.AddSingleton(new FileStoreDirectories(Path.Combine(FilesDirectory, "images"), Path.Combine(FilesDirectory, "digital")));
+        });
 
         if (!_withJobRunner)
         {

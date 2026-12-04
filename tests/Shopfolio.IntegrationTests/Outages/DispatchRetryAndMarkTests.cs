@@ -465,6 +465,38 @@ public sealed class DispatchRetryAndMarkTests : IAsyncLifetime
         }
     }
 
+    // ---- T609 P2-7 (K-1651): with no brand name, the e-mail goes by the company identity's "İşletme adı" - the storefront's name rule - not by the domain ----
+
+    [Fact]
+    public async Task WithNoBrandName_TheEmailsSenderAndBrandLine_AreTheBusinessName_NotTheDomain_T609_P27()
+    {
+        await using (AppDbContext db = NewContext())
+        {
+            if (!await db.Brandings.AnyAsync(Ct))
+            {
+                db.Brandings.Add(Branding.Create(Start));
+                await db.SaveChangesAsync(Ct);
+            }
+        }
+
+        await ExecuteAsync("UPDATE brandings SET brand_name = NULL, logo_id = NULL");
+        await ExecuteAsync("UPDATE companies SET business_name = 'Ayşe Atölyesi'");
+        try
+        {
+            Guid row = await QueueAsync(new PaymentConfirmedNotice(await SeedOrderAsync()), CurrentAddress);
+            Assert.Equal(DispatchSendOutcome.Attempted, await SendAsync(row));
+            EmailMessage message = Assert.Single(_gateway.Messages);
+            Assert.Equal("Ayşe Atölyesi", message.SenderDisplayName);
+            Assert.Contains("Ayşe Atölyesi", WebUtility.HtmlDecode(message.HtmlBody), StringComparison.Ordinal);
+            Assert.Contains("Ayşe Atölyesi", message.TextBody, StringComparison.Ordinal);
+            Assert.DoesNotContain("magaza.example.com", message.SenderDisplayName, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await ExecuteAsync("UPDATE companies SET business_name = NULL");
+        }
+    }
+
     // ---- the sender: the family it picks and what it does with a row it cannot make a body for ----
 
     [Fact]

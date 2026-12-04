@@ -35,7 +35,7 @@
     // The box "same as the delivery address" is the model's value, the one the preview below was read with (T609 Y3: CheckoutModel.OnGetAsync sets it when nothing was sent).
     AddressFormView billing = AddressForms.Create(AddressVariant.Billing, "Billing", Model.Provinces,
         new AddressValuesView(null, form.BillingRecipientName, form.BillingProvinceId?.ToString("D"), form.BillingDistrict, form.BillingAddressLine),
-        offerSameAsShipping: step.HasPhysicalItem, sameAsShippingName: nameof(PlaceOrderInput.IsBillingSameAsShipping),
+        offerSameAsShipping: Model.AddressNeed.OffersBillingSameAsShipping, sameAsShippingName: nameof(PlaceOrderInput.IsBillingSameAsShipping),
         sameAsShippingChecked: form.IsBillingSameAsShipping).Bind(errors);
 }
 @section Head {
@@ -69,7 +69,7 @@
         }
     </section>
 
-    @if (step.HasPhysicalItem)
+    @if (Model.AddressNeed.AsksShipping)
     {
         <section class="checkout__section" aria-labelledby="checkout-shipping">
             <h2 id="checkout-shipping">Teslimat adresi</h2>

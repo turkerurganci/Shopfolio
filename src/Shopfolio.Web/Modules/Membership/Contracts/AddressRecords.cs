@@ -81,7 +81,14 @@ public sealed class AddressBookDeleteResult : IOperationResult
 /// The addresses a basket asks for (02 3.14.4): by the types of its items. An order with at least one physical item asks for a shipping and a billing address, and the billing
 /// address may be the shipping one; an order with only digital and service items shows no shipping field at all and asks for the billing address.
 /// </summary>
-public sealed record AddressRequirement(bool AsksShipping, bool AsksBilling, bool OffersBillingSameAsShipping);
+public sealed record AddressRequirement(bool AsksShipping, bool AsksBilling, bool OffersBillingSameAsShipping)
+{
+    /// <summary>
+    /// Whether the billing address is the shipping address (02 3.14.2, 3.14.4): only where the basket offers the box and the box is ticked. The one rule the confirmation's address part and
+    /// the payment step's preview both read (T609 Y3), so a ticked box the page never drew - a basket without a physical item - makes no billing address of a shipping one.
+    /// </summary>
+    public bool TakesBillingFromShipping(bool isBillingSameAsShipping) => OffersBillingSameAsShipping && isBillingSameAsShipping;
+}
 
 /// <summary>
 /// What the payment step's address part sends (07 5.3 <c>PlaceOrderInput</c>; 04 7.1.5.2-7.1.5.6): the signed-in member's id (empty for a guest), the types of the basket's items, the

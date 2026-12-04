@@ -95,6 +95,12 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
     /// <summary>The member's book entries as the step offers them (04 5.13.6).</summary>
     public IReadOnlyList<AddressBookChoice> AddressBook { get; private set; } = [];
 
+    /// <summary>
+    /// What the basket asks of the address part (02 3.14.4), as the membership module's one rule gives it - the rule the confirmation's address part reads too (T609 Y3). The page draws the
+    /// shipping section and the "same" box from it, chooses a saved address under it and makes the preview's two addresses with it.
+    /// </summary>
+    public AddressRequirement AddressNeed { get; private set; } = new(AsksShipping: false, AsksBilling: true, OffersBillingSameAsShipping: false);
+
     /// <summary>The 81 provinces with their delivery mark (04 2.12.2.3).</summary>
     public IReadOnlyList<ProvinceChoice> Provinces { get; private set; } = [];
 
@@ -177,10 +183,11 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         }
 
         // T609 Y3 (02 3.14.2; 03 2.4.3): a step that opens with nothing sent has the billing address the same as the delivery address. The value is set here, in the model: the preview of the form
-        // and the contract is read with it and the page draws the box from it - one value, so the confirmed text is the text the order keeps. A form kept across the sign-in keeps its own (04 3.6.2).
+        // and the contract is read with it and the page draws the box from it - one value, so the confirmed text is the text the order keeps. A form kept across the sign-in keeps its own (04 3.6.2),
+        // its "Yeni adres" too (D-1945): only a step that opens with nothing kept has a saved address chosen for it.
         CheckoutCookieValues? kept = ReadCookie();
         PlaceOrderInput form = kept is null ? new PlaceOrderInput { IsBillingSameAsShipping = true } : PlaceOrderInputs.From(kept);
-        return await ShowAsync(owner, form, appliesCoupon: false, ct) ?? Page();
+        return await ShowAsync(owner, form, appliesCoupon: false, ct, choosesSavedAddress: kept is null) ?? Page();
     }
 
     public async Task<IActionResult> OnPostApplyCouponAsync(PlaceOrderInput input, CancellationToken ct)
@@ -241,7 +248,7 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         }
 
         // 04 5.13.23: an undelivered shipping province is told at the field; the recalculation checks nothing else.
-        if (input.AddressBookId is null && Step!.HasPhysicalItem && AddressForms.CheckProvince(AddressVariant.Delivery, input.ShippingProvinceId, Provinces) is { IsAccepted: false, Reason: { } message }) // non-null: ShowAsync sets the step when it does not send the request away
+        if (input.AddressBookId is null && AddressNeed.AsksShipping && AddressForms.CheckProvince(AddressVariant.Delivery, input.ShippingProvinceId, Provinces) is { IsAccepted: false, Reason: { } message })
         {
             ModelState.AddModelError(nameof(PlaceOrderInput.ShippingProvinceId), message);
         }
@@ -424,7 +431,7 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
     }
 
     // The step's read and the view; a step that cannot open answers 303 to the cart (07 4.13).
-    private async Task<IActionResult?> ShowAsync(CartOwner owner, PlaceOrderInput form, bool appliesCoupon, CancellationToken ct, bool checksGate = true)
+    private async Task<IActionResult?> ShowAsync(CartOwner owner, PlaceOrderInput form, bool appliesCoupon, CancellationToken ct, bool checksGate = true, bool choosesSavedAddress = false)
     {
         Form = form;
         IsMember = owner.CustomerId is not null;
@@ -445,27 +452,37 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
             AddressBook = [.. (await _membership.GetAddressBookAsync(customerId, ct)).Select(AddressBookChoice.From)];
         }
 
-        // T609 Y3 (T607 P2-7): a member with a saved address finds it chosen when the step opens; "Yeni adres" is chosen only when the member chose it (a sent form) or no saved
-        // address can be used. The choice is made here, once, before the summary is read: the preview of the form and the contract, the radio the page draws chosen and the
-        // confirmation that sends it are all of the same address - the preview is never read without the address the page shows chosen.
-        if (form.AddressBookId is null && !Request.HasFormContentType && AddressBook.FirstOrDefault(entry => entry.Selectable) is { } firstUsable)
-        {
-            form.AddressBookId = firstUsable.Id;
-        }
-
-        PartyAddress? shipping = await ShippingOfAsync(owner, form, ct);
-        PartyAddress? billing = form.IsBillingSameAsShipping && shipping is not null
-            ? shipping with { Phone = null }
-            : form.BillingProvinceId is Guid billingProvince
-                ? new PartyAddress(form.BillingRecipientName ?? string.Empty, null, billingProvince, form.BillingDistrict ?? string.Empty, form.BillingAddressLine ?? string.Empty)
-                : null;
-        CheckoutInput read = new(owner, ChosenMethod ?? PaymentMethod.Card, form.CouponCode, form.ContactEmail, shipping, billing);
+        CheckoutInput read = new(owner, ChosenMethod ?? PaymentMethod.Card, form.CouponCode, form.ContactEmail, null, null);
         CheckoutStep step = await _transactions.RunAsync(inner => _checkout.ReadAsync(read, appliesCoupon, inner), ct);
         if (step.Block != CartPaymentBlock.None || step.Summary is null)
         {
             return FormResults.SeeOther(FramePaths.Cart);
         }
 
+        // T609 Y3: the addresses follow the basket's items by the membership module's rule - the rule the confirmation's address part reads (AddressBooks) -, so the preview is made only
+        // of what the page shows and the order keeps. A member with a saved address finds it chosen when the step opens with nothing kept (T607 P2-7), and only where the basket asks
+        // for a shipping address: a digital and service basket draws no address book and no "same" box, and its preview has no shipping address and the billing address as typed.
+        // "Yeni adres" stays chosen when the member chose it - a sent form, or a form kept across the sign-in (04 3.6.2; D-1945) - or no saved address can be used.
+        AddressNeed = _membership.GetAddressRequirement([.. step.Summary.Lines.Select(l => l.ProductType)]);
+        PartyAddress? shipping = null;
+        if (AddressNeed.AsksShipping)
+        {
+            if (choosesSavedAddress && form.AddressBookId is null && AddressBook.FirstOrDefault(entry => entry.Selectable) is { } firstUsable)
+            {
+                form.AddressBookId = firstUsable.Id;
+            }
+
+            shipping = await ShippingOfAsync(owner, form, ct);
+        }
+
+        PartyAddress? billing = AddressNeed.TakesBillingFromShipping(form.IsBillingSameAsShipping)
+            ? shipping is null ? null : shipping with { Phone = null }
+            : form.BillingProvinceId is Guid billingProvince
+                ? new PartyAddress(form.BillingRecipientName ?? string.Empty, null, billingProvince, form.BillingDistrict ?? string.Empty, form.BillingAddressLine ?? string.Empty)
+                : null;
+
+        // The read only carries the addresses into the summary as they were written (CheckoutInput: nothing there is validated or used besides); they are set once the items are known.
+        step = step with { Summary = step.Summary with { Shipping = shipping, Billing = billing } };
         Step = step;
         Fingerprint = CheckoutForms.Fingerprint(step.Summary);
         Confirmation = await _confirmationStep.GetViewAsync(step.Summary, ct);

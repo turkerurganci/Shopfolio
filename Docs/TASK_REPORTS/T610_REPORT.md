@@ -46,6 +46,7 @@ Kırmızı = düzeltme yokken (parça işçilerinin kaydı, devir notları); ye�
 
 | Bulgu | KK | Test | Kırmızı çıktı özeti | Düzeltme | Yeşil |
 |---|---|---|---|---|---|
+| Y2-kalan, reddedilen kayıt (düzeltme 2) | KK1 | `ProductFormPageTests.T610Refusals.cs`, `ContentPanelPageTests.T610Refusals.cs` | "Düzeltme 2" tablosu | `ProductForm.cshtml.cs`, `ContentForm.cshtml.cs` (`_sent`) | ✓ Integration |
 | Y2-kalan adım 15 | KK1 | `ProductFormPageTests.AnUploadedImage_ThenTheVariantsMoveAndTheProductsMove_WithoutSave_IsKeptOnTheProduct_Y2Remaining`; `TheSaveFormsVariantMove_ForAVariantOfAnotherProduct_MovesNothing_Y2Remaining` | varyant geçişinden sonra galeri beklenen 1, gelen 0; başka ürünün varyantı beklenen NotFound, gelen 422 | `_ProductFormBody.cshtml:331`, `ProductForm.cshtml.cs`, `SaveProductInput.cs:73,109` | ✓ Integration |
 | Y2-kalan adım 18 | KK1 | `ContentPanelPageTests.AnUploadedImage_PublishedWithoutSave_IsKeptOnTheAboutPage_…_Y2Remaining` | not bulunamadı (görsel 0) | `_ContentFormBody.cshtml:72-86`, `ContentForm.cshtml.cs`, `UnsavedEntries.cs` | ✓ Integration |
 | P3-1 içerik | KK2 | `ContentPanelPageTests.ThePlainPublishMove_ComesBackWithSaved_P3_1` | "Kaydedildi" yok | `ContentForm.cshtml.cs:439,601`, `NoticeRoutes.cs:38` (UC-159) | ✓ Integration |
@@ -119,3 +120,40 @@ Son hâl: Integration 10 sınıf 268/268 (`ContentPanelPageTests` TAM dahil; TAM
 - **Kabul kriterleri:** KK1 ✗ (yükleme yolu ✓, reddedilen kayıt yolu ✗); KK2–KK12 ✓.
 - **Testler:** Unit 7774/7774 + Consistency 701/701; build `-warnaserror` ve format temiz; Integration (TAM: CI) 467/467; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; dal CI run `47382812735` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" son bakışta sürüyordu.
 - **K-notları:** D-1947 (ORTA), D-1948, D-1949.
+
+## Düzeltme 2 — doğrulama tur 1 bulguları (2026-12-04)
+
+**Bulgu 1.** İki formun gösterdiği girdinin artık iki kaynağı var: kayıt (`_recorded`) ve gönderilen girdi (`_sent`). `Form` ve `HasUnsavedEntries` ikisi de buradan hesaplanır; formu gönderilen girdiyle çizip "kaydedilmemiş" saymayan bir yol yazılamaz. Kural iki formda aynıdır.
+
+**Bulgu 2.** Her kol ayrı bozuldu: form gönderilen girdiyle çizilmeye devam etti, yalnız "kaydedilmemiş" sayılmadı. Her seferinde yalnız o kolun testi kırmızı oldu; bozmadan 14/14 yeşil.
+
+Testler: A = `AFormDrawnAgainWithTheSentEntries_SaysTheyAreUnsaved_AndTheCorrectedMoveKeepsTheImage_K1658` (iki sınıfta da, parantezde kolu), B = `AMovePressedWhileAnInvalidValueStands_…_K1658`, C = `AnInvalidDate_KeepsTheTypedText_…_K1658`, D = `AfterAVersionConflict_…_K1654`.
+
+| Yeniden çizim yolu | Ürün formu | Kurumsal içerik | Kaydedilmemiş mi | Kol bozulunca kırmızı |
+|---|---|---|---|---|
+| Doğrulama süzgecinin 422'si | geçersiz fiyat | geçersiz tarih (duyuru) | evet | ürün A(filter), B; içerik C |
+| Sahtecilik denetiminin 400'ü | süzgeçle aynı satır | süzgeçle aynı satır | evet | A(forgery) |
+| Sayfanın kendi 422'si | iki ana kategori | — | evet | A(page) |
+| Modülün 422'si | ayrılmış adedin altına inen stok | uzun ad; yayındaki kaydın boşalan adı | evet | ürün A(module); içerik A(module), A(gate) |
+| Görsel yükleme, kabul ve ret | 200, 422 | 200, 422 | evet | A(upload) |
+| Ürün araması | — | 200 | evet | A(search) |
+| Varyant ve seçenek satırı ekleme | tarayıcıda yapılır, sunucuya ara gönderim yok | — | — | — |
+| Sürüm ya da gösterilen stok çakışması (409) | yazılanlar durur | yazılanlar durur | hayır | D |
+| Beklenmeyen hata (500) | yüklemede form gönderilen girdiyle çizilir; kayıtta D-1947 (kapsam dışı) | aynı | yüklemede evet | test edilmedi |
+| Reddedilen yayın geçişi, silme onayı | kayıtlı hâl çizilir | kayıtlı hâl çizilir | hayır | — |
+
+Geçersiz değer dururken yayın düğmesine basmak (B, C): 422, durum değişmez, görsel ve yazılan metin formda kalır.
+
+⚠ **409 "kaydedilmemiş" sayılmaz.** Form yazılanları gösterir, ama K-1654 çakışmayı kural dışı bırakır ve `07` §2.4.5'e göre tek gönderim düğmesi "Yine de kaydet"tir; yayın düğmesi kaydetseydi öteki yöneticinin değişikliğini sormadan ezerdi. Sonuç: çakışma ekranında "Yine de kaydet"e basmadan yayın düğmesine basan yönetici, formdaki kaydedilmemiş görseli kaybeder.
+
+**Öz denetim — "bozunca yeşil kalan test" taraması (KK1–KK12):**
+
+| KK | Sonuç |
+|---|---|
+| KK1 | Yukarıdaki tablo. Ayrıca `TheSaveFormsVariantMove_ForAVariantOfAnotherProduct_…` sahiplik denetimi bozulunca yeşil kalıyordu (404'ü sürüm farkı veriyordu); test verisi düzeltildi, artık kırmızı |
+| KK4 | Müşteri sayfasında kargodaki siparişin "Teslimat" bölümünü silen bozma yeşil kalıyordu; `TheOrderPage_OfAShippedOrder_KeepsTheDeliverySectionWithTheTrackingNumber_T610_P33_KK4` eklendi, bozunca kırmızı. Panel tarafında aynı bozmayı `CorrectCarrier_OnAShippedOrder_…_KK3` yakalıyor |
+| KK2, KK3, KK5–KK9 | Yeniden bozulmadı; testler diff ile okunarak karşılaştırıldı, boşluk görülmedi. Doğrulama tur 1 bu düzeltmeleri geri çevirmişti: Integration 13/14, Unit 3/4 kırmızı. Yeşil kalan iki testten Integration'daki KK1 satırındaki sahiplik testi olabilir (rapor ad vermiyor); Unit'teki belirlenmedi |
+| KK10, KK11 | Bu turda tarayıcı koşulmadı |
+| KK12 | Kapsam dışı gözlemlere dokunulmadı |
+
+**Son hâl:** Unit TAM 8475/8475 · Integration (TAM: CI) `ProductFormPageTests`, `ContentPanelPageTests`, `PageFormPatternTests`, `OrderOperationScreenTests`, `OneTimeValueTests`, `FormSecurity*`: 159 testin 158'i yeşil; kalan yeni KK4 testinin eksik verisi düzeltildi ve test tek başına yeşil · build `-warnaserror` ve format temiz · **ana akış tarayıcı koşumu (chromium, iki yol) bu turda yapılmadı** (süre).

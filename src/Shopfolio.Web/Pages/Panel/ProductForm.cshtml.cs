@@ -124,6 +124,10 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     private PageHandlerExecutingContext? _executing;
     private bool _refusalFound = true;
 
+    // The entries of the record (or the new product's defaults), and the sent entries once the form is drawn again with them: the form has no third source, so every redisplay is told apart here.
+    private SaveProductInput _recorded = new();
+    private SaveProductInput? _sent;
+
     public ProductFormModel(
         IPanelProductForm form,
         IProductTransitions transitions,
@@ -162,7 +166,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// The form's entries: the record's values when the form opens (07 UC-88), the sent values when it is shown again (UC-114 422, UC-117) - with the record's <c>Version</c> as the form
     /// was opened and, after an upload, the new image in its field (K-1171 (5)).
     /// </summary>
-    public SaveProductInput Form { get; private set; } = new();
+    public SaveProductInput Form => _sent ?? _recorded;
 
     /// <summary>The field message of a refused upload (07 UC-117; 04 2.12.8.3), keyed by the upload's target; null otherwise.</summary>
     public MessageView? UploadRefusal { get; private set; }
@@ -178,10 +182,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     public IReadOnlyList<PublishMoveView> ProductMoves { get; private set; } = [];
 
     /// <summary>
-    /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - an upload's answer or a refused save drew them. The side column's product moves are then
+    /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - it is drawn with the sent entries, whichever step refused or answered them (the handler, the validation filter, the forgery
+    /// check). A version conflict is not one: its one submit button is "Yine de kaydet" (07 2.4.5). The side column's product moves are then
     /// buttons of the save form, and so are the variant rows' (T610 Y2-kalan; K-1658): the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
     /// </summary>
-    public bool HasUnsavedEntries { get; private set; }
+    public bool HasUnsavedEntries => _sent is not null && !IsConflicted;
 
     /// <summary>The in-place message of a refused publish move or deletion (K-799); null otherwise.</summary>
     public MessageView? Refusal { get; private set; }
@@ -257,7 +262,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return false;
         }
 
-        Form = context.HandlerArguments.Values.OfType<SaveProductInput>().FirstOrDefault() ?? Form;
+        _sent = context.HandlerArguments.Values.OfType<SaveProductInput>().FirstOrDefault();
         return true;
     }
 
@@ -463,7 +468,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         if (id is null)
         {
             // The new product's VAT rate starts from the firm's default (P-10; 02 3.6.2); the rest is empty.
-            Form = new SaveProductInput { VatRate = (await _settings.GetProductDefaultsAsync(ct)).DefaultVatRate, Variants = [new SaveProductVariantRow()] };
+            _recorded = new SaveProductInput { VatRate = (await _settings.GetProductDefaultsAsync(ct)).DefaultVatRate, Variants = [new SaveProductVariantRow()] };
             return Page();
         }
 
@@ -491,8 +496,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         }
 
         OmitBlankOptions(input);
-        Form = input;
-        HasUnsavedEntries = true;
+        _sent = input;
         int? variantRow = VariantRowOf(input.ImageTarget, input.Variants.Count);
         bool gallery = string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
         if (id is not null)
@@ -569,8 +573,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
                 return NotFound();
             }
 
-            Form = input;
-            HasUnsavedEntries = true;
+            _sent = input;
             _rejections.Rejected(ErrorCode.InvalidListValue);
             ModelState.AddModelError("Input.Categories", ProductSaveRefusals.OnePrimaryCategoryText);
             return FormResults.Redisplay(this);
@@ -638,7 +641,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         }
 
         PanelProductRecord? current = Record;
-        Form = input;
+        _sent = input;
         _rejections.Rejected(code);
         if (code is ErrorCode.RecordVersionConflict or ErrorCode.DisplayedValueConflict && current is not null)
         {
@@ -658,7 +661,6 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return FormResults.Conflict(this);
         }
 
-        HasUnsavedEntries = true;
         ProductSaveRefusals.AddTo(ModelState, result.FieldErrors, field => VariantName(input, field));
         return FormResults.Redisplay(this);
     }
@@ -1051,7 +1053,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         Variants = views;
         UnmetConditions = [.. record.UnmetGateConditions.Select(ConditionName)];
         ProductMoves = MovesOf(record.PublishStatus);
-        Form = InputOf(record);
+        _recorded = InputOf(record);
         return true;
     }
 

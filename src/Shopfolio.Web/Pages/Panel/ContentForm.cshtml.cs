@@ -206,6 +206,10 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     // The handler's context, kept for the forgery refusal's read (D-1843), and whether that read found the record.
     private PageHandlerExecutingContext? _executing;
     private bool _refusalFound = true;
+
+    // The entries of the record, and the sent entries once the form is drawn again with them: the form has no third source, as the product form's.
+    private SaveContentInput _recorded = new();
+    private SaveContentInput? _sent;
     private string _outcomeScreen = PanelFramePaths.CorporateContent;
 
     public ContentFormModel(
@@ -236,7 +240,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     public PanelContentForm? Record { get; private set; }
 
     /// <summary>The entries the form shows: the record's values when it opens, the sent values when it is shown again.</summary>
-    public SaveContentInput Form { get; private set; } = new();
+    public SaveContentInput Form => _sent ?? _recorded;
 
     public IReadOnlyList<ProvinceInfo> Provinces { get; private set; } = [];
 
@@ -260,10 +264,11 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     public bool IsConflicted { get; private set; }
 
     /// <summary>
-    /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 18): the form shows entries the record does not hold yet - an upload's answer, a refused save, a search's interim send. The side column's move is then a
+    /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 18): the form shows entries the record does not hold yet - it is drawn with the sent entries (an upload's answer, a refused save, a search's interim send);
+    /// a version conflict is not one: its one submit button is "Yine de kaydet" (07 2.4.5). The side column's move is then a
     /// button of the save form, as the product form's (<see cref="UnsavedEntries"/>), and the column says so.
     /// </summary>
-    public bool HasUnsavedEntries { get; private set; }
+    public bool HasUnsavedEntries => _sent is not null && !IsConflicted;
 
     public string FormPath { get; private set; } = ContentRoutes.Root;
 
@@ -380,11 +385,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return false;
         }
 
-        SaveContentInput? sent = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault();
-        Form = sent ?? Form;
-
-        // T610 Y2-kalan (K-1658): the sent entries the form shows again are not saved - the move then saves them first.
-        HasUnsavedEntries = sent is not null;
+        _sent = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault();
         await LoadLinkedAsync(HttpContext.RequestAborted);
         return true;
     }
@@ -407,7 +408,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         return Page();
     }
@@ -455,7 +455,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             await LoadAsync(type, id, ct);
         }
 
-        Form = input;
+        _sent = input;
         OmitRemoved(input);
         await LoadLinkedAsync(ct);
         if (CodeOf(result.Outcome) is { } code)
@@ -472,7 +472,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
                 ModelState.Clear();
                 return FormResults.Conflict(this);
             case PanelContentSaveOutcome.PublishedGateBroken:
-                HasUnsavedEntries = true;
                 foreach (PanelContentField missing in result.Missing)
                 {
                     ModelState.AddModelError("Input." + MemberOf(missing), PublishedGateRefusal([missing]));
@@ -481,7 +480,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
                 Refusal = Messages.InPlace(MessageMeaning.Error, PublishedGateRefusal(result.Missing), "content-save-refused");
                 return FormResults.Redisplay(this);
             default:
-                HasUnsavedEntries = true;
                 AddRejections(result.Rejections);
                 return FormResults.Redisplay(this);
         }
@@ -500,8 +498,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = input;
-        HasUnsavedEntries = true;
+        _sent = input;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         string? word = string.IsNullOrWhiteSpace(input.Search) ? null : input.Search.Trim();
@@ -530,8 +527,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = input;
-        HasUnsavedEntries = true;
+        _sent = input;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         bool gallery = HasGallery && string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
@@ -607,7 +603,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         }
 
         _rejections.Rejected(ErrorCode.PublishGateIncomplete);
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         Refusal = Messages.InPlace(MessageMeaning.Error, GateRefusal(result.Missing), "content-publish-refused");
         return FormResults.Redisplay(this);
@@ -628,7 +623,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         if (type == PanelContentType.AboutPage)
         {
@@ -880,7 +874,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
         NoticeCode? notice = NoticeParameter.Read(Request, NoticeKind.ShortLived);
         Notice = notice is { } code && NoticeTexts.TryShortLived(code, out string? text) ? Messages.ShortLivedSuccess(text) : null;
-        Form = InputOf(record);
+        _recorded = InputOf(record);
         return true;
     }
 

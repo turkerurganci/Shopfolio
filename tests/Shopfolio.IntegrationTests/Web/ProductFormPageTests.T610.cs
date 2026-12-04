@@ -58,7 +58,13 @@ public sealed partial class ProductFormPageTests
     public async Task TheSaveFormsVariantMove_ForAVariantOfAnotherProduct_MovesNothing_Y2Remaining()
     {
         (Guid productId, Guid[] variants) = await AddProductAsync("Kupa", PublishStatus.Draft, PublishStatus.Draft, (10m, 7));
-        (_, Guid[] others) = await AddProductAsync("Tabak", PublishStatus.Draft, PublishStatus.Draft, (12m, 3));
+        (Guid otherId, Guid[] others) = await AddProductAsync("Tabak", PublishStatus.Draft, PublishStatus.Draft, (12m, 3));
+        await using (AppDbContext seed = ListSeed.Open(_database.Dsn))
+        {
+            // The save moves the form's product one version on: the other product stands at that version, so only the ownership check - not a version that differs by chance - answers 404.
+            await seed.Products.Where(p => p.Id == otherId).ExecuteUpdateAsync(s => s.SetProperty(p => p.Version, p => p.Version + 1), Ct);
+        }
+
         await using WebApplicationFactory<Program> factory = Open();
         using HttpClient client = ClientOf(factory);
         (_, string shown) = await GetAsync(client, ProductFormModel.PathOf(productId));

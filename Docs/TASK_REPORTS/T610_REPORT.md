@@ -1,6 +1,6 @@
 # T610 — Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş dili, e-posta metni, işlem izi
 
-**Faz:** F6 | **Durum:** ✗ FAIL (doğrulama tur 1) — düzeltme bekliyor | **Tarih:** 2026-12-04
+**Faz:** F6 | **Durum:** ✗ FAIL (doğrulama tur 2) — düzeltme bekliyor | **Tarih:** 2026-12-04
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -157,3 +157,12 @@ Geçersiz değer dururken yayın düğmesine basmak (B, C): 422, durum değişme
 | KK12 | Kapsam dışı gözlemlere dokunulmadı |
 
 **Son hâl:** Unit TAM 8475/8475 · Integration (TAM: CI) `ProductFormPageTests`, `ContentPanelPageTests`, `PageFormPatternTests`, `OrderOperationScreenTests`, `OrderDetailPageTests` tek çağrıda: 273/273 yeşil · ana akış E2E (`TheFlow_FromAnEmptyInstallation`, chromium, ayrı çağrılar): betikli 1/1, betiksiz 1/1 yeşil · build `-warnaserror` ve format temiz. Ürün kodu bu koşular sırasında değişmedi (head 7fa40571 üstüne yalnız rapor ve STATUS). Firefox ve webkit CI E2E'de.
+
+## Doğrulama — tur 2 (2026-12-04)
+
+- **Durum:** ✗ FAIL — 1 bulgu (S2, ORTA), düzeltme gerekli. Doğrulanan uç `912cf491` (main `e3a966ed` dalda, birleştirme gerekmedi); ayrıntı: doğrulama raporu (yardımcının `dogrulama-raporu-r2.md`).
+- **Bulgu 1 (KK1; K-1658; `07 §5.2` "düz kayıtta boştur"; ORTA):** kurumsal içerik formu kaydedilmemiş girdi gösterirken tek satırlık bir alanda Enter'a basmak kaydı değil yayın geçişini gönderir. Yayındaki duyuruda bağlantıya "ornek.com/kampanya" yazıp Enter → 422; bağlantıyı düzeltip Enter → "Kaydedildi", duyuru taslakta. Taslak duyuruda aynı adımlar duyuruyu yayına alır. Hizmette ürün aramasından sonra arama kutusunda Enter hizmeti taslağa alır. Chromium, iki yol. Kaydetmenin reddi "kaydedilmemiş" sayılmayınca (T610 öncesinin davranışı) aynı adımlar yalnız kaydeder. Neden: `_ContentFormBody.cshtml`'de yan sütun formdan önce çizilir; `form="content-save"` taşıyan yayın düğmesi formun ilk gönderme düğmesi olur. Ürün formunda yan sütun formdan sonradır, sorun yok.
+- **Tur 1 bulguları:** ikisi de kapandı (ekranda ve bozma denemeleriyle).
+- **Kabul kriterleri:** KK1 ✗; KK2–KK12 ✓.
+- **Testler:** Unit 7774/7774 + Consistency 701/701; build `-warnaserror` ve format temiz; Integration (TAM: CI) 420/420; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; dal CI run `47414292060` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" son bakışta sürüyordu.
+- **K-notu:** D-1950.

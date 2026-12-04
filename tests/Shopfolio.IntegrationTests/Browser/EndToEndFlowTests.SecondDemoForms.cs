@@ -126,6 +126,33 @@ public sealed partial class EndToEndFlowTests
         await mp.Locator("[name='Input.Email']").FillAsync(MemberEmail);
         await mp.Locator("[name='Input.Password']").FillAsync("Uzun-Sifre-2026");
         await NavigateAsync(m.Page, () => mp.Locator("form:has([name='Input.Email']) button.button--primary").First.ClickAsync());
+
+        // T609 düzeltme 2 (B1; KK5): with only the digital product in the cart the step asks no shipping address - no address book, no "same" box - and the previews carry nothing of the
+        // saved address the page does not show. The product leaves the cart again before the physical scenario below.
+        await AddToCartAsync(m, "Desen Paketi");
+        await GoToAsync(m.App, m.Page, "/odeme");
+        long digitalRadios = await mp.Locator("input[type=radio][name=AddressBookId]").CountAsync();
+        long digitalSameBox = await mp.Locator("input[name=IsBillingSameAsShipping]").CountAsync();
+        string digitalForm = Flat(await mp.Locator("[aria-labelledby=checkout-pre-information] pre").InnerTextAsync());
+        string digitalContract = Flat(await mp.Locator("[aria-labelledby=checkout-distance-sales] pre").InnerTextAsync());
+        string digitalDelivery = Between(digitalForm, "Teslimat bilgileri:", "Fatura bilgileri:");
+        string digitalBilling = Between(digitalForm, "Fatura bilgileri:", "E-posta:");
+        string digitalBuyer = Between(digitalContract, "ALICI:", "Teslimat:");
+        bool savedAddressHidden = !digitalForm.Contains("Atatürk Cad. 5", StringComparison.Ordinal) && !digitalContract.Contains("Atatürk Cad. 5", StringComparison.Ordinal)
+            && !digitalDelivery.Contains("Ayşe Müşteri", StringComparison.Ordinal) && !digitalBilling.Contains("Ayşe Müşteri", StringComparison.Ordinal)
+            && !digitalBuyer.Contains("Ayşe Müşteri", StringComparison.Ordinal);
+        await ObserveAsync(
+            "E2E-30",
+            m.Path,
+            m.Engine,
+            m.Page,
+            "kayıtlı adresli üye yalnız dijital ürünlü sepetle ödeme adımını açar (Y3, KK5)",
+            "adres defteri ve \"aynı\" kutusu yoktur; önizlemelerde sayfada görünmeyen kayıtlı adres (Ayşe Müşteri, Atatürk Cad. 5) yoktur",
+            $"adres seçenekleri {digitalRadios}; aynı kutusu {digitalSameBox}; teslimat [{digitalDelivery}]; fatura [{digitalBilling}]; MSS ALICI [{digitalBuyer}]",
+            digitalRadios == 0 && digitalSameBox == 0 && savedAddressHidden);
+        await GoToAsync(m.App, m.Page, "/sepet");
+        await NavigateAsync(m.Page, () => mp.Locator("form.cart-line__remove button[type=submit]").First.ClickAsync());
+
         await AddToCartAsync(m, UnsavedPictureProduct);
         await GoToAsync(m.App, m.Page, "/odeme");
         long chosen = await mp.Locator("input[type=radio][name=AddressBookId]:checked:not([value=''])").CountAsync();

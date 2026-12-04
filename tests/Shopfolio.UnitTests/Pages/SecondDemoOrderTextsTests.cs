@@ -59,6 +59,21 @@ public sealed class SecondDemoOrderTextsTests
         Assert.Equal("(1 adet sürüyor)", OrderPageModel.OpenUnitsText(Item(ProductType.Physical, 2, 1, null, null)));
     }
 
+    // T609 düzeltme 2 (madde 4): the customer's order page draws the open units and the shipping promise through the two rules above - the rules' own tests stay green when the page
+    // goes back to its old expression, this one does not.
+    [Fact]
+    public void TheCustomersOrderPage_DrawsTheOpenUnitsAndThePromise_ThroughTheirRules_P22_P23()
+    {
+        string view = File.ReadAllText(Path.Combine(Shopfolio.UnitTests.Support.RepositoryRoot.Find(), "src", "Shopfolio.Web", "Pages", "Orders", "_OrderPage.cshtml"));
+
+        Assert.Contains("@if (OrderPageModel.OpenUnitsText(item) is string openUnits)", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("item.OpenQuantity != item.Quantity", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("açık:", view, StringComparison.Ordinal);
+        Assert.Contains("@if (OrderPageModel.DeliveryDateText(item) is string deliveredOn)", view, StringComparison.Ordinal);
+        Assert.Contains("@if (Model.PromiseText is string promise)", view, StringComparison.Ordinal);
+        Assert.DoesNotContain("Shipping?.PromiseText", view, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TheEmailHistory_NamesEveryCustomerNotice_WithItsCodeBeside_P217()
     {

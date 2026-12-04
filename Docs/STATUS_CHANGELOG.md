@@ -9,6 +9,12 @@
 
 ---
 
+## 2026-12-04 — Üçüncü uçtan uca demo bulguları: F6'ya T610
+
+Boş kurulumdan yapılan üçüncü tarayıcı demosunun bulguları (Y2-kalan ve P3-1…P3-8) F6'ya tek task olarak eklendi: T610 (kaydedilmemiş görselin öteki yayın düğmelerinde kaybolması, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi biçimi; ⬚ Bekliyor). Bulgu kaydı `CHECKPOINT_REPORTS/DEMO_E2E_F6_3.md`; kararlar K-1656 (tek task) ve K-1657 (gözlemler kapsam dışı). `11` v0.71. Önceki "Son güncelleme" (2026-12-03, T609 planı): "İkinci uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T609 ⬚ Bekliyor (K-1651, K-1652); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır."
+
+---
+
 ## 2026-12-03 — İkinci uçtan uca demo bulguları: F6'ya T609
 
 Boş kurulumdan yapılan ikinci tarayıcı demosunun 22 yeni bulgusu (P1 3, P2 19) F6'ya tek task olarak eklendi: T609 (stok, satış sonrası, ödeme önizlemesi, panel formları, işlem izi; ⬚ Bekliyor; para task'ı). Bulgu kaydı `CHECKPOINT_REPORTS/DEMO_E2E_F6_2.md`; kararlar K-1651 (tek task) ve K-1652 (gözlemler kapsam dışı; dışa aktarma sütun adı "Geç ödeme iadesi tarihi / tutarı"; iadelerin dışa aktarımı `11 §9` parkında). `11` v0.70, `09` v0.40. Önceki "Son güncelleme" (2026-12-02, T605–T608 planı) altta aynen durur; T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.

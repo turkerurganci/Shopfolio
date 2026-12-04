@@ -1,6 +1,6 @@
 # T610 — Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş dili, e-posta metni, işlem izi
 
-**Faz:** F6 | **Durum:** ✗ FAIL (doğrulama tur 2) — düzeltme bekliyor | **Tarih:** 2026-12-04
+**Faz:** F6 | **Durum:** düzeltme 3 tamam, doğrulama sırada | **Tarih:** 2026-12-05
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -166,3 +166,64 @@ Geçersiz değer dururken yayın düğmesine basmak (B, C): 422, durum değişme
 - **Kabul kriterleri:** KK1 ✗; KK2–KK12 ✓.
 - **Testler:** Unit 7774/7774 + Consistency 701/701; build `-warnaserror` ve format temiz; Integration (TAM: CI) 420/420; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; dal CI run `47414292060` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" son bakışta sürüyordu.
 - **K-notu:** D-1950.
+
+---
+
+## Düzeltme 3 — doğrulama tur 2 Bulgu 1 ve D-1950 (2026-12-05)
+
+**Kural (K-1660).** Enter formun "Kaydet"idir (409 ekranında "Yine de kaydet"); yayın durumu yalnız yayın düğmesine basınca değişir. Ürün arama kutusunda Enter "Ara"dır.
+
+**Neden.** Tarayıcı Enter'da formun sayfadaki ilk gönderme düğmesini kullanır; bu, içerikte yan sütunun yayın düğmesi, iki formda da galerisi olan kayıtta "Galeriye yükle"ydi.
+
+**Çözüm.** İki form da bütün düğmelerinden önce aynı varsayılan düğmeyi çizer (`DefaultSave`). Düğme görünmez ama `display:none` değildir; Tab durağı değildir, ekran okuyucu okumaz. Yalnız DOM sırası yetmedi: yan sütunu taşımak yerleşimi değiştirir ve "Galeriye yükle"yi çözmez.
+
+**Arama kutusu.** Betikli yolda tuşa basılan alan belirler (`common.js`, `enter-search`). Betiksiz yolda sunucu belirler: varsayılan düğme sayfanın çizdiği sözcüğü gönderir (`DrawnSearch`); kutudaki sözcük farklıysa Enter aramadır.
+
+### Bulgu → test → kırmızı → yeşil
+
+Kırmızı sütunu, ürün kodu değişmeden önceki koşudur (chromium, iki yol).
+
+| Bulgu | Test | Kırmızı | Yeşil |
+|---|---|---|---|
+| Bulgu 1: içerikte Enter (açık kayıt, reddedilen kayıt, arama, görsel yükleme sonrası; yayında ve taslak) | `EnterKeyTests.OnTheContentForm_EnterSaves_AndTheStatusStays_K1660` | iki yolda da kırmızı | üç motor, iki yol |
+| D-1950: ürün formunda Enter (açık, reddedilen kayıt, görsel yükleme sonrası; yayında ve taslak) | `EnterKeyTests.OnTheProductForm_EnterSaves_AndTheStatusesStay_K1660` | iki yolda da kırmızı | üç motor, iki yol |
+| D-1950: arama kutusunda Enter | `EnterKeyTests.InTheProductSearch_EnterSearches_AndWritesNothing_K1660`; `ContentPanelPageTests.EnterAfterAnotherWordWasTyped_IsTheSearch_K1660` | tarayıcı testi iki yolda da kırmızı | üç motor, iki yol; Integration |
+| İlk gönderme düğmesi kaydetmedir: 7 içerik tipi ve ürün × yeni, reddedilen yeni, kayıtlı, kaydedilmemiş, 409 | `ContentPanelPageTests` ve `ProductFormPageTests` `EnterIsTheSave_InEveryStateOfTheForm_K1660` | koşuldu, kırmızı | Integration |
+| Düğme odaklanmaz, okunmaz, yer tutmaz (360, 768, 1280) | `EnterKeyTests.TheDefaultButton_IsNeitherFocusedNorReadNorSeen_K1660` | düğme yoktu | üç motor, iki yol |
+
+İlk koşuda 22 testin 20'si kırmızıydı. Sonra test verisi düzeltildi: içerikte reddedilen kayıt uzun ad yerine boş adla, ürün yayın kapısını geçen kayıtla kuruldu; arama testinden ürün tohumu çıktı. Beklenen davranış değişmedi.
+
+### KK1 — formu göndermenin bütün yolları (öz denetim)
+
+| Yol | Sonuç | Kanıt |
+|---|---|---|
+| "Kaydet"e basmak | kaydeder, durum değişmez; arama kutusunda sözcük dursa da | `APressedButton_SavesWithAWordInTheSearchField_K1660`, ana akış |
+| Yayın düğmesine basmak | önce kaydeder, sonra geçiş | `…T610Refusals.cs`, E2E-15, E2E-18 |
+| Metin alanında Enter | kaydeder, durum değişmez | `EnterKeyTests` (ad, fiyat) |
+| Sayı, tarih, onay kutusu gibi öteki alanlarda Enter | tarayıcı formu gönderiyorsa aynı ilk düğmeyi kullanır | `EnterIsTheSave_…` (düğme düzeyinde); bu alanlarda tuşa ayrıca basılmadı |
+| Uzun metin alanında Enter | yeni satır; gönderim yok | HTML davranışı, denenmedi |
+| Arama kutusunda Enter, betikli | her zaman arar | `InTheProductSearch_…` (aynı sözcük ikinci kez dahil) |
+| Arama kutusunda Enter, betiksiz | sözcük değiştiyse arar; değişmediyse kaydeder, durum değişmez | `EnterAfterAnotherWordWasTyped_…` |
+| 409 ekranında Enter | "Yine de kaydet" ile aynı istek | `EnterIsTheSave_…` |
+
+### Komşu tarama — `form` niteliği ve birden çok gönderme düğmesi
+
+| Yer | Enter neyi gönderir | Durum |
+|---|---|---|
+| `_ContentFormBody` yayın düğmesi (`form="content-save"`) | varsayılan düğme: kaydet | düzeltildi |
+| `_ProductFormBody` yan sütun ve varyant satırı düğmeleri (`form="product-save"`) | varsayılan düğme: kaydet | düzeltildi |
+| `Brand.cshtml` (Marka) | "Logoyu yükle" | T610'dan önce de böyle; D-1951 |
+| `Checkout.cshtml` (ödeme adımı) | ziyaretçide ilk düğme "Giriş yap" (`Leave`) | koddan okundu, denenmedi; para sayfası, dokunulmadı; D-1951 |
+| `_LegalTextSection`, `_OrderDetailItemSteps` | formun asıl işlemi ilk düğmedir | sorun yok |
+
+`form="…"` ile başka forma bağlanan düğme yalnız ilk iki satırdadır.
+
+### Son hâl
+
+- Unit TAM 8475/8475 (Consistency dahil); build `-warnaserror` 0 uyarı; format temiz.
+- Integration (TAM: CI): `ProductFormPage`, `ContentPanelPage`, `PageFormPattern`, `FormSecurity*`, `ForgeryRefusal*`, `FrameLayout`, `ConcurrentEdit`, `EnterKey` süzgeci 157/157.
+- Erişilebilirlik ve yerleşim (chromium): `AccessibilityScan`, `AccessibilityCriteria`, `NarrowClass`, `ValidationState` 133/133.
+- Ana akış, chromium, ayrı çağrılar: betikli ✓, betiksiz ✓. `EnterKeyTests` yerelde chromium, firefox ve webkit'te ✓.
+- Migration değişmedi; yerel koşularda migration paketi bir önceki derlemenin paketinden kopyalandı.
+
+**⚠ Sahip yerine karar (K-1660).** Betiksiz yolda sayfa Enter'a hangi alanda basıldığını bilemez. Aranmamış bir sözcük dururken başka alanda Enter'a basılırsa önce arama yapılır; girilenler formda kalır, "kaydedilmemiş" notu görünür.

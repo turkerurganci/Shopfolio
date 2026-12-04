@@ -35,6 +35,7 @@ internal static class NoticeRoutes
         new(NoticeCode.Saved, "UC-129", "UC-92"),
         new(NoticeCode.Saved, "UC-134", "UC-92"),
         new(NoticeCode.Saved, "UC-158", "UC-96"),
+        new(NoticeCode.Saved, "UC-159", "UC-96"),
         new(NoticeCode.Saved, "UC-162", "UC-97"),
         new(NoticeCode.Saved, "UC-163", "UC-98"),
         new(NoticeCode.Saved, "UC-164", "UC-99"),

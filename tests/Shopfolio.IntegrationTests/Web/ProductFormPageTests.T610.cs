@@ -64,7 +64,7 @@ public sealed partial class ProductFormPageTests
         (_, string shown) = await GetAsync(client, ProductFormModel.PathOf(productId));
         (string Name, string Value)[] entries = [.. DrawnForms.FieldsOf(shown, "product-save"), ("Input.PublishStatus", nameof(PublishStatus.Published))];
 
-        using HttpResponseMessage moved = await PostToAsync(client, $"{ProductFormModel.PathOf(productId)}?handler=SaveProduct&variantId={others[0]:D}", entries);
+        using HttpResponseMessage moved = await PostToAsync(client, $"{ProductFormModel.PathOf(productId)}?handler=SaveProduct&Input.VariantId={others[0]:D}", entries);
 
         Assert.Equal(HttpStatusCode.NotFound, moved.StatusCode);
         Assert.Equal(PublishStatus.Draft, await VariantStatusOfAsync(others[0]));

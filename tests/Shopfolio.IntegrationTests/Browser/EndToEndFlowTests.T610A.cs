@@ -77,7 +77,7 @@ public sealed partial class EndToEndFlowTests
         await NavigateAsync(run.Page, () => p.Locator("#content-images button[name='Input.ImageTarget']").ClickAsync(), 60000);
         int thumbnails = await p.Locator("#content-images img").CountAsync();
         string side = Flat(await p.Locator("#content-side").InnerTextAsync());
-        bool unsavedNote = side.Contains(PublishMoveButton.UnsavedEntriesText, StringComparison.Ordinal);
+        bool unsavedNote = side.Contains(UnsavedEntries.Text, StringComparison.Ordinal);
         await SendAsync(run.Page, "#content-side", "button:text-is('Yayına al')");
         string publishErrors = await ErrorTextAsync(run.Page);
         run.RawNames.AddRange(RawNamesIn(publishErrors));

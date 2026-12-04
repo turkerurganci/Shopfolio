@@ -40,7 +40,7 @@ public sealed partial class ContentPanelPageTests
         (_, string after) = await GetAsync(client, moved.Headers.Location!.OriginalString);
 
         Assert.Equal(HttpStatusCode.OK, uploaded.StatusCode);
-        Assert.Contains(ProductFormModel.UnsavedEntriesText, answer, StringComparison.Ordinal);
+        Assert.Contains(UnsavedEntries.Text, answer, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.SeeOther, moved.StatusCode);
         Assert.Equal(1, await AboutGalleryCountAsync(about.Id));
         Assert.Equal("Published", await ScalarAsync<string>($"SELECT publish_status FROM about_pages WHERE id = '{about.Id}'"));
@@ -62,7 +62,7 @@ public sealed partial class ContentPanelPageTests
 
         Assert.Equal(HttpStatusCode.SeeOther, moved.StatusCode);
         Assert.Contains(SavedMessage, after, StringComparison.Ordinal);
-        Assert.DoesNotContain(ProductFormModel.UnsavedEntriesText, plain, StringComparison.Ordinal);
+        Assert.DoesNotContain(UnsavedEntries.Text, plain, StringComparison.Ordinal);
     }
 
     private static string ContentSideOf(string html)

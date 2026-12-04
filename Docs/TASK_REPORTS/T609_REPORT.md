@@ -166,3 +166,67 @@ Her yerin kendi çağrısını ölçen sayfa testi; her biri o çağrı `FormatD
 - **Bulgu 1 (Y3; KK5; ORTA):** yalnız dijital/hizmet sepetinde, kayıtlı adresli üyenin ödeme adımı ilk önizlemesi sayfada görünmeyen kayıtlı adresi teslimat ve fatura satırına yazıyor ("Teslimat bilgileri: Ayşe Müşteri, 0532 555 11 22, Atatürk Cad. 5, Çankaya / Ankara", "Fatura bilgileri: Ayşe Müşteri, …", "ALICI: Ayşe Müşteri"); sayfada adres seçeneği ve "aynı" kutusu yok, fatura adı alanı boş. Fatura adresi yazılıp onaylanınca sipariş "Teslimat bilgileri: , , , /" ve yazılan fatura adresini saklıyor. `ShowAsync` kayıtlı adres seçimini ve `IsBillingSameAsShipping` önizlemesini sepette fiziksel kalem olup olmadığına bakmadan yapıyor (main'de seçim yalnız görünümdeydi; T609 B ile modele geçti). Öneri: seçim ve "aynı" değeri yalnız fiziksel kalemli sepette; dijital/hizmet sepeti için ilk önizleme testi.
 - **Bulgu 2 (P2-7; KK9; DÜŞÜK):** `DispatchSender`'da `BrandNames.NameOf(brand, identity.BusinessName)` eski `brand.HasBrandName ? brand.DisplayName : null` hâline döndürülünce Unit ve `CustomerNoticeQueueTests`, `CustomerNoticeAfterOrderQueueTests`, `DispatchRetryAndMarkTests` yeşil kalıyor; birim testi yalnız `BrandNames.NameOf`'u ölçüyor.
 - K-notu: D-1945 (saklı formda "Yeni adres" seçimi kayıtlı adrese dönüyor; kodda görüldü).
+
+## Düzeltme 2 (2026-12-04)
+
+Doğrulama tur 2'nin iki bulgusu ve K2 (D-1945). Kırmızı yöntemi: düzeltmenin gövdesi geçici olarak eski davranışa çevrildi, test koşuldu (test kırmızısı, derleme kırmızısı değil), dosya geri alındı; hiçbiri commit'e girmedi.
+
+### B1 — Y3 dijital/hizmet sepeti (KK5)
+
+- **Neden:** `ShowAsync` kayıtlı adresi ve "fatura = teslimat" önizlemesini sepette fiziksel kalem olup olmadığına bakmadan kuruyordu; onayın adres bölümü (`AddressBooks`) ise teslimatı ve "aynı" değerini yalnız fiziksel kalemli sepette kullanıyordu.
+- **Düzeltme (tek kural):** sayfa adres kuralını üyelik modülünün tek evinden okur — `IMembershipModule.GetAddressRequirement` (`AddressFieldRules.RequirementOf`); "fatura = teslimat" kararı `AddressRequirement.TakesBillingFromShipping` yöntemine taşındı, `AddressBooks` ve ödeme adımı aynı yöntemi çağırır. Ödeme adımı sepeti okur, kalemlerin tiplerinden kuralı (`AddressNeed`) alır: kayıtlı adres seçimi ve teslimat önizlemesi yalnız `AsksShipping` iken; fatura ya teslimattan (`TakesBillingFromShipping`) ya sayfanın fatura alanlarından. Görünüm teslimat bölümünü ve "aynı" kutusunu da `AddressNeed`'den çizer. Özet okumasının adresleri olduğu gibi taşıdığı için (`CheckoutInput`: doğrulanmaz, başka bir şeye kullanılmaz) adresler kalemler bilindikten sonra özete konur; okuma tek kez yapılır.
+- **Test:** `CheckoutPageTests.AMemberWithASavedAddress_AndNoPhysicalItem_SeesNoSavedAddressInThePreview_AndTheOrderKeepsWhatThePreviewWasMadeOf_T609_Y3_KK5` (Digital, Service): ilk GET'te teslimat bölümü, adres defteri, "aynı" kutusu ve kayıtlı adres yok, ÖBF teslimat satırı boş; fatura alanları yazılıp (sayfanın hiç çizmediği "aynı" değeri de gönderilerek) yeniden hesaplanınca ÖBF fatura satırı yazılan adres; onaydan sonra siparişin teslimat alanları boş, fatura alanlarından kurulan satır = onaylanan önizlemenin fatura satırı (saklanan metin kişisel değerleri yer tutucu olarak tutar, siparişin adresi doldurur).
+- **Kırmızı:** teslimat kapısı kaldırılınca (`if (AddressNeed.AsksShipping || true)`) iki tip de `DoesNotContain() Failure … "Teslimat bilgileri: Kayıtlı Alıcı, 0532 123 4…"`; `TakesBillingFromShipping` gövdesi `isBillingSameAsShipping`'e çevrilince iki tip de `Not found: "Fatura bilgileri: Fatura Kişi, Fatura Sokak 7, Kad…"`. Fiziksel sepet testi (`…T609_Y3`, `…P27`) iki denemede de yeşil.
+- **Ana akış:** E2E-30'a gözlem — adım 28'in üyesi, adım 39'un kurulumunda hizmet yayına alındıktan sonra sepetinde yalnız "Atölye Dersi" ile ödeme adımını açar: "adres seçenekleri 0; aynı kutusu 0", önizlemelerde "Ayşe Müşteri / Atatürk Cad. 5" yok. Sepetin adım 30'dan kalan satırları ölçüm için çıkarılır ve sonra geri konur. (Akışta adım 30 anında dijital/hizmet ürünü yayında değil; dijital ürün dosyası yalnız betikli yolda yükleniyor.)
+
+### K2 — D-1945 saklı formda "Yeni adres"
+
+- `04` 3.6.2: misafirken yazılan adres "formda yeni adres olarak durur ve adres defteri seçenek olarak yanına gelir". Kayıtlı adres yalnız hiçbir şey saklanmadan açılan adımda seçilir (`OnGetAsync` → `choosesSavedAddress: kept is null`); gönderilen ve saklanan form kendi seçimini korur.
+- **Test:** `CheckoutPageTests.AFormKeptAcrossTheSignIn_KeepsItsNewAddress_AndDoesNotTurnToTheSavedOne_D1945` — "Yeni adres" ve yazılan adresle girişe giden üye döndüğünde `book-new` işaretli, ÖBF teslimat satırı yazılan adres; saklanmadan açılan adımda kayıtlı adres seçili.
+- **Kırmızı:** `choosesSavedAddress: true` ile `Pattern not found … id=\"book-new\"[^>]*checked`. D-1945 `DEFERRED_BACKLOG.d/T609.md`'de ✅ kapandı.
+
+### B2 — P2-7 e-posta adı (KK9)
+
+- **Test:** `DispatchRetryAndMarkTests.WithNoBrandName_TheEmailsSenderAndBrandLine_AreTheBusinessName_NotTheDomain_T609_P27` — marka adı boş, `companies.business_name` "Ayşe Atölyesi": gönderilen B-4 e-postasının gönderen adı "Ayşe Atölyesi", HTML ve düz metin gövdesinde ad var.
+- **Kırmızı:** `DispatchSender`'da `BrandNames.NameOf(brand, identity.BusinessName)` → `brand.HasBrandName ? brand.DisplayName : null`: `Expected "Ayşe Atölyesi" Actual "magaza.example.com"`.
+
+### Madde 4 — "bozunca yeşil kalan test" taraması
+
+Doğrulama tur 1 ve 2'nin kırmızı listesinde olmayan ya da birim testi yalnız yardımcıyı ölçen düzeltmeler geçici olarak geri çevrildi (Unit TAM + ilgili Integration sınıfları):
+
+| Bulgu | Geri çevrilen yer | Sonuç | İşlem |
+|---|---|---|---|
+| P2-5 | `OrderDetail.ItemSteps.cs` "kargoya verilmemiş" ipucunun fesih şartı | `OrderDetailPageTests…T609_P25_KK7` kırmızı | — |
+| P2-7 (vitrin) | `StorefrontFrameBuilder.WithBusinessNameFallback` → `brand` | `StorefrontShowcaseT607Tests…P24`, `SecondDemoFormsT609Tests…P27` kırmızı | — |
+| P2-3 | müşteri sipariş sayfası `OrderPageModel.OpenUnitsText(item)` → eski "(açık: N adet)" ifadesi | **yeşil kaldı** (birim testi yalnız yardımcıyı ölçüyor) | `SecondDemoOrderTextsTests.TheCustomersOrderPage_DrawsTheOpenUnitsAndThePromise_ThroughTheirRules_P22_P23`; kırmızı: `Not found: "@if (OrderPageModel.OpenUnitsText(item) is string "…` |
+| P2-2 (müşteri sayfası) | `_OrderPage.cshtml` `Model.PromiseText` → `Model.Shipping?.PromiseText` | **yeşil kaldı** (panel testi yalnız paneli ölçüyor) | aynı test; kırmızı: `Not found: "@if (Model.PromiseText is string promise)"` |
+| P2-2 (panel, ifa süresi bir kez) | `MarkPeriods` | `OrderDetailPageTests…T609_P22_KK8` "Hizmetin ifa süresi" sayısını ölçüyor | — |
+| P2-2 (ürün sayfası) | `Product.cshtml.cs` `PromisesShipping` | `StorefrontShowcaseT607Tests…P214` kaynak satırını ölçüyor | — |
+| P2-17 | `NoticeNameOf` gövdesi | görünüm çağrısı T609 öncesinden; birim testi gövdeyi ölçüyor | — |
+| P2-9 | metin sabitleri | birim testi metni doğrudan ölçüyor | — |
+
+Öteki satırlar (Y1, Y2, Y3 fiziksel, P2-1, P2-4, P2-6, P2-8, P2-10, P2-11, P2-13, P2-15, P2-16, P2-18, P2-19, K-1652) doğrulama tur 1/2'de geri çevrilince kırmızı görüldü (rapor KK satırları).
+
+### Öz denetim (düzeltme 2)
+
+| Madde | Durum | Kanıt |
+|---|---|---|
+| B1 — seçim ve "aynı" yalnız fiziksel sepette | ✓ | `Checkout.cshtml.cs` `ShowAsync`: `AddressNeed.AsksShipping` bloğu, `TakesBillingFromShipping`; `…T609_Y3_KK5` iki kırmızı |
+| B1 — önizleme ve onay kuralı tek yerden (ikinci denetim yok) | ✓ | `AddressBooks.cs` ve `Checkout.cshtml.cs` aynı `AddressRequirement.TakesBillingFromShipping`'i, `RequirementOf`'u (modül arayüzünden) okur; görünüm `Model.AddressNeed`'den çizer; `FormFieldRuleEvidence` 7.1.5.5 kanıt satırı yeni çağrıya taşındı (`FormInventoryConsistencyTests`, `FormFieldEnforcementTests` yeşil) |
+| B1 — onaylanan = saklanan | ✓ | `…T609_Y3_KK5`: siparişin teslimat alanları boş, fatura satırı = onaylanan önizlemenin satırı |
+| B1 — fiziksel sepet korunur | ✓ | `…T609_Y3`, `…P27` yeşil; E2E-30 fiziksel satırları iki yolda ✓ |
+| B1 — ana akış gözlemi | ✓ | E2E-30 "yalnız hizmetli sepet" satırı, betikli ve betiksiz ✓ |
+| K2 / D-1945 | ✓ | `…D1945`; kırmızı yukarıda; backlog ✅ |
+| B2 — P2-7 bağlantısı | ✓ | `DispatchRetryAndMarkTests…T609_P27`; kırmızı yukarıda |
+| KK5 (Y3) | ✓ | B1 satırları |
+| KK9 (P2-6…-10) | ✓ | P2-7 B2; P2-6, P2-8, P2-10 tur 2'de kırmızı; P2-9 metin testi |
+| Madde 4 taraması | ✓ | tablo yukarıda; iki yeşil kalan bağlantı kapandı |
+| Yeni adlar İngilizce | ✓ | `AddressNeed`, `TakesBillingFromShipping`, `choosesSavedAddress`, `ServiceOnlyPreviewAsync`, `EmptyCartAsync` |
+
+### Testler (düzeltme 2)
+
+- Unit TAM: 8471/8471 (Consistency dahil); build `-warnaserror` 0 uyarı.
+- Integration (TAM: CI): `CheckoutPageTests`, `ConfirmationStepIntegrationTests`, `DispatchRetryAndMarkTests`, `CustomerNoticeQueueTests`, `CustomerNoticeAfterOrderQueueTests`, `AddressTests` 118/118; `PageFormPatternTests`, `FormSecurity*` 27/27.
+- Tarayıcı: `EndToEndFlowTests` chromium, `SHOPFOLIO_BROWSER_PATHS=Scripted` 4/4 (5 dk 2 sn) ve `Scriptless` 4/4 (4 dk 56 sn), ayrı çağrılar; firefox/webkit CI'da.
+- `dotnet format --include <değişen .cs>`: çıkış 0.
+- ⚠ E2E-30 hizmetli sepet satırının düzeltme geri çevrilmiş kırmızı koşusu yapılmadı (süre); B1 kırmızısı sayfa testinde. İlk deneme (adım 30 anında dijital ürün) ürün yayında olmadığı için sepete eklenemedi; gözlem adım 39 kurulumuna taşındı.

@@ -1,0 +1,96 @@
+# T610 — Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş dili, e-posta metni, işlem izi
+
+**Faz:** F6 | **Durum:** ⏳ Doğrulama bekliyor | **Tarih:** 2026-12-04
+
+> Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
+> Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
+
+Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6_3.md` (Y2-kalan, P3-1…P3-8, tarayıcı (a)(b), K-1657). İş iki yapım parçasında (A: Y2-kalan, P3-1'in içerik parçası, iki tarayıcı senaryosu; B: P3-1…P3-8) ve bir kapanış turunda yapıldı; bu rapor bütün task'ı anlatır.
+
+---
+
+## Yapılan İşler
+
+- **Y2-kalan (KK1; K-1658).** Kaydedilmemiş girdi varken (görsel yüklemenin cevabı, reddedilen kayıt; kurumsal içerikte ürün araması da) varyant satırının "Yayına al / Taslağa al / Arşive al"ı ve kurumsal içeriğin yan sütun geçişi de kaydetme formunun düğmesidir; girdiler önce kaydedilir, geçiş sonra yürür, yan sütunda not görünür. T609'daki ürün yan sütunu yolu üç yere genellendi: varyant `formaction=…?handler=SaveProduct&Input.VariantId=<id>` (`SaveProductInput.VariantId`; başka ürünün varyantı 404), içerik `SaveContentInput.PublishStatus`. Üç yolun tek yazımı `ProductFormModel.MoveAsync` / `ContentFormModel.MoveAnswerAsync`; metin ve kural `UnsavedEntries.cs`'te tek evde.
+- **P3-1 (KK2).** "Kaydedildi" kurumsal içerik yayınında, "Ödendi işaretle", müşterinin gecikme feshi, "Müşteriden IBAN iste", müşterinin ayıp talebi ve firma iptalinde çıkar. Yeni kod yok; `07 §6.3.1` `Saved` satırına UC-41, UC-45, UC-123, UC-129, UC-134, UC-159 eklendi (`NoticeRoutes`).
+- **P3-2 (KK3).** Ödeme kaydı yokken tutar satırı "Sipariş toplamı", varken "Ödenen toplam" (`PaymentApproval.IsApproved` tek kural evi; tutar aynı donmuş toplam).
+- **P3-3 (KK4).** Söz kalkmış ve kargo bilgisi yoksa "Teslimat" bölümü başlığıyla birlikte çizilmez — panelde (`OrderDetailModel.ShowsDelivery`) ve müşteri sayfasında (`OrderPageModels.ShowsDelivery`).
+- **P3-4 (KK5).** "İade malı bekleniyor: 1 adet" tek satır (işaret adedi taşır; başlık ve tekrar yok).
+- **P3-5 (KK6).** Sepetin bütün cümleleri "siz" hitabında (`CartTexts`, `CartRules`; `04` 8.2.9, `02` §3.16.4–5, `03` 2.3.2, `06` §4.16).
+- **P3-6 (KK7).** Geri almadan doğan şifre sıfırlama e-postası "sıfırlama istendi" ve "şifreniz değişmez" demez (`AccountEmailTemplates`; `08` §2.2.8).
+- **P3-7 (KK8).** "Google girişi kaldırıldı" cümlesi yalnız gerçekten kaldırıldıysa çıkar; yeni sonuç kodu `EmailChangeRevertedGoogleRemoved` (`07 §6.3.2`).
+- **P3-8 (KK9).** İşlem izinde telefon ve IBAN `DisplayFormat` ile okunur biçimde (`AuditTexts`).
+- **Tarayıcı (KK10, KK11).** (a) yeni ürün: görsel, Kaydet yok, varyant ve ürün "Yayına al", vitrinde görsel (E2E-15); (b) kurumsal içerik: görsel, Kaydet yok, "Yayına al", vitrinde görsel (E2E-18) — ana akışta tek satır `UnsavedPictureOnEveryMoveAsync(run); // T610 (a), (b)`.
+- **K-1657 (KK12).** Gözlemler (`DEMO_E2E_F6_3` §4) kapsam dışı; kayıtlı (`PRODUCT_DISCOVERY_STATUS.md` satır 1724). Bu task onlara dokunmadı.
+
+## Etkilenen Modüller / Dosyalar
+
+- Panel: `ProductForm.cshtml.cs`, `SaveProductInput.cs`, `UnsavedEntries.cs`, `_ProductFormBody.cshtml`, `ContentForm.cshtml.cs`, `_ContentFormBody.cshtml`, `OrderDetail.cshtml(.cs)`, `OrderDetail.ItemSteps.cs`, `OrderDetail.Refunds.cs`, `Shared/_PanelMarks.cshtml`
+- Vitrin ve ortak: `Orders/OrderPageModels.cs`, `Orders/_OrderPage.cshtml`, `Orders/OrderScreenModels.cs`, `Orders/AfterSalesScreenModels.cs`, `Storefront/EmailRevert.cshtml.cs`, `Components/CartTexts.cs`, `Components/EmailRevertTexts.cs`, `Components/PanelMarks.cs`, `Components/AuditTexts.cs`, `Infrastructure/Notices/NoticeCode.cs`, `NoticeKind.cs`, `NoticeRoutes.cs`
+- Modüller: `Ordering/CartRules.cs`, `Membership/EmailChanges.cs`, `Membership/Contracts/EmailChangeRecords.cs`, `Notifications/AccountEmailTemplates.cs`
+- Testler: Unit `AccountEmailTemplateTests`, `AuditValueTextsTests`, `CartPageModelTests`, `EmailRevertLandingsTests`, `SecondDemoFormsT609Tests`, `NavigationInventory` + yeni `NoticeCode` kilit dosyası; Integration `ProductFormPageTests.T610`, `ContentPanelPageTests.T610`, `OrderDetailPageTests.T610`, `OrderOperationScreenTests.T610`, `AfterSalesScreenTests.T610`, `EmailRevertPageTests.T610`, `DrawnForms.cs`, `EndToEndFlowTests.T610A.cs`
+- Belgeler: `02` v0.122, `03` v0.52, `04` v0.67, `06` v0.52, `07` v0.56, `08` v0.28 (sürüm notları ve gövde cümleleri), `PRODUCT_DISCOVERY_STATUS.md` (K-1658, K-1659; belge tablosu hücreleri), `IMPLEMENTATION_STATUS.md` (T610 satırı), `STATUS_CHANGELOG.d/T610.md`
+
+## Para kuralı değişmedi
+
+Sipariş ve geri ödeme sayfalarındaki değişiklikler yalnız **gösterimdir**; tutar, durum geçişi, stok, IBAN ve geri ödeme kuralları değişmedi, yeni yazma yolu yok.
+
+- `OrderDetail.cshtml(.cs)`: tutar satırının adı (`TotalLabel`; tutar aynı donmuş toplam), teslimat bölümünün koşulu (`ShowsDelivery`), kısa ömürlü başarı mesajının okunması (`SuccessNotice`).
+- `OrderDetail.ItemSteps.cs`, `OrderDetail.Refunds.cs`, `OrderScreenModels.cs`, `AfterSalesScreenModels.cs`: yazım çağrıları aynı; yalnız dönüş adresine `NoticeCode.Saved` parametresi eklendi (başarıda yönlendirme).
+- `OrderPageModels.cs`, `_OrderPage.cshtml`: teslimat bölümü koşulu.
+- Ordering modülünde yalnız `CartRules.cs` (sepetten çıkarılan kalem metni "siz"); `PaymentApproval` kuralı okunur, değişmedi.
+
+## Kabul Kriterleri Kontrolü (öz denetim)
+
+Kırmızı = düzeltme yokken (parça işçilerinin kaydı, devir notları); yeşil = son birleşik hâl.
+
+| Bulgu | KK | Test | Kırmızı çıktı özeti | Düzeltme | Yeşil |
+|---|---|---|---|---|---|
+| Y2-kalan adım 15 | KK1 | `ProductFormPageTests.AnUploadedImage_ThenTheVariantsMoveAndTheProductsMove_WithoutSave_IsKeptOnTheProduct_Y2Remaining`; `TheSaveFormsVariantMove_ForAVariantOfAnotherProduct_MovesNothing_Y2Remaining` | varyant geçişinden sonra galeri beklenen 1, gelen 0; başka ürünün varyantı beklenen NotFound, gelen 422 | `_ProductFormBody.cshtml:331`, `ProductForm.cshtml.cs`, `SaveProductInput.cs:73,109` | ✓ Integration |
+| Y2-kalan adım 18 | KK1 | `ContentPanelPageTests.AnUploadedImage_PublishedWithoutSave_IsKeptOnTheAboutPage_…_Y2Remaining` | not bulunamadı (görsel 0) | `_ContentFormBody.cshtml:72-86`, `ContentForm.cshtml.cs`, `UnsavedEntries.cs` | ✓ Integration |
+| P3-1 içerik | KK2 | `ContentPanelPageTests.ThePlainPublishMove_ComesBackWithSaved_P3_1` | "Kaydedildi" yok | `ContentForm.cshtml.cs:439,601`, `NoticeRoutes.cs:38` (UC-159) | ✓ Integration |
+| P3-1 Ödendi işaretle | KK2 | `OrderDetailPageTests.MarkPaid_Confirmed_ComesBackWithSaved_AndThePageDrawsIt_T610_P31_KK2` | Location'da `?notice=Saved` yok | `OrderDetail.cshtml.cs` (`AnswerAsync(…, NoticeCode.Saved)`), `NoticeRoutes.cs` | ✓ Integration |
+| P3-1 IBAN iste | KK2 | `OrderDetailPageTests.RequestRefundIban_ComesBackWithSaved_AndThePageDrawsIt_T610_P31_KK2` | aynı | `OrderDetail.Refunds.cs:206` | ✓ Integration |
+| P3-1 firma iptali | KK2 | `OrderDetailPageTests.FirmCancellation_Confirmed_ComesBackWithSaved_AndThePageDrawsIt_T610_P31_KK2` | aynı | `OrderDetail.ItemSteps.cs:184` | ✓ Integration |
+| P3-1 gecikme feshi | KK2 | `OrderOperationScreenTests.TheConfirmedTermination_ComesBackWithSaved_AndTheOrderPageDrawsIt_T610_P31_KK2` | aynı | `OrderScreenModels.cs` (`RunAsync(…, success)`), `NoticeRoutes.cs:20-21` (UC-41) | ✓ Integration |
+| P3-1 ayıp talebi | KK2 | `AfterSalesScreenTests.TheSubmittedDefectClaim_ComesBackWithSaved_AndTheOrderPageDrawsIt_T610_P31_KK2` | aynı | `AfterSalesScreenModels.cs:661` (UC-45) | ✓ Integration |
+| P3-2 | KK3 | `OrderDetailPageTests.TheAmountSection_NamesTheTotal_OrderTotalWhileNoPaymentIsRecorded_AndPaidTotalAfterThePayment_T610_P32_KK3` | "Sipariş toplamı" bulunamadı | `OrderDetail.cshtml.cs:219-222`, `OrderDetail.cshtml` | ✓ Integration |
+| P3-3 panel | KK4 | `OrderDetailPageTests.ThePanel_AfterThePromiseIsGone_WithNothingToTellOfTheDelivery_DrawsNoEmptyDeliveryHeading_T610_P33_KK4` | boş "Teslimat" başlığı çizildi | `OrderDetail.cshtml.cs:210`, `OrderDetail.cshtml:232` | ✓ Integration |
+| P3-3 müşteri | KK4 | `OrderOperationScreenTests.TheOrderPage_AfterTheTerminationTookThePromise_DrawsNoEmptyDeliveryHeading_ButBeforeItDoes_T610_P33_KK4` | boş başlık çizildi (fesihten sonra); fesihten önce başlık var | `OrderPageModels.cs:136`, `_OrderPage.cshtml:187` | ✓ Integration |
+| P3-4 | KK5 | `OrderDetailPageTests.TheItem_AwaitingReturnedGoods_SaysItOnce_WithTheUnits_T610_P34_KK5` | beklenen 1 satır, gelen 2 | `PanelMarks.cs`, `_PanelMarks.cshtml` | ✓ Integration |
+| P3-5 | KK6 | `SecondDemoFormsT609Tests.TheCartsOwnSentences_SpeakInTheSizVoice_T610_P35`; `CartPageModelTests` | "Sepetin boş." (sen kalıbı) | `CartTexts.cs`, `CartRules.cs` | ✓ Unit |
+| P3-6 | KK7 | `AccountEmailTemplateTests.ThePasswordResetAfterARevert_DoesNotSayThePasswordStays_NorThatAResetWasAsked_AndThePlainResetStillDoes_T610_P36` | "şifreniz değişmez" vardı | `AccountEmailTemplates.cs` | ✓ Unit |
+| P3-7 | KK8 | `EmailRevertLandingsTests.TheResult_TellsTheGoogleRemoval_OnlyWhenOneWasRemoved_T610_P37`; `EmailRevertPageTests.TheButton_OnAnAccountWithoutGoogle_TellsNoGoogleRemoval_T610_P37_KK8` | Google'sız hesapta Google cümlesi vardı | `EmailRevertTexts.cs`, `EmailRevert.cshtml.cs`, `EmailChanges.cs`, `EmailChangeRecords.cs`, `NoticeCode.cs` (+kilit dosyası), `NoticeKind.cs` | ✓ Unit, Integration |
+| P3-8 | KK9 | `AuditValueTextsTests.TheTelephones_AndTheIban_ReadGroupedAsTheScreensWriteThem_T610_P38` | ham telefon "2125550000", IBAN boşluksuz | `AuditTexts.cs` (`PhoneNames`, `IbanNames`) | ✓ Unit |
+| Tarayıcı (a) | KK10 | E2E-15 (`EndToEndFlowTests.T610A.cs`; ana akışta `UnsavedPictureOnEveryMoveAsync`, satır 162) | eski kodla chromium betikli: "varyant yayınından sonra görsel kaydı 0; görsel kaydı 0; vitrinde görsel 0" | Y2-kalan düzeltmesi | ✓ chromium betikli ve betiksiz (son hâl) |
+| Tarayıcı (b) | KK11 | E2E-18 (aynı dosya) | eski kodla: "not False; görsel kaydı 0; vitrinde görsel 0; mesaj []" | aynı | ✓ chromium betikli ve betiksiz (son hâl) |
+| K-1657 | KK12 | — (karar kaydı) | — | `PRODUCT_DISCOVERY_STATUS.md:1724`; gözlemlere (§4) kod/test dokunmadı | ✓ kayıtlı, kapsam dışı |
+
+`09 §25` ilgili satırlar: PR gövdesinde.
+
+## Test Sonuçları
+
+- **Unit TAM (Release, kapanış turu, birleşik son hâl, belge değişiklikleri sonrası):** 8475 / 8475 ✓ (Consistency dahil). Build `-warnaserror`: 0 uyarı, 0 hata.
+- **`dotnet format Shopfolio.slnx --no-restore --verify-no-changes --include <dalın değiştirdiği 42 .cs>`:** temiz.
+- **Integration (kapanış turu, birleşik son hâl; TAM: CI):** `OneTimeValueTests`, `ProductFormPageTests`, `ContentPanelPageTests`, `PageFormPatternTests`, `EmailRevertPageTests`, `CartPageTests` 173/173; `OrderDetailPageTests`, `AfterSalesScreenTests`, `OrderOperationScreenTests`, `FrameLayoutTests` 175/175.
+- **Tarayıcı (chromium, birleşik son hâl):** ana akış `TheFlow_FromAnEmptyInstallation` betikli ✓ (5 dk 28 sn) ve betiksiz ✓ (4 dk 54 sn). firefox/webkit CI E2E'de; bu rapor "üç motor ✓" demez.
+- Kırmızı yöntem: düzeltme geçici geri çevrildi, test koşuldu, geri alındı; hiçbiri commit'e girmedi.
+
+## Altyapı Değişiklikleri
+
+Yok (göç, CI iskeleti, imaj değişmedi).
+
+## Known Limitations / Follow-up
+
+- D-1947…D-1952: açılmadı (`grep -rn "D-194[7-9]\|D-195[0-2]" Docs` bu rapordan başka yerde bulmaz; `DEFERRED_BACKLOG.d/T610.md` yok).
+- **K-1658** (T610 A; ⚠ öneriyle) ve **K-1659** (T610 B; sahip yerine öneriyle) `PRODUCT_DISCOVERY_STATUS.md` satır 1725–1726'da kayıtlı. **K-1656, K-1657** önceden kayıtlı.
+- Integration TAM ve üç motorlu E2E: CI.
+
+## ⚠ Kararlar ve açık noktalar
+
+1. **Varyant kimliği adreste (A).** Kaydetme ucunun adresi `&Input.VariantId=<id>` taşır; bir düğme tek ad-değer gönderdiğinden (`Input.PublishStatus`) gövdeye alternatif (birleşik değer ya da yeni uç) daha karmaşıktı.
+2. **Ortak partial elendi (A).** Görünüm taramaları (`PageSourceScan`, Navigation) formun işleyicisini yazılı ister; düğmeler satır içi yazıldı, `VariantId` modelde.
+3. **Hakkımızda senaryosu (b) (A).** Akış, yayındaki kaydı önce "Taslağa al" ile taslağa alır (demonun durumunu kurmak için), sonunda yine yayında.
+4. **Tarayıcı kapsamı.** A son sürümde tarayıcı koşmadı, B birleşimden sonra TAM koşmadı; bu kapanış turu birleşik son hâlde ana akışı iki yolda koştu (yeşil).
+5. **K-1659 sahip yerine öneriyle** alındı: `Saved` satırına altı uç, "Sipariş toplamı"/"Ödenen toplam" adı, sepet "siz", Google cümlesinin koşullu sonuç kodu.
+6. **Sürüm notları** `02` v0.122, `03` v0.52, `04` v0.67, `06` v0.52, `07` v0.56, `08` v0.28; `04` başlık satırı v0.65'te kalmıştı (eski sapma), v0.67'ye hizalandı.

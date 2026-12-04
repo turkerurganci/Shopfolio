@@ -39,6 +39,8 @@
     SaveProductInput entries = Model.Form;
     string uploadAction = Model.FormPath + "?handler=UploadImage";
 }
+@* K-1660: Enter is "Kaydet", not the first upload button. *@
+@DefaultSave.Button("product-save")
 <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=SaveProduct" upload-form="ProductGallery" class="product-form__entries" id="product-save" data-unnamed-option="@ProductFormModel.UnnamedOptionLabel" data-required-text="@FieldRequirements.TextOf(FieldRequirement.Required)" data-optional-text="@FieldRequirements.TextOf(FieldRequirement.Optional)">
     <partial name="_FormErrorSummary" model="Model.ErrorSummary()" />
     @if (entries.Version is { } version)

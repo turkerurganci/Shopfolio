@@ -69,6 +69,7 @@ internal static class FieldLabelRules
         ["PendingRegistration"] = Token,
         ["AcceptedInvitation"] = Token,
         ["LeaveTarget"] = Token,
+        ["DrawnSearch"] = OriginalValue,
         ["ImageTarget"] = Token,
         ["State"] = "The state value of an external sign-in's return (OAuth): the provider writes it.",
         ["Code"] = "The code of an external sign-in's return (OAuth): the provider writes it.",

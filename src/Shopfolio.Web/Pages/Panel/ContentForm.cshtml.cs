@@ -126,6 +126,14 @@ public sealed class SaveContentInput : IFormInput
     [SpecAssignedName]
     public string? Search { get; set; }
 
+    /// <summary>
+    /// K-1660: sent by the form's default button only - the Enter key -, the word the page drew in the product search's field; empty is a drawn empty field, null is a pressed button. Another word in
+    /// <see cref="Search"/> means that Enter was pressed on a search.
+    /// </summary>
+    [SpecAssignedName]
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string? DrawnSearch { get; set; }
+
     [SpecAssignedName]
     public string? ImageTarget { get; set; }
 
@@ -425,6 +433,11 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
+        if (IsEnterOnSearch(input))
+        {
+            return await OnPostSearchProductsAsync(tip, id, input, ct);
+        }
+
         PanelContentSaveCommand command = CommandOf(type, id, input);
         PanelContentSaveResult result = await _transactions.RunAsync(token => _content.SavePanelContentAsync(command, token), AddressIndexes, ct);
         if (!result.IsRejected && result.Id is { } savedId)
@@ -484,6 +497,10 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
                 return FormResults.Redisplay(this);
         }
     }
+
+    /// <summary>K-1660: Enter was pressed after another word was typed in the product search's field - a search, which writes nothing, not a save. Without the script the page cannot tell the key's field.</summary>
+    private static bool IsEnterOnSearch(SaveContentInput input) =>
+        input.DrawnSearch is { } drawn && !string.IsNullOrWhiteSpace(input.Search) && !string.Equals(input.Search.Trim(), drawn.Trim(), StringComparison.Ordinal);
 
     /// <summary>
     /// UC-158 <c>SearchProducts</c>: the interim send of the same form - it writes nothing. The form is shown again with every sent entry and its version and, under the search field, the products whose name has the

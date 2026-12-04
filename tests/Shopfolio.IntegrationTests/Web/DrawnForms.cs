@@ -69,6 +69,32 @@ internal static class DrawnForms
         }
     }
 
+    /// <summary>
+    /// What Enter in a text field of the form <paramref name="formId"/> sends (K-1660): the form's first submit button in the page's order - inside the form or bound to it with <c>form</c> - as its address
+    /// and its own field, if it has one. A hidden or disabled button is not counted on: it would be skipped by some browsers, or stop the send.
+    /// </summary>
+    public static (string Address, string? FieldName) EnterOf(string html, string formId)
+    {
+        string page = Regex.Replace(html, "<template\\b.*?</template>", string.Empty, RegexOptions.Singleline | RegexOptions.CultureInvariant, Limit);
+        Match form = Regex.Match(page, $"<form(?<attrs>[^>]*\\sid=\"{Regex.Escape(formId)}\"[^>]*)>", RegexOptions.None, Limit);
+        Assert.True(form.Success, $"The page draws the form {formId}.");
+        int end = page.IndexOf("</form>", form.Index, StringComparison.Ordinal);
+        foreach (Match button in Regex.Matches(page, "<(?:button|input)(?<attrs>[^>]*)>", RegexOptions.None, Limit))
+        {
+            string attrs = button.Groups["attrs"].Value;
+            string? type = Attribute(attrs, "type");
+            bool submits = type is "submit" or "image" || (type is null && button.Value.StartsWith("<button", StringComparison.Ordinal));
+            bool owned = Attribute(attrs, "form") is { } owner ? owner == formId : button.Index > form.Index && button.Index < end;
+            if (submits && owned)
+            {
+                Assert.DoesNotMatch("\\s(?:hidden|disabled)(?:[\\s=]|$)", attrs);
+                return (Attribute(attrs, "formaction") ?? Attribute(form.Groups["attrs"].Value, "action")!, Attribute(attrs, "name"));
+            }
+        }
+
+        throw new InvalidOperationException($"The form {formId} has no submit button.");
+    }
+
     private static IEnumerable<(string Name, string Value)> InputsOf(string body)
     {
         foreach (Match input in Regex.Matches(body, "<input(?<attrs>[^>]*)>", RegexOptions.None, Limit))

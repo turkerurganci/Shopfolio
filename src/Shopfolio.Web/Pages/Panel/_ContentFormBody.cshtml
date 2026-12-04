@@ -9,7 +9,7 @@
 @model ContentFormModel
 @*
     E-41's record form body (T534; 04 9.13.4, 9.13.5; 07 UC-96, UC-158...UC-160): the type's fields - the gate's fields labelled "yayın için zorunlu" -, the gallery or the branch's image, the linked products with the product
-    search, one "Kaydet"; and the side column: the badge, the gate's empty fields by name, "Önizle" or "Sitede gör", the publish move, the permanent deletion (not for Hakkımızda), the page address. The moves and the
+    search, one "Kaydet"; and the side column: the badge, the gate's empty fields by name, "Önizle" or "Sitede gör", the publish move (a button of the save form while entries are unsaved; K-1658), the permanent deletion (not for Hakkımızda), the page address. The moves and the
     deletion are their own forms and carry no version (K-1193 (1)). No inline style, no inline script.
 *@
 @{
@@ -69,13 +69,12 @@
         {
             <a class="button button--secondary" id="content-view" href="@record.PagePath">@ContentFormModel.ViewOnSiteLabel</a>
         }
-        @{
-            (PublishStatus moveTarget, string moveLabel) = ContentFormModel.MoveOf(record.PublishStatus);
+        @if (Model.HasUnsavedEntries)
+        {
+            @* T610 Y2-kalan (K-1658): the entries on the form are not saved yet (an upload, a refused save, a search) - the move is a button of the save form, which saves them first. *@
+            <p class="content-form__unsaved" id="content-unsaved">@PublishMoveButton.UnsavedEntriesText</p>
         }
-        <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangePublishStatus" class="content-form__move" id="content-move">
-            <input type="hidden" name="Input.PublishStatus" value="@moveTarget" />
-            <button type="submit" class="button button--secondary">@moveLabel</button>
-        </form>
+        <partial name="_PublishMove" model="Model.MoveButton(record.PublishStatus)" />
         @if (Model.Type != PanelContentType.AboutPage)
         {
             <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteContent" class="content-form__delete" id="content-delete">

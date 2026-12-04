@@ -157,3 +157,12 @@ Her yerin kendi çağrısını ölçen sayfa testi; her biri o çağrı `FormatD
 - Integration (TAM: CI): `CheckoutPageTests`, `PaymentAndShippingPagesTests`, `ProductFormPageTests`, `CouponsPageTests` — 163/163.
 - Tarayıcı: `EndToEndFlowTests` chromium, `SHOPFOLIO_BROWSER_PATHS=Scripted` 4/4 ve `Scriptless` 4/4 (ayrı çağrılar); firefox/webkit CI'da.
 - `dotnet format --verify-no-changes --include <değişen .cs>`: çıkış 0; build 0 uyarı.
+
+## Doğrulama — tur 2 (2026-12-04)
+
+**Sonuç: ✗ FAIL** (2 bulgu, S1). Doğrulanan uç `4164963a`; tam kapsam (KK1–KK13) yeniden.
+
+- Tur 1 bulguları kapandı: Y3 fiziksel sepette ilk önizleme teslimat, fatura ve "ALICI: Ayşe Müşteri" dolu, onaylanan = saklanan (E2E-30 betikli ve betiksiz ✓; düzeltme geri alınınca `CheckoutPageTests…T609_Y3` ve E2E-30 kırmızı). P2-16 kargo, kupon, varyant sayfa testleri `FormatDecimal`'a dönülünce kırmızı.
+- **Bulgu 1 (Y3; KK5; ORTA):** yalnız dijital/hizmet sepetinde, kayıtlı adresli üyenin ödeme adımı ilk önizlemesi sayfada görünmeyen kayıtlı adresi teslimat ve fatura satırına yazıyor ("Teslimat bilgileri: Ayşe Müşteri, 0532 555 11 22, Atatürk Cad. 5, Çankaya / Ankara", "Fatura bilgileri: Ayşe Müşteri, …", "ALICI: Ayşe Müşteri"); sayfada adres seçeneği ve "aynı" kutusu yok, fatura adı alanı boş. Fatura adresi yazılıp onaylanınca sipariş "Teslimat bilgileri: , , , /" ve yazılan fatura adresini saklıyor. `ShowAsync` kayıtlı adres seçimini ve `IsBillingSameAsShipping` önizlemesini sepette fiziksel kalem olup olmadığına bakmadan yapıyor (main'de seçim yalnız görünümdeydi; T609 B ile modele geçti). Öneri: seçim ve "aynı" değeri yalnız fiziksel kalemli sepette; dijital/hizmet sepeti için ilk önizleme testi.
+- **Bulgu 2 (P2-7; KK9; DÜŞÜK):** `DispatchSender`'da `BrandNames.NameOf(brand, identity.BusinessName)` eski `brand.HasBrandName ? brand.DisplayName : null` hâline döndürülünce Unit ve `CustomerNoticeQueueTests`, `CustomerNoticeAfterOrderQueueTests`, `DispatchRetryAndMarkTests` yeşil kalıyor; birim testi yalnız `BrandNames.NameOf`'u ölçüyor.
+- K-notu: D-1945 (saklı formda "Yeni adres" seçimi kayıtlı adrese dönüyor; kodda görüldü).

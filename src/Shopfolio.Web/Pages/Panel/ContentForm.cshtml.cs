@@ -261,19 +261,9 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
     /// <summary>
     /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 18): the form shows entries the record does not hold yet - an upload's answer, a refused save, a search's interim send. The side column's move is then a
-    /// button of the save form, as the product form's (<see cref="PublishMoveButton"/>), and the column says so.
+    /// button of the save form, as the product form's (<see cref="UnsavedEntries"/>), and the column says so.
     /// </summary>
     public bool HasUnsavedEntries { get; private set; }
-
-    /// <summary>The id of the save form (UC-158) the move belongs to while entries are unsaved.</summary>
-    public const string SaveFormId = "content-save";
-
-    /// <summary>The side column's move (04 9.13.5) under the one rule of the panel's publish moves (K-1654, K-1658).</summary>
-    public PublishMoveButton MoveButton(PublishStatus current)
-    {
-        (PublishStatus target, string label) = MoveOf(current);
-        return new(label, target, FormPath + "?handler=ChangePublishStatus", SaveFormId, FormPath + "?handler=SaveContent", HasUnsavedEntries, "content-form__move", [], "content-move");
-    }
 
     public string FormPath { get; private set; } = ContentRoutes.Root;
 

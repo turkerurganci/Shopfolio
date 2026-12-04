@@ -268,7 +268,17 @@
             }
             @foreach (PublishMoveView move in Model.ProductMoves)
             {
-                <partial name="_PublishMove" model="Model.ProductMoveButton(move)" />
+                @if (Model.HasUnsavedEntries)
+                {
+                    <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
+                }
+                else
+                {
+                    <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeProductPublishStatus" class="product-form__move">
+                        <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
+                        <button type="submit" class="button button--secondary">@move.Label</button>
+                    </form>
+                }
             }
             <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteProduct" class="product-form__move">
                 <button type="submit" class="button button--secondary">@ProductFormModel.DeleteLabel</button>
@@ -315,7 +325,19 @@
                             <td>
                                 @foreach (PublishMoveView move in ProductFormModel.MovesOf(variant.PublishStatus))
                                 {
-                                    <partial name="_PublishMove" model="Model.VariantMoveButton(variant.Id, move)" />
+                                    @if (Model.HasUnsavedEntries)
+                                    {
+                                        @* T610 Y2-kalan (K-1658): the variant's move under the side column's rule - the save form's button; the variant is named in the save handler's address (a button sends one name and value, the status). *@
+                                        <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct&amp;Input.VariantId=@variant.Id.ToString("D")" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeVariantPublishStatus" class="product-form__move">
+                                            <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />
+                                            <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
+                                            <button type="submit" class="button button--secondary">@move.Label</button>
+                                        </form>
+                                    }
                                 }
                                 <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteVariant" class="product-form__move">
                                     <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />

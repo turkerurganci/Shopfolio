@@ -72,9 +72,22 @@
         @if (Model.HasUnsavedEntries)
         {
             @* T610 Y2-kalan (K-1658): the entries on the form are not saved yet (an upload, a refused save, a search) - the move is a button of the save form, which saves them first. *@
-            <p class="content-form__unsaved" id="content-unsaved">@PublishMoveButton.UnsavedEntriesText</p>
+            <p class="content-form__unsaved" id="content-unsaved">@UnsavedEntries.Text</p>
         }
-        <partial name="_PublishMove" model="Model.MoveButton(record.PublishStatus)" />
+        @{
+            (PublishStatus moveTarget, string moveLabel) = ContentFormModel.MoveOf(record.PublishStatus);
+        }
+        @if (Model.HasUnsavedEntries)
+        {
+            <button type="submit" form="content-save" formaction="@(Model.FormPath)?handler=SaveContent" name="Input.PublishStatus" value="@moveTarget" class="button button--secondary content-form__move" id="content-move">@moveLabel</button>
+        }
+        else
+        {
+            <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangePublishStatus" class="content-form__move" id="content-move">
+                <input type="hidden" name="Input.PublishStatus" value="@moveTarget" />
+                <button type="submit" class="button button--secondary">@moveLabel</button>
+            </form>
+        }
         @if (Model.Type != PanelContentType.AboutPage)
         {
             <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteContent" class="content-form__delete" id="content-delete">

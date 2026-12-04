@@ -1,6 +1,6 @@
 # T609 — İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi
 
-**Faz:** F6 | **Durum:** ⏳ PR bekliyor (PR #610), doğrulama sırada | **Tarih:** 2026-12-04
+**Faz:** F6 | **Durum:** ✓ Tamamlandı — doğrulama tur 3 ✓ PASS (PR #610; tur 1, tur 2 ✗ FAIL) | **Tarih:** 2026-12-04
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -230,3 +230,12 @@ Doğrulama tur 1 ve 2'nin kırmızı listesinde olmayan ya da birim testi yalnı
 - Tarayıcı: `EndToEndFlowTests` chromium, `SHOPFOLIO_BROWSER_PATHS=Scripted` 4/4 (5 dk 2 sn) ve `Scriptless` 4/4 (4 dk 56 sn), ayrı çağrılar; firefox/webkit CI'da.
 - `dotnet format --include <değişen .cs>`: çıkış 0.
 - ⚠ E2E-30 hizmetli sepet satırının düzeltme geri çevrilmiş kırmızı koşusu yapılmadı (süre); B1 kırmızısı sayfa testinde. İlk deneme (adım 30 anında dijital ürün) ürün yayında olmadığı için sepete eklenemedi; gözlem adım 39 kurulumuna taşındı.
+
+## Doğrulama — tur 3 (2026-12-04)
+
+- **Durum:** ✓ PASS — tam kapsam (KK1–KK13, kontrol listesi, `09 §25`, güvenlik) baştan; 0 bulgu, 1 K-notu. Doğrulanan uç `344fc1a7` (main `90bf48db` dalın atası, birleştirme gerekmedi); ayrıntı: doğrulama raporu (yardımcı durum klasörü, `dogrulama-raporu-r3.md`).
+- **Tur 2 bulguları kapandı:** Y3 dijital/hizmet sepeti — ekranda (E2E-30, adım 39 kurulumu, chromium betikli ve betiksiz) "adres seçenekleri 0; aynı kutusu 0; teslimat [, , , /]; fatura [, , /]; MSS ALICI []", sayfada görünmeyen kayıtlı adres yok; teslimat kapısı kaldırılınca (`AsksShipping || AddressBook.Count > 0`) `CheckoutPageTests…T609_Y3_KK5` iki tip ve E2E-30 kırmızı ("teslimat [Ayşe Müşteri, 0532 555 11 22, Atatürk Cad. 5, …]"); `TakesBillingFromShipping` gövdesi `isBillingSameAsShipping` olunca `…T609_Y3_KK5` kırmızı. P2-7: `DispatchSender` eski hâline dönünce `DispatchRetryAndMarkTests…T609_P27` kırmızı. D-1945: `choosesSavedAddress: true` ile `…D1945` kırmızı.
+- **Kırmızı denemeler (üç toplu değişinim + iki tarayıcı koşusu):** her bulgunun düzeltmesi geçici geri çevrildi; Y1 (kural; "Stoğa ekle" bekçisi ayrı), Y2, Y3 (fiziksel, dijital, onay kuralı, saklı form), P2-1…P2-13, P2-15…P2-19, K-1652 ilgili testlerde kırmızı; P2-14 (kod değişmedi) için `product-form.js`'in "Varyant ekle" sonrası seçenek eşitlemesi kaldırılınca E2E-13 "eklenen satırda Mavi 0" kırmızı. Hepsi `git checkout -- src` ile geri alındı.
+- **Testler:** Unit 7770/7770 + Consistency 701/701, betik testleri 4/4; build `-warnaserror` ve format temiz; Integration (TAM: CI) 931/931 — dokunulan ve ilgili 28 sınıf; `EndToEndFlowTests` chromium betikli 4/4 (127 gözlem ✓) ve betiksiz 4/4 (122 gözlem ✓). CI run `47248495174`: zorunlu işler, "8. E2E ana akış (blocking)" ve CI Gate ✓; "8. E2E (advisory)" koşuyor (D-1944).
+- **Yapım raporuyla uyum:** öz denetim tabloları var ve kanıtlı; düzeltme 2'nin "E2E-30 hizmetli sepet kırmızı koşusu yapılmadı" notu bu turda kapandı (kırmızı görüldü).
+- **K-notu:** D-1946 (dijital/hizmet siparişinin ÖBF'si boş "Teslimat bilgileri: , , , /" satırı taşır; önizleme = saklanan, varsayılan şablonun koşulsuz satırı).

@@ -325,7 +325,7 @@
 | T606 | Panel ve formlar: görünen etiketli mesajlar, seçenekli ürün, yasal metin yer tutucusu, panel küçükleri | ✓ | ✓ PASS (tur 2, 2026-12-02; tur 1 ✗ FAIL) | — | #607 |
 | T607 | Vitrin ve müşteri: marka rengi, görsel boyutu, paragraflar, cayma istisnası, havale sonrası sepet | ✓ | ✓ PASS (tur 3, 2026-12-02; tur 1–2 ✗ FAIL) | — | #605 |
 | T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ✓ | ✓ PASS (tur 2, 2026-12-03; tur 1 ✗ FAIL) | — | #608 |
-| T609 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | 🔄 Düzeltme 2 tamam, doğrulama bekliyor (tur 2 FAIL'in B1 Y3 dijital/hizmet sepeti, B2 P2-7 e-posta adı testi ve D-1945 saklı formda "Yeni adres" kapandı; 2 iterasyon doldu, eskalasyon) | — | — | #610 |
+| T609 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | ✓ | ✓ PASS (tur 3, 2026-12-04; tur 1, tur 2 ✗ FAIL) | — | #610 |
 
 ---
 

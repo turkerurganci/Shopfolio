@@ -126,33 +126,6 @@ public sealed partial class EndToEndFlowTests
         await mp.Locator("[name='Input.Email']").FillAsync(MemberEmail);
         await mp.Locator("[name='Input.Password']").FillAsync("Uzun-Sifre-2026");
         await NavigateAsync(m.Page, () => mp.Locator("form:has([name='Input.Email']) button.button--primary").First.ClickAsync());
-
-        // T609 düzeltme 2 (B1; KK5): with only the digital product in the cart the step asks no shipping address - no address book, no "same" box - and the previews carry nothing of the
-        // saved address the page does not show. The product leaves the cart again before the physical scenario below.
-        await AddToCartAsync(m, "Desen Paketi");
-        await GoToAsync(m.App, m.Page, "/odeme");
-        long digitalRadios = await mp.Locator("input[type=radio][name=AddressBookId]").CountAsync();
-        long digitalSameBox = await mp.Locator("input[name=IsBillingSameAsShipping]").CountAsync();
-        string digitalForm = Flat(await mp.Locator("[aria-labelledby=checkout-pre-information] pre").InnerTextAsync());
-        string digitalContract = Flat(await mp.Locator("[aria-labelledby=checkout-distance-sales] pre").InnerTextAsync());
-        string digitalDelivery = Between(digitalForm, "Teslimat bilgileri:", "Fatura bilgileri:");
-        string digitalBilling = Between(digitalForm, "Fatura bilgileri:", "E-posta:");
-        string digitalBuyer = Between(digitalContract, "ALICI:", "Teslimat:");
-        bool savedAddressHidden = !digitalForm.Contains("Atatürk Cad. 5", StringComparison.Ordinal) && !digitalContract.Contains("Atatürk Cad. 5", StringComparison.Ordinal)
-            && !digitalDelivery.Contains("Ayşe Müşteri", StringComparison.Ordinal) && !digitalBilling.Contains("Ayşe Müşteri", StringComparison.Ordinal)
-            && !digitalBuyer.Contains("Ayşe Müşteri", StringComparison.Ordinal);
-        await ObserveAsync(
-            "E2E-30",
-            m.Path,
-            m.Engine,
-            m.Page,
-            "kayıtlı adresli üye yalnız dijital ürünlü sepetle ödeme adımını açar (Y3, KK5)",
-            "adres defteri ve \"aynı\" kutusu yoktur; önizlemelerde sayfada görünmeyen kayıtlı adres (Ayşe Müşteri, Atatürk Cad. 5) yoktur",
-            $"adres seçenekleri {digitalRadios}; aynı kutusu {digitalSameBox}; teslimat [{digitalDelivery}]; fatura [{digitalBilling}]; MSS ALICI [{digitalBuyer}]",
-            digitalRadios == 0 && digitalSameBox == 0 && savedAddressHidden);
-        await GoToAsync(m.App, m.Page, "/sepet");
-        await NavigateAsync(m.Page, () => mp.Locator("form.cart-line__remove button[type=submit]").First.ClickAsync());
-
         await AddToCartAsync(m, UnsavedPictureProduct);
         await GoToAsync(m.App, m.Page, "/odeme");
         long chosen = await mp.Locator("input[type=radio][name=AddressBookId]:checked:not([value=''])").CountAsync();
@@ -205,6 +178,68 @@ public sealed partial class EndToEndFlowTests
             "sipariş sayfasındaki Ön Bilgilendirme Formunun alıcı bölümü ve sözleşmenin ALICI satırı onaylanan önizlemeyle aynıdır",
             $"sipariş {number}; onaylanan [{confirmedBlock}]; saklanan [{keptBlock}]; saklanan ALICI [{keptBuyer}]",
             number.Length > 0 && confirmedBlock.Length > 0 && confirmedBlock == keptBlock && keptBuyer == buyer);
+    }
+
+    /// <summary>
+    /// T609 düzeltme 2 (B1; KK5), once the service of step 16 is published (step 39's set-up): the member of step 28 (her address saved in the book) puts only the service in the cart and opens the paying
+    /// step. A basket without a physical item asks no shipping address - no address book, no "same" box - and the previews carry nothing of the saved address the page does not show. The service leaves
+    /// the cart again.
+    /// </summary>
+    private async Task ServiceOnlyPreviewAsync(FlowRun run)
+    {
+        await using IBrowserContext context = await run.App.ContextAsync(run.Engine, run.Path);
+        WatchedPage member = await NewPageAsync(context);
+        FlowRun m = run with { Page = member };
+        IPage mp = P(m);
+        await GoToAsync(m.App, m.Page, "/giris");
+        await mp.Locator("[name='Input.Email']").FillAsync(MemberEmail);
+        await mp.Locator("[name='Input.Password']").FillAsync("Uzun-Sifre-2026");
+        await NavigateAsync(m.Page, () => mp.Locator("form:has([name='Input.Email']) button.button--primary").First.ClickAsync());
+
+        // Her cart still holds the lines of step 30: they are taken out for the measure and put back after it, one unit at a time, so the later steps find the cart as it was.
+        string keptUnits = await DataRecord.ScalarAsync(
+            m.App.Dsn,
+            "SELECT coalesce(string_agg(p.name, '|' ORDER BY p.name), '') FROM cart_items ci JOIN carts c ON c.id = ci.cart_id JOIN customers u ON u.id = c.customer_id "
+            + "JOIN variants v ON v.id = ci.variant_id JOIN products p ON p.id = v.product_id CROSS JOIN LATERAL generate_series(1, ci.quantity) WHERE u.email = @e",
+            ("e", MemberEmail));
+        await EmptyCartAsync(m);
+        await AddToCartAsync(m, "Atölye Dersi");
+        await GoToAsync(m.App, m.Page, "/odeme");
+        long radios = await mp.Locator("input[type=radio][name=AddressBookId]").CountAsync();
+        long sameBox = await mp.Locator("input[name=IsBillingSameAsShipping]").CountAsync();
+        string form = Flat(await mp.Locator("[aria-labelledby=checkout-pre-information] pre").InnerTextAsync());
+        string contract = Flat(await mp.Locator("[aria-labelledby=checkout-distance-sales] pre").InnerTextAsync());
+        string delivery = Between(form, "Teslimat bilgileri:", "Fatura bilgileri:");
+        string billing = Between(form, "Fatura bilgileri:", "E-posta:");
+        string buyer = Between(contract, "ALICI:", "Teslimat:");
+        bool savedAddressHidden = !form.Contains("Atatürk Cad. 5", StringComparison.Ordinal) && !contract.Contains("Atatürk Cad. 5", StringComparison.Ordinal)
+            && !delivery.Contains("Ayşe Müşteri", StringComparison.Ordinal) && !billing.Contains("Ayşe Müşteri", StringComparison.Ordinal)
+            && !buyer.Contains("Ayşe Müşteri", StringComparison.Ordinal);
+        await ObserveAsync(
+            "E2E-30",
+            m.Path,
+            m.Engine,
+            m.Page,
+            "kayıtlı adresli üye yalnız hizmetli sepetle ödeme adımını açar (Y3, KK5)",
+            "adres defteri ve \"aynı\" kutusu yoktur; önizlemelerde sayfada görünmeyen kayıtlı adres (Ayşe Müşteri, Atatürk Cad. 5) yoktur",
+            $"adres seçenekleri {radios}; aynı kutusu {sameBox}; teslimat [{delivery}]; fatura [{billing}]; MSS ALICI [{buyer}]",
+            radios == 0 && sameBox == 0 && savedAddressHidden);
+        await EmptyCartAsync(m);
+        foreach (string unit in keptUnits.Split('|', StringSplitOptions.RemoveEmptyEntries))
+        {
+            await AddToCartAsync(m, unit);
+        }
+    }
+
+    // Takes every line out of the cart by its "Çıkar" button.
+    private static async Task EmptyCartAsync(FlowRun run)
+    {
+        await GoToAsync(run.App, run.Page, "/sepet");
+        ILocator remove = P(run).Locator("form.cart-line__remove button[type=submit]");
+        while (await remove.CountAsync() > 0)
+        {
+            await NavigateAsync(run.Page, () => remove.First.ClickAsync());
+        }
     }
 
     /// <summary>The text between <paramref name="start"/> and the next <paramref name="end"/>, trimmed; empty when <paramref name="start"/> is not in the text.</summary>

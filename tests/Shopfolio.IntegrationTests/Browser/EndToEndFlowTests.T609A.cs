@@ -32,6 +32,7 @@ public sealed partial class EndToEndFlowTests
         string serviceErrors = await SaveAsync(run, "#product-save", "button[type=submit]:not([formaction])");
         string serviceStatus = await PublishProductAsync(run, serviceId);
         await ObserveAsync("E2E-39", run.Path, run.Engine, run.Page, "karışık sipariş için hizmet yayına alınır (KK2)", "ifa süresi yazılır, hizmet yayında", $"yayın durumu {serviceStatus}; hata [{serviceErrors}]", serviceStatus == "Published" && serviceErrors.Length == 0);
+        await ServiceOnlyPreviewAsync(run);
         long stockBefore = long.Parse(await DataRecord.ScalarAsync(run.App.Dsn, StockOfTabak), System.Globalization.CultureInfo.InvariantCulture);
 
         await using IBrowserContext context = await run.App.ContextAsync(run.Engine, run.Path);

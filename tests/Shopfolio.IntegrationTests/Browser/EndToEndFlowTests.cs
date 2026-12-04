@@ -159,6 +159,7 @@ public sealed partial class EndToEndFlowTests(BrowserHost host) : BrowserTestBas
         await UnsavedPictureAndFirstPreviewAsync(run);
         await CustomerAfterSalesAsync(run);
         await MixedOrderLateTerminationAsync(run); // T609 (a)
+        await UnsavedPictureOnEveryMoveAsync(run); // T610 (a), (b)
         await AccountLifecycleAsync(run);
         await ClosingAsync(run);
         await ManagementAsync(run);

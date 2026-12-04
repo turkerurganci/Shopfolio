@@ -128,6 +128,12 @@ public sealed class SaveContentInput : IFormInput
 
     [SpecAssignedName]
     public string? ImageTarget { get; set; }
+
+    /// <summary>
+    /// T610 Y2-kalan (K-1658): the side column's publish move sent with the form's unsaved entries - an upload, a refused save or a search drew them. The entries are saved first (UC-158), then the
+    /// move runs against the saved record (UC-159); the status is not the form's field and a plain save leaves it empty.
+    /// </summary>
+    public PublishStatus? PublishStatus { get; set; }
 }
 
 /// <summary>The form of UC-159 (07 5.2 <c>ChangePublishStatusInput</c>): the target publish status, written absolutely. It carries no version (K-1193 (1)).</summary>
@@ -253,6 +259,22 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
     public bool IsConflicted { get; private set; }
 
+    /// <summary>
+    /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 18): the form shows entries the record does not hold yet - an upload's answer, a refused save, a search's interim send. The side column's move is then a
+    /// button of the save form, as the product form's (<see cref="PublishMoveButton"/>), and the column says so.
+    /// </summary>
+    public bool HasUnsavedEntries { get; private set; }
+
+    /// <summary>The id of the save form (UC-158) the move belongs to while entries are unsaved.</summary>
+    public const string SaveFormId = "content-save";
+
+    /// <summary>The side column's move (04 9.13.5) under the one rule of the panel's publish moves (K-1654, K-1658).</summary>
+    public PublishMoveButton MoveButton(PublishStatus current)
+    {
+        (PublishStatus target, string label) = MoveOf(current);
+        return new(label, target, FormPath + "?handler=ChangePublishStatus", SaveFormId, FormPath + "?handler=SaveContent", HasUnsavedEntries, "content-form__move", [], "content-move");
+    }
+
     public string FormPath { get; private set; } = ContentRoutes.Root;
 
     public string Title => TitleOf(Type, Record);
@@ -368,7 +390,11 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return false;
         }
 
-        Form = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault() ?? Form;
+        SaveContentInput? sent = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault();
+        Form = sent ?? Form;
+
+        // T610 Y2-kalan (K-1658): the sent entries the form shows again are not saved - the move then saves them first.
+        HasUnsavedEntries = sent is not null;
         await LoadLinkedAsync(HttpContext.RequestAborted);
         return true;
     }
@@ -413,6 +439,13 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         PanelContentSaveResult result = await _transactions.RunAsync(token => _content.SavePanelContentAsync(command, token), AddressIndexes, ct);
         if (!result.IsRejected && result.Id is { } savedId)
         {
+            // T610 Y2-kalan (K-1658): a move sent with the unsaved entries runs after the save, in its own transaction against the saved record - UC-159's path and answer; a refused move leaves the
+            // saved entries in place and says why.
+            if (id is not null && input.PublishStatus is { } target && target is PublishStatus.Draft or PublishStatus.Published)
+            {
+                return await MoveAnswerAsync(type, savedId, target, ct);
+            }
+
             return FormResults.SeeOther(ContentRoutes.FormPath(type, savedId), NoticeCode.Saved);
         }
 
@@ -449,6 +482,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
                 ModelState.Clear();
                 return FormResults.Conflict(this);
             case PanelContentSaveOutcome.PublishedGateBroken:
+                HasUnsavedEntries = true;
                 foreach (PanelContentField missing in result.Missing)
                 {
                     ModelState.AddModelError("Input." + MemberOf(missing), PublishedGateRefusal([missing]));
@@ -457,6 +491,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
                 Refusal = Messages.InPlace(MessageMeaning.Error, PublishedGateRefusal(result.Missing), "content-save-refused");
                 return FormResults.Redisplay(this);
             default:
+                HasUnsavedEntries = true;
                 AddRejections(result.Rejections);
                 return FormResults.Redisplay(this);
         }
@@ -476,6 +511,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         }
 
         Form = input;
+        HasUnsavedEntries = true;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         string? word = string.IsNullOrWhiteSpace(input.Search) ? null : input.Search.Trim();
@@ -505,6 +541,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         }
 
         Form = input;
+        HasUnsavedEntries = true;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         bool gallery = HasGallery && string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
@@ -561,10 +598,17 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
+        return await MoveAnswerAsync(type, key, target, ct);
+    }
+
+    // UC-159's write and answer for both ways a move arrives (its own form; a button of the save form after the save): moved, 303 to the form with "Kaydedildi" (T610 P3-1, DEMO_E2E_F6_3 step 18;
+    // the product's moves say it since T609 P2-10); the gate's refusal (422) shows the record as stored with the empty fields named.
+    private async Task<IActionResult> MoveAnswerAsync(PanelContentType type, Guid key, PublishStatus target, CancellationToken ct)
+    {
         PanelContentChangeResult result = await _transactions.RunAsync(token => _content.ChangePanelContentStatusAsync(type, key, target, token), ct);
         if (!result.IsRejected)
         {
-            return FormResults.SeeOther(ContentRoutes.FormPath(type, key));
+            return FormResults.SeeOther(ContentRoutes.FormPath(type, key), NoticeCode.Saved);
         }
 
         if (result.Outcome == PanelContentChangeOutcome.NotFound || !await LoadAsync(type, key, ct))

@@ -92,8 +92,8 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
     public const string GateHeading = "Yayın için eksik";
 
-    /// <summary>T609 Y2 (K-1654): said above the moves while the form shows unsaved entries; the move saves them first.</summary>
-    public const string UnsavedEntriesText = "Formda kaydedilmemiş değişiklikler var; yayın düğmesi önce onları kaydeder.";
+    /// <summary>T609 Y2 (K-1654): said above the moves while the form shows unsaved entries; the move saves them first. The text is the one rule's (<see cref="PublishMoveButton"/>; K-1658).</summary>
+    public const string UnsavedEntriesText = PublishMoveButton.UnsavedEntriesText;
 
     /// <summary>07 5.2.3: the upload target of the gallery.</summary>
     public const string GalleryTarget = "Images";
@@ -179,9 +179,38 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
     /// <summary>
     /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - an upload's answer or a refused save drew them. The side column's product moves are then
-    /// buttons of the save form: the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
+    /// buttons of the save form, and so are the variant rows' (T610 Y2-kalan; K-1658): the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
     /// </summary>
     public bool HasUnsavedEntries { get; private set; }
+
+    /// <summary>The side column's move to <paramref name="move"/> (K-1654): with unsaved entries a button of the save form, else its own form (UC-115's product branch).</summary>
+    public PublishMoveButton ProductMoveButton(PublishMoveView move)
+    {
+        ArgumentNullException.ThrowIfNull(move);
+        return new(move.Label, move.Target, FormPath + "?handler=ChangeProductPublishStatus", SaveFormId, FormPath + "?handler=SaveProduct", HasUnsavedEntries, "product-form__move", []);
+    }
+
+    /// <summary>
+    /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 15): a variant row's move - the same rule as the side column's. With unsaved entries the button of the save form names the variant in the save
+    /// handler's query (<c>variantId</c>; a button sends one name and value, the status); else its own form (UC-115's variant branch).
+    /// </summary>
+    public PublishMoveButton VariantMoveButton(Guid variantId, PublishMoveView move)
+    {
+        ArgumentNullException.ThrowIfNull(move);
+        string key = variantId.ToString("D");
+        return new(
+            move.Label,
+            move.Target,
+            FormPath + "?handler=ChangeVariantPublishStatus",
+            SaveFormId,
+            FormPath + "?handler=SaveProduct&variantId=" + key,
+            HasUnsavedEntries,
+            "product-form__move",
+            [new("Input.VariantId", key)]);
+    }
+
+    /// <summary>The id of the save form (UC-114) the moves belong to while entries are unsaved.</summary>
+    public const string SaveFormId = "product-save";
 
     /// <summary>The in-place message of a refused publish move or deletion (K-799); null otherwise.</summary>
     public MessageView? Refusal { get; private set; }
@@ -553,7 +582,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// The order of the refusals is the module's (K-800): 404, the fields' 422 at their fields, 409 (the version or a variant's shown stock; "Yine de kaydet"), the reserved quantity's 422.
     /// Saved: 303 to the product's form.
     /// </summary>
-    public async Task<IActionResult> OnPostSaveProductAsync(Guid? id, SaveProductInput input, string? returnUrl, CancellationToken ct)
+    public async Task<IActionResult> OnPostSaveProductAsync(Guid? id, SaveProductInput input, string? returnUrl, Guid? variantId, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         _ran = true;
@@ -620,13 +649,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ProductSaveResult result = await _transactions.RunAsync(inner => _catalog.SaveProductAsync(command, inner), ct);
         if (!result.IsRejected && result.ProductId is { } savedId)
         {
-            // T609 Y2 (K-1654): a move sent with the unsaved entries runs after the save, in its own transaction against the saved record - UC-115's path and answer; a refused
-            // move leaves the saved entries in place and says why.
+            // T609 Y2, T610 Y2-kalan (K-1654, K-1658): a move sent with the unsaved entries - the product's, or a variant's named in the query - runs after the save, in its own
+            // transaction against the saved record - UC-115's path and answer (a variant of another product is 404); a refused move leaves the saved entries in place and says why.
             if (id is not null && input.PublishStatus is { } target && Enum.IsDefined(target))
             {
-                PublishChangeResult change = await _transactions.RunAsync(
-                    inner => AtCurrentVersionAsync(savedId, null, (version, t) => _transitions.ChangeProductStatusAsync(savedId, target, version, t), PublishChangeResult.NotFound, inner),
-                    ct);
+                PublishChangeResult change = await _transactions.RunAsync(inner => MoveAsync(savedId, variantId, target, inner), ct);
                 return await PublishAnswerAsync(savedId, change, returnUrl, ct);
             }
 
@@ -728,9 +755,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return NotFound();
         }
 
-        PublishChangeResult result = await _transactions.RunAsync(
-            inner => AtCurrentVersionAsync(productId, null, (version, t) => _transitions.ChangeProductStatusAsync(productId, target, version, t), PublishChangeResult.NotFound, inner),
-            ct);
+        PublishChangeResult result = await _transactions.RunAsync(inner => MoveAsync(productId, null, target, inner), ct);
         return await PublishAnswerAsync(productId, result, returnUrl, ct);
     }
 
@@ -744,11 +769,16 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return NotFound();
         }
 
-        PublishChangeResult result = await _transactions.RunAsync(
-            inner => AtCurrentVersionAsync(productId, input.VariantId, (version, t) => _transitions.ChangeVariantStatusAsync(input.VariantId, target, version, t), PublishChangeResult.NotFound, inner),
-            ct);
+        PublishChangeResult result = await _transactions.RunAsync(inner => MoveAsync(productId, input.VariantId, target, inner), ct);
         return await PublishAnswerAsync(productId, result, returnUrl, ct);
     }
+
+    // UC-115's one write for the three ways a move arrives (the side column's form, a variant row's form, a button of the save form after the save): the product's status, or the variant's when
+    // one is named - a variant of another product reads no version and is 404.
+    private Task<PublishChangeResult> MoveAsync(Guid productId, Guid? variantId, PublishStatus target, CancellationToken ct) =>
+        variantId is { } variant
+            ? AtCurrentVersionAsync(productId, variant, (version, t) => _transitions.ChangeVariantStatusAsync(variant, target, version, t), PublishChangeResult.NotFound, ct)
+            : AtCurrentVersionAsync(productId, null, (version, t) => _transitions.ChangeProductStatusAsync(productId, target, version, t), PublishChangeResult.NotFound, ct);
 
     /// <summary>
     /// UC-116, the product branch: without the mark the answer is the confirmation state with the open order count (200, nothing written; K-655, K-797); with it the product is deleted and

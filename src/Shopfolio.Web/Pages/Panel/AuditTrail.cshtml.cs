@@ -63,14 +63,16 @@ public sealed class AuditTrailModel : PageModel
     ];
 
     private readonly IAuditTrail _trail;
+    private readonly Shopfolio.Modules.Settings.Contracts.ISettingsModule _settings;
     private readonly TimeProvider _time;
 
-    public AuditTrailModel(IAuditTrail trail, TimeProvider time)
+    public AuditTrailModel(IAuditTrail trail, TimeProvider time, Shopfolio.Modules.Settings.Contracts.ISettingsModule settings)
     {
         ArgumentNullException.ThrowIfNull(trail);
         ArgumentNullException.ThrowIfNull(time);
         _trail = trail;
         _time = time;
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
     }
 
     public PanelTable? Table { get; private set; }
@@ -132,7 +134,9 @@ public sealed class AuditTrailModel : PageModel
             return Page();
         }
 
-        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(RowOf)]);
+        // T609 (P2-11): a province is stored by its code (the return address, the delivery provinces); the row names it.
+        Dictionary<string, string> provinces = (await _settings.GetProvincesAsync(ct)).ToDictionary(p => p.Code, p => p.Name, StringComparer.Ordinal);
+        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces))]);
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }
@@ -145,7 +149,7 @@ public sealed class AuditTrailModel : PageModel
     }
 
     /// <summary>One row (04 9.23.4): when, who with the name and address of that moment, the area, the operation, the touched record and the old-new values. No cell carries a customer's personal data (the module refuses to write it).</summary>
-    public static PanelTableRow RowOf(AuditRow row)
+    public static PanelTableRow RowOf(AuditRow row, IReadOnlyDictionary<string, string>? provinceNames = null)
     {
         ArgumentNullException.ThrowIfNull(row);
         return new PanelTableRow(
@@ -153,16 +157,16 @@ public sealed class AuditTrailModel : PageModel
                 DisplayFormat.DateAndTime(row.At),
                 $"{row.AdminName} · {row.AdminEmail}",
                 AuditTexts.AreaOf(row.Area),
-                AuditTexts.OperationOf(row.Operation),
+                AuditTexts.OperationOf(row.Operation, row.Details),
                 RecordOf(row),
-                ValuesOf(row.Details),
+                ValuesOf(row.Details, provinceNames),
             ],
             null);
     }
 
-    private static string RecordOf(AuditRow row) => row.Details?.DisplayName is { Length: > 0 } name ? name : "—";
+    private static string RecordOf(AuditRow row) => row.Details?.DisplayName is { Length: > 0 } name ? AuditTexts.RecordNameOf(name) : "—";
 
-    private static string ValuesOf(AuditDetails? details)
+    private static string ValuesOf(AuditDetails? details, IReadOnlyDictionary<string, string>? provinceNames)
     {
         if (details is null)
         {
@@ -170,8 +174,9 @@ public sealed class AuditTrailModel : PageModel
         }
 
         // T606 (P1-1; DEMO_E2E_F6 step 53): the names and the codes are read as the words the screens use, and a record's key (a GUID) is left to the record column.
-        IEnumerable<string> changes = details.Changes.Select(c => $"{AuditTexts.ValueNameOf(c.Field)}: {c.OldValue ?? "—"} → {c.NewValue ?? "—"}");
-        IEnumerable<string> values = details.Values.Where(v => !AuditTexts.IsKeyValue(v.Name)).Select(v => $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value)}");
+        // T609 (P2-11; DEMO_E2E_F6_2 step 52): a change's values are read by the same rule as a value (closed values, amounts, provinces, image keys).
+        IEnumerable<string> changes = details.Changes.Select(c => AuditTexts.ChangeOf(c, provinceNames, details.Changes.Count == 1 ? details.DisplayName : null));
+        IEnumerable<string> values = details.Values.Where(v => !AuditTexts.IsKeyValue(v.Name)).Select(v => $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value, provinceNames)}");
         return string.Join("; ", changes.Concat(values));
     }
 

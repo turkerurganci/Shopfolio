@@ -182,7 +182,7 @@ internal sealed class AddressBooks
         }
 
         AddressValues? billingFour;
-        if (need.OffersBillingSameAsShipping && request.IsBillingSameAsShipping)
+        if (need.TakesBillingFromShipping(request.IsBillingSameAsShipping))
         {
             billingFour = shippingFour;
         }

@@ -62,7 +62,11 @@ public sealed record PanelOrderDetailFacts(
     IReadOnlyList<Shopfolio.Modules.Notifications.Contracts.OrderNoticeLine> Notices,
     PanelInternalNote? InternalNote,
     bool PersonalDataDisposed,
-    DateOnly? TransferLastPaymentDay);
+    DateOnly? TransferLastPaymentDay)
+{
+    /// <summary>The order's physical goods never went out (the order module's one rule, T609 Y1): no "Stoğa ekle" is offered - the termination already gave the units back.</summary>
+    public bool GoodsNeverWentOut { get; init; }
+}
 
 /// <summary>The order-level marks whose condition holds now (04 9.9.4; 03 1.7.3.1, 1.7.3.2, 1.7.3.3, 1.7.3.6, 1.7.3.7).</summary>
 public sealed record PanelOrderMarkFacts(bool EmailNotDelivered, bool PaymentResultMissing, bool RefundNotRealized, bool RefundOutcomePending, bool EmailCorrected);

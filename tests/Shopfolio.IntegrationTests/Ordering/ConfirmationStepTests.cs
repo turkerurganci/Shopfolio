@@ -217,7 +217,7 @@ public sealed class ConfirmationStepIntegrationTests : IAsyncLifetime
         // The form is the summary, word for word, and then the generated text with the customer's own values.
         Assert.StartsWith(view.SummaryText + "\n\n", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Equal(ConfirmationSummaryText.Render(summary), view.SummaryText);
-        Assert.Contains("Teslimat bilgileri: Ali Veli, 5321234567, Atatürk Bulvarı 1, Çankaya / İl 1", view.PreInformationFormText, StringComparison.Ordinal);
+        Assert.Contains("Teslimat bilgileri: Ali Veli, 0532 123 45 67, Atatürk Bulvarı 1, Çankaya / İl 1", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("Sipariş numarası: sipariş onayında verilir", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("yalnızca satıcının teslimat yaptığı illere", view.PreInformationFormText, StringComparison.Ordinal);
         Assert.Contains("Meslek odası: <CompanyChamberName>", view.PreInformationFormText, StringComparison.Ordinal);
@@ -269,7 +269,7 @@ public sealed class ConfirmationStepIntegrationTests : IAsyncLifetime
         PartyAddress shipping = new("Ali Veli", "5321234567", published.ProvinceId, "Çankaya", "Atatürk Bulvarı 1");
         ConfirmationSummary summary = new([ConfirmationSummaryText.LineOf(source, 1, Amounts(source, 1))], 0m, 100m, PaymentMethod.Card, 2, "Ali@Example.com", shipping, new PartyAddress("Ali Veli", null, published.ProvinceId, "Çankaya", "Atatürk Bulvarı 1"));
         Guid orderId = await SaveOrderAsync(published, summary, source);
-        string expected = "Ad: Ali Veli, Çankaya / İl 1, Atatürk Bulvarı 1, 5321234567; Fatura: Ali Veli, Çankaya / İl 1; E-posta: Ali@Example.com; Toplam 100 TL";
+        string expected = "Ad: Ali Veli, Çankaya / İl 1, Atatürk Bulvarı 1, " + DisplayFormat.Phone("5321234567") + "; Fatura: Ali Veli, Çankaya / İl 1; E-posta: Ali@Example.com; Toplam 100 TL";
 
         // No correction: the order's own values.
         Assert.EndsWith(expected, await GetTextAsync(orderId, LegalTextType.PreInformationForm), StringComparison.Ordinal);

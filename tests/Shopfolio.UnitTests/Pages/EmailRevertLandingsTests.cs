@@ -59,4 +59,19 @@ public sealed class EmailRevertLandingsTests
         Assert.Contains("İletişim", landing.Sentence, StringComparison.Ordinal);
         Assert.Null(landing.ButtonLabel);
     }
+
+    /// <summary>
+    /// T609 (P2-9; DEMO_E2E_F6_2 step 47): the step and the result read "hesabın şifresi varsa geçersiz oldu … şifresi varsa … gönderildi" - a hedge about the account the system knows. They say what
+    /// happens as 04 5.28.3 writes it: the password is no longer valid and a reset link goes to the earlier address.
+    /// </summary>
+    [Theory]
+    [InlineData(nameof(EmailRevertLandings.RevertStep))]
+    [InlineData(nameof(EmailRevertLandings.Reverted))]
+    public void TheRevertSentences_AreUnconditional_P2_9(string member)
+    {
+        string sentence = (string)typeof(EmailRevertLandings).GetField(member)!.GetValue(null)!;
+
+        Assert.DoesNotContain("varsa", sentence, StringComparison.Ordinal);
+        Assert.Contains("şifre sıfırlama bağlantısı", sentence, StringComparison.Ordinal);
+    }
 }

@@ -255,7 +255,22 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
     public string FormPath { get; private set; } = ContentRoutes.Root;
 
-    public string Title => Record?.Id is null ? ContentRoutes.NewLabelOf(Type) : ContentRoutes.GroupNameOf(Type);
+    public string Title => TitleOf(Type, Record);
+
+    /// <summary>
+    /// The form's heading and tab title (04 9.13.3; T609 P2-19, DEMO_E2E_F6_2 step 52): a new record's is the type's "new" label; an existing record's is its own name, title or question - the about page and
+    /// the announcement carry none, and a record saved without one shows the group's name.
+    /// </summary>
+    public static string TitleOf(PanelContentType type, PanelContentForm? record)
+    {
+        if (record?.Id is null)
+        {
+            return ContentRoutes.NewLabelOf(type);
+        }
+
+        string? own = new[] { record.Values.Name, record.Values.Title, record.Values.Question }.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+        return own?.Trim() ?? ContentRoutes.GroupNameOf(type);
+    }
 
     public string TypeName => ContentRoutes.GroupNameOf(Type);
 

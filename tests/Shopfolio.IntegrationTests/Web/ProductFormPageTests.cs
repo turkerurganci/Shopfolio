@@ -11,6 +11,7 @@ using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Errors;
 using Shopfolio.Infrastructure.Files;
 using Shopfolio.Infrastructure.Forms;
+using Shopfolio.Infrastructure.Notices;
 using Shopfolio.Infrastructure.Operations;
 using Shopfolio.Infrastructure.Security;
 using Shopfolio.Infrastructure.Validation;
@@ -133,7 +134,7 @@ public sealed partial class ProductFormPageTests : IAsyncLifetime
         using HttpResponseMessage repeated = await PostAsync(client, productId, "ChangeProductPublishStatus", ("Input.PublishStatus", nameof(PublishStatus.Draft)));
 
         Assert.Equal(HttpStatusCode.SeeOther, moved.StatusCode);
-        Assert.Equal(ProductFormModel.PathOf(productId), moved.Headers.Location?.OriginalString);
+        Assert.Equal(NoticeParameter.Address(ProductFormModel.PathOf(productId), NoticeCode.Saved), moved.Headers.Location?.OriginalString);
         Assert.Equal(HttpStatusCode.SeeOther, repeated.StatusCode);
         Assert.Equal(PublishStatus.Draft, await StatusOfAsync(productId));
         Assert.Equal(versionAfterMove, await VersionOfAsync(productId));
@@ -409,7 +410,7 @@ public sealed partial class ProductFormPageTests : IAsyncLifetime
         using HttpResponseMessage response = await PostAsync(client, productId, "SaveProduct", await SaveFieldsAsync(productId, variants[0], name: "Kupa yeni ad", stock: "9"));
 
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.Equal(ProductFormModel.PathOf(productId), response.Headers.Location?.OriginalString);
+        Assert.Equal(NoticeParameter.Address(ProductFormModel.PathOf(productId), NoticeCode.Saved), response.Headers.Location?.OriginalString);
         Assert.Equal("Kupa yeni ad", await NameOfAsync(productId));
         Assert.Equal(9, await StockOfAsync(variants[0]));
     }

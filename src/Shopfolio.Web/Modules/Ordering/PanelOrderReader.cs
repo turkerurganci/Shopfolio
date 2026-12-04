@@ -126,7 +126,7 @@ internal sealed class PanelOrderReader : IPanelOrderReader
                 i.ItemId,
                 i.OpenQuantity,
                 ibanPending.Contains(i.ItemId),
-                i.Period.ReceivableUnits,
+                facts.ReceivableUnitsOf(i),
                 i.Period.WithdrawalLastDay,
                 i.Period.DefectLastDay)),
         ];
@@ -190,7 +190,10 @@ internal sealed class PanelOrderReader : IPanelOrderReader
             await _notifications.ListOrderNoticesAsync(orderId, ct),
             note,
             facts.PersonalDataDisposed,
-            order.PaymentMethod == PaymentMethod.BankTransfer ? PaymentWindowRules.LastPaymentDay(order.PaymentWindowEndsAt) : null);
+            order.PaymentMethod == PaymentMethod.BankTransfer ? PaymentWindowRules.LastPaymentDay(order.PaymentWindowEndsAt) : null)
+        {
+            GoodsNeverWentOut = facts.GoodsNeverWentOut,
+        };
     }
 
     public Task<IReadOnlySet<Guid>> LegalInterestDueItemsAsync(Guid orderId, CancellationToken ct) => _periods.LegalInterestDueItemsAsync(orderId, _time.GetUtcNow(), ct);

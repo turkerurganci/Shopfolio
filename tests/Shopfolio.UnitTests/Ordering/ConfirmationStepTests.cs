@@ -406,7 +406,7 @@ public sealed class ConfirmationStepTests
             requireAll: true);
         string erased = PlaceholderFiller.Fill(template, OrderDocuments.PersonalValues(null, null, null, provinces), requireAll: true);
 
-        Assert.Equal("A: Ali Veli / 5551112233 / İstanbul / Veli Ali / İstanbul / ali@example.test", filled);
+        Assert.Equal("A: Ali Veli / 0555 111 22 33 / İstanbul / Veli Ali / İstanbul / ali@example.test", filled);
         Assert.Equal("A:  /  /  /  /  / ", erased);
     }
 

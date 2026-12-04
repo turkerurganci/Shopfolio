@@ -130,7 +130,8 @@ public sealed partial class EndToEndFlowTests
         string trailText = Flat(await owner.Locator("main").InnerTextAsync());
         int changeRows = System.Text.RegularExpressions.Regex.Count(trailText, "Yönetici e-postasını değiştirdi");
         int requestedRows = System.Text.RegularExpressions.Regex.Count(trailText, "İstenen yeni e-posta");
-        await ObserveAsync("E2E-51", run.Path, run.Engine, run.Page, "işlem izinde e-posta değişikliği (P2-17, adım 51 gözlemi)", "istek, doğrulama ve geri alma üç ayrı satırdır; istenen adres bir kez yazılır; aynı değişiklik iki kez yazılmaz", $"\"Yönetici e-postasını değiştirdi\" satırı {changeRows}; \"İstenen yeni e-posta\" {requestedRows}", changeRows == 3 && requestedRows == 1);
+        int requestRows = System.Text.RegularExpressions.Regex.Count(trailText, "Yönetici e-postası için değişiklik istedi");
+        await ObserveAsync("E2E-51", run.Path, run.Engine, run.Page, "işlem izinde e-posta değişikliği (P2-17, adım 51 gözlemi; T609 P2-12, ikinci demo adım 52)", "istek, doğrulama ve geri alma üç ayrı satırdır; istek \"değişiklik istedi\", doğrulama ve geri alma \"değiştirdi\" adını taşır; istenen adres bir kez yazılır", $"\"Yönetici e-postasını değiştirdi\" satırı {changeRows}; \"değişiklik istedi\" satırı {requestRows}; \"İstenen yeni e-posta\" {requestedRows}", changeRows == 2 && requestRows == 1 && requestedRows == 1);
 
         // Step 49, the end - the owner removes the second administrator with the confirmation.
         await GoToAsync(run.App, run.Page, "/panel/yonetici-hesaplari");

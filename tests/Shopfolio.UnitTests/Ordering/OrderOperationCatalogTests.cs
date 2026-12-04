@@ -339,6 +339,8 @@ public sealed class OrderOperationCatalogTests
     [InlineData(OrderStatus.Cancelled, true, true)]
     [InlineData(OrderStatus.Delivered, false, false)]
     [InlineData(OrderStatus.Delivered, true, true)]
+    [InlineData(OrderStatus.Preparing, false, false)] // T609 Y1 (DEMO_E2E_F6_2 step 39): an open service or digital item keeps the order Hazırlanıyor; the units still never went out
+    [InlineData(OrderStatus.Preparing, true, true)]
     public void ReceivingReturnedGoods_IsClosed_WhenTheOrdersGoodsNeverWentOut_EvenWithTerminatedUnits_P211_KK6(OrderStatus status, bool hasShippingInfo, bool expectedOpen)
     {
         // T605 P2-11 (DEMO_E2E_F6 step 37): terminated units of goods that never left the firm are no goods on their way back - on an order closed to Teslim edildi and on one

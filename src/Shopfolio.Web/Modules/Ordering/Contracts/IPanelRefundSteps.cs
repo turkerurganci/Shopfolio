@@ -114,6 +114,9 @@ public interface IPanelRefundSteps
     /// <summary>UC-134: the IBAN request on an item of a transfer order; the reason is the server's (<c>AdminRequest</c>; K-1201) and B-14 goes. The key is the item.</summary>
     Task<PanelRefundStepResult> RequestRefundIbanAsync(PanelRefundRequest request, CancellationToken ct);
 
+    /// <summary>The order's items whose refund is over (T609 P2-1): the IBAN request's form does not offer them and <see cref="RequestRefundIbanAsync"/> refuses them. A plain read.</summary>
+    Task<IReadOnlySet<Guid>> RefundSettledItemsAsync(Guid orderId, CancellationToken ct);
+
     /// <summary>UC-135: a new card refund request for a "geri ödeme gerçekleşmedi" refund; confirmed (03 1.6.1.4). The key is the refund.</summary>
     Task<PanelRefundStepResult> RetryCardRefundAsync(PanelRefundRequest request, CancellationToken ct);
 

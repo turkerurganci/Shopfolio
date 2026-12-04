@@ -76,3 +76,22 @@ public sealed record BrandIdentity(
     string TextColor,
     bool IsDefaultColor,
     bool ShowsPlatformSignature);
+
+/// <summary>
+/// The one rule of the name the site goes by (02 3.29.3, 9.1.4; K-1649, K-1651): the brand name once it is entered; until then the company identity's "İşletme adı" when the firm filled it;
+/// <see langword="null"/> when neither is there - the caller then shows the installation's domain. The storefront and the e-mails both read it (T609 P2-7: the e-mails said the domain while
+/// the storefront said the business name).
+/// </summary>
+public static class BrandNames
+{
+    public static string? NameOf(BrandIdentity brand, string? businessName)
+    {
+        ArgumentNullException.ThrowIfNull(brand);
+        if (brand.HasBrandName)
+        {
+            return brand.DisplayName;
+        }
+
+        return string.IsNullOrWhiteSpace(businessName) ? null : businessName.Trim();
+    }
+}

@@ -81,6 +81,9 @@ internal static class PanelAccessTexts
 
     public const string ReauthButton = "Doğrula";
 
+    /// <summary>04 9.25.3 with E-24's pattern (5.24.3 (4)): the step's way back to "Hesabım" without verifying (T609 P2-19).</summary>
+    public const string ReauthCancel = ReauthenticationTexts.CancelLink;
+
     /// <summary>04 9.25.9: the wrong password is the field's message.</summary>
     public const string ReauthPasswordWrong = "Şifre hatalı.";
 

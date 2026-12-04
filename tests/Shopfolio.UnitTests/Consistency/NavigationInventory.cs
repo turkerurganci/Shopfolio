@@ -281,6 +281,7 @@ internal static class NavigationInventory
             R("Panel/MyAccount.cshtml.cs", "ReauthPath(ReauthenticationOperation.EmailChange)"),
             R("Panel/MyAccount.cshtml.cs", "ReauthPath(ReauthenticationOperation.PasswordChange)"),
             R("Panel/MyAccount.cshtml.cs", "PanelFramePaths.MyAccount"),
+            L("Panel/Reauth.cshtml", "@PanelFramePaths.MyAccount"),
             R("Panel/Reauth.cshtml.cs", "PanelFramePaths.MyAccount"),
             R("Panel/Reauth.cshtml.cs", """PanelFramePaths.MyAccount + "?" + OperationParameter + "=" + Uri.EscapeDataString(operation.ToString()) + "&reauthenticationToken=" + Uri.EscapeDataString(value)""")),
         Row(
@@ -755,6 +756,7 @@ internal static class NavigationInventory
         [("Pages/Account/Addresses.cshtml.cs", NavigationSiteKind.Redirect, "FramePaths.AccountAddresses")] = 3,
         [("Pages/Account/Profile.cshtml.cs", NavigationSiteKind.Redirect, "FramePaths.Account")] = 5,
         [("Pages/Account/Reauthentication.cshtml.cs", NavigationSiteKind.Redirect, "FramePaths.Account")] = 3,
+        [("Pages/Orders/AfterSalesScreenModels.cs", NavigationSiteKind.Redirect, "RootPath")] = 2,
         [("Pages/Orders/ConfirmationScreenModels.cs", NavigationSiteKind.Redirect, "ScreenPath")] = 3,
         [("Pages/Orders/ConfirmationScreenModels.cs", NavigationSiteKind.Redirect, "NotAwaitingTarget()")] = 2,
         [("Pages/Orders/_DefectClaimScreen.cshtml", NavigationSiteKind.Link, "@Model.RootPath")] = 2,

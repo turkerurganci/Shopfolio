@@ -221,6 +221,12 @@ public sealed class OrderOperationsTests : IAsyncLifetime
             await context.SaveChangesAsync(Ct);
         }
 
+        // T609 Y1 (DEMO_E2E_F6_2 step 39): terminated before any shipping information, the goods never went out - nothing to take in, whatever the order's status.
+        OrderOperationsView unshipped = (await WithOperationsAsync(o => o.ReadAsync(order.Id, ActorKind.Admin, Ct)))!;
+        Assert.False(unshipped.IsOpen(OrderOperation.ReceiveReturnedGoods, itemId));
+
+        // The goods went out with the carrier: the terminated unit is on its way back and is taken in.
+        await ExecuteAsync($"UPDATE orders SET order_status = 'Shipped' WHERE id = '{order.Id}'");
         OrderOperationsView view = (await WithOperationsAsync(o => o.ReadAsync(order.Id, ActorKind.Admin, Ct)))!;
         Assert.True(view.IsOpen(OrderOperation.ReceiveReturnedGoods, itemId));
     }

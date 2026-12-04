@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 using Shopfolio.Modules.Administration.Contracts;
 
 namespace Shopfolio.Pages.Components;
@@ -55,8 +57,120 @@ public static class AuditTexts
             "endDate" => "Bitiş",
             "count" => "Kayıt sayısı",
             "versionNumber" => "Sürüm numarası",
-            _ => Shopfolio.Infrastructure.Validation.FieldLabelCatalog.LabelOf(name) ?? name,
+            _ when name.StartsWith(SocialLinkPrefix, StringComparison.Ordinal) => "Sosyal medya: " + name[SocialLinkPrefix.Length..],
+            _ => SettingNames.GetValueOrDefault(name) ?? Shopfolio.Infrastructure.Validation.FieldLabelCatalog.LabelOf(name) ?? name,
         };
+    }
+
+    /// <summary>The prefix of a social link's field name in a trail row (the settings module writes "SocialLink." and the platform).</summary>
+    private const string SocialLinkPrefix = "SocialLink.";
+
+    /// <summary>
+    /// T609 (P2-11; DEMO_E2E_F6_2 step 52): the stored names of the settings, the brand, the company identity and the publish status, by the words their own forms use. The form catalog
+    /// has the names every form shares; these are the trail's alone (a column of the settings row, not a form field).
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> SettingNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["PublishStatus"] = "Yayın durumu",
+        ["BrandName"] = "Marka adı",
+        ["BrandColor"] = "Marka rengi",
+        ["WhatsAppNumber"] = "WhatsApp numarası",
+        ["MenuNameProducts"] = "Menü adı (Ürünler)",
+        ["MenuNameOfferings"] = "Menü adı (Hizmetler)",
+        ["MenuNamePortfolioItems"] = "Menü adı (Çalışmalar)",
+        ["MenuNameAboutPage"] = "Menü adı (Hakkımızda)",
+        ["MenuNameFaqItems"] = "Menü adı (Sık sorulan sorular)",
+        ["MenuNameContact"] = "Menü adı (İletişim)",
+        ["ShippingFee"] = "Kargo ücreti",
+        ["FreeShippingThreshold"] = "Ücretsiz kargo eşiği",
+        ["MinimumOrderAmount"] = "Asgari sipariş tutarı",
+        ["DefaultShippingPeriod"] = "Kargoya verme süresi",
+        ["BankTransferPaymentWindow"] = "Havale ödeme süresi",
+        ["DownloadAllowance"] = "Dijital kalemin indirme hakkı",
+        ["DefaultVatRate"] = "KDV oranının varsayılanı",
+        ["ReturnRecipientName"] = "İade alıcısı",
+        ["ReturnProvinceId"] = "İade ili",
+        ["ReturnDistrict"] = "İade ilçesi",
+        ["ReturnAddressLine"] = "İade adresi",
+        ["ReturnPhone"] = "İade telefonu",
+        ["DeliveryProvinces"] = "Teslimat illeri",
+        ["IsBankTransferEnabled"] = "Havale",
+        ["BankTransferIban"] = "Havale IBAN'ı",
+        ["CompanyType"] = "Firma türü",
+        ["LegalName"] = "Ticaret unvanı",
+        ["TaxIdNumber"] = "Vergi kimlik numarası",
+        ["MersisNumber"] = "MERSİS numarası",
+        ["TradeRegistryNumber"] = "Ticaret sicil numarası",
+        ["ProvinceId"] = "İl",
+        ["District"] = "İlçe",
+        ["AddressLine"] = "Adres",
+        ["KepAddress"] = "KEP adresi",
+        ["ChamberName"] = "Meslek odası",
+        ["BusinessName"] = "İşletme adı",
+        ["ProfessionalConductRules"] = "Meslek kuralları",
+        ["EtbisVerificationUrl"] = "ETBİS doğrulama adresi",
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>The settings whose stored value is an amount ("162.00"); the trail writes it as the screens do (04 8.2.4: "162 TL").</summary>
+    private static readonly FrozenSet<string> AmountNames = FrozenSet.ToFrozenSet(["Amount", "ShippingFee", "FreeShippingThreshold", "MinimumOrderAmount"], StringComparer.Ordinal);
+
+    /// <summary>The fields whose stored value is a record's key (an image, a file): no reader can use one - the trail says only that it was added, changed or removed.</summary>
+    private static readonly FrozenSet<string> KeyChangeNames = FrozenSet.ToFrozenSet(["LogoId", "FaviconId", "ImageId", "DigitalFileId"], StringComparer.Ordinal);
+
+    /// <summary>
+    /// One changed field of a trail row, as the row shows it (T609, P2-11): the field's words, then the old and the new value read by <see cref="ValueOf(string, string?, IReadOnlyDictionary{string, string}?)"/>.
+    /// A record's key is never shown: the line says that the image was added, changed or removed. A code name the trail has no words for (joined capitals), when it is the row's only change, is named by the row's record name
+    /// - a switch row ("Satışı geçici kapatma") is the setting itself, and the switch is named only where the gate is decided (11 T331 criterion 8).
+    /// </summary>
+    public static string ChangeOf(AuditValueChange change, IReadOnlyDictionary<string, string>? provinceNames = null, string? onlyChangeOf = null)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        string name = ValueNameOf(change.Field);
+        if (name == change.Field && IsCodeName(change.Field) && onlyChangeOf is { Length: > 0 } recordName)
+        {
+            name = recordName;
+        }
+
+        if (KeyChangeNames.Contains(change.Field))
+        {
+            return name + ": " + (change.OldValue, change.NewValue) switch
+            {
+                (null, null) => "—",
+                (null, _) => "— → yüklendi",
+                (_, null) => "kaldırıldı",
+                _ => "değiştirildi",
+            };
+        }
+
+        return $"{name}: {ValueOf(change.Field, change.OldValue, provinceNames)} → {ValueOf(change.Field, change.NewValue, provinceNames)}";
+    }
+
+    /// <summary>A stored code name (ASCII letters with a capital after the first letter, "IsSalesTemporarilyClosed"); a word written for the reader ("Ad") is not one.</summary>
+    private static bool IsCodeName(string field) =>
+        field.Length > 1 && char.IsAsciiLetterUpper(field[0]) && field.All(char.IsAsciiLetter) && field.Skip(1).Any(char.IsAsciiLetterUpper);
+
+    /// <summary>The trail's own words for a record that carries no name of its own (the about page, the announcement): the content module stores the type's name.</summary>
+    public static string RecordNameOf(string displayName)
+    {
+        ArgumentNullException.ThrowIfNull(displayName);
+        return displayName switch
+        {
+            "AboutPage" => "Hakkımızda",
+            "Announcement" => "Duyuru",
+            _ => displayName,
+        };
+    }
+
+    /// <summary>
+    /// The name of a row's operation (T609, P2-12): the e-mail change is two events of one operation - the request carries the requested address, the verification and the revert carry the change -
+    /// and the request is named as a request.
+    /// </summary>
+    public static string OperationOf(string code, AuditDetails? details)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        return code == nameof(AuditOperation.ChangeAdminEmail) && details is not null && details.Values.Any(v => v.Name == "RequestedEmail")
+            ? "Yönetici e-postası için değişiklik istedi"
+            : OperationOf(code);
     }
 
     /// <summary>The names of the values that are a record's key (a GUID): no reader can use one, and the row's record column already names the record - the line is left out.</summary>
@@ -67,7 +181,13 @@ public static class AuditTexts
     }
 
     /// <summary>The readable text of a stored value of the named value: the transition's, the reason's and the field's own words, a date as the screens write it; anything else as stored.</summary>
-    public static string ValueOf(string name, string? value)
+    public static string ValueOf(string name, string? value) => ValueOf(name, value, null);
+
+    /// <summary>
+    /// The readable text of a stored value (T609, P2-11 adds): a closed value (publish status, home layout, company type, export type, a yes-no) by its screen words, an amount as the screens
+    /// write it, a province code by the province's name (<paramref name="provinceNames"/>, code to name).
+    /// </summary>
+    public static string ValueOf(string name, string? value, IReadOnlyDictionary<string, string>? provinceNames)
     {
         ArgumentNullException.ThrowIfNull(name);
         if (value is null)
@@ -77,20 +197,68 @@ public static class AuditTexts
 
         switch (name)
         {
-            case "TransitionCode" when Enum.TryParse(value, out Shopfolio.Modules.Ordering.Contracts.TransitionCode code):
-                return Panel.OrderDetailModel.TransitionNameOf(code);
+            case "TransitionCode" when Enum.TryParse(value, out Shopfolio.Modules.Ordering.Contracts.TransitionCode code) && Enum.IsDefined(code):
+                return TransitionOf(code);
             case "Reason":
                 return ReasonOf(value);
             case "Field":
                 return FieldValueOf(value);
             case "Operation":
                 return OperationOf(value);
+            case "PublishStatus" when Enum.TryParse(value, out Shopfolio.Modules.Catalog.Contracts.PublishStatus status) && Enum.IsDefined(status):
+                return StatusBadges.For(status).Text;
+            case "HomepageLayout" when Enum.TryParse(value, out Shopfolio.Modules.CorporateContent.Contracts.HomepageLayout layout) && Enum.IsDefined(layout):
+                return layout == Shopfolio.Modules.CorporateContent.Contracts.HomepageLayout.ContentFirst ? Panel.HomeAndMenuModel.ContentFirstLabel : Panel.HomeAndMenuModel.StoreFirstLabel;
+            case "CompanyType" when Enum.TryParse(value, out Shopfolio.Modules.Settings.Contracts.CompanyType type) && Enum.IsDefined(type):
+                return Panel.FirmIdentityModel.CompanyTypeText(type);
+            case "exportType":
+                return value switch
+                {
+                    "Orders" => "Siparişler",
+                    "Customers" => "Üyeler",
+                    "ContactRequests" => "İletişim talepleri",
+                    _ => value,
+                };
+            case "ReturnProvinceId" when provinceNames is not null:
+                return provinceNames.GetValueOrDefault(value) ?? value;
+            case "DeliveryProvinces" when provinceNames is not null:
+                return value.Length == 0 ? "—" : string.Join(", ", value.Split(',').Select(c => provinceNames.GetValueOrDefault(c) ?? c));
+            case "DefaultVatRate" when decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal rate):
+                return Shopfolio.Infrastructure.DisplayFormat.Percent(rate);
+        }
+
+        if (AmountNames.Contains(name) && decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal amount) && amount * 100 % 1 == 0)
+        {
+            return Shopfolio.Infrastructure.DisplayFormat.Amount(amount);
+        }
+
+        if (value is "true" or "false")
+        {
+            return value == "true" ? "Evet" : "Hayır";
         }
 
         return DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateOnly day)
             ? Shopfolio.Infrastructure.DisplayFormat.Date(day)
             : value;
     }
+
+    /// <summary>
+    /// A transition by its words (T609, P2-11; the demo's row read "Geçiş: S10"): the panel's correction names where it has one (<see cref="Panel.OrderDetailModel.TransitionNameOf"/>), the rest by what
+    /// the transition does (02 5.4, 5.5) - every code has words, so no code is shown.
+    /// </summary>
+    public static string TransitionOf(Shopfolio.Modules.Ordering.Contracts.TransitionCode code) => code switch
+    {
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.S1 => "Hazırlanmaya başlandı",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.S2 => "Hazırlanmadan kapanış",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.S10 => "Kargolanmadan kapanış",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.S11 => "Teslim edilemedikten sonra kapanış",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.O2 => "Ödeme başarısız",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.O3 => "Kısmi geri ödeme",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.O4 => "Tam geri ödeme",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.O5 => "Kalan tutarın geri ödemesi",
+        Shopfolio.Modules.Ordering.Contracts.TransitionCode.Correction => "Durum düzeltmesi",
+        _ => Panel.OrderDetailModel.TransitionNameOf(code),
+    };
 
     private static string ReasonOf(string value)
     {

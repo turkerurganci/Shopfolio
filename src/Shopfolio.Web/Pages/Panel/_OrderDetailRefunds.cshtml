@@ -62,7 +62,7 @@
                 <label for="request-refund-iban-item">Kalem</label>
                 <select id="request-refund-iban-item" name="Input.OrderItemId" required>
                     <option value="">Kalem seçin</option>
-                    @foreach (OrderPageItem item in Model.Detail.Items)
+                    @foreach (OrderPageItem item in Model.IbanRequestItems)
                     {
                         <option value="@item.OrderItemId.ToString("D")">@item.Name</option>
                     }

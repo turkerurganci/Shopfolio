@@ -138,7 +138,7 @@ public sealed class StorefrontShowcaseT607Tests
     {
         string model = Read("src/Shopfolio.Web/Pages/Product.cshtml.cs");
 
-        Assert.Contains("mode == BuyMode.SoldOut || shown is { IsSoldOut: true }", model, StringComparison.Ordinal);
+        Assert.Contains("ProductViews.PromisesShipping(mode, shown is { IsSoldOut: true })", model, StringComparison.Ordinal);
     }
 
     // ---- P2-4: brand name fallback ----
@@ -186,7 +186,7 @@ public sealed class StorefrontShowcaseT607Tests
     public void TheCart_SaysItIsTiedToTheOrderWhosePaymentIsAwaited_AndThatANewConfirmationCancelsIt_P29()
     {
         Assert.Equal(
-            "Sepetinin ödemesi beklenen 2026-RY2YTH numaralı siparişe bağlı; yeni bir sipariş onayladığında o sipariş iptal edilir.",
+            "Sepetiniz ödemesi beklenen 2026-RY2YTH numaralı siparişe bağlı; yeni bir sipariş onayladığınızda o sipariş iptal edilir.",
             CartTexts.LinkedToUnpaidOrders(["2026-RY2YTH"]));
         Assert.Contains("2026-A, 2026-B numaralı siparişlere bağlı", CartTexts.LinkedToUnpaidOrders(["2026-A", "2026-B"]), StringComparison.Ordinal);
     }

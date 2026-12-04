@@ -125,6 +125,10 @@ public abstract class OrderPageModel : PageModel
 
     public string? ShippedOnText => Shipping?.ShippedAt is { } at ? DisplayFormat.Date(at) : null;
 
+    /// <summary>The promise's text while it is still to be kept (ShippingPromise.IsDue; T609 P2-2): none after a termination, a delivery, a closing or a cancellation.</summary>
+    public string? PromiseText =>
+        ShippingPromise.IsDue(Summary.OrderStatus, Detail.Items.Any(i => i.ProductType == ProductType.Physical && i.OpenQuantity > 0)) ? Shipping?.PromiseText : null;
+
     public string? PromiseEndsOnText => Shipping?.PromiseEndsAt is { } at ? DisplayFormat.Date(at) : null;
 
     /// <summary>The open operations as the screen buttons of 04 5.16.6, each once, in the document's order; the screen does the choice of item (04 5.16.11).</summary>
@@ -156,11 +160,29 @@ public abstract class OrderPageModel : PageModel
         return button.IsAvailable ? null : button;
     }
 
-    /// <summary>The delivery date the firm wrote with the item's delivery mark (04 5.16.5), or null when there is none; the mark's own moment stands in the records.</summary>
+    /// <summary>
+    /// The delivery date the firm wrote with the item's delivery mark (04 5.16.5), or null when there is none; the mark's own moment stands in the records. When the mark's record already
+    /// shows the same day - a digital or a service item, a physical one marked on its delivery day - the date is not written twice (T609 P2-3; DEMO_E2E_F6_2 step 37).
+    /// </summary>
     public static string? DeliveryDateText(OrderPageItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return item.DeliveryDate is { } date ? DisplayFormat.Date(date) : null;
+        if (item.DeliveryDate is not { } date || (item.DeliveryMarkedAt is { } marked && TurkeyTime.DateOf(marked) == date))
+        {
+            return null;
+        }
+
+        return DisplayFormat.Date(date);
+    }
+
+    /// <summary>
+    /// The item's open units beside its quantity (04 5.16.5; K-790), in the customer's words: written only while some of its units are closed and some are still open - "(2 adet
+    /// sürüyor)"; an item whose units all closed or were delivered says nothing here, its records say what happened (T609 P2-3; DEMO_E2E_F6_2 step 37: no "açık: 0 adet").
+    /// </summary>
+    public static string? OpenUnitsText(OrderPageItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.OpenQuantity > 0 && item.OpenQuantity != item.Quantity ? $"({DisplayFormat.Number(item.OpenQuantity)} adet sürüyor)" : null;
     }
 
     public static string RefundDateText(OrderPageRefund refund)

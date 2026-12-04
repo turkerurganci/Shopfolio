@@ -236,9 +236,9 @@ public sealed partial class CheckoutPageTests
         return key;
     }
 
-    private async Task SeedMemberCartAsync(Guid customerId)
+    private async Task SeedMemberCartAsync(Guid customerId, ProductType type = ProductType.Physical)
     {
-        Guid variantId = await SeedVariantAsync(ProductType.Physical, 100m, 10);
+        Guid variantId = await SeedVariantAsync(type, 100m, 10);
         Cart cart = Cart.ForCustomer(customerId, DateTimeOffset.UtcNow);
         await using AppDbContext db = NewContext();
         db.Carts.Add(cart);

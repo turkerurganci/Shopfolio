@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Globalization;
 
 using Microsoft.AspNetCore.Mvc;
@@ -94,12 +95,38 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
     /// <summary>The refund period's name beside a pending refund (04 9.9.6; Z-16, Z-17; K-491).</summary>
     public const string RefundPeriodLabel = "Geri ödeme süresi";
 
-    /// <summary>A customer notice's name in the e-mail history (04 9.9.12): its code, B-1…B-16.</summary>
+    /// <summary>
+    /// A customer notice's name in the e-mail history and the "e-posta ulaşmadı" rows (04 9.9.12, 9.9.4; T609 P2-17, DEMO_E2E_F6_2 step 34): the notice's name as 02 9.2 calls it, its code
+    /// beside it - "Sipariş alındı (B-1)"; a type with no name here shows its code alone.
+    /// </summary>
     public static string NoticeNameOf(Shopfolio.Modules.Notifications.Contracts.DispatchType type)
     {
         string code = type.ToString();
-        return $"{code[..1]}-{code[1..]}";
+        code = code.Length > 1 && char.IsAsciiDigit(code[1]) ? $"{code[..1]}-{code[1..]}" : code;
+        return NoticeNames.TryGetValue(type, out string? name) ? $"{name} ({code})" : code;
     }
+
+    /// <summary>The customer notices' names (02 9.2 B-1…B-16).</summary>
+    private static readonly FrozenDictionary<Shopfolio.Modules.Notifications.Contracts.DispatchType, string> NoticeNames =
+        new Dictionary<Shopfolio.Modules.Notifications.Contracts.DispatchType, string>
+        {
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B1] = "Sipariş alındı",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B2] = "Havale/EFT seçildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B3] = "Havale ödeme hatırlatması",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B4] = "Ödeme onaylandı",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B5] = "Kargoya verildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B6] = "Teslim edilemedi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B7] = "İptal edildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B8] = "Geri ödeme işlendi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B9] = "Cayma beyanı, gecikme feshi ya da ayıp talebi alındı",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B10] = "Adres düzeltildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B11] = "Kalem çıkarıldı ya da adedi azaltıldı",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B12] = "Kargo bilgisi düzeltildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B13] = "Durum düzeltildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B14] = "IBAN gerekli",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B15] = "E-posta adresi düzeltildi",
+            [Shopfolio.Modules.Notifications.Contracts.DispatchType.B16] = "İade reddedildi",
+        }.ToFrozenDictionary();
 
     /// <summary>A notice's result in the e-mail history (04 9.9.12): sent, "e-posta ulaşmadı", or still waiting to go.</summary>
     public static string NoticeStateOf(Shopfolio.Modules.Notifications.Contracts.DispatchState state) => state switch
@@ -174,6 +201,10 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
     public IReadOnlyList<ItemRecordFact> Records { get; private set; } = [];
 
     public bool HasPhysicalItem => Detail.Items.Any(i => i.ProductType == ProductType.Physical);
+
+    /// <summary>The promise's text while it is still to be kept (ShippingPromise.IsDue; T609 P2-2): none after a termination, a delivery, a closing or a cancellation.</summary>
+    public string? PromiseText =>
+        ShippingPromise.IsDue(Summary.OrderStatus, Detail.Items.Any(i => i.ProductType == ProductType.Physical && i.OpenQuantity > 0)) ? Shipping?.PromiseText : null;
 
     public IReadOnlyList<CarrierEntry> Carriers => CarrierCatalog.Default.Active;
 

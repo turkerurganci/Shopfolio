@@ -132,14 +132,20 @@ public abstract class AfterSalesScreenModel : PageModel
     /// The module's writes in the page's one transaction (07 8.1.2; 09 9.1 item 3): applied - 303 to the root, where the result stays; refused - nothing written, 303 to the root with the
     /// reason: a quantity above the open one, or open units that changed since the screen (K-1202), is <c>QuantityExceedsOpen</c>, every other refusal <c>OperationClosed</c>.
     /// </summary>
-    protected async Task<IActionResult> RunAsync(Func<CancellationToken, Task<OperationDecision>> write, CancellationToken ct)
+    protected async Task<IActionResult> RunAsync(Func<CancellationToken, Task<OperationDecision>> write, CancellationToken ct, Shopfolio.Infrastructure.Notices.NoticeCode? success = null)
     {
         ArgumentNullException.ThrowIfNull(write);
         OperationRunner runner = HttpContext.RequestServices.GetRequiredService<OperationRunner>();
         GatedOperationResult result = await runner.RunAsync(
             async stepCt => GatedOperationResult.Decided(new OperationVerdict(await write(stepCt), OperationAvailability.Closed)),
             ct);
-        return result.IsRejected ? OperationRefusals.ToOrderPage(this, result.Verdict, RootPath) : FormResults.SeeOther(RootPath);
+        if (result.IsRejected)
+        {
+            return OperationRefusals.ToOrderPage(this, result.Verdict, RootPath);
+        }
+
+        // T609 (P2-10; DEMO_E2E_F6_2 step 41): a write whose screen names a success code (07 6.3.1: the withdrawal, UC-43 -> UC-33, UC-34) says it on the order page.
+        return success is { } code ? FormResults.SeeOther(RootPath, code) : FormResults.SeeOther(RootPath);
     }
 
     /// <summary>The decision a refusal of the transition unit stands for on the customer's screen: a quantity the module refused is <c>QuantityExceedsOpen</c>, the rest is closed.</summary>
@@ -403,7 +409,8 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
 
                 return OperationDecision.Allowed;
             },
-            ct);
+            ct,
+            Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
     }
 
     /// <summary>

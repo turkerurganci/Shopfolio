@@ -90,7 +90,7 @@ internal sealed class OrderDocuments : IOrderDocuments
         return new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             ["ShippingRecipientName"] = shipping?.RecipientName,
-            ["ShippingPhone"] = shipping?.Phone,
+            ["ShippingPhone"] = shipping?.Phone is { } phone ? DisplayFormat.Phone(phone) : null, // grouped like every other telephone (04 8.2.6; T609 P2-6, DEMO_E2E_F6_2 step 30)
             ["ShippingProvince"] = Province(shipping),
             ["ShippingDistrict"] = shipping?.District,
             ["ShippingAddressLine"] = shipping?.AddressLine,

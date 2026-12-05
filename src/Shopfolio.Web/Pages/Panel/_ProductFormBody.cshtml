@@ -261,7 +261,7 @@
         {
             <p class="product-form__discount-state">@ProductFormModel.DiscountStateText(shown.State)</p>
             <table class="panel-table" id="product-discount-prices">
-                <thead class="panel-table__head">
+                <thead>
                     <tr>
                         <th scope="col">Varyant</th>
                         <th scope="col">Fiyat</th>
@@ -272,11 +272,11 @@
                 <tbody>
                     @foreach (Shopfolio.Modules.Catalog.Contracts.Pricing.DiscountVariantLine line in shown.Variants)
                     {
-                        <tr data-variant="@line.VariantId.ToString("D")" class="panel-table__row">
-                            <td class="panel-table__cell panel-table__cell--primary">@(Model.Variants.FirstOrDefault(v => v.Id == line.VariantId)?.Label)</td>
-                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.Price)</td>
-                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Referans fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.ReferencePrice)</td>
-                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="İndirimli fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.DiscountedPrice)</td>
+                        <tr data-variant="@line.VariantId.ToString("D")">
+                            <td>@(Model.Variants.FirstOrDefault(v => v.Id == line.VariantId)?.Label)</td>
+                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.Price)</td>
+                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.ReferencePrice)</td>
+                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.DiscountedPrice)</td>
                         </tr>
                     }
                 </tbody>
@@ -294,7 +294,7 @@
     <section class="product-form__variants" aria-labelledby="product-variants-heading">
         <h2 id="product-variants-heading">Seçenekler ve varyantlar</h2>
         <table class="panel-table" id="product-variants">
-            <thead class="panel-table__head">
+            <thead>
                 <tr>
                     <th scope="col">Varyant</th>
                     <th scope="col">Stok kodu</th>
@@ -311,14 +311,14 @@
             <tbody>
                 @foreach (ProductVariantView variant in Model.Variants)
                 {
-                    <tr data-variant="@variant.Id.ToString("D")" class="panel-table__row">
-                        <td class="panel-table__cell panel-table__cell--primary">@variant.Label</td>
-                        <td class="panel-table__cell panel-table__cell--secondary" data-label="Stok kodu">@variant.StockCode</td>
-                        <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line">@variant.Price</td>
+                    <tr data-variant="@variant.Id.ToString("D")">
+                        <td>@variant.Label</td>
+                        <td>@variant.StockCode</td>
+                        <td>@variant.Price</td>
                         @if (record.ProductType != ProductType.Digital)
                         {
-                            <td class="panel-table__cell panel-table__cell--secondary" data-label="@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")">@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
-                            <td class="panel-table__cell panel-table__cell--secondary" data-label="Ayrılmış">@variant.ReservedQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)@if (variant.Holders.Count > 0)
+                            <td>@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
+                            <td>@variant.ReservedQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)@if (variant.Holders.Count > 0)
                                 {
                                     <ul class="product-form__holders" aria-label="Ayıran siparişler">
                                         @foreach (Shopfolio.Modules.Ordering.Contracts.ReservationHolder holder in variant.Holders)
@@ -328,8 +328,8 @@
                                     </ul>
                                 }</td>
                         }
-                        <td class="panel-table__cell panel-table__cell--primary"><partial name="_Badge" model="variant.Badge" /></td>
-                        <td class="panel-table__cell panel-table__cell--secondary product-form__actions" data-label="İşlemler">
+                        <td><partial name="_Badge" model="variant.Badge" /></td>
+                        <td>
                             @foreach (PublishMoveView move in ProductFormModel.MovesOf(variant.PublishStatus))
                             {
                                 @if (Model.HasUnsavedEntries)

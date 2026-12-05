@@ -201,7 +201,7 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         ArgumentNullException.ThrowIfNull(input);
 
         // T611 P4-1: the coupon form (Enter in the code's field without a script) sends the code with the step's values under KeptPrefix; they stand for the page's fields.
-        if (Request.HasFormContentType && Request.Form.ContainsKey(KeptPrefix + "." + nameof(PlaceOrderInput.SummaryFingerprint)))
+        if (Posted(KeptPrefix + "." + nameof(PlaceOrderInput.SummaryFingerprint)))
         {
             PlaceOrderInput kept = new();
             await TryUpdateModelAsync(kept, KeptPrefix);
@@ -432,12 +432,15 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         return FormResults.Redisplay(this);
     }
 
+    // Which of the two checkout forms was posted, and what it carried (the one direct read of the form; DirectRequestReadScan's list).
+    private bool Posted(string name) => Request.HasFormContentType && Request.Form.ContainsKey(name);
+
     // 07 4.13: a member whose session closed under the form - the form had no e-mail field, the request has no member - has the form kept and goes to the sign-in; a request without a cart goes to the cart.
     private IActionResult? SessionClosedUnder(PlaceOrderInput input)
     {
         CartOwner? owner = StorefrontFrameBuilder.CartOwnerOf(HttpContext);
-        bool memberForm = Request.HasFormContentType && !Request.Form.ContainsKey(nameof(PlaceOrderInput.ContactEmail))
-            && !Request.Form.ContainsKey(KeptPrefix + "." + nameof(PlaceOrderInput.ContactEmail)); // T611 P4-1: the coupon form carries a guest's e-mail under the prefix
+        bool memberForm = Request.HasFormContentType && !Posted(nameof(PlaceOrderInput.ContactEmail))
+            && !Posted(KeptPrefix + "." + nameof(PlaceOrderInput.ContactEmail)); // T611 P4-1: the coupon form carries a guest's e-mail under the prefix
         if (memberForm && owner?.CustomerId is null)
         {
             WriteCookie(input);

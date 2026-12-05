@@ -260,7 +260,7 @@
        told by its absence). The values are named under CheckoutModel.KeptPrefix ("Kept.ContactEmail"): the page's own fields keep their names alone, and the handler reads these only when they
        came. Nothing here is seen. *@
     string kept = CheckoutModel.KeptPrefix + ".";
-    <form method="post" asp-antiforgery="true" id="@CheckoutModel.CouponFormId" action="@(action)ApplyCoupon" novalidate>
+    <form method="post" asp-antiforgery="true" id="@CheckoutModel.CouponFormId" action="@(FramePaths.Checkout)?handler=ApplyCoupon" novalidate>
         @if (!Model.IsMember)
         {
             <input type="hidden" name="@(kept + nameof(PlaceOrderInput.ContactEmail))" value="@form.ContactEmail" />

@@ -379,7 +379,7 @@ internal sealed class Carts
             .Select(i => new { VariantId = i.VariantId!.Value, i.Quantity }) // non-null: the Where above keeps only lines with a variant
             .ToListAsync(ct)).Select(i => new CartQuantityLine(i.VariantId, i.Quantity))];
 
-        // The same digital variant a second time is refused, not raised (02 3.12.4 "Bu ürün zaten sepetinde"; D-637); a marked line is no line of the cart (06 4.16).
+        // The same digital variant a second time is refused, not raised (02 3.12.4 "Bu ürün zaten sepetinizde"; D-637); a marked line is no line of the cart (06 4.16).
         if (fact.ProductType == ProductType.Digital && held.Any(l => l.VariantId == variantId))
         {
             return new CartAddResult(CartAddOutcome.AlreadyInCart, null);

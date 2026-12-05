@@ -9,13 +9,13 @@
 @switch (Model.Mode)
 {
     case CouponFieldMode.LimitClosed:
-        <div class="coupon coupon--limit" id="coupon-field" data-js="coupon-field">
+        <div class="coupon" id="coupon-field" data-js="coupon-field">
             <p class="coupon__closed-text">@CouponFields.ClosedRowText</p>
             <partial name="_Message" model="Model.LimitMessage!" />
         </div>
         break;
     case CouponFieldMode.Applied:
-        <div class="coupon coupon--applied" id="coupon-field" data-js="coupon-field">
+        <div class="coupon" id="coupon-field" data-js="coupon-field">
             <p class="coupon__applied"><span class="coupon__code">@Model.AppliedCode</span> <span class="coupon__discount">@Model.DiscountText</span></p>
             <details class="coupon__change">
                 <summary class="button button--secondary">@CouponFields.ChangeLabel</summary>
@@ -30,7 +30,7 @@
         </div>
         break;
     default:
-        <div class="coupon coupon--@(Model.Mode == CouponFieldMode.Open ? "open" : "closed")" id="coupon-field" data-js="coupon-field">
+        <div class="coupon" id="coupon-field" data-js="coupon-field">
             <details class="coupon__row" open="@(Model.Mode == CouponFieldMode.Open)">
                 <summary>@CouponFields.ClosedRowText</summary>
                 <form method="post" asp-antiforgery="true" asp-page-handler="@CouponFields.ApplyHandler" class="coupon__form">

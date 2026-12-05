@@ -952,6 +952,43 @@ button[type="submit"]:not([class]) {
     font-weight: 600;
 }
 
+/* The amount the code takes off stays on one line; the closed field's row is a muted sentence (T611). */
+.coupon__discount {
+    white-space: nowrap;
+}
+
+.coupon__closed-text {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+}
+
+/* The address form (T543): the "teslimat adresimle aynı" box above the fields, with the fields' gap (T611). */
+.address-form {
+    display: grid;
+    gap: var(--space-3);
+}
+
+/* Why a choice is closed (a saved address out of the delivery area, a method not usable now): under its words, muted (T611). */
+.field__reason {
+    flex: 1 0 100%;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
+/* A form's button that leaves rather than sends ("Sepete dön", "Giriş yap"): it reads as a link (T611; devir-A item 1). */
+.link-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .consents {
     display: flex;
     flex-direction: column;

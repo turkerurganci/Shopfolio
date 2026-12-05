@@ -660,6 +660,203 @@
     overflow-wrap: anywhere;
 }
 
+/* E-13 the payment step (T611; 04 5.13.32, K-757). Narrow and medium: one column - the summary a folded row above the sections, the total in a row at the foot of the screen. Wide: the five
+   sections on the left, the summary on the right, in sight while the page scrolls. The markup order is the summary, then the sections; the columns are the style sheet's. */
+.checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+.checkout__section {
+    margin-block: var(--space-5) 0;
+}
+
+/* The confirmation is set apart from the sections above it: what is confirmed starts under a rule. */
+.checkout__confirm {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.checkout__section > h2,
+.checkout__summary-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-large);
+}
+
+.checkout__email,
+.checkout__reminder {
+    margin: 0 0 var(--space-3);
+    overflow-wrap: anywhere;
+}
+
+.checkout__book,
+.checkout__methods {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+}
+
+/* T611 P4-4: a chosen saved address closes the new address's fields; "Yeni adres" opens them - with or without a script. */
+.checkout__section:has(.checkout__book input[name="AddressBookId"]:checked:not([value=""])) > .checkout__new-address {
+    display: none;
+}
+
+.checkout__new-address {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.checkout__summary {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+/* The folded row: the item count and the total, a touch target that opens the whole summary and the coupon. */
+.checkout__fold-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.checkout__fold-row > strong {
+    margin-inline-start: auto;
+}
+
+.checkout__fold-row[hidden] {
+    display: none;
+}
+
+/* The row's own mark: an arrow that turns as the summary opens. */
+.checkout__fold-row::after {
+    content: "\25BE";
+}
+
+.checkout__fold-row[aria-expanded="true"]::after {
+    content: "\25B4";
+}
+
+.checkout__lines {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* T611 P4-5: the name, the quantity and the amount are three cells; the amount is aligned to the end and never breaks. */
+.checkout__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+}
+
+.checkout__line-name {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.checkout__line-quantity {
+    color: var(--color-text-muted);
+}
+
+.checkout__line-amount,
+.checkout__total strong,
+.checkout__fold-row strong {
+    white-space: nowrap;
+}
+
+.checkout__line-amount {
+    text-align: end;
+}
+
+.checkout__shipping {
+    margin: 0 0 var(--space-2);
+}
+
+.checkout__total {
+    margin: var(--space-3) 0;
+    font-size: var(--font-size-large);
+}
+
+/* The confirmation: the summary text in the body's type, not a typewriter's; the e-mail line wraps. */
+.checkout__legal {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.checkout__legal > h3,
+.checkout__legal > p {
+    margin: 0;
+}
+
+.checkout__summary-text {
+    margin: 0;
+    font-family: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.checkout__email-line {
+    overflow-wrap: anywhere;
+}
+
+.checkout__back {
+    margin-block: var(--space-5);
+}
+
+/* The row at the foot of the screen (narrow and medium): the total stays in sight. */
+.checkout__bar {
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    text-align: end;
+}
+
+@media (min-width: 1024px) {
+    .checkout {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        column-gap: var(--space-6);
+    }
+
+    .checkout > * {
+        grid-column: 1;
+    }
+
+    /* The right column spans the rows of the sections and stays in sight as the page scrolls. */
+    .checkout > .checkout__summary {
+        grid-column: 2;
+        grid-row: 1 / span 30;
+        position: sticky;
+        top: var(--space-4);
+        max-height: calc(100vh - 2 * var(--space-4));
+        overflow-y: auto;
+        margin-block-start: var(--space-5);
+    }
+
+    .checkout__fold-row,
+    .checkout__bar {
+        display: none;
+    }
+}
+
 /* ---- Home page and category page (E-01, E-02; T502; 04 5.1, 5.2) ---- */
 
 .home-block {
@@ -1457,6 +1654,135 @@
 .cart-line__options {
     margin: 0;
     color: var(--color-text-muted);
+}
+
+/* E-12 the cart (T611; 04 5.12.18). Narrow: one column - a line has the picture and the name on one row, the price, the quantity and the line amount on the row under it; the breakdown and the way
+   on under the lines. Wide: the lines on the left, the breakdown, the province restriction and the way on in the right column. */
+.cart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.cart__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--color-border);
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+}
+
+.cart-line > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.cart-line__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cart-line__name > a {
+    display: inline-flex;
+    align-items: center;
+}
+
+.cart-line > .cart-line__price {
+    grid-column: 1;
+    white-space: nowrap;
+}
+
+.cart-line > .cart-line__quantity {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.cart-line__quantity > .change-notice,
+.cart-line__quantity > .message,
+.cart-line__quantity > .error-summary {
+    flex: 1 0 100%;
+}
+
+.cart-line__quantity > input {
+    inline-size: 5rem;
+    min-height: var(--touch-target);
+}
+
+.cart-line > .cart-line__total {
+    grid-column: 3;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: end;
+}
+
+.cart-line > .cart-line__remove {
+    justify-self: start;
+}
+
+.cart__summary {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+.cart__breakdown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-3);
+}
+
+.cart__breakdown > dd {
+    margin: 0;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* The payable total is the breakdown's last pair, the line the eye looks for. */
+.cart__breakdown > dt:last-of-type,
+.cart__breakdown > dd:last-of-type {
+    font-weight: 600;
+    font-size: var(--font-size-large);
+}
+
+.cart__delivery {
+    margin-block-end: var(--space-4);
+}
+
+.cart__proceed {
+    display: grid;
+    margin-block-start: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+    .cart {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        column-gap: var(--space-6);
+    }
+
+    .cart > * {
+        grid-column: 1;
+    }
+
+    .cart > .cart__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: var(--space-4);
+    }
 }
 
 /* The order page's item picture is a thumbnail like the cart line's, never the page width (T607, P1-6; DEMO_E2E_F6 step 31). */

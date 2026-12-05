@@ -29,7 +29,6 @@ public sealed class StyledClassScanTests
     /// <summary>The values of the expressions a class attribute is joined with; an expression that is not here is a finding.</summary>
     private static readonly Dictionary<string, string[]> Expressions = new(StringComparer.Ordinal)
     {
-        ["address-form--@Model.Variant.ToString().ToLowerInvariant()"] = Modifiers<AddressVariant>("address-form"),
         ["badge--@Model.Tone.ToString().ToLowerInvariant()"] = Modifiers<BadgeTone>("badge"),
         ["iban-field--@Model.Place.ToString().ToLowerInvariant()"] = Modifiers<IbanFieldPlace>("iban-field"),
         ["@Model.Modifier"] = [.. Enum.GetValues<MessageMeaning>().Select(m => "message--" + MessageSymbols.KeyOf(m))],

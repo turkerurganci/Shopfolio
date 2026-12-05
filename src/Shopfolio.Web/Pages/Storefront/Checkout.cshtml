@@ -50,6 +50,65 @@
     <input type="hidden" name="@nameof(PlaceOrderInput.SummaryFingerprint)" value="@Model.Fingerprint" />
     <input type="hidden" name="@nameof(PlaceOrderInput.PreInformationFormVersionId)" value="@confirmation.ShownPreInformationFormId.ToString("D")" />
     <input type="hidden" name="@nameof(PlaceOrderInput.DistanceSalesContractVersionId)" value="@confirmation.ShownDistanceSalesContractId.ToString("D")" />
+    @* T611 P4-1 (DEMO_E2E_F6_4 step 10-11; K-1660): Enter in a field sends the form's first submit button; before this one it was the sign-in link (guest) or "Uygula" (member). The default
+       button is the confirmation's own send; the coupon field's Enter is "Uygula" by checkout.js. *@
+    @DefaultSave.Button("checkout-form")
+
+    @* The summary stands before the sections (04 5.13.32): on the narrow and medium class a folded row of the item count and the total above them, on the wide class the right column that stays
+       in sight. It is open without a script; checkout.js folds it on the narrow and medium class. *@
+    <aside class="checkout__summary" aria-labelledby="checkout-summary" data-js="checkout-summary">
+        <h2 id="checkout-summary" class="checkout__summary-title">Sipariş özeti</h2>
+        @* The folded row is the script's (hidden without it, and on the wide class): a button that opens and closes the summary's body; without the script the body is open. No <details> - the page folds no legal text, and a test reads that from the whole page (K-756). *@
+        <button type="button" class="checkout__fold-row" aria-expanded="true" aria-controls="checkout-summary-body" data-js="summary-fold" hidden><span>@summary.Lines.Count kalem</span> <strong>@DisplayFormat.Amount(summary.Total)</strong></button>
+        <div id="checkout-summary-body">
+            <ul class="checkout__lines">
+                @foreach (ConfirmationSummaryLine line in summary.Lines)
+                {
+                    @* T611 P4-5 (step 29-33): the quantity and the amount are cells of their own, never one run of figures ("Kupa × 2 500 TL"). *@
+                    <li class="checkout__line"><span class="checkout__line-name">@line.ProductName</span> <span class="checkout__line-quantity">@line.Quantity adet</span> <span class="checkout__line-amount">@DisplayFormat.Amount(line.Payable)</span></li>
+                }
+            </ul>
+            @* 04 5.13.10, 5.13.26: the shipping line only with a physical item - the fee or "Kargo ücretsiz" -, and the free shipping threshold's remaining amount right under it (02 3.19.5); at the
+               threshold the line itself says "Kargo ücretsiz" once. *@
+            @if (step.HasPhysicalItem)
+            {
+                <p class="checkout__shipping">@(summary.ShippingFee == 0 ? ShippingAssessment.FreeShippingText : "Kargo: " + DisplayFormat.Amount(summary.ShippingFee))</p>
+                @if (freeShipping is not null && !step.Shipping.IsFreeByThreshold)
+                {
+                    <partial name="_ThresholdMessage" model="freeShipping" />
+                }
+            }
+            <div class="coupon" id="coupon-field" data-js="coupon-field">
+                @if (Model.Coupon.Mode == CouponFieldMode.LimitClosed)
+                {
+                    <p class="coupon__closed-text">@CouponFields.ClosedRowText</p>
+                    @if (Model.Coupon.LimitMessage is MessageView limit)
+                    {
+                        <partial name="_Message" model="limit" />
+                    }
+                }
+                else
+                {
+                    @if (Model.Coupon.Mode == CouponFieldMode.Applied)
+                    {
+                        <p class="coupon__applied"><span class="coupon__code">@Model.Coupon.AppliedCode</span> <span class="coupon__discount">@Model.Coupon.DiscountText</span></p>
+                        <input type="hidden" name="@nameof(PlaceOrderInput.CouponCode)" value="@Model.Coupon.AppliedCode" />
+                        <button type="submit" class="button button--secondary" formaction="@(action)RemoveCoupon" formnovalidate>@CouponFields.RemoveLabel</button>
+                    }
+                    else
+                    {
+                        @if (Model.Coupon.CodeField is FieldView codeField)
+                        {
+                            <partial name="_Field" model="Fields.Bind(codeField, errors)" />
+                        }
+                        <button type="submit" class="button button--secondary" formaction="@(action)ApplyCoupon" formnovalidate data-js="apply-coupon">@CouponFields.ApplyLabel</button>
+                    }
+                }
+            </div>
+            <p class="checkout__total">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
+            <button type="submit" class="button button--secondary" formaction="@(action)Recalculate" formnovalidate data-js="recalculate">@CheckoutTexts.RecalculateLabel</button>
+        </div>
+    </aside>
 
     <section class="checkout__section" aria-labelledby="checkout-contact">
         <h2 id="checkout-contact">İletişim</h2>
@@ -95,14 +154,18 @@
                     </div>
                 </fieldset>
             }
-            <partial name="_AddressForm" model="shipping" />
-            @if (Model.IsMember)
-            {
-                <div class="field field--check">
-                    <input type="checkbox" id="save-to-book" name="@nameof(PlaceOrderInput.SaveToAddressBook)" value="true" checked="@form.SaveToAddressBook" />
-                    <label for="save-to-book">Bu adresi adres defterime kaydet</label>
-                </div>
-            }
+            @* T611 P4-4 (step 29-33): the new address's fields are open only while "Yeni adres" is chosen (or there is no saved address); a chosen saved address closes them. The rule is the
+               style sheet's (:has), so it holds with and without a script; the server reads the fields only for "Yeni adres", as before. *@
+            <div class="checkout__new-address">
+                <partial name="_AddressForm" model="shipping" />
+                @if (Model.IsMember)
+                {
+                    <div class="field field--check">
+                        <input type="checkbox" id="save-to-book" name="@nameof(PlaceOrderInput.SaveToAddressBook)" value="true" checked="@form.SaveToAddressBook" />
+                        <label for="save-to-book">Bu adresi adres defterime kaydet</label>
+                    </div>
+                }
+            </div>
         </section>
     }
 
@@ -130,55 +193,6 @@
             }
         </fieldset>
     </section>
-
-    <aside class="checkout__summary" aria-labelledby="checkout-summary" data-js="checkout-summary">
-        <h2 id="checkout-summary">Sipariş özeti</h2>
-        <ul class="checkout__lines">
-            @foreach (ConfirmationSummaryLine line in summary.Lines)
-            {
-                <li><span>@line.ProductName</span> <span>× @line.Quantity</span> <span>@DisplayFormat.Amount(line.Payable)</span></li>
-            }
-        </ul>
-        @* 04 5.13.10, 5.13.26: the shipping line only with a physical item - the fee or "Kargo ücretsiz" -, and the free shipping threshold's remaining amount right under it (02 3.19.5); at the
-           threshold the line itself says "Kargo ücretsiz" once. *@
-        @if (step.HasPhysicalItem)
-        {
-            <p class="checkout__shipping">@(summary.ShippingFee == 0 ? ShippingAssessment.FreeShippingText : "Kargo: " + DisplayFormat.Amount(summary.ShippingFee))</p>
-            @if (freeShipping is not null && !step.Shipping.IsFreeByThreshold)
-            {
-                <partial name="_ThresholdMessage" model="freeShipping" />
-            }
-        }
-        <div class="coupon" id="coupon-field" data-js="coupon-field">
-            @if (Model.Coupon.Mode == CouponFieldMode.LimitClosed)
-            {
-                <p class="coupon__closed-text">@CouponFields.ClosedRowText</p>
-                @if (Model.Coupon.LimitMessage is MessageView limit)
-                {
-                    <partial name="_Message" model="limit" />
-                }
-            }
-            else
-            {
-                @if (Model.Coupon.Mode == CouponFieldMode.Applied)
-                {
-                    <p class="coupon__applied"><span class="coupon__code">@Model.Coupon.AppliedCode</span> <span class="coupon__discount">@Model.Coupon.DiscountText</span></p>
-                    <input type="hidden" name="@nameof(PlaceOrderInput.CouponCode)" value="@Model.Coupon.AppliedCode" />
-                    <button type="submit" class="button button--secondary" formaction="@(action)RemoveCoupon" formnovalidate>@CouponFields.RemoveLabel</button>
-                }
-                else
-                {
-                    @if (Model.Coupon.CodeField is FieldView codeField)
-                    {
-                        <partial name="_Field" model="Fields.Bind(codeField, errors)" />
-                    }
-                    <button type="submit" class="button button--secondary" formaction="@(action)ApplyCoupon" formnovalidate data-js="apply-coupon">@CouponFields.ApplyLabel</button>
-                }
-            }
-        </div>
-        <p class="checkout__total">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
-        <button type="submit" class="button button--secondary" formaction="@(action)Recalculate" formnovalidate data-js="recalculate">@CheckoutTexts.RecalculateLabel</button>
-    </aside>
 
     <section class="checkout__section checkout__confirm" aria-labelledby="checkout-confirm">
         <h2 id="checkout-confirm">Onay</h2>
@@ -225,7 +239,9 @@
             <button type="submit" class="button button--primary" data-js="submit-once" data-busy-label="@LoadingViews.BusyLabelOf(confirmation.ConfirmButtonText)">@confirmation.ConfirmButtonText</button>
         }
     </section>
-    <p><button type="submit" class="link-button" formaction="@(action)Leave" formnovalidate name="@nameof(PlaceOrderInput.LeaveTarget)" value="@CheckoutModel.CartTarget">@CheckoutTexts.BackToCart</button></p>
+    <p class="checkout__back"><button type="submit" class="link-button" formaction="@(action)Leave" formnovalidate name="@nameof(PlaceOrderInput.LeaveTarget)" value="@CheckoutModel.CartTarget">@CheckoutTexts.BackToCart</button></p>
+    @* 04 5.13.32: on the narrow and medium class a row at the foot of the screen keeps the total in sight; it repeats the confirmation's total, so it is not read twice. *@
+    <p class="checkout__bar" aria-hidden="true">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
 </form>
 @section Scripts {
     <script type="module" src="@ViewContext.HttpContext.StaticAsset("js/pages/storefront/checkout.js")"></script>

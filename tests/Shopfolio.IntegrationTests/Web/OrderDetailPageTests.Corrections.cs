@@ -61,7 +61,7 @@ public sealed partial class OrderDetailPageTests
         Assert.Contains("id=\"correct-shipping-address-form\"", corrections, StringComparison.Ordinal);
         Assert.Contains("id=\"correct-billing-address-form\"", corrections, StringComparison.Ordinal);
         Assert.Equal((HttpStatusCode.SeeOther, HttpStatusCode.SeeOther), (shipping, billing));
-        Assert.Equal($"{OrdersPath}/{orderId:D}", location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address($"{OrdersPath}/{orderId:D}", Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
         await using AppDbContext reader = NewContext();
         Order order = await reader.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId, Ct);
         Assert.Equal(("Yeni Sokak 7", "5329998877", "Fatura Caddesi 9", 3), (order.ShippingAddressLine, order.ShippingPhone, order.BillingAddressLine, order.Version));

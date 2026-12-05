@@ -874,6 +874,13 @@ button[type="submit"]:not([class]) {
     min-height: var(--touch-target);
 }
 
+/* A group's own error line where no field message fits (E-46's province list). */
+.field__error {
+    margin: 0;
+    color: var(--color-error);
+    font-weight: 600;
+}
+
 .field--invalid .field__control {
     border-color: var(--color-error);
     border-width: 2px;

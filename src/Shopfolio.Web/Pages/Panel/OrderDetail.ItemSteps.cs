@@ -181,7 +181,7 @@ public sealed partial class OrderDetailModel
             ct);
         return result.Refusal == TransitionRefusal.ConfirmationRequired
             ? await AskAsync(id, () => CancelConfirm(id, input, reason, units, result.IsTransferLine), ct)
-            : await AnswerItemStepAsync(id, result, ErrorCode.OperationNotAvailable, ct, success: Shopfolio.Infrastructure.Notices.NoticeCode.Saved);
+            : await AnswerItemStepAsync(id, result, ErrorCode.OperationNotAvailable, ct);
     }
 
     /// <summary>UC-130: a withdrawal notified by another channel, on one or more items and their units (04 7.2.10.2); unconfirmed 200, confirmed 303.</summary>
@@ -404,7 +404,7 @@ public sealed partial class OrderDetailModel
     // The named obstacles carry their own code and message (07 6.2.7); the rest is the page's one answer (303, 404, 409). A closed step without a named obstacle answers with the step's
     // own "not open" code: UC-130's termination outside its range is DeclarationOutsideWindow, UC-140's rejection outside the conditional exemption ReturnRejectionNotAllowed.
     private async Task<IActionResult> AnswerItemStepAsync(
-        Guid id, PanelItemStepResult result, ErrorCode notOpenCode, CancellationToken ct, ErrorCode dateCode = ErrorCode.DeclarationOutsideWindow, Shopfolio.Infrastructure.Notices.NoticeCode? success = null)
+        Guid id, PanelItemStepResult result, ErrorCode notOpenCode, CancellationToken ct, ErrorCode dateCode = ErrorCode.DeclarationOutsideWindow)
     {
         switch (result.Obstacle)
         {
@@ -433,7 +433,7 @@ public sealed partial class OrderDetailModel
             return await RefuseAsync(id, notOpenCode == ErrorCode.ReturnRejectionNotAllowed ? ReturnRejectionNotAllowedText : NoticeDateInvalidText, notOpenCode, ct);
         }
 
-        return await AnswerAsync(id, new PanelStepResult(result.Refusal), ct, success);
+        return await AnswerAsync(id, new PanelStepResult(result.Refusal), ct);
     }
 
     // The page opens the operation's transaction (09 8.3 item 3); the module's write method locks, compares the version, asks the rule and writes. A rejected step rolls it back.

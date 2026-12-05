@@ -247,7 +247,8 @@ public sealed class LegalTextsModel : PageModel
             ct);
         if (!outcome.IsRejected)
         {
-            return FormResults.SeeOther(PanelFramePaths.LegalTexts);
+            // T611 (P4-3; DEMO_E2E_F6_4 steps 8-9): the publication says it as the draft's save does (07 6.3.1: UC-174 -> UC-102).
+            return FormResults.SeeOther(PanelFramePaths.LegalTexts, NoticeCode.Saved);
         }
 
         bool identityWaits = outcome.Rejections.Any(r => r.Field is not (nameof(SaveLegalTextDraftInput.Text) or nameof(SaveLegalTextDraftInput.HostingLocation)));
@@ -365,13 +366,10 @@ public sealed class LegalTextsModel : PageModel
     private static List<CompletionItemView> CompletionOf(LegalTextSummary summary, CompanyIdentityCompleteness identity)
     {
         List<CompletionItemView> items = [];
+        // T611 (P4-12; DEMO_E2E_F6_4 steps 8-9): "not published" is the section's published line (04 9.19.3) - the completion line does not say it a second time.
         foreach (LegalTextMissingPart part in summary.Missing)
         {
-            if (part == LegalTextMissingPart.NotPublished)
-            {
-                items.Add(new CompletionItemView(NotPublishedText + ".", null));
-            }
-            else if (part == LegalTextMissingPart.HostingLocation)
+            if (part == LegalTextMissingPart.HostingLocation)
             {
                 items.Add(new CompletionItemView(HostingLocationMissingText, null));
             }

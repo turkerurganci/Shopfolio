@@ -41,6 +41,55 @@
 }
 @* K-1660: Enter is "Kaydet", not the first upload button. *@
 @DefaultSave.Button("product-save")
+@* 04 9.5, 9.5.24 (T611): the publish state is the side column on the wide class and comes first on the narrow and medium classes - before the form in the markup, so the reading and tab order
+   follow the screen. The default save button stays above it: Enter is "Kaydet", not a move of the side column (K-1660). *@
+<div class="product-form">
+@if (record is not null)
+{
+    <aside class="product-form__side" aria-labelledby="product-status-heading">
+        <h2 id="product-status-heading">Yayın durumu</h2>
+        <partial name="_Badge" model="StatusBadges.For(record.PublishStatus)" />
+        @if (Model.UnmetConditions.Count > 0)
+        {
+            <h3 class="product-form__gate-heading">@ProductFormModel.GateHeading</h3>
+            <ul class="product-form__gate" id="product-gate">
+                @foreach (string condition in Model.UnmetConditions)
+                {
+                    <li>@condition</li>
+                }
+            </ul>
+        }
+        <p class="product-form__address">
+            <a href="/@AddressRules.ProductPrefix/@record.Slug">@(record.PublishStatus == PublishStatus.Draft ? ProductFormModel.PreviewLabel : ProductFormModel.ViewOnSiteLabel)</a>
+            @if (record.IsSlugFixed)
+            {
+                <span class="product-form__slug">/@AddressRules.ProductPrefix/@record.Slug</span>
+            }
+        </p>
+        @if (Model.HasUnsavedEntries)
+        {
+            @* T609 Y2, T610 Y2-kalan (K-1654, K-1658): the entries on the form are not saved yet (an upload, a refused save) - every move, the product's and the variants', is a button of the save form, which saves them first. *@
+            <p class="product-form__unsaved" id="product-unsaved">@ProductFormModel.UnsavedEntriesText</p>
+        }
+        @foreach (PublishMoveView move in Model.ProductMoves)
+        {
+            @if (Model.HasUnsavedEntries)
+            {
+                <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
+            }
+            else
+            {
+                <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeProductPublishStatus" class="product-form__move">
+                    <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
+                    <button type="submit" class="button button--secondary">@move.Label</button>
+                </form>
+            }
+        }
+        <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteProduct" class="product-form__move">
+            <button type="submit" class="button button--secondary">@ProductFormModel.DeleteLabel</button>
+        </form>
+    </aside>
+}
 <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=SaveProduct" upload-form="ProductGallery" class="product-form__entries" id="product-save" data-unnamed-option="@ProductFormModel.UnnamedOptionLabel" data-required-text="@FieldRequirements.TextOf(FieldRequirement.Required)" data-optional-text="@FieldRequirements.TextOf(FieldRequirement.Optional)">
     <partial name="_FormErrorSummary" model="Model.ErrorSummary()" />
     @if (entries.Version is { } version)
@@ -212,7 +261,7 @@
         {
             <p class="product-form__discount-state">@ProductFormModel.DiscountStateText(shown.State)</p>
             <table class="panel-table" id="product-discount-prices">
-                <thead>
+                <thead class="panel-table__head">
                     <tr>
                         <th scope="col">Varyant</th>
                         <th scope="col">Fiyat</th>
@@ -223,11 +272,11 @@
                 <tbody>
                     @foreach (Shopfolio.Modules.Catalog.Contracts.Pricing.DiscountVariantLine line in shown.Variants)
                     {
-                        <tr data-variant="@line.VariantId.ToString("D")">
-                            <td>@(Model.Variants.FirstOrDefault(v => v.Id == line.VariantId)?.Label)</td>
-                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.Price)</td>
-                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.ReferencePrice)</td>
-                            <td>@Shopfolio.Infrastructure.DisplayFormat.Amount(line.DiscountedPrice)</td>
+                        <tr data-variant="@line.VariantId.ToString("D")" class="panel-table__row">
+                            <td class="panel-table__cell panel-table__cell--primary">@(Model.Variants.FirstOrDefault(v => v.Id == line.VariantId)?.Label)</td>
+                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.Price)</td>
+                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Referans fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.ReferencePrice)</td>
+                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="İndirimli fiyat">@Shopfolio.Infrastructure.DisplayFormat.Amount(line.DiscountedPrice)</td>
                         </tr>
                     }
                 </tbody>
@@ -242,114 +291,70 @@
 </form>
 @if (record is not null)
 {
-    <div class="product-form">
-        <aside class="product-form__side" aria-labelledby="product-status-heading">
-            <h2 id="product-status-heading">Yayın durumu</h2>
-            <partial name="_Badge" model="StatusBadges.For(record.PublishStatus)" />
-            @if (Model.UnmetConditions.Count > 0)
-            {
-                <h3 class="product-form__gate-heading">@ProductFormModel.GateHeading</h3>
-                <ul class="product-form__gate" id="product-gate">
-                    @foreach (string condition in Model.UnmetConditions)
+    <section class="product-form__variants" aria-labelledby="product-variants-heading">
+        <h2 id="product-variants-heading">Seçenekler ve varyantlar</h2>
+        <table class="panel-table" id="product-variants">
+            <thead class="panel-table__head">
+                <tr>
+                    <th scope="col">Varyant</th>
+                    <th scope="col">Stok kodu</th>
+                    <th scope="col">Fiyat</th>
+                    @if (record.ProductType != ProductType.Digital)
                     {
-                        <li>@condition</li>
+                        <th scope="col">@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")</th>
+                        <th scope="col">Ayrılmış</th>
                     }
-                </ul>
-            }
-            <p class="product-form__address">
-                <a href="/@AddressRules.ProductPrefix/@record.Slug">@(record.PublishStatus == PublishStatus.Draft ? ProductFormModel.PreviewLabel : ProductFormModel.ViewOnSiteLabel)</a>
-                @if (record.IsSlugFixed)
+                    <th scope="col">Durum</th>
+                    <th scope="col"><span class="u-visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (ProductVariantView variant in Model.Variants)
                 {
-                    <span class="product-form__slug">/@AddressRules.ProductPrefix/@record.Slug</span>
-                }
-            </p>
-            @if (Model.HasUnsavedEntries)
-            {
-                @* T609 Y2, T610 Y2-kalan (K-1654, K-1658): the entries on the form are not saved yet (an upload, a refused save) - every move, the product's and the variants', is a button of the save form, which saves them first. *@
-                <p class="product-form__unsaved" id="product-unsaved">@ProductFormModel.UnsavedEntriesText</p>
-            }
-            @foreach (PublishMoveView move in Model.ProductMoves)
-            {
-                @if (Model.HasUnsavedEntries)
-                {
-                    <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
-                }
-                else
-                {
-                    <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeProductPublishStatus" class="product-form__move">
-                        <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
-                        <button type="submit" class="button button--secondary">@move.Label</button>
-                    </form>
-                }
-            }
-            <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteProduct" class="product-form__move">
-                <button type="submit" class="button button--secondary">@ProductFormModel.DeleteLabel</button>
-            </form>
-        </aside>
-        <section class="product-form__variants" aria-labelledby="product-variants-heading">
-            <h2 id="product-variants-heading">Seçenekler ve varyantlar</h2>
-            <table class="panel-table" id="product-variants">
-                <thead>
-                    <tr>
-                        <th scope="col">Varyant</th>
-                        <th scope="col">Stok kodu</th>
-                        <th scope="col">Fiyat</th>
+                    <tr data-variant="@variant.Id.ToString("D")" class="panel-table__row">
+                        <td class="panel-table__cell panel-table__cell--primary">@variant.Label</td>
+                        <td class="panel-table__cell panel-table__cell--secondary" data-label="Stok kodu">@variant.StockCode</td>
+                        <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line">@variant.Price</td>
                         @if (record.ProductType != ProductType.Digital)
                         {
-                            <th scope="col">@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")</th>
-                            <th scope="col">Ayrılmış</th>
-                        }
-                        <th scope="col">Durum</th>
-                        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (ProductVariantView variant in Model.Variants)
-                    {
-                        <tr data-variant="@variant.Id.ToString("D")">
-                            <td>@variant.Label</td>
-                            <td>@variant.StockCode</td>
-                            <td>@variant.Price</td>
-                            @if (record.ProductType != ProductType.Digital)
-                            {
-                                <td>@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
-                                <td>@variant.ReservedQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)@if (variant.Holders.Count > 0)
-                                    {
-                                        <ul class="product-form__holders" aria-label="Ayıran siparişler">
-                                            @foreach (Shopfolio.Modules.Ordering.Contracts.ReservationHolder holder in variant.Holders)
-                                            {
-                                                <li><a href="@ProductFormModel.OrderPathOf(holder.OrderId)">@holder.OrderNumber</a> (@holder.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))</li>
-                                            }
-                                        </ul>
-                                    }</td>
-                            }
-                            <td><partial name="_Badge" model="variant.Badge" /></td>
-                            <td>
-                                @foreach (PublishMoveView move in ProductFormModel.MovesOf(variant.PublishStatus))
+                            <td class="panel-table__cell panel-table__cell--secondary" data-label="@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")">@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
+                            <td class="panel-table__cell panel-table__cell--secondary" data-label="Ayrılmış">@variant.ReservedQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)@if (variant.Holders.Count > 0)
                                 {
-                                    @if (Model.HasUnsavedEntries)
-                                    {
-                                        @* T610 Y2-kalan (K-1658): the variant's move under the side column's rule - the save form's button; the variant is named in the save handler's address (a button sends one name and value, the status). *@
-                                        <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct&amp;Input.VariantId=@variant.Id.ToString("D")" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
-                                    }
-                                    else
-                                    {
-                                        <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeVariantPublishStatus" class="product-form__move">
-                                            <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />
-                                            <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
-                                            <button type="submit" class="button button--secondary">@move.Label</button>
-                                        </form>
-                                    }
+                                    <ul class="product-form__holders" aria-label="Ayıran siparişler">
+                                        @foreach (Shopfolio.Modules.Ordering.Contracts.ReservationHolder holder in variant.Holders)
+                                        {
+                                            <li><a href="@ProductFormModel.OrderPathOf(holder.OrderId)">@holder.OrderNumber</a> (@holder.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))</li>
+                                        }
+                                    </ul>
+                                }</td>
+                        }
+                        <td class="panel-table__cell panel-table__cell--primary"><partial name="_Badge" model="variant.Badge" /></td>
+                        <td class="panel-table__cell panel-table__cell--secondary product-form__actions" data-label="İşlemler">
+                            @foreach (PublishMoveView move in ProductFormModel.MovesOf(variant.PublishStatus))
+                            {
+                                @if (Model.HasUnsavedEntries)
+                                {
+                                    @* T610 Y2-kalan (K-1658): the variant's move under the side column's rule - the save form's button; the variant is named in the save handler's address (a button sends one name and value, the status). *@
+                                    <button type="submit" form="product-save" formaction="@(Model.FormPath)?handler=SaveProduct&amp;Input.VariantId=@variant.Id.ToString("D")" name="Input.PublishStatus" value="@move.Target" class="button button--secondary product-form__move">@move.Label</button>
                                 }
-                                <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteVariant" class="product-form__move">
-                                    <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />
-                                    <button type="submit" class="button button--secondary">@ProductFormModel.DeleteLabel</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </section>
-    </div>
+                                else
+                                {
+                                    <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=ChangeVariantPublishStatus" class="product-form__move">
+                                        <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />
+                                        <input type="hidden" name="Input.PublishStatus" value="@move.Target" />
+                                        <button type="submit" class="button button--secondary">@move.Label</button>
+                                    </form>
+                                }
+                            }
+                            <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=DeleteVariant" class="product-form__move">
+                                <input type="hidden" name="Input.VariantId" value="@variant.Id.ToString("D")" />
+                                <button type="submit" class="button button--secondary">@ProductFormModel.DeleteLabel</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
 }
+</div>

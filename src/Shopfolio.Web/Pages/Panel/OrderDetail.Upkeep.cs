@@ -99,7 +99,7 @@ public sealed partial class OrderDetailModel
         SaveInternalNoteResult note = outcome!.Note; // non-null: the runner runs the write at least once before it returns
         if (!note.IsRejected)
         {
-            return FormResults.SeeOther(PathOf(id));
+            return Saved(id);
         }
 
         if (!await LoadAsync(id, ct))

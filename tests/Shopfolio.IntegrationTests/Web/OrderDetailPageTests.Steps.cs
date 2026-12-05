@@ -113,7 +113,7 @@ public sealed partial class OrderDetailPageTests
         Assert.Equal(HttpStatusCode.OK, asked);
         Assert.Contains("data-js=\"confirm-window\"", askedHtml, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.SeeOther, done);
-        Assert.Equal($"{OrdersPath}/{orderId:D}", location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address($"{OrdersPath}/{orderId:D}", Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
         await using AppDbContext reader = NewContext();
         Order order = await reader.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId, Ct);
         Assert.Equal((OrderStatus.Shipped, "YurticiKargo", "TR-1001"), (order.OrderStatus, order.Carrier, order.TrackingNumber));

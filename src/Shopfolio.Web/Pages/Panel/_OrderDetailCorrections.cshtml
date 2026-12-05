@@ -95,18 +95,18 @@
                     <option value="">Diğer</option>
                     @foreach (CarrierEntry entry in Model.Carriers)
                     {
-                        <option value="@entry.Code" selected="@(entry.Code == Model.Ship.Carrier)">@entry.Name</option>
+                        <option value="@entry.Code" selected="@(entry.Code == Model.CarrierCorrection.Carrier)">@entry.Name</option>
                     }
                 </select>
                 <label for="correct-other-carrier">Listede yoksa şirketin adı</label>
-                <input id="correct-other-carrier" name="Input.OtherCarrierName" maxlength="@ShipmentLimits.OtherCarrierNameMaxLength" value="@Model.Ship.OtherCarrierName" />
+                <input id="correct-other-carrier" name="Input.OtherCarrierName" maxlength="@ShipmentLimits.OtherCarrierNameMaxLength" value="@Model.CarrierCorrection.OtherCarrierName" />
                 <label for="correct-tracking">Takip numarası</label>
-                <input id="correct-tracking" name="Input.TrackingNumber" maxlength="@ShipmentLimits.TrackingNumberMaxLength" value="@Model.Ship.TrackingNumber" aria-invalid="@Model.InvalidFor(OrderDetailModel.CarrierFormId)" aria-describedby="@Model.DescribedBy(OrderDetailModel.CarrierFormId)" />
+                <input id="correct-tracking" name="Input.TrackingNumber" maxlength="@ShipmentLimits.TrackingNumberMaxLength" value="@Model.CarrierCorrection.TrackingNumber" aria-invalid="@Model.InvalidFor(OrderDetailModel.CarrierFormId)" aria-describedby="@Model.DescribedBy(OrderDetailModel.CarrierFormId)" />
                 @if (Model.CorrectionMessageFor(OrderDetailModel.CarrierFormId) is { } carrierMessage)
                 {
                     <partial name="_Message" model="carrierMessage" />
                 }
-                <label><input type="checkbox" name="Input.IsOwnVehicleDelivery" value="true" checked="@Model.Ship.IsOwnVehicleDelivery" /> Kendi aracımızla teslim</label>
+                <label><input type="checkbox" name="Input.IsOwnVehicleDelivery" value="true" checked="@Model.CarrierCorrection.IsOwnVehicleDelivery" /> Kendi aracımızla teslim</label>
                 <button type="submit" class="button button--secondary" data-busy-label="@LoadingViews.BusyLabelOf(OrderDetailModel.CorrectCarrierLabel)">@OrderDetailModel.CorrectCarrierLabel</button>
             </form>
         }

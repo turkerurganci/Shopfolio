@@ -414,6 +414,9 @@
         color: var(--color-text);
         vertical-align: top;
 
+        /* A title stands over the start of its cells, not in the middle of the column (T611; E-33's variant table). */
+        text-align: start;
+
         /* A column is at least as wide as its longest word: an order number, an amount and an e-mail address stay whole (T611). */
         overflow-wrap: break-word;
     }
@@ -550,6 +553,131 @@
     background: var(--color-tone-danger-bg);
     color: var(--color-tone-danger-text);
     font-weight: 600;
+}
+
+/* E-31's four regions one under the other (04 9.3.14, T611): warnings, the setup checklist, the counters, what is awaited from the customer; on the wide class the six counters stand in one row. */
+.home-warnings,
+.setup-checklist,
+.pending-counters,
+.awaiting-customer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block: var(--space-5);
+}
+
+.setup-checklist > h2,
+.pending-counters__title,
+.awaiting-customer__title {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+/* A warning and its way to the screen are one row; the row breaks its line, it is not cut (04 9.3.14). */
+.home-warnings__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+}
+
+.home-warnings__item > .message {
+    flex: 1 1 20rem;
+}
+
+.home-warnings__link {
+    font-weight: 600;
+}
+
+.setup-checklist__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.setup-checklist__item {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+.setup-checklist__note {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+}
+
+/* A counter's card fills its cell, so the cards of a row are as tall as each other. */
+.pending-counters__item {
+    display: flex;
+}
+
+.pending-counters__item > .pending-counters__link {
+    flex: 1 1 auto;
+}
+
+.pending-counters__name {
+    font-size: var(--font-size-small);
+}
+
+@media (min-width: 1024px) {
+    .pending-counters__list {
+        grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+.awaiting-customer__item {
+    font-weight: 600;
+}
+
+.awaiting-customer__text {
+    flex: 1 1 16rem;
+}
+
+.awaiting-customer__reason,
+.awaiting-customer__date,
+.undelivered-emails__first-sent,
+.undelivered-emails__address {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.awaiting-customer__more {
+    margin: 0;
+}
+
+/* The "e-posta ulaşmadı" block (04 2.5.4): a warning region with its rows, the resend buttons and the address reminder. */
+.undelivered-emails {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-inline-start: 4px solid var(--color-warning);
+    background: var(--color-warning-surface);
+}
+
+.undelivered-emails > .undelivered-emails__list {
+    align-self: stretch;
+}
+
+.undelivered-emails__title {
+    margin: 0;
+    font-size: var(--font-size-base);
+    color: var(--color-warning);
+}
+
+.undelivered-emails__notice {
+    font-weight: 600;
+}
+
+.undelivered-emails__reminder {
+    margin: 0;
+    font-size: var(--font-size-small);
 }
 
 /* The legal texts screen (T507; 04 9.19): four texts in two groups, one section each; long text breaks its lines and nothing scrolls sideways (04 9.19.13). */
@@ -1164,6 +1292,422 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     margin-top: var(--space-4);
 }
 
+/* E-33, the product form (T611; 04 9.5, 9.5.24): a sectioned form; on the wide class the sections on the left and the publish state in a side column on the right. Below it one column, the
+   side column first - it comes first in the markup. */
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+    .product-form:has(> .product-form__side) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18rem;
+        align-items: start;
+    }
+
+    .product-form > .product-form__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: var(--space-4);
+    }
+
+    .product-form:has(> .product-form__side) > :not(.product-form__side) {
+        grid-column: 1;
+    }
+}
+
+.product-form__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.product-form__heading > h1 {
+    margin: 0;
+}
+
+.product-form__type,
+.product-form__file-state,
+.product-form__discount-state,
+.product-form__slug {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.product-form__back {
+    flex-basis: 100%;
+}
+
+.product-form__entries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+}
+
+.product-form__entries > button {
+    justify-self: start;
+}
+
+/* Every group of the form is a bordered section; a label sits on its field, groups and rows keep a space between them. */
+.product-form__categories,
+.product-form__options,
+.product-form__gallery,
+.product-form__variant-entries,
+.product-form__file,
+.product-form__discount {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+}
+
+.product-form__categories > legend,
+.product-form__options > legend,
+.product-form__gallery > legend,
+.product-form__variant-entries > legend,
+.product-form__file > legend,
+.product-form__discount > legend {
+    padding: 0 var(--space-1);
+    font-weight: 600;
+}
+
+.product-form__option,
+.product-form__variant-entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+.product-form__values,
+.product-form__value,
+.product-form__stock,
+.product-form__variant-file,
+.product-form__image {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.product-form__values {
+    gap: var(--space-2);
+}
+
+:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry) > label:not(:first-child) {
+    margin-top: var(--space-2);
+}
+
+:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry, .product-form__values) > button {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+}
+
+/* A part for another product type stays hidden although its group above has a display of its own (T606 P1-3, data-js="type-only"). */
+.product-form [hidden] {
+    display: none;
+}
+
+.product-form__new-variant {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* A category is its box and name, then the "Ana kategori" box and name, on one line; a sub-category stands under its parent, indented by its level. */
+.product-form__category {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: var(--touch-target);
+}
+
+.product-form__category[data-level="2"] {
+    padding-inline-start: var(--space-5);
+}
+
+.product-form__category[data-level="3"] {
+    padding-inline-start: var(--space-7);
+}
+
+.product-form__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+.product-form__side > h2,
+.product-form__gate-heading,
+.product-form__address,
+.product-form__unsaved {
+    margin: 0;
+}
+
+.product-form__side > h2 {
+    font-size: var(--font-size-large);
+}
+
+.product-form__gate-heading {
+    font-size: var(--font-size-base);
+}
+
+.product-form__gate {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+}
+
+.product-form__address {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+/* The entries on the form are not saved yet (E-33 and E-41, T610 Y2-kalan): one warning look. */
+.product-form__unsaved,
+.content-form__unsaved {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-warning);
+    background: var(--color-warning-surface);
+}
+
+.product-form__move {
+    margin: 0;
+}
+
+.product-form__variants {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.product-form__variants > h2 {
+    margin: 0;
+}
+
+.product-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.product-form__holders {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* E-37, the order's screen (T611; 04 9.9.42, K-803): two columns on the wide class - the work's sections on the left (heading, marks, next step and operation groups, items, defect claims,
+   corrections), the record's on the right (amount and payment record, delivery, customer and addresses, internal note, e-mail history, documents). Below the wide class one column in the
+   markup's order, which is the reading order. */
+.order-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+}
+
+.order-detail__work,
+.order-detail__record {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .order-detail {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+        gap: var(--space-5);
+    }
+}
+
+.order-detail__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+}
+
+.order-detail__header > h1 {
+    margin: 0;
+}
+
+.order-detail__meta {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.order-detail__back {
+    flex-basis: 100%;
+}
+
+.order-detail__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+/* A region with nothing to say (no mark, no step left) draws no empty box. */
+.order-detail__section:not(:has(*)) {
+    display: none;
+}
+
+.order-detail__section > h2 {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+.order-detail__section > h3 {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.order-detail__section p {
+    margin: 0;
+}
+
+.order-detail__items,
+.order-detail__claims,
+.order-detail__refunds,
+.order-detail__history,
+.order-detail__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-detail__item,
+.order-detail__claim {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.order-detail__item,
+.order-detail__claim,
+.order-detail__history > li {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-detail__item:last-child,
+.order-detail__claim:last-child,
+.order-detail__history > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.order-detail__item-name {
+    font-weight: 600;
+}
+
+.order-detail__claim-text {
+    white-space: pre-line;
+}
+
+.order-detail__exemption,
+.order-detail__note-hint,
+.order-detail__note-author,
+.order-detail__declaration {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.order-detail__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+}
+
+.order-detail__facts dd {
+    margin: 0;
+}
+
+.order-detail__transfer,
+.order-detail__pending-refund,
+.order-detail__refund {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+/* A reminder the screen stands by, set apart from the form: E-37's reminders, E-52's responsibility notice, E-45's state line. */
+.order-detail__reminder,
+.export-responsibility,
+.payment-methods__state {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-info);
+    background: var(--color-info-surface);
+}
+
+.order-detail__warning {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-warning);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+}
+
+.order-detail__iban-awaited {
+    color: var(--color-warning);
+    font-weight: 600;
+}
+
+.order-detail__question {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+}
+
+.order-detail__note {
+    width: 100%;
+}
+
+.order-detail__document {
+    max-height: 24rem;
+    overflow-y: auto;
+    padding: var(--space-3);
+    background: var(--color-surface-alt);
+    white-space: pre-line;
+}
+
 /* E-37's firm cancellation (T528; 04 9.9.19, 2.4.3; K-798 (1), (6), K-1547 (3)): the reason's warning shows in the form as its reason is chosen, before the window, and goes with another
    reason. The server draws it for a sent reason; without :has() it comes with the window. */
 .form:has(option[value="OutOfStock"]:checked) .order-detail__reason-warning--out-of-stock,
@@ -1179,4 +1723,109 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 /* E-37's records from another channel (T528; 04 7.2.10.4): the notice's IBAN field opens once "iletişim e-postasından geldi" is ticked; without :has() the field stays open (T539). */
 .order-detail__contact-iban:has(input[type="checkbox"]:not(:checked)) > .order-detail__notice-iban {
     display: none;
+}
+
+/* ---- T611: the lighter panel screens (DEMO_E2E_F6_4 G1) ---- */
+
+/* E-47's text section: the published line is a fact, a draft that differs is a warning, a complete one is good news. */
+.legal-section__published,
+.legal-section__differs,
+.legal-section__complete {
+    margin: 0;
+}
+
+.legal-section__published,
+.legal-texts__row-state {
+    color: var(--color-text-muted);
+}
+
+.legal-section__differs {
+    color: var(--color-warning);
+    font-weight: 600;
+}
+
+.legal-section__complete {
+    color: var(--color-success);
+}
+
+/* E-49's three regions (admins, invitations, the invite form) one under the other with a space between them. */
+.admin-accounts {
+    margin-block: var(--space-5);
+}
+
+.admin-accounts__name {
+    font-weight: 600;
+}
+
+.admin-accounts__action {
+    margin: 0;
+}
+
+/* E-34: a top category's name stands out from its sub-categories; the operations open from their own summary. */
+.category-tree__node--level-1 > .category-tree__head {
+    font-weight: 600;
+}
+
+.category-tree__actions-label {
+    min-height: var(--touch-target);
+    color: var(--color-link);
+    cursor: pointer;
+}
+
+/* E-35's "Yeni kupon" above the list. */
+.coupons__new {
+    margin: 0 0 var(--space-4);
+}
+
+.payment-methods__card {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+/* E-40: the account's deletion is set apart from the record's other sections. */
+.member-record__deletion {
+    border-color: var(--color-tone-danger-text);
+}
+
+/* E-36: the search's label is read like the filter groups' legends. */
+.request-filter__search {
+    font-weight: 600;
+}
+
+/* E-38's request: the sections as cards, the way back on its own line, the retention note small. */
+.request-detail__back {
+    flex-basis: 100%;
+}
+
+.request-detail__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+.request-detail__section > h2 {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+.request-detail__reply {
+    font-weight: 600;
+}
+
+.request-detail__retention,
+.summary-period__dates {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+/* E-46's province list: the summary carries the count and is a full touch target. */
+.province-list > summary {
+    min-height: var(--touch-target);
+    font-weight: 600;
+    cursor: pointer;
 }

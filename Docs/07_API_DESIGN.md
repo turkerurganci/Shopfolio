@@ -1515,7 +1515,7 @@ Ortak bileşen bileşen kimliğiyle tek satırdır; bileşenin bütün maddeleri
 | `04` 9.15.1 | Aktör Yönetici; giriş menü; çıkış çerçevenin geçişleri ve "Siteyi görüntüle" | UC-98 · UC-01 | eşlendi |
 | `04` 9.15.2 | İlk görülen: marka adı ve logo; birincil "Kaydet" | UC-98 | eşlendi |
 | `04 §9.15` m1 | Bilgi hiyerarşisi: tek form, beş bölüm, tek "Kaydet"; marka vitrine ve e-postalara uygulanır, siparişe donmaz | UC-98 · UC-163 | eşlendi |
-| `04` 9.15.3 | Marka adı — zorunlu, girildikten sonra boşaltılamaz; girilene kadar alan adı gösterilir; üst bölümde, sekmede ve e-postalarda | UC-98 · UC-163 · konvansiyon — API5-01 | eşlendi |
+| `04` 9.15.3 | Marka adı — zorunlu, girildikten sonra boşaltılamaz; girilene kadar işletme adı, o da yoksa alan adı gösterilir; üst bölümde, sekmede ve e-postalarda | UC-98 · UC-163 · konvansiyon — API5-01 | eşlendi |
 | `04` 9.15.4 | Logo — isteğe bağlı tek görsel (OB-19); yoksa marka adı yazıyla | UC-98 · UC-117 · UC-163 | eşlendi |
 | `04` 9.15.5 | Site simgesi — isteğe bağlı tek görsel; yoksa sistemin simgesi örnek olarak | UC-98 · UC-117 · UC-163 | eşlendi |
 | `04` 9.15.6 | Marka rengi — tek renk, boş bırakılabilir; yanında renk örneği; vitrinde yalnız dolu zemin | UC-98 · UC-163 | eşlendi |

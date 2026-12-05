@@ -140,8 +140,16 @@ public sealed class AuditTrailModel : PageModel
         Dictionary<string, string> provinces = (await _settings.GetProvincesAsync(ct)).ToDictionary(p => p.Code, p => p.Name, StringComparer.Ordinal);
 
         // T611 (P4-11; DEMO_E2E_F6_4 step 52): an item's row names the item - two returns of one order were two equal rows. The name is the one the order recorded (ordering's one label).
-        Guid[] itemIds = [.. page.Items.SelectMany(r => r.Details?.Values ?? []).Where(v => v.Name == ItemKeyName && Guid.TryParse(v.Value, out _)).Select(v => Guid.Parse(v.Value!))];
-        Dictionary<string, string> items = itemIds.Length == 0
+        List<Guid> itemIds = [];
+        foreach (AuditValue value in page.Items.SelectMany(r => r.Details?.Values ?? []))
+        {
+            if (value.Name == ItemKeyName && Guid.TryParse(value.Value, out Guid itemId))
+            {
+                itemIds.Add(itemId);
+            }
+        }
+
+        Dictionary<string, string> items = itemIds.Count == 0
             ? []
             : (await _ordering.FindItemLabelsAsync(itemIds, ct)).ToDictionary(l => l.OrderItemId.ToString("D"), l => l.ItemName, StringComparer.OrdinalIgnoreCase);
         Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces, items))]);

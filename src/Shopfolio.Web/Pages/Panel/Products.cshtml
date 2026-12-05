@@ -14,7 +14,7 @@
     <h1>@ProductsModel.Title</h1>
     <a class="button button--primary" href="@Model.NewProductPath">@ProductsModel.NewProductLabel</a>
 </div>
-<form class="list-search product-search" method="get" action="@Model.ListRoot" role="search">
+<form class="list-search" method="get" action="@Model.ListRoot" role="search">
     <label class="list-search__label" for="product-search-field">@ProductsModel.SearchLabel</label>
     <input class="list-search__field" id="product-search-field" type="search" name="search" value="@Model.SearchValue" />
     <label class="list-search__label" for="product-status-field">@ProductsModel.StatusLabel</label>
@@ -24,7 +24,7 @@
             <option value="@option.Value" selected="@option.IsSelected">@option.Label</option>
         }
     </select>
-    <button class="button button--secondary list-search__submit" type="submit">Ara</button>
+    <button class="button button--secondary" type="submit">Ara</button>
 </form>
 @if (Model.Table is not null)
 {

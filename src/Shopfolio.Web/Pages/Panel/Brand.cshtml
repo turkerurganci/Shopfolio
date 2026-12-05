@@ -26,7 +26,7 @@
 }
 <p id="brand-applied">@BrandModel.AppliedNote</p>
 <partial name="_FormErrorSummary" model="Model.Summary" />
-<form method="post" asp-antiforgery="true" action="@(PanelFramePaths.Brand)?handler=SaveBranding" upload-form="Logo" class="form brand-form" data-js="submit-once" id="brand-save">
+<form method="post" asp-antiforgery="true" action="@(PanelFramePaths.Brand)?handler=SaveBranding" upload-form="Logo" class="form" data-js="submit-once" id="brand-save">
     @VersionFields.Version(entries.Version, "Input")
     @{
         IReadOnlyList<FieldView> fields = Model.FormFields();

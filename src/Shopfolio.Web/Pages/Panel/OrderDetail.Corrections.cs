@@ -8,6 +8,7 @@ using Shopfolio.Infrastructure.Binding;
 using Shopfolio.Infrastructure.Errors;
 using Shopfolio.Infrastructure.Forms;
 using Shopfolio.Infrastructure.Operations;
+using Shopfolio.Modules.Catalog.Contracts;
 using Shopfolio.Modules.Ordering.Contracts;
 using Shopfolio.Modules.Settings.Contracts;
 using Shopfolio.Pages.Components;
@@ -108,8 +109,16 @@ public sealed partial class OrderDetailModel
     /// <summary>The reason selection of the status correction (OB-15; 04 7.2.14.3).</summary>
     public ReasonSelectView TransitionReason { get; private set; } = TransitionReasonView(null, null);
 
-    /// <summary>The sent values of a refused carrier, date, transition or e-mail correction, so the form is kept (04 9.9.41).</summary>
+    /// <summary>The sent values of a refused carrier, date, transition or e-mail correction, so the form is kept (04 9.9.41); otherwise the recorded values (T611 P4-6).</summary>
     public string? SentDeliveryDate { get; private set; }
+
+    /// <summary>
+    /// The carrier correction's values (04 9.9.31; T611 P4-6, DEMO_E2E_F6_4 steps 34-37): the sent ones of a refused correction, otherwise the shipment as recorded - as the address
+    /// correction is filled with the order's address. Kept apart from the shipment step's own form.
+    /// </summary>
+    public MarkShippedInput CarrierCorrection { get; private set; } = new();
+
+    private bool _carrierCorrectionSent;
 
     public Guid? SentArrivalRecordId { get; private set; }
 
@@ -210,6 +219,8 @@ public sealed partial class OrderDetailModel
     {
         ArgumentNullException.ThrowIfNull(input);
         Ship = new MarkShippedInput { Carrier = input.Carrier, OtherCarrierName = input.OtherCarrierName, TrackingNumber = input.TrackingNumber, IsOwnVehicleDelivery = input.IsOwnVehicleDelivery };
+        CarrierCorrection = Ship;
+        _carrierCorrectionSent = true;
         if (IsTrackingNumberMalformed(input.TrackingNumber, input.IsOwnVehicleDelivery))
         {
             return await RefuseCorrectionAsync(id, CarrierFormId, TrackingNumberInvalidText, ErrorCode.InvalidTrackingNumber, ct);
@@ -318,6 +329,13 @@ public sealed partial class OrderDetailModel
     private async Task LoadCorrectionsAsync(Guid id, CancellationToken ct)
     {
         Corrections = await HttpContext.RequestServices.GetRequiredService<IPanelOrderCorrections>().ReadChoicesAsync(id, ct) ?? new PanelCorrectionChoices(null, null, [], []);
+        if (!_carrierCorrectionSent)
+        {
+            CarrierCorrection = RecordedCarrier();
+        }
+
+        // The delivery date as marked: the physical items' latest (UC-126 marks them with one date; UC-148 corrects that date).
+        SentDeliveryDate ??= Detail.Items.Where(i => i.ProductType == ProductType.Physical && i.DeliveryDate is not null).Max(i => i.DeliveryDate)?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         if (!IsOpen(OrderOperation.CorrectAddress))
         {
             return;
@@ -330,6 +348,24 @@ public sealed partial class OrderDetailModel
     }
 
     private IReadOnlyList<ProvinceChoice> _correctionProvinces = [];
+
+    // The shipment as the order shows it (Shipping.Display, 08 2.4): a listed company's name back to its code, any other name as "Diğer" with its name.
+    private MarkShippedInput RecordedCarrier()
+    {
+        if (Shipping?.Display is not { } shown)
+        {
+            return new MarkShippedInput();
+        }
+
+        string? code = Carriers.FirstOrDefault(c => string.Equals(c.Name, shown.CarrierName, StringComparison.Ordinal))?.Code;
+        return new MarkShippedInput
+        {
+            Carrier = code,
+            OtherCarrierName = code is null ? shown.CarrierName : null,
+            TrackingNumber = shown.TrackingNumber,
+            IsOwnVehicleDelivery = shown.IsOwnVehicleDeclaration,
+        };
+    }
 
     // The status correction's reason (OB-15; 04 7.2.14.3) under 06 4.19's names: the closed list and "diğer"'s note.
     private static ReasonSelectView TransitionReasonView(string? selected, string? note)
@@ -386,7 +422,7 @@ public sealed partial class OrderDetailModel
         switch (result.Refusal)
         {
             case null:
-                return FormResults.SeeOther(PathOf(id));
+                return Saved(id);
             case TransitionRefusal.OrderNotFound:
                 return NotFound();
             case TransitionRefusal.VersionConflict:

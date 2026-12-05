@@ -61,7 +61,7 @@ public sealed partial class OrderDetailPageTests
 
         // No confirmation: the first POST without a confirmation mark is the operation (07 UC-139).
         Assert.Equal(HttpStatusCode.SeeOther, done);
-        Assert.Equal($"{OrdersPath}/{orderId:D}", location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address($"{OrdersPath}/{orderId:D}", Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
         Assert.Equal(HttpStatusCode.SeeOther, mixedDone);
         await using AppDbContext db = NewContext();
         OrderItem item = await db.OrderItems.AsNoTracking().SingleAsync(i => i.Id == items[0], Ct);
@@ -271,7 +271,7 @@ public sealed partial class OrderDetailPageTests
             client, $"{OrdersPath}/{orderId:D}?handler=ResendNotification", [("Input.Version", "1"), ("Input.DispatchRecordId", first.ToString("D"))], key);
 
         Assert.Equal(HttpStatusCode.SeeOther, sent);
-        Assert.Equal($"{OrdersPath}/{orderId:D}", location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address($"{OrdersPath}/{orderId:D}", Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
         Guid again;
         await using (AppDbContext db = NewContext())
         {

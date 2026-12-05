@@ -327,7 +327,7 @@
 | T608 | Uçtan uca tarayıcı testi: boş kurulumdan raporlara, ham ad taraması, "ikinci kez" senaryoları, CI kapısı | ✓ | ✓ PASS (tur 2, 2026-12-03; tur 1 ✗ FAIL) | — | #608 |
 | T609 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | ✓ | ✓ PASS (tur 3, 2026-12-04; tur 1, tur 2 ✗ FAIL) | — | #610 |
 | T610 | Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi | ✓ | ✓ PASS (tur 3, 2026-12-05; tur 1, tur 2 ✗ FAIL) | — | #612 |
-| T611 | Dördüncü demo bulguları: ekran yerleşimi, Enter, başarı mesajları, ödeme adımı, küçük düzeltmeler | ⏳ PR bekliyor | — | — | #614 |
+| T611 | Dördüncü demo bulguları: ekran yerleşimi, Enter, başarı mesajları, ödeme adımı, küçük düzeltmeler | ⏳ Düzeltme bekliyor | ✗ FAIL (tur 1, 2026-12-05) | — | #614 |
 
 ---
 

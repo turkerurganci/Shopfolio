@@ -1,6 +1,6 @@
 # T611 — Dördüncü demo bulguları: ekran yerleşimi, nöbetçi sınıf testi, Enter, başarı mesajları, ödeme adımı
 
-**Faz:** F6 | **Durum:** ⏳ Doğrulama bekliyor | **Tarih:** 2026-12-05
+**Faz:** F6 | **Durum:** ✗ Doğrulama tur 1 FAIL — düzeltme bekliyor | **Tarih:** 2026-12-05
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -116,3 +116,12 @@ Yok (göç, CI, imaj değişmedi).
 7. **E-15 alan etiketleri "(zorunlu)" yazmıyor:** ortak `_Field` kullanılmıyor; var olan durum, değiştirilmedi (E ⚠4).
 8. **`PanelTableColumn.IsOneLine`** yeni parametre (A).
 9. **E-10 şubeler** geniş sınıfta formun satırının altından başlar (K-1668 (2)); kimlik bloğunun altında boşluk kalır.
+
+## Doğrulama — tur 1 (2026-12-05)
+
+- **Durum:** ✗ FAIL — 1 bulgu (S2, ORTA), düzeltme gerekli. Doğrulanan uç `ab3645f3` (main `6e58ebce` dalda, birleştirme gerekmedi); ayrıntı: doğrulama raporu (yardımcının `dogrulama-raporu-r1.md`).
+- **Bulgu 1 (P4-1 kupon formu yolu; KK21; `04` 2.7.3.1, 5.13.15; WCAG 3.3.7, VAL-A342; ORTA):** betiksiz yolda ödeme adımında "Yeni adres" seçilip ad, ilçe ve açık adres yazıldıktan sonra kupon kodu "Uygula"yla gönderilince cevapta (`/odeme?handler=ApplyCoupon`) adres alanları boş, seçim kayıtlı adrese dönmüş; kod reddedildiğinde de aynı ("form içeriği korunur" çiğneniyor; yazılan bilgi yeniden isteniyor). Kupon alanında Enter de aynı formu gönderir. Betikli yolda değerler korunuyor (`checkout.js` `form` niteliğini kaldırıyor). Neden: kod alanı ve "Uygula" `form="coupon-form"` ile ayrı forma bağlı, o form yalnız sayfanın çizildiği andaki değerleri `Kept.*` olarak taşıyor. main'de "Uygula" ana formun `formaction`'lı düğmesiydi; betiksiz yolda da yazılanları gönderiyordu — gerileme. Yapım raporu ⚠ 1 bunu "kabul" diye yazıyor; ama belge değişmedi, karar kaydı ve `KABUL EDİLMİŞ RİSK` kaydı yok. Chromium betiksiz (CDP, betik kapalı) ve betikli denemeyle görüldü; kod okuması main'le karşılaştırıldı.
+- **Kabul kriterleri:** 1–5 ✓, 6 ~ (Enter E-43'te ve E-13 adres alanında ✓; kupon yolunun betiksiz hâli Bulgu 1), 7–10 ✓. KK1–KK20 ✓, KK21 ~, KK22–KK33 ✓.
+- **Kırmızı–yeşil:** nöbetçi (kuralsız sınıf → kırmızı); 14 davranış düzeltmesi (P4-1 iki yer, P4-2, P4-3 E-37 ve E-47, P4-4, P4-5, P4-6, P4-7, P4-8, P4-9, P4-10, P4-11, P4-12) geçici bozuldu → kendi testi kırmızı (Unit 4, Integration 12, tarayıcı 26 satır üç motor) → geri alındı.
+- **Testler:** Unit 8508/8508 (Architecture ilk koşuda 1 kırmızı, ayrı koşuda 1974/1974 — yük altında; adı çıktıda kaybolduğu için belirlenemedi); build `-warnaserror` 0 uyarı; format (dalın 50 `.cs`) temiz; Integration dalın sınıfları 369/370 (`TwoTabs…_T509_KK10` yük altında 1 kez kırmızı, tek başına 3/3 → D-1968); yeni tarayıcı sınıfları üç motor 48/48; erişilebilirlik kümesi firefox betikli/betiksiz (denetim 1/1 + 1/1, tarama 6/6 + 6/6; E-10, E-13 1.3.2/2.4.3 ✓); ana akış chromium betikli 4/4, betiksiz 4/4; dal CI run `47504336772` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" sürüyordu.
+- **K-notları:** D-1968, D-1969, D-1970.

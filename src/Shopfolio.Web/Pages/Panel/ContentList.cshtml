@@ -77,9 +77,11 @@
                                 <span class="content-row__note">@ContentListModel.NotShownNowText</span>
                             }
                         }
-                        @if (!single)
+                        @if (!single && (row.PreviousSortOrder is not null || row.NextSortOrder is not null))
                         {
-                            <span class="content-row__moves">
+                            @* 04 9.13.17 (T611): "yukarı" and "aşağı" sit in the card's own menu. *@
+                            <details class="category-tree__actions content-row__moves">
+                                <summary class="category-tree__actions-label">İşlemler — @title</summary>
                                 @if (row.PreviousSortOrder is { } previous)
                                 {
                                     <form method="post" asp-antiforgery="true" action="@(PanelFramePaths.CorporateContent)?handler=ReorderContent" class="content-row__move">
@@ -102,7 +104,7 @@
                                         <button type="submit" class="button button--secondary">@ContentListModel.DownLabel</button>
                                     </form>
                                 }
-                            </span>
+                            </details>
                         }
                     </li>
                 }

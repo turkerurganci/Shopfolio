@@ -1163,13 +1163,36 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     list-style: none;
 }
 
+/* E-41's list (04 9.13.17; T611): a card per record on the narrow class - its name, badge and mark, then its own menu of "yukarı" and "aşağı"; from the medium class on a row under a line. */
 .content-row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
     align-items: center;
-    padding: var(--space-2) 0;
-    border-top: 1px solid var(--color-border);
+    margin-bottom: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+    .content-row {
+        margin-bottom: 0;
+        padding: var(--space-2) 0;
+        border-width: 1px 0 0;
+        border-radius: 0;
+        background: none;
+    }
+}
+
+.content-row__moves {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+
+.content-row__moves > .content-row__move {
+    margin: var(--space-2) var(--space-2) 0 0;
 }
 
 .content-row__title {
@@ -1181,7 +1204,6 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     font-size: var(--font-size-small);
 }
 
-.content-row__moves,
 .content-row__move,
 .content-form__move {
     display: inline-flex;

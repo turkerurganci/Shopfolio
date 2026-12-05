@@ -462,7 +462,8 @@ button[type="submit"]:not([class]) {
     margin-block: 0 var(--space-2);
 }
 
-.confirm__items {
+.confirm__items,
+.operation-screen__chosen {
     margin-block: 0 var(--space-3);
     padding-inline-start: var(--space-4);
     list-style: disc;
@@ -483,7 +484,8 @@ button[type="submit"]:not([class]) {
     white-space: nowrap;
 }
 
-.confirm__buttons {
+.confirm__buttons,
+.operation-screen__buttons {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
@@ -1065,14 +1067,17 @@ button[type="submit"]:not([class]) {
     list-style: disc;
 }
 
-/* The share button and what it says after the press. */
-.share {
+/* The share button and the IBAN's copy button (04 5.14.7, 5.16.14) and what they say after the press. */
+.share,
+.copy {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
+    white-space: normal;
 }
 
-.share-result {
+.share-result,
+.copy-result {
     font-size: var(--font-size-small);
 }

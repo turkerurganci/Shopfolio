@@ -21,6 +21,7 @@ public sealed class StyledClassScanTests
         ["account-nav"] = "Names the account screens' inner navigation for the tests; the look is its list's (.account-nav__list).",
         ["confirm__cancel"] = "Names the window's way out for the tests; the look is the secondary button's (.button--secondary).",
         ["confirm__submit"] = "Names the window's own send for the tests; the look is the primary button's (.button--primary).",
+        ["copy-button"] = "Names the IBAN's copy button for the tests; the look is the secondary button's (.button--secondary) in its group (.copy).",
         ["empty-state__action"] = "Names the empty list's way out for the tests; the look is the secondary button's (.button--secondary).",
         ["loading__text"] = "Names the text a loading region must carry (04 2.7.2) for the tests; it is plain text.",
         ["origin-label__text"] = "Names the origin sentence for the tests; it is plain text beside the logo.",

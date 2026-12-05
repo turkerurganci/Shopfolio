@@ -97,11 +97,14 @@
                     }
                     else
                     {
+                        @* T611 P4-1 (yardımcı kararı ⚠1): the code's field and "Uygula" are the coupon form's (the form attribute; the form stands after this one), so Enter in the field sends
+                           "Uygula" - that form's first button - with and without a script; Enter in this form's other fields stays the confirmation's send. checkout.js takes them back into this
+                           form, so the coupon is applied with the fields as they are typed. *@
                         @if (Model.Coupon.CodeField is FieldView codeField)
                         {
-                            <partial name="_Field" model="Fields.Bind(codeField, errors)" />
+                            <partial name="_Field" model="Fields.InForm(Fields.Bind(codeField, errors), CheckoutModel.CouponFormId)" />
                         }
-                        <button type="submit" class="button button--secondary" formaction="@(action)ApplyCoupon" formnovalidate data-js="apply-coupon">@CouponFields.ApplyLabel</button>
+                        <button type="submit" class="button button--secondary" form="@CheckoutModel.CouponFormId" formaction="@(action)ApplyCoupon" formnovalidate data-js="apply-coupon">@CouponFields.ApplyLabel</button>
                     }
                 }
             </div>
@@ -243,6 +246,27 @@
     @* 04 5.13.32: on the narrow and medium class a row at the foot of the screen keeps the total in sight; it repeats the confirmation's total, so it is not read twice. *@
     <p class="checkout__bar" aria-hidden="true">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
 </form>
+@if (Model.Coupon.Mode is not CouponFieldMode.Applied and not CouponFieldMode.LimitClosed)
+{
+    @* T611 P4-1: the coupon form the code's field and "Uygula" belong to (above, in the summary). Without a script it sends the code with the step's values as the page was drawn - the fields
+       this page was answered with, the chosen method, the summary's fingerprint and the texts' versions -, so the coupon's answer keeps them; a guest's form carries the e-mail (a member's form is
+       told by its absence). The values are named under CheckoutModel.KeptPrefix ("Kept.ContactEmail"): the page's own fields keep their names alone, and the handler reads these only when they
+       came. Nothing here is seen. *@
+    string kept = CheckoutModel.KeptPrefix + ".";
+    <form method="post" asp-antiforgery="true" id="@CheckoutModel.CouponFormId" action="@(action)ApplyCoupon" novalidate>
+        @if (!Model.IsMember)
+        {
+            <input type="hidden" name="@(kept + nameof(PlaceOrderInput.ContactEmail))" value="@form.ContactEmail" />
+        }
+        @foreach ((string name, string? value) in PlaceOrderInputs.CouponFormValues(form, Model.ChosenMethod))
+        {
+            <input type="hidden" name="@(kept + name)" value="@value" />
+        }
+        <input type="hidden" name="@(kept + nameof(PlaceOrderInput.SummaryFingerprint))" value="@Model.Fingerprint" />
+        <input type="hidden" name="@(kept + nameof(PlaceOrderInput.PreInformationFormVersionId))" value="@confirmation.ShownPreInformationFormId.ToString("D")" />
+        <input type="hidden" name="@(kept + nameof(PlaceOrderInput.DistanceSalesContractVersionId))" value="@confirmation.ShownDistanceSalesContractId.ToString("D")" />
+    </form>
+}
 @section Scripts {
     <script type="module" src="@ViewContext.HttpContext.StaticAsset("js/pages/storefront/checkout.js")"></script>
 }

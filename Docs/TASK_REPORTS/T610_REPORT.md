@@ -1,6 +1,6 @@
 # T610 — Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş dili, e-posta metni, işlem izi
 
-**Faz:** F6 | **Durum:** düzeltme 3 tamam, doğrulama sırada | **Tarih:** 2026-12-05
+**Faz:** F6 | **Durum:** ✓ Tamamlandı (doğrulama tur 3 ✓ PASS; merge yardımcıda) | **Tarih:** 2026-12-05
 
 > Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
 > Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
@@ -227,3 +227,27 @@ Kırmızı sütunu, ürün kodu değişmeden önceki koşudur (chromium, iki yol
 - Migration değişmedi; yerel koşularda migration paketi bir önceki derlemenin paketinden kopyalandı.
 
 **⚠ Sahip yerine karar (K-1660).** Betiksiz yolda sayfa Enter'a hangi alanda basıldığını bilemez. Aranmamış bir sözcük dururken başka alanda Enter'a basılırsa önce arama yapılır; girilenler formda kalır, "kaydedilmemiş" notu görünür.
+
+## Doğrulama — tur 3 (2026-12-05)
+
+- **Durum:** ✓ PASS — tam kapsam baştan; 0 bulgu, 1 K-notu. Doğrulanan uç `19f7d551` (main `e3a966ed` dalda, birleştirme gerekmedi); ayrıntı: doğrulama raporu (yardımcının `dogrulama-raporu-r3.md`).
+- **Tur 2 Bulgu 1 kapandı:** duyuruda geçersiz bağlantı → Enter → 422, düzelt → Enter → "Kaydedildi"; yayındaki duyuru yayında, taslak duyuru taslakta kaldı (chromium, betikli ve betiksiz). D-1950 kapandı.
+
+| KK | Sonuç | Doğrulayıcının kanıtı |
+|---|---|---|
+| KK1 | ✓ | Ürün ve varyant düğmesi: yükleme, 422, sahtecilik 400'ü sonrası; içerik: bunlar ve arama sonrası. Her birinde not görünür, görsel kayda bağlanır, geçiş olur (chromium, iki yol). 409 kural dışıdır (K-1654) |
+| KK2 | ✓ | "Kaydedildi" altı işlemde de ekranda (18, 34, 38, 40, 42, 46) |
+| KK3 | ✓ | Ödeme beklerken "Sipariş toplamı", ödendi işaretlenince "Ödenen toplam" |
+| KK4 | ✓ | Akışın 892 sayfa kaydında yalnız başlığı olan bölüm yok; iptal edilen siparişte panelde ve müşteride "Teslimat" yok |
+| KK5 | ✓ | Yalnız "İade malı bekleniyor: 1 adet" |
+| KK6 | ✓ | "Sepetiniz boş." |
+| KK7 | ✓ | E-posta metninin birim testi; bozunca kırmızı. Posta kutusunda ayrıca okunmadı |
+| KK8 | ✓ | Google'sız hesapta cümle yok, Google'lı hesapta var (ikisi de ekranda) |
+| KK9 | ✓ | "0212 555 00 00", "TR33 0006 1005 1978 6457 8413 26" |
+| KK10, KK11 | ✓ | E2E-15 ve E2E-18, ana akışın içinde; yerelde ve CI'da chromium iki yol |
+| KK12 | ✓ | Kapsam dışı gözlemlere dokunulmadı |
+
+- **Kırmızı denemeler:** 35 bozmanın hepsinde ilgili test kırmızı; yeşil kalan test yok. Varyant satırı ve içerik düğmesi bozulunca ana akıştaki E2E-15 ve E2E-18 de kırmızı.
+- **Testler:** Unit 7774/7774 + Consistency 701/701; build `-warnaserror` ve format temiz; Integration (TAM: CI) 473/473; `EndToEndFlowTests` chromium betikli 4/4, betiksiz 4/4; `EnterKeyTests` üç motor, iki yol 24/24. CI run `47431152378`: zorunlu işler ve CI Gate yeşil; "8. E2E (advisory)" sürüyor, sonucu okunmadı.
+- **Yapım raporuyla uyum:** uyuşmazlık yok; öz denetim tablosu var ve kanıtlı.
+- **K-notu:** D-1952.

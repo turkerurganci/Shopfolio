@@ -58,8 +58,9 @@
        in sight. It is open without a script; checkout.js folds it on the narrow and medium class. *@
     <aside class="checkout__summary" aria-labelledby="checkout-summary" data-js="checkout-summary">
         <h2 id="checkout-summary" class="checkout__summary-title">Sipariş özeti</h2>
-        <details class="checkout__fold" open data-js="summary-fold">
-            <summary class="checkout__fold-row"><span>@summary.Lines.Count kalem</span> <strong>@DisplayFormat.Amount(summary.Total)</strong></summary>
+        @* The folded row is the script's (hidden without it, and on the wide class): a button that opens and closes the summary's body; without the script the body is open. No <details> - the page folds no legal text, and a test reads that from the whole page (K-756). *@
+        <button type="button" class="checkout__fold-row" aria-expanded="true" aria-controls="checkout-summary-body" data-js="summary-fold" hidden><span>@summary.Lines.Count kalem</span> <strong>@DisplayFormat.Amount(summary.Total)</strong></button>
+        <div id="checkout-summary-body">
             <ul class="checkout__lines">
                 @foreach (ConfirmationSummaryLine line in summary.Lines)
                 {
@@ -106,7 +107,7 @@
             </div>
             <p class="checkout__total">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
             <button type="submit" class="button button--secondary" formaction="@(action)Recalculate" formnovalidate data-js="recalculate">@CheckoutTexts.RecalculateLabel</button>
-        </details>
+        </div>
     </aside>
 
     <section class="checkout__section" aria-labelledby="checkout-contact">

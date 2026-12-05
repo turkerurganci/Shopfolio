@@ -672,6 +672,12 @@
     margin-block: var(--space-5) 0;
 }
 
+/* The confirmation is set apart from the sections above it: what is confirmed starts under a rule. */
+.checkout__confirm {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
 .checkout__section > h2,
 .checkout__summary-title {
     margin: 0 0 var(--space-3);
@@ -716,8 +722,31 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-3);
+    inline-size: 100%;
     min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
     cursor: pointer;
+}
+
+.checkout__fold-row > strong {
+    margin-inline-start: auto;
+}
+
+.checkout__fold-row[hidden] {
+    display: none;
+}
+
+/* The row's own mark: an arrow that turns as the summary opens. */
+.checkout__fold-row::after {
+    content: "\25BE";
+}
+
+.checkout__fold-row[aria-expanded="true"]::after {
+    content: "\25B4";
 }
 
 .checkout__lines {

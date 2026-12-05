@@ -83,6 +83,8 @@ Kırmızı = düzeltme yokken (parça devir notları ve bu tur); yeşil = birle�
 2. `AccessibilityCriteriaTests.WhatTheVisitorTyped_IsKept…_VALA342`: dönüşte telefon alanı biçimli ("0532 123 45 67") — bu turdan önce "boşalan alan 1: ShippingPhone «0532 123 45 67»" diye kırmızıydı; değer kaybolmuyor, biçimleniyor.
 3. `OrderDetailPageTests.Refunds.cs` `ProcessRefund_TwoCancellations…`: ikinci gönderimin `Location`'ı `Saved` bildirimi taşır (P4-3, C).
 4. E-33 iki test satırı eşdeğer denetime çevrildi (K-1665 (3), C).
+5. Düzeltme 4 (E-49, `04` 9.20.17): yönetici satırının işlemleri kartın menüsünde — `ConfirmWindowTests` E-49 ve `EndToEndFlowTests.Management` adım 49 önce menüyü (`summary`) açar; satır seçicisi `li` → `tr`. Kaldırma, onay penceresi ve sonuç beklentisi aynı.
+6. Düzeltme 4 (E-49): davet formu listelerin üstünde, işleyicisinin ilk formu — `ValidationStateTests` E-49 yuvası `@1` → `@0` (aynı form).
 
 ## Test Sonuçları (kapanış turu, birleşik dal)
 
@@ -181,3 +183,38 @@ Yok (göç, CI, imaj değişmedi).
 - **Testler:** Unit 8508/8508; build `-warnaserror` 0 uyarı; format (dalın 52 `.cs`) temiz; Integration ilgili sınıflar 179/179 + 196/196; yeni tarayıcı sınıfları üç motor iki yol tek çağrı 54/54 (×2); erişilebilirlik firefox her yol ayrı denetim 1/1 + 1/1, tarama 6/6 + 6/6; ana akış chromium 4/4 + 4/4; dal CI run `47553934300` zorunlu işler ve CI Gate yeşil, "8. E2E (advisory)" doğrulama anında sürüyordu.
 - **Yapım raporu karşılaştırması:** öz denetimde KK19 (E-49 "üç genişlik") ve KK20 (E-41) ✓; görüntüde E-41 geniş sınıf ve E-49 tablo/kart düzeni `04`'e uymuyor (Bulgu 1, 2).
 - **K-notları:** yok (D-1977 açık kalır).
+
+## Düzeltme 4 (2026-12-06; doğrulama tur 3 Bulgu 1, 2 + bütün ekranların taraması)
+
+Yardımcının kararı (eskalasyon): ölçü belgesi `04` değişmedi; ekranlar `04`'e getirildi. Para, stok ve durum kuralı değişmedi (yalnız işaretleme, CSS ve test seçicileri).
+
+- **Bulgu 1 — E-41 kaydın formu (`04` 9.13.4, 9.13.17):** `_ContentFormBody` bütün içerik tiplerinde E-33'ün düzeninde: yan sütun ve form `.content-form` sarmalında, yan sütun işaretlemede formdan önce; geniş sınıfta yan sütun solda (18rem, yapışkan), alanlar yanında; dar ve orta sınıfta yan sütun başta. Kurallar E-33'ünkilerle ortak seçici listelerinde (`.product-form, .content-form`; `.product-form__side, .content-form__side`), ayrı kopya yok. Formun grupları (Görseller, Görsel, İlgili ürünler) E-33'ün çerçeveli bölüm görünüşünde; "Galeriye yükle", "Görseli yükle" ve "Ara" içerik genişliğinde (`align-self: flex-start`, E-33'ün kuralı). Yan sütunun yeri E-33 ile aynı (solda) → K-1665'e ek cümle gerekmedi.
+- **Bulgu 2 — E-49 (`04` 9.20.17):** iki liste panel listesinin ortak tablo işaretlemesinde (`panel-table`, `04` 2.13.4): geniş sınıfta iki tablo alt alta (Yöneticiler: Ad · E-posta · İşlemler; Davetler: adres · gönderen · gönderim tarihi · son gün · işaret · işlemler); orta sınıfta e-posta ve gönderen (ikincil hücreler) satırın altında; dar sınıfta kart — yönetici kartı ad + e-posta, davet kartı adres, son gün, işaret (+ ikincil gönderen ve tarih); işlemler kartın menüsünde (E-34 düğüm menüsünün `<details>` kalıbı, `category-tree__actions`). Menü hücresi kartı kapatır: yeni ortak değiştirici `panel-table__cell--menu` (dar sınıfta sona, orta sınıftan itibaren satırda). Davet formu listelerin üstünde (her sınıfta; işaretleme sırası = sekme sırası). Bekleyen iki davetle çekildi. Eski `.admin-accounts__list/__row/__email…` kuralları kalktı. VAL-B051 hücresine dokunulmadı.
+- **Tarama (zorunlu):** `04`'teki bütün ekranlar (E-01…E-54, E-48 yok; 54 çekim) 1280 ve 390'da çekildi, görüntülere bakıldı. Tablo: `impl/T611/ekran-taramasi.md` (ekran · Responsive notunun geniş/dar cümlesi · ✓/✗ · görüntü). Yatay taşma hiçbirinde yok. ✗ bulunanlar: E-41 formu 1280 (Bulgu 1), E-49 1280/390 (Bulgu 2), **E-41 listesi 390** (9.13.17: kart listesi, "yukarı"/"aşağı" kartın kendi menüsünde — açık düğmelerdi) → düzeltildi: dar sınıfta kayıt başına kart, orta sınıftan itibaren çizgili satır; "yukarı"/"aşağı" kartın `<details>` menüsünde. Kalan ✗ yok. E-24 parametresiz açılmaz (akış içinden; `FourthDemoAccountTests`); E-20/E-22'nin Google düğmesi yerel ortamda OAuth ayarı olmadığından çizilmiyor.
+- **Görüntüler:** `impl/T611/goruntu/F4/` — `e41-form-{1280,390}`, `e41-liste-{1280,390}`, `e49-{1280,768,390}`, `tarama1280/sheet-01…14`, `tarama390/sheet-01…09`.
+
+### Düzeltme 4 koşuları
+
+| Koşu | Sonuç |
+|---|---|
+| `ContentPanelPageTests` + `AdminAccountsPageTests` | 76/76 |
+| `ConfirmWindowTests` E-49 (chromium, iki yol) | 2/2 |
+| Erişilebilirlik kümesi (`*.Accessibility*`) firefox betikli / betiksiz (ayrı çağrılar) | 39/39 · 39/39 (ilk betikli koşu 37/39: `ValidationStateTests` E-49 yuvası `@1` → `@0` güncellendi, "Değişen var olan test beklentileri" 6) |
+| `NarrowClassTests` + `ValidationStateTests` + `EmptyStateTests` (chromium) | 175/175 |
+| `FourthDemo*` + `EnterKeyTests` üç motor iki yol tek çağrı | 54/54 |
+| `EndToEndFlowTests` chromium betikli / betiksiz (ayrı) | 4/4 · 4/4 |
+| Unit TAM (nöbetçi `StyledClassScanTests` dahil) | 8508/8508 |
+| `dotnet format --verify-no-changes` (değişen 3 `.cs`) | temiz |
+| Integration TAM | CI |
+
+### Düzeltme 4 öz denetimi
+
+| Madde | Ölçü | Görülen | Sonuç |
+|---|---|---|---|
+| KK20 — E-41 formu | 9.13.4 geniş: alanlar + yan sütun (9.5 düzeni); 9.13.17 dar/orta: yan sütun başta, tek sütun | 1280 yan sütun solda, alanlar sağda, gruplar çerçeveli, düğmeler içerik genişliğinde; 390 yan sütun başta | ✓ `goruntu/F4/e41-form-1280.png`, `e41-form-390.png` |
+| KK20 — E-41 listesi | 9.13.17 dar: kart; ad, rozet, işaret; yukarı/aşağı kartın menüsünde | 390 kart + "İşlemler — <ad>" menüsü; 1280 çizgili satırlar | ✓ `e41-liste-390.png`, `e41-liste-1280.png` |
+| KK19 — E-49 | 9.20.17 geniş iki tablo; orta e-posta/gönderen altta; dar kart, işlemler menüde, form listenin üstünde | 1280 iki tablo başlıklı; 768 ikincil hücreler satır altında; 390 kartlar, menü kartın sonunda, form üstte | ✓ `e49-1280.png`, `e49-768.png`, `e49-390.png` |
+| KK19/KK20 — öteki ekranlar | `ekran-taramasi.md` | 54 çekim; ✗ yalnız yukarıdaki üçü (düzeltildi) | ✓ `tarama1280/`, `tarama390/` |
+| Sekme sırası / %200 | işaretleme sırası = görsel sıra; yakınlaştırma alt sınıfın düzeni | E-41 yan sütun işaretlemede önce ve solda; E-49 form önce ve üstte; tablolar `panel-table` (alt sınıfta kart) | ✓ |
+| Nöbetçi / CSS kuralları | dolgu/etkisiz kural yok; satır içi stil ve yeni kütüphane yok; renk/boyut değişkenlerden | yeni sınıflar `admin-accounts__action` (menü formu aralığı, `category-tree__form` ile ortak kural), `panel-table__cell--menu` (sıra), `content-row__moves` (menü satırı); hepsi görünüşü değiştirir | ✓ Unit 8508/8508 |
+| Yeni adlar İngilizce | sınıf/değiştirici adları | `content-form`, `admin-accounts__action`, `panel-table__cell--menu` | ✓ |

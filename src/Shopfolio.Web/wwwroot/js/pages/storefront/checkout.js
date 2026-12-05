@@ -16,11 +16,6 @@ if (form) {
     const recalculate = form.querySelector('[data-js="recalculate"]');
     const applyCoupon = form.querySelector('[data-js="apply-coupon"]');
 
-    // The code's field and "Uygula" are the coupon form's without the script (T611 P4-1: Enter there is "Uygula"); with it they are this form's again, so "Uygula" sends the fields as typed.
-    for (const owned of form.querySelectorAll('[form="coupon-form"]')) {
-        owned.removeAttribute("form");
-    }
-
     form.addEventListener("change", (event) => {
         const field = event.target;
         if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) {
@@ -35,7 +30,7 @@ if (form) {
         }
     });
 
-    // Enter in the coupon's field is "Uygula" (T611 P4-1); Enter in the form's other fields is the form's default button, the confirmation's send. Without the script the coupon form answers.
+    // Enter in the coupon's field is "Uygula" (T611 P4-1); Enter in the form's other fields is the form's default button, the confirmation's send. Without the script the confirmation's send applies a code not yet applied and places no order (T611 fix round 2).
     form.addEventListener("keydown", (event) => {
         const field = event.target;
         if (event.key === "Enter" && !event.isComposing && field instanceof HTMLInputElement && field.name === "CouponCode" && field.type !== "hidden" && applyCoupon) {

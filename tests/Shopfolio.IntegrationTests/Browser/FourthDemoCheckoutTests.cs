@@ -5,7 +5,7 @@ namespace Shopfolio.IntegrationTests.Browser;
 /// <summary>
 /// T611 part B, the fourth demo's payment step (<c>DEMO_E2E_F6_4</c>, steps 10-11 and 29-33). P4-4: a chosen saved address closes the new address's fields and "Yeni adres" opens them, with and without a
 /// script. P4-1 (K-1660): Enter in an address field (or the guest's e-mail) is the confirmation's send - the page answers with the confirmation's refusal, it does not leave for the sign-in page nor
-/// apply the coupon; Enter in the coupon's field applies the coupon, with and without a script (the field and "Uygula" are a coupon form's of their own).
+/// apply the coupon; Enter in the coupon's field applies the coupon, with and without a script (without it the confirmation's send applies a code not yet applied, fix round 2).
 /// </summary>
 public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(host)
 {
@@ -63,7 +63,7 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
             await NavigateAsync(page, () => p.Locator("[name=ShippingRecipientName]").PressAsync("Enter"));
             Expect("üye, alıcı alanında Enter", "/odeme; onay reddi", $"{new Uri(p.Url).AbsolutePath}; {(await ConsentRefusedAsync(p) ? "onay reddi" : "onay reddi yok")}");
 
-            // Enter in the coupon's field applies the coupon on both ways (the field is the coupon form's, whose first button is "Uygula"); the sent form's values stay.
+            // Enter in the coupon's field applies the coupon on both ways (without a script the confirmation's send applies a code not yet applied); the sent form's values stay.
             await p.Locator("input[name=CouponCode]:not([type=hidden])").FillAsync(Host.Seed.CouponCode);
             await NavigateAsync(page, () => p.Locator("input[name=CouponCode]:not([type=hidden])").PressAsync("Enter"));
             Expect(
@@ -108,6 +108,74 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
             await p.Locator("[name=ContactEmail]").FillAsync($"p41-{engine}-{path}@example.com".ToLowerInvariant());
             await NavigateAsync(page, () => p.Locator("[name=ContactEmail]").PressAsync("Enter"));
             Expect("misafir, e-posta alanında Enter", "/odeme; onay reddi", $"{new Uri(p.Url).AbsolutePath}; {(await ConsentRefusedAsync(p) ? "onay reddi" : "onay reddi yok")}");
+        }
+
+        Assert.True(_wrong.Count == 0, string.Join(Environment.NewLine, _wrong));
+    }
+
+    /// <summary>
+    /// T611 fix round 2 (validation round 1, finding 1; 04 2.7.3.1, 5.13.15; VAL-A342): the coupon's answer keeps what was typed in the step - a member's new address, a guest's e-mail and address -
+    /// whether the code is applied by "Uygula", by Enter in the code's field or by the confirmation's send with a code not yet applied (which places no order and applies the code first).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Ways))]
+    public async Task TheCouponsAnswer_KeepsTheTypedValues_P41(string engine, ScriptPath path)
+    {
+        string[] ways = path == ScriptPath.Scriptless ? ["Uygula", "Enter", "onay"] : ["Uygula", "Enter"];
+        foreach (bool member in new[] { true, false })
+        {
+            await using IBrowserContext context = member ? await Host.ContextAsync(engine, path, Actor.ListedCustomer) : await Host.ContextAsync(engine, path);
+            WatchedPage page = await NewPageAsync(context);
+            IPage p = page.Page;
+            await AddToCartAsync(page, Host.Seed.Product("plain").Slug);
+            foreach (string way in ways)
+            {
+                // A refused code is one of L-6's five attempts on the cart (15 minutes; the member's cart is shared by the other tests): it is tried by "Uygula" only, once a way.
+                foreach (string code in way == "Uygula" ? new[] { "YOKBOYLEKOD", Host.Seed.CouponCode } : [Host.Seed.CouponCode])
+                {
+                    bool valid = code == Host.Seed.CouponCode;
+                    string who = member ? "üye" : "misafir";
+                    await GoAsync(page, "/odeme");
+                    if (member)
+                    {
+                        if (path == ScriptPath.Scripted)
+                        {
+                            await NavigateAsync(page, () => p.Locator("label[for=book-new]").ClickAsync());
+                        }
+                        else
+                        {
+                            await p.Locator("label[for=book-new]").ClickAsync();
+                        }
+                    }
+                    else
+                    {
+                        await p.Locator("[name=ContactEmail]").FillAsync("p41-kupon@example.com");
+                    }
+
+                    await p.Locator("[name=ShippingRecipientName]").FillAsync("Doğrulama Kişisi");
+                    await p.Locator("[name=ShippingDistrict]").FillAsync("Kadıköy");
+                    await p.Locator("[name=ShippingAddressLine]").FillAsync("Deneme Sok. 7");
+                    ILocator field = p.Locator("input[name=CouponCode]:not([type=hidden])");
+                    await field.FillAsync(code);
+                    await NavigateAsync(page, () => way switch
+                    {
+                        "Enter" => field.PressAsync("Enter"),
+                        "onay" => p.Locator("section[aria-labelledby=checkout-confirm] button[data-js=submit-once]").ClickAsync(),
+                        _ => path == ScriptPath.Scripted ? field.PressAsync("Tab") : p.Locator("button[data-js=apply-coupon]").ClickAsync(),
+                    });
+
+                    string at = new Uri(p.Url).AbsolutePath;
+                    bool applied = await p.Locator(".coupon__applied").CountAsync() == 1;
+                    bool refused = await p.Locator("#coupon-field .message").CountAsync() > 0;
+                    string chosen = member ? (await p.Locator("input[name=AddressBookId]:checked").GetAttributeAsync("value") ?? "?") : string.Empty;
+                    string email = member ? string.Empty : await p.Locator("[name=ContactEmail]").InputValueAsync();
+                    string values = string.Join(" | ", email, chosen, await p.Locator("[name=ShippingRecipientName]").InputValueAsync(), await p.Locator("[name=ShippingDistrict]").InputValueAsync(), await p.Locator("[name=ShippingAddressLine]").InputValueAsync());
+                    Expect(
+                        $"{who}, {way}, {(valid ? "geçerli" : "geçersiz")} kod",
+                        $"/odeme; {(valid ? "kupon uygulandı" : "kupon reddi")}; onay reddi yok; {string.Join(" | ", member ? string.Empty : "p41-kupon@example.com", string.Empty, "Doğrulama Kişisi", "Kadıköy", "Deneme Sok. 7")}",
+                        $"{at}; {(applied ? "kupon uygulandı" : refused ? "kupon reddi" : "kupon yok")}; {(await ConsentRefusedAsync(p) ? "onay reddi" : "onay reddi yok")}; {values}");
+                }
+            }
         }
 
         Assert.True(_wrong.Count == 0, string.Join(Environment.NewLine, _wrong));

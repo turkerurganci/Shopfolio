@@ -118,32 +118,6 @@ public static class PlaceOrderInputs
             input.PaymentMethod);
     }
 
-    /// <summary>
-    /// The coupon form's hidden values (T611 P4-1): the fields the cookie keeps (05 6.7.9) as the page was drawn, but the e-mail (a guest's form carries it, see the page) and the code (the coupon
-    /// form's own field); the method is the chosen one. An empty value is left out - the form then sends what an untouched field sends.
-    /// </summary>
-    public static IReadOnlyList<(string Name, string? Value)> CouponFormValues(PlaceOrderInput form, PaymentMethod? chosenMethod)
-    {
-        ArgumentNullException.ThrowIfNull(form);
-        (string Name, string? Value)[] all =
-        [
-            (nameof(PlaceOrderInput.AddressBookId), form.AddressBookId?.ToString("D")),
-            (nameof(PlaceOrderInput.ShippingRecipientName), form.ShippingRecipientName),
-            (nameof(PlaceOrderInput.ShippingProvinceId), form.ShippingProvinceId?.ToString("D")),
-            (nameof(PlaceOrderInput.ShippingDistrict), form.ShippingDistrict),
-            (nameof(PlaceOrderInput.ShippingAddressLine), form.ShippingAddressLine),
-            (nameof(PlaceOrderInput.ShippingPhone), form.ShippingPhone),
-            (nameof(PlaceOrderInput.SaveToAddressBook), form.SaveToAddressBook ? "true" : null),
-            (nameof(PlaceOrderInput.IsBillingSameAsShipping), form.IsBillingSameAsShipping ? "true" : null),
-            (nameof(PlaceOrderInput.BillingRecipientName), form.BillingRecipientName),
-            (nameof(PlaceOrderInput.BillingProvinceId), form.BillingProvinceId?.ToString("D")),
-            (nameof(PlaceOrderInput.BillingDistrict), form.BillingDistrict),
-            (nameof(PlaceOrderInput.BillingAddressLine), form.BillingAddressLine),
-            (nameof(PlaceOrderInput.PaymentMethod), chosenMethod?.ToString()),
-        ];
-        return [.. all.Where(pair => !string.IsNullOrEmpty(pair.Value))];
-    }
-
     /// <summary>The boxes the form sent.</summary>
     public static ConsentSent Boxes(PlaceOrderInput input)
     {

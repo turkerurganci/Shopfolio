@@ -135,7 +135,9 @@ public sealed partial class EndToEndFlowTests
 
         // Step 49, the end - the owner removes the second administrator with the confirmation.
         await GoToAsync(run.App, run.Page, "/panel/yonetici-hesaplari");
-        string removeErrors = await SaveAsync(run, $"li:has-text('{SecondAdminEmail}') form", "button[type=submit]");
+        // T611 (04 9.20.17): the row is a table row whose operations sit in the card's menu - the menu is opened first.
+        await owner.Locator($"tr:has-text('{SecondAdminEmail}') summary").ClickAsync();
+        string removeErrors = await SaveAsync(run, $"tr:has-text('{SecondAdminEmail}') form", "button[type=submit]");
         string removeState = Flat(await owner.Locator("main").InnerTextAsync());
         long left = await DataRecord.CountAsync(run.App.Dsn, "SELECT count(*) FROM admins");
         await ObserveAsync("E2E-49", run.Path, run.Engine, run.Page, "yöneticiyi kaldır (onaylı)", "kaldırma onay penceresinden geçer; davetten önceki yöneticiler kalır", $"hata [{removeErrors}]; kalan yönetici {left}; sayfa [{removeState[..Math.Min(500, removeState.Length)]}]", removeErrors.Length == 0 && left == adminsBefore);

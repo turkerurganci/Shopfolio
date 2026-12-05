@@ -350,6 +350,11 @@
     order: 5;
 }
 
+/* The card's menu of operations closes the card, after its information (04 2.13.4, 9.20.17; T611). The markup keeps it the row's last cell. */
+.panel-table td.panel-table__cell--menu {
+    order: 6;
+}
+
 /* A number, a code or an amount is read as one word (T611): its value never breaks; the column's title may. */
 .panel-table td.panel-table__cell--one-line {
     white-space: nowrap;
@@ -360,7 +365,8 @@
     .panel-table td.panel-table__cell--card-1,
     .panel-table td.panel-table__cell--card-2,
     .panel-table td.panel-table__cell--card-3,
-    .panel-table td.panel-table__cell--card-4 {
+    .panel-table td.panel-table__cell--card-4,
+    .panel-table td.panel-table__cell--menu {
         order: 0;
     }
 
@@ -858,27 +864,6 @@
     overflow-wrap: anywhere;
 }
 
-.admin-accounts__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.admin-accounts__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-2) 0;
-}
-
-.admin-accounts__email,
-.admin-accounts__sender,
-.admin-accounts__sent,
-.admin-accounts__ends {
-    overflow-wrap: anywhere;
-}
-
 /* E-40, the member record (T533; 04 9.12.15): account and login paths left, address book right on the wide class; the bound orders under them at full width; "Hesabı sil" always last. */
 .member-record {
     display: flex;
@@ -1135,7 +1120,9 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     margin-top: var(--space-2);
 }
 
-.category-tree__form {
+/* A form in a row's menu (E-34's node, E-49's card - T611; 04 9.20.17) keeps a space from the menu's label and from the next form. */
+.category-tree__form,
+.admin-accounts__action {
     margin: var(--space-3) 0;
 }
 
@@ -1201,8 +1188,7 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     gap: var(--space-1);
 }
 
-.content-form__main,
-.content-form__side {
+.content-form__main {
     margin: var(--space-3) 0;
 }
 
@@ -1283,8 +1269,9 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 }
 
 /* E-33, the product form (T611; 04 9.5, 9.5.24; K-1665): a sectioned form; on the wide class the publish state is a side column on the LEFT and the sections beside it - the side column
-   comes first in the markup, so the visual order is the tab order. Below it one column, the side column first. */
-.product-form {
+   comes first in the markup, so the visual order is the tab order. Below it one column, the side column first. E-41's record form has the same layout (04 9.13.4, 9.13.17; T611). */
+.product-form,
+.content-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -1292,20 +1279,23 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 }
 
 @media (min-width: 1024px) {
-    .product-form:has(> .product-form__side) {
+    .product-form:has(> .product-form__side),
+    .content-form:has(> .content-form__side) {
         display: grid;
         grid-template-columns: 18rem minmax(0, 1fr);
         align-items: start;
     }
 
-    .product-form > .product-form__side {
+    .product-form > .product-form__side,
+    .content-form > .content-form__side {
         grid-column: 1;
         grid-row: 1 / span 2;
         position: sticky;
         top: var(--space-4);
     }
 
-    .product-form:has(> .product-form__side) > :not(.product-form__side) {
+    .product-form:has(> .product-form__side) > :not(.product-form__side),
+    .content-form:has(> .content-form__side) > :not(.content-form__side) {
         grid-column: 2;
     }
 }
@@ -1344,13 +1334,14 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     justify-self: start;
 }
 
-/* Every group of the form is a bordered section; a label sits on its field, groups and rows keep a space between them. */
+/* Every group of the form (E-33, E-41) is a bordered section; a label sits on its field, groups and rows keep a space between them. */
 .product-form__categories,
 .product-form__options,
 .product-form__gallery,
 .product-form__variant-entries,
 .product-form__file,
-.product-form__discount {
+.product-form__discount,
+.content-form__entries > fieldset {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -1366,7 +1357,8 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 .product-form__gallery > legend,
 .product-form__variant-entries > legend,
 .product-form__file > legend,
-.product-form__discount > legend {
+.product-form__discount > legend,
+.content-form__entries > fieldset > legend {
     padding: 0 var(--space-1);
     font-weight: 600;
 }
@@ -1399,7 +1391,7 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     margin-top: var(--space-2);
 }
 
-:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry, .product-form__values) > button {
+:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry, .product-form__values, .content-form__entries > fieldset) > button {
     align-self: flex-start;
     margin-top: var(--space-2);
 }
@@ -1431,7 +1423,8 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     padding-inline-start: var(--space-7);
 }
 
-.product-form__side {
+.product-form__side,
+.content-form__side {
     display: flex;
     flex-direction: column;
     align-items: flex-start;

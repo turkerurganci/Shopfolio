@@ -118,7 +118,12 @@ public sealed class ConfirmWindowTests(BrowserHost host) : BrowserTestBase(host)
         await using IBrowserContext context = await ContextAsync(engine, path, Actor.Admin);
         WatchedPage page = await NewPageAsync(context);
         await GoAsync(page, "/panel/yonetici-hesaplari");
-        await WindowAsync("E-49", "yönetici kaldırılır", path, engine, page, "/panel/yonetici-hesaplari", () => page.Page.Locator($"form:has(input[name='Input.AdminId'][value='{other:D}']) button[type=submit]").First.ClickAsync(), () => FingerprintAsync("admins", "id = @a", ("a", other)));
+        // T611 (04 9.20.17): the removal sits in the row's menu - the menu is opened first.
+        await WindowAsync("E-49", "yönetici kaldırılır", path, engine, page, "/panel/yonetici-hesaplari", async () =>
+        {
+            await page.Page.Locator($"details:has(input[name='Input.AdminId'][value='{other:D}']) > summary").ClickAsync();
+            await page.Page.Locator($"form:has(input[name='Input.AdminId'][value='{other:D}']) button[type=submit]").First.ClickAsync();
+        }, () => FingerprintAsync("admins", "id = @a", ("a", other)));
         Assert.Empty(Failures);
     }
 

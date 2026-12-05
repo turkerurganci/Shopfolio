@@ -15,38 +15,51 @@ const folds = groups.map((group) => {
         return null;
     }
 
-    // The group's body: everything after its title, in the markup's order (the reading and the tab order stay as they were).
-    const body = document.createElement("div");
-    body.id = `${group.id}-body`;
-    while (title.nextSibling) {
-        body.append(title.nextSibling);
-    }
-    group.append(body);
-
     const text = title.textContent;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "order-detail__fold";
-    button.setAttribute("aria-controls", body.id);
     button.textContent = text;
+
+    // The group's body: everything after its title, in the markup's order (the reading and the tab order stay as they were). It is made only when the narrow class first folds the group, so the
+    // medium and wide classes keep the page's own markup; a control that had the focus (a refused field's autofocus) gets it back after the move.
+    let body = null;
+    const bodyOf = () => {
+        if (body === null) {
+            const focused = document.activeElement;
+            body = document.createElement("div");
+            body.id = `${group.id}-body`;
+            while (title.nextSibling) {
+                body.append(title.nextSibling);
+            }
+            group.append(body);
+            button.setAttribute("aria-controls", body.id);
+            if (focused instanceof HTMLElement && focused !== document.body && body.contains(focused)) {
+                focused.focus({ preventScroll: true });
+            }
+        }
+        return body;
+    };
 
     const setOpen = (open) => {
         button.setAttribute("aria-expanded", String(open));
-        body.hidden = !open;
+        bodyOf().hidden = !open;
     };
     button.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
 
     return {
         fold: () => {
             title.replaceChildren(button);
-            setOpen(mustStayOpen(body));
+            setOpen(mustStayOpen(bodyOf()));
         },
         unfold: () => {
             title.replaceChildren(text);
-            body.hidden = false;
+            if (body !== null) {
+                body.hidden = false;
+            }
         },
         openForTarget: () => {
-            if (mustStayOpen(body) && title.contains(button)) {
+            if (body !== null && title.contains(button) && mustStayOpen(body)) {
                 setOpen(true);
             }
         },

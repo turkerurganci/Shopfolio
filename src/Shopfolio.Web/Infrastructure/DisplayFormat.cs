@@ -104,6 +104,13 @@ public static class DisplayFormat
         return $"0{digits[..3]} {digits[3..6]} {digits[6..8]} {digits[8..]}";
     }
 
+    /// <summary>An address on one line (T611): the open address, then "district / province" as the order screens write the two; an empty part takes its separator with it.</summary>
+    public static string Address(string? addressLine, string? district, string? provinceName)
+    {
+        string place = string.Join(" / ", new[] { district, provinceName }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        return string.Join(", ", new[] { addressLine, place }.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
     /// <summary>
     /// An IBAN (04 8.2.6): groups of four - "TR33 0006 1005 1978 6457 8413 26". The copy button copies <see cref="RequestFormat.CompactIban"/>, the value
     /// without blanks; that the groups do not break on a narrow screen is the page's style (04 8.3.5).

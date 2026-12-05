@@ -342,6 +342,11 @@
     order: 5;
 }
 
+/* A number, a code or an amount is read as one word (T611): its value never breaks; the column's title may. */
+.panel-table td.panel-table__cell--one-line {
+    white-space: nowrap;
+}
+
 @media (min-width: 768px) {
     /* From the medium class on the card's own order ends: the primary cells stay in the row in the column order and the secondary ones go under it (04 2.13.4). */
     .panel-table td.panel-table__cell--card-1,
@@ -373,7 +378,6 @@
 @media (min-width: 1024px) {
     .panel-table {
         display: table;
-        table-layout: fixed;
         border-collapse: collapse;
         background: var(--color-surface);
     }
@@ -409,10 +413,71 @@
         border-bottom: 1px solid var(--color-border);
         color: var(--color-text);
         vertical-align: top;
+
+        /* A column is at least as wide as its longest word: an order number, an amount and an e-mail address stay whole (T611). */
+        overflow-wrap: break-word;
     }
 
     .panel-table td.panel-table__cell--secondary::before {
         content: none;
+    }
+
+    /* Ten columns (the order list) do not fit one line with whole words: the seven primary ones are the table, the three secondary ones stand under them in the same row with their titles (T611). */
+    .panel-table:has(th:nth-child(10)) {
+        display: grid;
+        grid-template-columns: repeat(7, auto);
+        background: none;
+    }
+
+    .panel-table:has(th:nth-child(10)) > *,
+    .panel-table:has(th:nth-child(10)) tr {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+    }
+
+    .panel-table:has(th:nth-child(10)) :is(thead, tbody) {
+        gap: 0;
+        background: var(--color-surface);
+    }
+
+    .panel-table:has(th:nth-child(10)) tr {
+        gap: 0;
+        padding-block: var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .panel-table:has(th:nth-child(10)) :is(th, td) {
+        min-width: auto;
+        padding: var(--space-1) var(--space-2);
+        border: 0;
+    }
+
+    .panel-table:has(th:nth-child(10)) th.panel-table__cell--secondary {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary {
+        grid-column: span 2;
+        min-width: 0;
+        font-size: var(--font-size-small);
+        overflow-wrap: anywhere;
+    }
+
+    .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary:nth-child(3) {
+        grid-column: span 3;
+    }
+
+    .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary::before {
+        content: attr(data-label) ": ";
+    }
+
+    .panel-table:has(th:nth-child(10)) .badge {
+        white-space: normal;
     }
 }
 
@@ -806,11 +871,32 @@
     object-fit: cover;
 }
 
+/* E-46, the delivery provinces (T611): a box and its province are one cell of the grid, so a name never leaves its box. */
+.province-list__boxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    column-gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.province-list__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
 /* E-51, the sales summary (T524; 04 9.22.12): the cards are rows on the wide class, two by two on the middle class, one under the other on the narrow class. */
 .summary-period__range {
     margin: var(--space-2) 0;
     padding: 0;
     border: 0;
+}
+
+/* The dates of "Özel aralık" are there when it is the chosen period (T611); the choice opens them without a script too. */
+.summary-period:not(:has(option[value="Custom"]:checked)) .summary-period__range {
+    display: none;
 }
 
 .summary-region {
@@ -824,6 +910,7 @@
 }
 
 .summary-card {
+    min-width: 0;
     padding: var(--space-3);
     border: 1px solid var(--color-border);
 }
@@ -836,7 +923,7 @@
 }
 
 .summary-card__value {
-    font-size: var(--font-size-title);
+    font-size: var(--font-size-large);
     font-weight: 600;
 }
 
@@ -852,7 +939,7 @@
 
 @media (min-width: 1024px) {
     .summary-cards {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     }
 }
 

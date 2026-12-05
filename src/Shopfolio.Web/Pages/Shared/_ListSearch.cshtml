@@ -16,7 +16,7 @@
         {
             <input class="list-search__field" id="@ListSearch.FieldId" type="search" name="search" value="@Model.Value" />
         }
-        <button class="button button--secondary list-search__submit" type="submit">Ara</button>
+        <button class="button button--secondary" type="submit">Ara</button>
         @if (Model.Message is not null)
         {
             MessageView fieldMessage = Messages.ForField(ListSearch.FieldId, Model.Message);

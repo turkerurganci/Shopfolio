@@ -452,6 +452,10 @@
     gap: var(--space-5);
 }
 
+.site-footer__identity {
+    min-width: 0;
+}
+
 .site-footer__heading {
     margin: 0 0 var(--space-3);
     font-size: var(--font-size-large);
@@ -498,8 +502,10 @@
     font-weight: 600;
 }
 
+/* The links stand together at the top of their column, however tall the identity block beside them is. */
 .footer-links {
     display: grid;
+    align-content: start;
     gap: var(--space-1);
 }
 
@@ -789,6 +795,12 @@
     font-size: var(--font-size-small);
 }
 
+.breadcrumb__item {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
 .breadcrumb__item + .breadcrumb__item::before {
     content: "/";
     margin-inline-end: var(--space-2);
@@ -804,6 +816,11 @@
 .category-title {
     margin: 0 0 var(--space-4);
     overflow-wrap: anywhere;
+}
+
+/* A page with no breadcrumb above its title (E-03) keeps the title off the header. */
+.category-title:first-child {
+    margin-block-start: var(--space-5);
 }
 
 .category-layout {

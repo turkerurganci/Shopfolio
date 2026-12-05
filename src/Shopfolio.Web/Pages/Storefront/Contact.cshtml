@@ -99,7 +99,7 @@
                 <ul class="branch-list">
                     @foreach (ContactBranchView branch in content.Branches)
                     {
-                        string address = string.Join(" ", new[] { branch.AddressLine, branch.District, branch.ProvinceName }.Where(part => !string.IsNullOrWhiteSpace(part)));
+                        string address = Shopfolio.Infrastructure.DisplayFormat.Address(branch.AddressLine, branch.District, branch.ProvinceName);
                         <li class="branch@(branch.IsDraft ? " branch--draft" : string.Empty)">
                             @if (branch.ImageId is Guid imageId)
                             {

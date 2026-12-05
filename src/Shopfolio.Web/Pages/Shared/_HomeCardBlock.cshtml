@@ -5,7 +5,7 @@
    not filled; "Tümünü gör" is there only when more records are flagged than the cards show. *@
 <section class="home-block home-cards" aria-labelledby="home-cards-@Model.ListPath.Trim('/')">
     <h2 class="home-block__title" id="home-cards-@Model.ListPath.Trim('/')"><a href="@Model.ListPath">@Model.Title</a></h2>
-    <ul class="card-grid home-cards__grid">
+    <ul class="card-grid">
         @foreach (var card in Model.Cards)
         {
             <li class="card-grid__item">

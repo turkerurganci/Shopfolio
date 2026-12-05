@@ -16,7 +16,15 @@ public sealed class StyledClassScanTests
     private static readonly string[] AllSheets = ["base", "components", "storefront", "admin"];
 
     /// <summary>The classes that style nothing on purpose, with the reason. An entry that is no longer used, or has a rule by now, is a finding.</summary>
-    private static readonly Dictionary<string, string> Hooks = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, string> Hooks = new(StringComparer.Ordinal)
+    {
+        ["account-nav"] = "Names the account screens' inner navigation for the tests; the look is its list's (.account-nav__list).",
+        ["confirm__cancel"] = "Names the window's way out for the tests; the look is the secondary button's (.button--secondary).",
+        ["confirm__submit"] = "Names the window's own send for the tests; the look is the primary button's (.button--primary).",
+        ["empty-state__action"] = "Names the empty list's way out for the tests; the look is the secondary button's (.button--secondary).",
+        ["loading__text"] = "Names the text a loading region must carry (04 2.7.2) for the tests; it is plain text.",
+        ["origin-label__text"] = "Names the origin sentence for the tests; it is plain text beside the logo.",
+    };
 
     /// <summary>The values of the expressions a class attribute is joined with; an expression that is not here is a finding.</summary>
     private static readonly Dictionary<string, string[]> Expressions = new(StringComparer.Ordinal)
@@ -24,7 +32,6 @@ public sealed class StyledClassScanTests
         ["address-form--@Model.Variant.ToString().ToLowerInvariant()"] = Modifiers<AddressVariant>("address-form"),
         ["badge--@Model.Tone.ToString().ToLowerInvariant()"] = Modifiers<BadgeTone>("badge"),
         ["iban-field--@Model.Place.ToString().ToLowerInvariant()"] = Modifiers<IbanFieldPlace>("iban-field"),
-        ["reason-select--@Model.Kind.ToString().ToLowerInvariant()"] = Modifiers<ReasonKind>("reason-select"),
         ["@Model.Modifier"] = [.. Enum.GetValues<MessageMeaning>().Select(m => "message--" + MessageSymbols.KeyOf(m))],
         ["message--@place"] = ["message--field", "message--in-place", "message--once-told", "message--short-lived"],
         ["home-showcase--rows-@home.ShowcaseRows"] = ["home-showcase--rows-1", "home-showcase--rows-2"],
@@ -33,6 +40,7 @@ public sealed class StyledClassScanTests
         [
             "panel-table__cell", "panel-table__cell--primary", "panel-table__cell--secondary",
             "panel-table__cell--card-1", "panel-table__cell--card-2", "panel-table__cell--card-3", "panel-table__cell--card-4",
+            "panel-table__cell--one-line",
         ],
     };
 
@@ -146,7 +154,7 @@ public sealed class StyledClassScanTests
     [InlineData("el.className = 'a b';", "a,b")]
     [InlineData("el.classList.add('a', 'b');", "a,b")]
     [InlineData("el.setAttribute('class', 'a');", "a")]
-    [InlineData("if (el.className === 'gone') { run(); }", "")]
+    [InlineData("const same = el.className === 'gone';", "")]
     public void AScript_GivesTheClassesItSets_KK1(string script, string expected) =>
         Assert.Equal(expected, string.Join(',', StyledClassScan.UsedInScript(script).Select(u => u.Name).Order(StringComparer.Ordinal)));
 

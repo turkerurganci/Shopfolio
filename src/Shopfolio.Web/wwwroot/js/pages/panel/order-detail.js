@@ -29,6 +29,7 @@ const folds = groups.map((group) => {
             const focused = document.activeElement;
             body = document.createElement("div");
             body.id = `${group.id}-body`;
+            body.className = "order-detail__body";
             while (title.nextSibling) {
                 body.append(title.nextSibling);
             }

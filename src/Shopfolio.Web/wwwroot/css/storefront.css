@@ -666,8 +666,9 @@
     overflow-wrap: anywhere;
 }
 
-/* E-13 the payment step (T611; 04 5.13.32, K-757). Narrow and medium: one column - the summary a folded row above the sections, the total in a row at the foot of the screen. Wide: the five
-   sections on the left, the summary on the right, in sight while the page scrolls. The markup order is the summary, then the sections; the columns are the style sheet's. */
+/* E-13 the payment step (T611; 04 5.13.32, K-757, K-1668). Narrow and medium: one column - a folded row (item count, total) above the sections that leads to the whole summary above the
+   confirmation, the total in a row at the foot of the screen. Wide: the five sections on the left, the summary on the right, in sight while the page scrolls. The markup order is the folded row,
+   the sections, the summary, the confirmation; the columns are the style sheet's, and the Tab key never jumps up to the left. */
 .checkout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -722,37 +723,26 @@
     background: var(--color-surface-alt);
 }
 
-/* The folded row: the item count and the total, a touch target that opens the whole summary and the coupon. */
+/* The folded row (narrow and medium): the item count and the total in the summary's box, a touch target that leads down to the whole summary and the coupon (K-1668). */
+.checkout__fold {
+    margin: var(--space-4) 0 0;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
 .checkout__fold-row {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
-    inline-size: 100%;
+    gap: 0 var(--space-3);
     min-height: var(--touch-target);
-    padding: 0;
-    border: 0;
-    background: none;
     color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
 }
 
 .checkout__fold-row > strong {
     margin-inline-start: auto;
-}
-
-.checkout__fold-row[hidden] {
-    display: none;
-}
-
-/* The row's own mark: an arrow that turns as the summary opens. */
-.checkout__fold-row::after {
-    content: "\25BE";
-}
-
-.checkout__fold-row[aria-expanded="true"]::after {
-    content: "\25B4";
 }
 
 .checkout__lines {
@@ -847,18 +837,18 @@
 
 @media (min-width: 1024px) {
     .checkout {
-        grid-template-columns: 22rem minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 22rem;
         column-gap: var(--space-6);
     }
 
     .checkout > * {
-        grid-column: 2;
+        grid-column: 1;
     }
 
-    /* The summary comes first in the markup (it heads the narrow class), so on the wide class it is the LEFT column: the Tab key goes from it to the sections without
-       an upward jump (WCAG 2.4.3; K-1668). It spans the rows of the sections and stays in sight as the page scrolls. */
+    /* The summary is the RIGHT column: it comes after the sections in the markup, so the Tab key goes right to it and on down to the confirmation without an upward jump to
+       the left (WCAG 2.4.3; K-1668). It spans the rows of the sections and stays in sight as the page scrolls. */
     .checkout > .checkout__summary {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 1 / span 30;
         position: sticky;
         top: var(--space-4);
@@ -867,7 +857,7 @@
         margin-block-start: var(--space-5);
     }
 
-    .checkout__fold-row,
+    .checkout__fold,
     .checkout__bar {
         display: none;
     }

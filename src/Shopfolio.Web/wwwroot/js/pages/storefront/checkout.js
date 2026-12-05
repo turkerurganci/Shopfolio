@@ -44,26 +44,6 @@ if (form) {
         }
     });
 
-    // The summary is a folded row on the narrow and medium class (04 5.13.32): open without the script and on the wide class; folded here unless it carries a message (a coupon's answer).
-    // The wide class has no row (the style sheet hides it): the summary is open there.
-    const fold = form.querySelector('[data-js="summary-fold"]');
-    const body = fold && document.getElementById(fold.getAttribute("aria-controls"));
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const setOpen = (open) => {
-        fold.setAttribute("aria-expanded", String(open));
-        body.hidden = !open;
-    };
-    if (fold && body) {
-        fold.hidden = false;
-        setOpen(wide.matches || body.querySelector(".message, .field--invalid, .coupon__applied") !== null);
-        fold.addEventListener("click", () => setOpen(fold.getAttribute("aria-expanded") !== "true"));
-        wide.addEventListener("change", () => {
-            if (wide.matches) {
-                setOpen(true);
-            }
-        });
-    }
-
     for (const box of form.querySelectorAll('input[type="checkbox"][name="IsBillingSameAsShipping"]')) {
         const fields = box.closest('[data-js="address-form"]')?.querySelector(".form-fields");
         if (!fields) {

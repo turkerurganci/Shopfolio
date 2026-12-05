@@ -81,7 +81,6 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
             IPage p = page.Page;
             await AddToCartAsync(page, Host.Seed.Product("plain").Slug);
             await GoAsync(page, "/odeme");
-            await OpenTheSummaryAsync(p);
             const string lines = "#checkout-form input:not([type=hidden]):not([type=checkbox]):not([type=radio]):visible";
             int count = await p.Locator(lines).CountAsync();
             List<string> names = [];
@@ -93,7 +92,6 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
             Expect("misafir, Enter denenen alanlar", "e-posta, alıcı, kupon var", names.Contains("ContactEmail") && names.Contains("ShippingRecipientName") && names.Contains("CouponCode") ? "e-posta, alıcı, kupon var" : string.Join(",", names));
             foreach (string name in names)
             {
-                await OpenTheSummaryAsync(p);
                 await NavigateAsync(page, () => p.Locator($"#checkout-form input[name={name}]:not([type=hidden])").PressAsync("Enter"));
                 string at = new Uri(p.Url).AbsolutePath;
                 Expect($"misafir, {name} alanında Enter", "/odeme; sipariş yok", $"{at}; {(at.StartsWith("/siparis", StringComparison.Ordinal) ? "sipariş verildi" : "sipariş yok")}");
@@ -117,15 +115,6 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
 
     /// <summary>The confirmation's refusal: the boxes that must be ticked are marked invalid (the send was "Siparişi onayla"'s).</summary>
     private static async Task<bool> ConsentRefusedAsync(IPage p) => await p.Locator(".consents input[type=checkbox][aria-invalid=true]").CountAsync() > 0;
-
-    /// <summary>The summary - the coupon's field in it - is a folded row on the narrow and medium class with the script: it is opened.</summary>
-    private static async Task OpenTheSummaryAsync(IPage p)
-    {
-        if (await p.Locator("[data-js=summary-fold][aria-expanded=false]:visible").CountAsync() == 1)
-        {
-            await p.Locator("[data-js=summary-fold]").ClickAsync();
-        }
-    }
 
     private async Task AddToCartAsync(WatchedPage page, string slug)
     {

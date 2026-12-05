@@ -68,4 +68,25 @@ public sealed partial class CheckoutPageTests
         Assert.DoesNotContain("formaction", first.Value, StringComparison.Ordinal);
         Assert.Contains("form=\"checkout-form\"", first.Value, StringComparison.Ordinal);
     }
+
+    // G1 E-13 (04 5.13.32; K-1668): the summary is the wide class's right column, so in the markup - the Tab order - it comes after the sections and before the confirmation; the narrow class's
+    // folded row (the item count and the total) heads the sections and leads to it. One summary, one coupon field.
+    [Fact]
+    public async Task TheSummary_FollowsTheSections_AndTheFoldedRowHeadsThem_T611_G1()
+    {
+        (string memberKey, Guid memberId) = await TestSessions.CustomerAsync(_database.Dsn);
+        await SeedMemberCartAsync(memberId);
+        await using WebApplicationFactory<Program> factory = Open(salesOpen: true);
+
+        string html = (await GetAsync(factory, Customer(memberKey))).Html;
+        int fold = html.IndexOf("class=\"checkout__fold-row\" href=\"#checkout-summary\"", StringComparison.Ordinal);
+        int contact = html.IndexOf("aria-labelledby=\"checkout-contact\"", StringComparison.Ordinal);
+        int method = html.IndexOf("aria-labelledby=\"checkout-method\"", StringComparison.Ordinal);
+        int summary = html.IndexOf("<aside class=\"checkout__summary\"", StringComparison.Ordinal);
+        int confirm = html.IndexOf("aria-labelledby=\"checkout-confirm\"", StringComparison.Ordinal);
+        Assert.True(fold >= 0 && fold < contact, "katlanmış özet satırı bölümlerin başında değil");
+        Assert.True(method >= 0 && method < summary && summary < confirm, $"özet bölümlerden sonra, onaydan önce değil (yöntem {method}, özet {summary}, onay {confirm})");
+        Assert.Equal(1, Regex.Count(html, "<aside class=\"checkout__summary\""));
+        Assert.Equal(1, Regex.Count(html, "id=\"coupon-field\""));
+    }
 }

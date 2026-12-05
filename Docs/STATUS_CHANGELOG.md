@@ -9,6 +9,12 @@
 
 ---
 
+## 2026-12-05 — Dördüncü uçtan uca demo bulguları: F6'ya T611
+
+Boş kurulumdan yapılan dördüncü tarayıcı demosunun bulguları (G1 — ekranların yerleşim biçimi; P4-1…P4-12) F6'ya tek task olarak eklendi: T611 (CSS sınıf nöbetçi testi, sekiz ortak parça ve ekran yerleşimi, Enter, başarı mesajları, ödeme adımı adresi ve özet satırı, küçük düzeltmeler; ⬚ Bekliyor). Bulgu kaydı `CHECKPOINT_REPORTS/DEMO_E2E_F6_4.md`; kararlar K-1661 (tek task) ve K-1662 (gözlemler kapsam dışı). `11` v0.72. Önceki "Son güncelleme" (2026-12-04, T610 planı): "Üçüncü uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T610 ⬚ Bekliyor (K-1656, K-1657); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır."
+
+---
+
 ## 2026-12-04 — Üçüncü uçtan uca demo bulguları: F6'ya T610
 
 Boş kurulumdan yapılan üçüncü tarayıcı demosunun bulguları (Y2-kalan ve P3-1…P3-8) F6'ya tek task olarak eklendi: T610 (kaydedilmemiş görselin öteki yayın düğmelerinde kaybolması, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi biçimi; ⬚ Bekliyor). Bulgu kaydı `CHECKPOINT_REPORTS/DEMO_E2E_F6_3.md`; kararlar K-1656 (tek task) ve K-1657 (gözlemler kapsam dışı). `11` v0.71. Önceki "Son güncelleme" (2026-12-03, T609 planı): "İkinci uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T609 ⬚ Bekliyor (K-1651, K-1652); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır."

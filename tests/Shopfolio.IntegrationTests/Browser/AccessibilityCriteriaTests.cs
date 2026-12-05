@@ -199,7 +199,8 @@ public sealed class AccessibilityCriteriaTests(BrowserHost host) : BrowserTestBa
         string leftTo = new Uri(page.Page.Url).AbsolutePath;
         await GoAsync(page, "/odeme");
         string[] fields = ["ContactEmail", "ShippingRecipientName", "ShippingDistrict", "ShippingAddressLine", "ShippingPhone"];
-        string[] expected = [email, "Ali Veli", "Çankaya", "Kızılay Mah. 2", "5321234567"];
+        // The telephone comes back grouped, the way every place writes it (P4-9, T611): the same number, not a lost one.
+        string[] expected = [email, "Ali Veli", "Çankaya", "Kızılay Mah. 2", Shopfolio.Infrastructure.DisplayFormat.Phone("5321234567")];
         List<string> lost = [];
         for (int i = 0; i < fields.Length; i++)
         {

@@ -28,7 +28,7 @@
         <input type="hidden" name="@field.Key" value="@field.Value">
     }
     <div class="confirm__buttons">
-        <a class="button button--secondary confirm__cancel" href="@Model.CancelPath" autofocus="@(Model.Surface == ConfirmSurface.AdminWindow)" data-js="confirm-cancel">@ConfirmView.CancelLabel</a>
+        <a class="button button--secondary confirm__cancel" href="@Model.CancelPath" autofocus="@Model.TakesFocus" data-js="confirm-cancel">@ConfirmView.CancelLabel</a>
         <button type="submit" class="button button--primary confirm__submit" data-busy-label="@LoadingViews.BusyLabelOf(Model.ConfirmLabel)">@Model.ConfirmLabel</button>
     </div>
 </form>

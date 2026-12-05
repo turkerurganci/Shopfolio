@@ -201,3 +201,8 @@ textarea {
         grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     }
 }
+
+/* The page the payment frame returns to (loads this sheet only): its one sentence and link are not on the frame's edge. */
+.payment-return {
+    padding: var(--space-4);
+}

@@ -21,16 +21,20 @@ public sealed class StyledClassScanTests
         ["account-nav"] = "Names the account screens' inner navigation for the tests; the look is its list's (.account-nav__list).",
         ["confirm__cancel"] = "Names the window's way out for the tests; the look is the secondary button's (.button--secondary).",
         ["confirm__submit"] = "Names the window's own send for the tests; the look is the primary button's (.button--primary).",
+        ["contact"] = "Names the contact page's own section for the tests, which read the page from it; the look is its layout's (.contact__layout).",
+        ["contact-form"] = "Names the contact form for the tests; the look is the form's (.form).",
         ["empty-state__action"] = "Names the empty list's way out for the tests; the look is the secondary button's (.button--secondary).",
+        ["home-showcase--rows-1"] = "Names the content-first layout's one showcase row for the tests; the server gives that layout's four cards (HomepageReader), the grid draws them.",
+        ["home-showcase--rows-2"] = "Names the store-first layout's two showcase rows for the tests; the server gives that layout's eight cards (HomepageReader), the grid draws them.",
         ["loading__text"] = "Names the text a loading region must carry (04 2.7.2) for the tests; it is plain text.",
         ["origin-label__text"] = "Names the origin sentence for the tests; it is plain text beside the logo.",
+        ["search-categories"] = "Names the empty search's category links for the tests; the look is its list's (.search-categories__list).",
     };
 
     /// <summary>The values of the expressions a class attribute is joined with; an expression that is not here is a finding.</summary>
     private static readonly Dictionary<string, string[]> Expressions = new(StringComparer.Ordinal)
     {
         ["badge--@Model.Tone.ToString().ToLowerInvariant()"] = Modifiers<BadgeTone>("badge"),
-        ["iban-field--@Model.Place.ToString().ToLowerInvariant()"] = Modifiers<IbanFieldPlace>("iban-field"),
         ["@Model.Modifier"] = [.. Enum.GetValues<MessageMeaning>().Select(m => "message--" + MessageSymbols.KeyOf(m))],
         ["message--@place"] = ["message--field", "message--in-place", "message--once-told", "message--short-lived"],
         ["home-showcase--rows-@home.ShowcaseRows"] = ["home-showcase--rows-1", "home-showcase--rows-2"],

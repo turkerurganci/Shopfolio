@@ -567,6 +567,27 @@ button[type="submit"]:not([class]) {
     font-size: var(--font-size-title);
 }
 
+.not-found__message {
+    max-width: 40rem;
+    margin: 0 0 var(--space-4);
+}
+
+.not-found__home {
+    margin: 0;
+}
+
+/* The ways out of a missing page and of a product no longer sold (04 5.5.5): the products' links set apart under the home link. */
+.not-found__products,
+.product__return {
+    margin-block-start: var(--space-5);
+}
+
+.not-found__products-title,
+.product__return-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-large);
+}
+
 .not-found__list {
     display: grid;
     gap: var(--space-3);
@@ -908,8 +929,15 @@ button[type="submit"]:not([class]) {
     gap: var(--space-4);
 }
 
+/* The IBAN field and the privacy notice's link under it are one block, as wide as a field. */
+.iban-field {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 40rem;
+}
+
 .iban-field__notice {
-    margin: var(--space-1) 0 0;
+    margin: 0;
     font-size: var(--font-size-small);
 }
 

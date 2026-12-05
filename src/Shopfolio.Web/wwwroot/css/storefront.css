@@ -804,6 +804,15 @@
     margin: 0;
 }
 
+/* "How the order is placed": its four items a bulleted list (T611; DEMO_E2E_F6_4 §2 item 6), each item's title line and text line as written. */
+.checkout__guide {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    list-style: disc;
+}
+
 .checkout__summary-text {
     margin: 0;
     font-family: inherit;

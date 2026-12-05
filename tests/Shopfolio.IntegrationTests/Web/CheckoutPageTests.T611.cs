@@ -22,6 +22,25 @@ public sealed partial class CheckoutPageTests
         Assert.Matches(new Regex("<li class=\"checkout__line\"><span class=\"checkout__line-name\">[^<]+</span> <span class=\"checkout__line-quantity\">\\d+ adet</span> <span class=\"checkout__line-amount\">[^<]+ TL</span></li>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)), html);
     }
 
+    [Fact]
+    public async Task TheHowTheOrderIsPlacedText_IsABulletedListOfItsFourItems_T611()
+    {
+        (string memberKey, Guid memberId) = await TestSessions.CustomerAsync(_database.Dsn);
+        await SeedMemberCartAsync(memberId);
+        await using WebApplicationFactory<Program> factory = Open(salesOpen: true);
+
+        string html = (await GetAsync(factory, Customer(memberKey))).Html;
+        Match list = Regex.Match(html, "<ul class=\"checkout__guide\">(.*?)</ul>", RegexOptions.CultureInvariant | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
+        Assert.True(list.Success, "işlem rehberi madde işaretli liste değil");
+        MatchCollection items = Regex.Matches(list.Groups[1].Value, "<li[^>]*>(.*?)</li>", RegexOptions.CultureInvariant | RegexOptions.Singleline, TimeSpan.FromSeconds(1));
+        Assert.Equal(Shopfolio.Modules.Settings.Contracts.ProcessGuide.Sections.Count, items.Count);
+        for (int i = 0; i < items.Count; i++)
+        {
+            Shopfolio.Modules.Settings.Contracts.ProcessGuideSection section = Shopfolio.Modules.Settings.Contracts.ProcessGuide.Sections[i];
+            Assert.Equal($"{i + 1}. {section.Title}\n{section.Text}", System.Net.WebUtility.HtmlDecode(items[i].Groups[1].Value));
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

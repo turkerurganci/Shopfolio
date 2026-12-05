@@ -218,7 +218,14 @@
             <div class="checkout__legal-box" role="region" aria-labelledby="checkout-pre-information" tabindex="0"><pre class="legal-text__plain">@confirmation.PreInformationFormText</pre></div>
             <h3 id="checkout-distance-sales">Mesafeli Satış Sözleşmesi</h3>
             <div class="checkout__legal-box" role="region" aria-labelledby="checkout-distance-sales" tabindex="0"><pre class="legal-text__plain">@confirmation.DistanceSalesContractText</pre></div>
-            <p class="legal-text__plain">@confirmation.HowTheOrderIsPlacedText</p>
+            @* T611 (DEMO_E2E_F6_4 §2 item 6): the four items of "how the order is placed" are a bulleted list; the text is one string whose items a blank line parts (ProcessGuide.Text), so it is
+               parted there and each item keeps its words and its line break. *@
+            <ul class="checkout__guide">
+                @foreach (string item in confirmation.HowTheOrderIsPlacedText.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li class="legal-text__plain">@item</li>
+                }
+            </ul>
             <p><a href="@FramePaths.PrivacyNotice">@FramePaths.PrivacyNoticeTitle</a></p>
             <p>@confirmation.WithdrawalSummaryText</p>
         </div>

@@ -30,6 +30,7 @@ public sealed class StyledClassScanTests
         ["home-showcase--rows-2"] = "Names the store-first layout's two showcase rows for the tests; the server gives that layout's eight cards (HomepageReader), the grid draws them.",
         ["loading__text"] = "Names the text a loading region must carry (04 2.7.2) for the tests; it is plain text.",
         ["origin-label__text"] = "Names the origin sentence for the tests; it is plain text beside the logo.",
+        ["product-form__move"] = "Names the product's and the variant's status-move and delete forms for the tests (EndToEndFlowTests send form.product-form__move); the look is the button's (.button).",
         ["search-categories"] = "Names the empty search's category links for the tests; the look is its list's (.search-categories__list).",
     };
 

@@ -418,6 +418,20 @@ internal static class BrowserSeed
         await db.SaveChangesAsync(CancellationToken.None);
     }
 
+    /// <summary>
+    /// A signed-in member of its own with one address book entry; returns the session key. A test that tries a refused coupon code uses one per try, so L-6's attempts (five a cart in fifteen
+    /// minutes) never add up on a cart another try or another test shares (T611 fix round 3).
+    /// </summary>
+    public static async Task<string> NewMemberWithAddressAsync(string dsn)
+    {
+        (string key, Guid customerId) = await TestSessions.CustomerAsync(dsn, longLived: true);
+        await using AppDbContext db = NewContext(dsn);
+        Guid province = await db.Provinces.Select(p => p.Id).FirstAsync();
+        db.AddressBooks.Add(AddressBook.Create(customerId, "Ev adresi", "Ayşe Yılmaz", province, "Çankaya", "Kızılay Mah. 1. Sokak No: 10", "5321234567", Now));
+        await db.SaveChangesAsync(CancellationToken.None);
+        return key;
+    }
+
     /// <summary>An administrator with a known password (the sign-in and the re-verification of the panel's account screen need an account that can sign in).</summary>
     public static async Task NewAdminWithPasswordAsync(string dsn, string email, string typed)
     {

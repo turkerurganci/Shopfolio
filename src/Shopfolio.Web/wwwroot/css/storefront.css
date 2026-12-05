@@ -1756,8 +1756,7 @@
 
 .order-confirmation__card > p,
 .order-confirmation__transfer > h2,
-.order-confirmation__transfer > p,
-.order-confirmation__form {
+.order-confirmation__transfer > p {
     margin: 0;
 }
 

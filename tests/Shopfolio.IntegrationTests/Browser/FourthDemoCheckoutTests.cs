@@ -124,13 +124,17 @@ public sealed class FourthDemoCheckoutTests(BrowserHost host) : BrowserTestBase(
         string[] ways = path == ScriptPath.Scriptless ? ["Uygula", "Enter", "onay"] : ["Uygula", "Enter"];
         foreach (bool member in new[] { true, false })
         {
-            await using IBrowserContext context = member ? await Host.ContextAsync(engine, path, Actor.ListedCustomer) : await Host.ContextAsync(engine, path);
+            // Every row tries its refused code on a fresh cart: the guest's context has a cart of its own and the member is one of the row's own (one saved address), not the shared listed
+            // customer - L-6 counts five refused codes a cart in fifteen minutes, so the rows of one run (three engines, two ways) must not add up on one cart (T611 fix round 3).
+            await using IBrowserContext context = member
+                ? await Host.ContextAsync(engine, path, memberKey: await BrowserSeed.NewMemberWithAddressAsync(Host.Dsn))
+                : await Host.ContextAsync(engine, path);
             WatchedPage page = await NewPageAsync(context);
             IPage p = page.Page;
             await AddToCartAsync(page, Host.Seed.Product("plain").Slug);
             foreach (string way in ways)
             {
-                // A refused code is one of L-6's five attempts on the cart (15 minutes; the member's cart is shared by the other tests): it is tried by "Uygula" only, once a way.
+                // A refused code is one of L-6's five attempts on the cart (15 minutes): it is tried by "Uygula" only, so a row's cart counts one.
                 foreach (string code in way == "Uygula" ? new[] { "YOKBOYLEKOD", Host.Seed.CouponCode } : [Host.Seed.CouponCode])
                 {
                     bool valid = code == Host.Seed.CouponCode;

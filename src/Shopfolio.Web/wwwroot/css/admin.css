@@ -1477,10 +1477,6 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     background: var(--color-warning-surface);
 }
 
-.product-form__move {
-    margin: 0;
-}
-
 .product-form__variants {
     display: flex;
     flex-direction: column;
@@ -1783,10 +1779,6 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 
 .admin-accounts__name {
     font-weight: 600;
-}
-
-.admin-accounts__action {
-    margin: 0;
 }
 
 /* E-34: a top category's name stands out from its sub-categories; the operations open from their own summary. */

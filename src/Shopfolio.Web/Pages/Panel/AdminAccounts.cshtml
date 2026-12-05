@@ -39,7 +39,7 @@
                 <span class="admin-accounts__email">@admin.Email</span>
                 @if (admin.CanRemove)
                 {
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RemoveAdmin" class="admin-accounts__action">
+                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RemoveAdmin">
                         <input type="hidden" name="Input.AdminId" value="@admin.Id.ToString("D")" />
                         <button type="submit" class="button button--secondary">@AdminAccountsModel.RemoveLabel</button>
                     </form>
@@ -64,11 +64,11 @@
                     {
                         <span class="panel-marks__item">@RequestTexts.EmailNotDeliveredMark</span>
                     }
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RevokeAdminInvitation" class="admin-accounts__action">
+                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RevokeAdminInvitation">
                         <input type="hidden" name="Input.AdminInvitationId" value="@invitation.Id.ToString("D")" />
                         <button type="submit" class="button button--secondary">@AdminAccountsModel.RevokeLabel</button>
                     </form>
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=SendAdminInvitation" class="admin-accounts__action">
+                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=SendAdminInvitation">
                         <input type="hidden" name="@AdminAccountsModel.EmailFieldName" value="@invitation.Email" />
                         <button type="submit" class="button button--secondary" title="@AdminAccountsModel.ReplacesInvitationText">@AdminAccountsModel.ResendLabel</button>
                     </form>

@@ -196,6 +196,27 @@ public sealed class FormComponentModelTests
         Assert.Equal(1, form.Fields.Count(f => f.Name.Contains("Address", StringComparison.Ordinal)));
     }
 
+    /// <summary>
+    /// T611 P4-9 (DEMO_E2E_F6_4): a telephone field opens with the stored number grouped as every other place writes it (04 8.2.6) - the form showed "2125550000" - and the save takes the grouped text back
+    /// as the same number. Every telephone field of the product is drawn by this one builder; a text that is no number of ten digits stays as it was typed.
+    /// </summary>
+    [Theory]
+    [InlineData("2125550000", "0212 555 00 00")]
+    [InlineData("0212 555 00 00", "0212 555 00 00")]
+    [InlineData("12345", "12345")]
+    [InlineData(null, null)]
+    public void ATelephoneField_ShowsTheNumberGrouped_AndTheSaveReadsItAsTheSameNumber_P4_9(string? value, string? shown)
+    {
+        FieldView field = Fields.Telephone("Input.Phone", "Telefon", FieldRequirement.Optional, value);
+
+        Assert.Equal(shown, field.Value);
+        if (value is { Length: 10 })
+        {
+            Assert.Equal(value, Shopfolio.Infrastructure.RequestFormat.StoredPhone(field.Value));
+            Assert.Null(new InvalidPhoneAttribute().GetValidationResult(Shopfolio.Infrastructure.RequestFormat.StoredPhone(field.Value), new System.ComponentModel.DataAnnotations.ValidationContext(value)));
+        }
+    }
+
     [Fact]
     public void TheTelephone_IsRequiredOnTheDeliveryAddress_AndOptionalInTheBook_KK5()
     {

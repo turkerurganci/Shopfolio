@@ -241,9 +241,8 @@ internal static class NavigationInventory
             "3.4.7",
             "E-37",
             "E-37",
-            R("Panel/OrderDetail.cshtml.cs", "PathOf(id)"),
-            R("Panel/OrderDetail.Corrections.cs", "PathOf(id)"),
-            R("Panel/OrderDetail.Upkeep.cs", "PathOf(id)")),
+            // T611 (P4-3): every successful E-37 operation answers through the one Saved(id) with "Kaydedildi".
+            R("Panel/OrderDetail.cshtml.cs", "PathOf(id)")),
         Row("3.4.8", "E-38", "E-37,E-39", L("Shared/_PanelTable.cshtml", "@row.RecordPath"), X("Panel/Requests.cshtml.cs", """ListReturn.LinkTo($"{PanelFramePaths.Requests}/{row.Id}", listAddress)"""), X("Panel/Requests.cshtml.cs", """ListReturn.LinkTo($"{PanelFramePaths.Orders}/{orderId}", listAddress)""")),
         Row("3.4.9", "E-37,E-39", "E-38", L("Panel/RequestDetail.cshtml", "@Model.BackPath"), L("Panel/OrderDetail.cshtml", "@Model.BackPath")),
         Row(
@@ -768,7 +767,6 @@ internal static class NavigationInventory
         [("Pages/Panel/FirmIdentity.cshtml.cs", NavigationSiteKind.Redirect, "PanelFramePaths.FirmIdentityAndSales")] = 3,
         [("Pages/Panel/LegalTexts.cshtml.cs", NavigationSiteKind.Redirect, "PanelFramePaths.LegalTexts")] = 2,
         [("Pages/Panel/MyAccount.cshtml.cs", NavigationSiteKind.Redirect, "PanelFramePaths.MyAccount")] = 4,
-        [("Pages/Panel/OrderDetail.cshtml.cs", NavigationSiteKind.Redirect, "PathOf(id)")] = 2,
         [("Pages/Panel/ProductForm.cshtml.cs", NavigationSiteKind.Redirect, "FormAddress(productId, returnUrl)")] = 2,
         [("Pages/Panel/Reauth.cshtml.cs", NavigationSiteKind.Redirect, "PanelFramePaths.MyAccount")] = 3,
         [("Pages/Panel/RequestDetail.cshtml.cs", NavigationSiteKind.Redirect, "path")] = 2,

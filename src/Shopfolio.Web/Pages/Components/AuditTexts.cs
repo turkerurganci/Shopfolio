@@ -44,6 +44,7 @@ public static class AuditTexts
             "TransitionCode" => "Geçiş",
             "Reason" => "Sebep",
             "Quantity" => "Adet",
+            "ItemId" => "Ürün", // T611 P4-11: the trail screen writes the item's name in the key's place
             "Field" => "Alan",
             "Date" => "Tarih",
             "DeliveryDate" => "Teslim tarihi",

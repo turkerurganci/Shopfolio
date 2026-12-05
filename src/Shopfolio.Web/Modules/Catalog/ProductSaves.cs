@@ -143,6 +143,14 @@ internal sealed class ProductSaves
         List<(int Row, Variant Variant, ProductSaveVariant Input)> rows = await ApplyVariantsAsync(product, command, variants, options, values, now, errors, pendingValues, ct);
         await CheckImagesAsync(command, rows, variants, errors, ct);
         await CheckCategoriesAsync(command, errors, ct);
+
+        // 04 7.2.4.2: the name is required on every save - the name's one check, beside a new row's blank code (K-1189 (3)) and on an existing product whose variants keep their codes, so an
+        // emptied name is the field's 422 and never reaches the database's NOT NULL (T611 P4-2; D-1947). A published product's emptied name is its gate's refusal (CheckGate), as before.
+        if (name.Length == 0 && product.PublishStatus != PublishStatus.Published)
+        {
+            errors.Add(new ProductSaveFieldError(nameof(ProductSaveCommand.Name), ErrorCode.FieldRequired));
+        }
+
         if (errors.Count > 0)
         {
             return ProductSaveResult.Refused(errors);
@@ -452,15 +460,11 @@ internal sealed class ProductSaves
                     : new ProductSaveFieldError(Field(i, row.FirstOptionValueId is not null ? nameof(ProductSaveVariant.SecondOptionValueId) : nameof(ProductSaveVariant.FirstOptionValueId)), ErrorCode.InvalidListValue));
             }
 
+            // K-1189 (3): no name, no code - both fields take the required message: the code's below, the name's from the name's one check in SaveAsync (T611 P4-2).
             string? sku = row.SKU?.Trim();
             if (string.IsNullOrEmpty(sku) && variant is null)
             {
                 sku = await _stockCodes.SuggestAsync(_db.Entry(product).State == EntityState.Added ? null : product.Id, product.Name, ct);
-                if (sku is null)
-                {
-                    // K-1189 (3): no name, no code - both fields take the required message.
-                    errors.Add(new ProductSaveFieldError(nameof(ProductSaveCommand.Name), ErrorCode.FieldRequired));
-                }
             }
 
             if (string.IsNullOrEmpty(sku))

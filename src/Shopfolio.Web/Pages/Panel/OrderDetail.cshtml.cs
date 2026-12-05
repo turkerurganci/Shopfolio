@@ -11,6 +11,7 @@ using Shopfolio.Infrastructure.Binding;
 using Shopfolio.Infrastructure.Errors;
 using Shopfolio.Infrastructure.Forms;
 using Shopfolio.Infrastructure.Lists;
+using Shopfolio.Infrastructure.Notices;
 using Shopfolio.Infrastructure.Operations;
 using Shopfolio.Infrastructure.Security;
 using Shopfolio.Modules.Administration.Contracts;
@@ -202,6 +203,24 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
 
     public bool HasPhysicalItem => Detail.Items.Any(i => i.ProductType == ProductType.Physical);
 
+    /// <summary>
+    /// T610 (P3-3; DEMO_E2E_F6_3 step 39): the delivery section (04 9.9.9) is drawn only when it has a line to tell - the promise or the shipment; after a termination or a closure took the
+    /// promise before any shipment, no heading stands alone.
+    /// </summary>
+    public bool ShowsDelivery => HasPhysicalItem && (PromiseText is not null || Shipping?.Display is not null);
+
+    /// <summary>The short-lived success of the step that led here (07 6.3.1; T610 P3-1); null otherwise.</summary>
+    public MessageView? SuccessNotice { get; private set; }
+
+    /// <summary>The total's line while a payment is recorded (04 9.9.8).</summary>
+    public const string PaidTotalLabel = "Ödenen toplam";
+
+    /// <summary>T610 (P3-2; DEMO_E2E_F6_3 step 34): the same frozen total's line while no payment is recorded - awaited, or never made.</summary>
+    public const string OrderTotalLabel = "Sipariş toplamı";
+
+    /// <summary>The name of the total's line: what it carries - paid, or only ordered (04 9.9.8). The amount is the frozen total either way.</summary>
+    public string TotalLabel => PaymentApproval.IsApproved(Summary.PaymentStatus) ? PaidTotalLabel : OrderTotalLabel;
+
     /// <summary>The promise's text while it is still to be kept (ShippingPromise.IsDue; T609 P2-2): none after a termination, a delivery, a closing or a cancellation.</summary>
     public string? PromiseText =>
         ShippingPromise.IsDue(Summary.OrderStatus, Detail.Items.Any(i => i.ProductType == ProductType.Physical && i.OpenQuantity > 0)) ? Shipping?.PromiseText : null;
@@ -334,7 +353,7 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
         PanelStepResult result = await RunStepAsync((steps, token) => steps.MarkPaidAsync(id, admin, input.Version, input.Confirmed, token), ct);
         return result.Refusal == TransitionRefusal.ConfirmationRequired
             ? await AskAsync(id, () => MarkPaidConfirm(id, input.Version), ct)
-            : await AnswerAsync(id, result, ct);
+            : await AnswerAsync(id, result, ct, NoticeCode.Saved);
     }
 
     /// <summary>UC-124: the shipment; the carrier and the tracking number or the own-vehicle declaration are required (422); unconfirmed 200, confirmed 303.</summary>
@@ -456,12 +475,13 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
             fields);
     }
 
-    private async Task<IActionResult> AnswerAsync(Guid id, PanelStepResult result, CancellationToken ct)
+    private async Task<IActionResult> AnswerAsync(Guid id, PanelStepResult result, CancellationToken ct, NoticeCode? success = null)
     {
         switch (result.Refusal)
         {
             case null:
-                return FormResults.SeeOther(PathOf(id));
+                // T610 (P3-1; DEMO_E2E_F6_3 steps 34, 40, 46): a step whose 07 6.3.1 row names a success code (UC-123, UC-129, UC-134 -> UC-92) says it on the order's page.
+                return success is { } successCode ? FormResults.SeeOther(PathOf(id), successCode) : FormResults.SeeOther(PathOf(id));
             case TransitionRefusal.OrderNotFound:
                 return NotFound();
             case TransitionRefusal.VersionConflict:
@@ -536,6 +556,8 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
         }
 
         Facts = facts;
+        NoticeCode? notice = NoticeParameter.Read(Request, NoticeKind.ShortLived);
+        SuccessNotice = notice is { } code && NoticeTexts.TryShortLived(code, out string? text) ? Messages.ShortLivedSuccess(text) : null;
 
         Summary = summary;
         Detail = detail;

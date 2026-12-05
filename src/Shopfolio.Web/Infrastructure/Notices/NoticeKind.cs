@@ -39,6 +39,7 @@ public static class NoticeKinds
         [NoticeCode.EmailVerified] = NoticeKind.Result,
         [NoticeCode.GoogleLinkConfirmed] = NoticeKind.Result,
         [NoticeCode.EmailChangeReverted] = NoticeKind.Result,
+        [NoticeCode.EmailChangeRevertedGoogleRemoved] = NoticeKind.Result,
         [NoticeCode.PasswordChanged] = NoticeKind.Result,
         [NoticeCode.AdminAccountCreated] = NoticeKind.Result,
         [NoticeCode.CustomerDeleted] = NoticeKind.Result,

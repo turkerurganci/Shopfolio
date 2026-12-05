@@ -657,7 +657,8 @@ public abstract class DefectClaimPageModel : AfterSalesScreenModel
         string description = input.Description ?? string.Empty;
         return await RunAsync(
             async stepCt => DecisionOf((await _transitions.OpenDefectClaimAsync(new OpenDefectClaimRequest(orderId, itemId, quantity, description), stepCt)).Refusal),
-            ct);
+            ct,
+            Shopfolio.Infrastructure.Notices.NoticeCode.Saved); // T610 (P3-1; DEMO_E2E_F6_3 step 42): 07 6.3.1 UC-45 -> UC-33, UC-34.
     }
 
     /// <summary>UC-46 (07 4.19.3).</summary>

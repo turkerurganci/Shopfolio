@@ -129,6 +129,12 @@ public abstract class OrderPageModel : PageModel
     public string? PromiseText =>
         ShippingPromise.IsDue(Summary.OrderStatus, Detail.Items.Any(i => i.ProductType == ProductType.Physical && i.OpenQuantity > 0)) ? Shipping?.PromiseText : null;
 
+    /// <summary>
+    /// T610 (P3-3; DEMO_E2E_F6_3 steps 39, 50): the delivery area (04 5.16.8) is drawn only when it has a line to tell - the promise, the shipment, the shipping day or the return to the firm;
+    /// after a termination or a closure took the promise before any shipment, no heading stands alone.
+    /// </summary>
+    public bool ShowsDelivery => HasPhysicalItem && (PromiseText is not null || Shipping?.Display is not null || ShippedOnText is not null || IsDeliveryFailed);
+
     public string? PromiseEndsOnText => Shipping?.PromiseEndsAt is { } at ? DisplayFormat.Date(at) : null;
 
     /// <summary>The open operations as the screen buttons of 04 5.16.6, each once, in the document's order; the screen does the choice of item (04 5.16.11).</summary>

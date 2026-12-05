@@ -114,6 +114,12 @@ public static class AuditTexts
     /// <summary>The settings whose stored value is an amount ("162.00"); the trail writes it as the screens do (04 8.2.4: "162 TL").</summary>
     private static readonly FrozenSet<string> AmountNames = FrozenSet.ToFrozenSet(["Amount", "ShippingFee", "FreeShippingThreshold", "MinimumOrderAmount"], StringComparer.Ordinal);
 
+    /// <summary>The stored telephones of the trail (the firm's, the return address's, WhatsApp; 06 2.5.1 ten digits) - written as 04 8.2.6 groups them (T610 P3-8).</summary>
+    private static readonly FrozenSet<string> PhoneNames = FrozenSet.ToFrozenSet(["Phone", "ReturnPhone", "WhatsAppNumber"], StringComparer.Ordinal);
+
+    /// <summary>The stored IBANs of the trail - written in groups of four as 04 8.2.6 writes them (T610 P3-8).</summary>
+    private static readonly FrozenSet<string> IbanNames = FrozenSet.ToFrozenSet(["BankTransferIban"], StringComparer.Ordinal);
+
     /// <summary>The fields whose stored value is a record's key (an image, a file): no reader can use one - the trail says only that it was added, changed or removed.</summary>
     private static readonly FrozenSet<string> KeyChangeNames = FrozenSet.ToFrozenSet(["LogoId", "FaviconId", "ImageId", "DigitalFileId"], StringComparer.Ordinal);
 
@@ -225,6 +231,17 @@ public static class AuditTexts
                 return value.Length == 0 ? "—" : string.Join(", ", value.Split(',').Select(c => provinceNames.GetValueOrDefault(c) ?? c));
             case "DefaultVatRate" when decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal rate):
                 return Shopfolio.Infrastructure.DisplayFormat.Percent(rate);
+        }
+
+        // T610 (P3-8; DEMO_E2E_F6_3 step 52): a telephone and an IBAN read as every screen writes them, through the one formatter (04 8.2.6; P2-6, K-1649).
+        if (PhoneNames.Contains(name))
+        {
+            return Shopfolio.Infrastructure.DisplayFormat.Phone(value);
+        }
+
+        if (IbanNames.Contains(name))
+        {
+            return Shopfolio.Infrastructure.DisplayFormat.Iban(value);
         }
 
         if (AmountNames.Contains(name) && decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out decimal amount) && amount * 100 % 1 == 0)

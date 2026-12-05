@@ -65,6 +65,12 @@ public sealed class SaveProductInput : IFormInput
     /// (UC-114), then the move runs against the saved record (UC-115); the move is not the record's field and a plain save leaves it empty.
     /// </summary>
     public PublishStatus? PublishStatus { get; set; }
+
+    /// <summary>
+    /// T610 Y2-kalan (K-1658): the variant a variant row's move sent with the unsaved entries names - the button of the save form carries the status, the save handler's address the variant
+    /// (a button sends one name and value). Empty: the move is the product's. A variant of another product is 404 (UC-115).
+    /// </summary>
+    public Guid? VariantId { get; set; }
 }
 
 /// <summary>A category of the product (06 4.10; 04 7.2.4.3).</summary>

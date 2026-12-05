@@ -74,4 +74,25 @@ public sealed class EmailRevertLandingsTests
         Assert.DoesNotContain("varsa", sentence, StringComparison.Ordinal);
         Assert.Contains("şifre sıfırlama bağlantısı", sentence, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// T610 (P3-7; DEMO_E2E_F6_3 step 47): the result said "Değişiklik süresince bağlanan Google girişi kaldırıldı" for an account that never had a Google sign-in. The sentence is shown only when the
+    /// revert removed one (04 5.28.3 "varsa": a conditional showing, not a conditional wording); both states are told.
+    /// </summary>
+    [Fact]
+    public void TheResult_TellsTheGoogleRemoval_OnlyWhenOneWasRemoved_T610_P37()
+    {
+        EmailRevertLanding removed = EmailRevertLandings.Of(VerificationLinkStatus.Used, done: true, notApplied: false, googleRemoved: true);
+        EmailRevertLanding none = EmailRevertLandings.Of(VerificationLinkStatus.Used, done: true, notApplied: false, googleRemoved: false);
+
+        Assert.Contains("Google girişi kaldırıldı", removed.Sentence, StringComparison.Ordinal);
+        Assert.DoesNotContain("Google", none.Sentence, StringComparison.Ordinal);
+        Assert.Equal(EmailRevertLandings.Reverted, none.Sentence);
+        Assert.Equal(EmailRevertLandings.RevertedWithGoogleRemoved, removed.Sentence);
+        foreach (string sentence in new[] { removed.Sentence, none.Sentence })
+        {
+            Assert.DoesNotContain("varsa", sentence, StringComparison.Ordinal);
+            Assert.Contains("şifre sıfırlama bağlantısı", sentence, StringComparison.Ordinal);
+        }
+    }
 }

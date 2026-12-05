@@ -338,7 +338,7 @@ public sealed partial class AfterSalesScreenTests : IAsyncLifetime
 
         using HttpResponseMessage submitted = await PostAsync(host, ClaimScreen(key), "SubmitDefectClaim", [new("OrderItemId", itemId.ToString()), new("Quantity", "2"), new("Description", "Çatlak")]);
 
-        Assert.Equal((HttpStatusCode.SeeOther, OrderRoutes.AccessPath(key)), (submitted.StatusCode, submitted.Headers.Location!.OriginalString));
+        Assert.Equal((HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.Saved)), (submitted.StatusCode, submitted.Headers.Location!.OriginalString)); // T610 P3-1: 07 6.3.1 UC-45
         await using AppDbContext db = host.NewContext();
         DefectClaim claim = await db.DefectClaims.SingleAsync(c => c.OrderItemId == itemId, Ct);
         Assert.Equal((DefectClaimStatus.Open, 2, "Çatlak", "Depo Sokak 3"), (claim.DefectClaimStatus, claim.Quantity, claim.Description, claim.ReturnAddressLine));

@@ -377,6 +377,17 @@ for (const form of document.querySelectorAll('[data-js="submit-on-change"]')) {
     });
 }
 
+// Enter in a search field that stands in a larger form is the search's own button (K-1660); Enter in the form's other fields stays the form's save, so the word the page drew is not sent with it.
+for (const field of document.querySelectorAll('[data-js="enter-search"]')) {
+    field.form.elements.namedItem(field.dataset.drawnWord)?.removeAttribute("name");
+    field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.isComposing) {
+            event.preventDefault();
+            field.form.requestSubmit(document.getElementById(field.dataset.button));
+        }
+    });
+}
+
 for (const form of document.querySelectorAll('[data-js="download-once"]')) {
     bindDownloadOnce(form);
 }

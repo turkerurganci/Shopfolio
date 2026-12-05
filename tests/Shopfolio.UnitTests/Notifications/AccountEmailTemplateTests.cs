@@ -360,6 +360,20 @@ public sealed class AccountEmailTemplateTests
         Assert.DoesNotContain(sentence, (await MessageOf(RowOf(Of("Reset")))).TextBody.Replace("\n", " ", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task ThePasswordResetAfterARevert_DoesNotSayThePasswordStays_NorThatAResetWasAsked_AndThePlainResetStillDoes_T610_P36()
+    {
+        // T610 (P3-6; DEMO_E2E_F6_3 step 48): the revert already made the password unusable, so "şifreniz değişmez" contradicts it; nobody asked for this reset either (08 PasswordResetLink; K-1659).
+        string afterRevert = (await MessageOf(RowOf(Of("ResetAfterRevert")))).TextBody.Replace("\n", " ", StringComparison.Ordinal);
+        string plain = (await MessageOf(RowOf(Of("Reset")))).TextBody.Replace("\n", " ", StringComparison.Ordinal);
+
+        Assert.DoesNotContain("şifreniz değişmez", afterRevert, StringComparison.Ordinal);
+        Assert.DoesNotContain("dikkate almayın", afterRevert, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hesabınız için şifre sıfırlama istendi.", afterRevert, StringComparison.Ordinal);
+        Assert.Contains("Bunu siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez.", plain, StringComparison.Ordinal);
+        Assert.Contains("Hesabınız için şifre sıfırlama istendi.", plain, StringComparison.Ordinal);
+    }
+
     // ---------- criterion 9: the invitation ----------
 
     [Fact]

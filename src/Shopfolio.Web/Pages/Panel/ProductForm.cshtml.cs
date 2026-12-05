@@ -92,8 +92,8 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
 
     public const string GateHeading = "Yayın için eksik";
 
-    /// <summary>T609 Y2 (K-1654): said above the moves while the form shows unsaved entries; the move saves them first.</summary>
-    public const string UnsavedEntriesText = "Formda kaydedilmemiş değişiklikler var; yayın düğmesi önce onları kaydeder.";
+    /// <summary>T609 Y2 (K-1654): said above the moves while the form shows unsaved entries; the move saves them first. The text is the one rule's (<see cref="UnsavedEntries"/>; K-1658).</summary>
+    public const string UnsavedEntriesText = UnsavedEntries.Text;
 
     /// <summary>07 5.2.3: the upload target of the gallery.</summary>
     public const string GalleryTarget = "Images";
@@ -123,6 +123,10 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     // The handler's context, kept for the forgery refusal's read (D-1843), and whether that read found the record.
     private PageHandlerExecutingContext? _executing;
     private bool _refusalFound = true;
+
+    // The entries of the record (or the new product's defaults), and the sent entries once the form is drawn again with them: the form has no third source, so every redisplay is told apart here.
+    private SaveProductInput _recorded = new();
+    private SaveProductInput? _sent;
 
     public ProductFormModel(
         IPanelProductForm form,
@@ -162,7 +166,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     /// The form's entries: the record's values when the form opens (07 UC-88), the sent values when it is shown again (UC-114 422, UC-117) - with the record's <c>Version</c> as the form
     /// was opened and, after an upload, the new image in its field (K-1171 (5)).
     /// </summary>
-    public SaveProductInput Form { get; private set; } = new();
+    public SaveProductInput Form => _sent ?? _recorded;
 
     /// <summary>The field message of a refused upload (07 UC-117; 04 2.12.8.3), keyed by the upload's target; null otherwise.</summary>
     public MessageView? UploadRefusal { get; private set; }
@@ -178,10 +182,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
     public IReadOnlyList<PublishMoveView> ProductMoves { get; private set; } = [];
 
     /// <summary>
-    /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - an upload's answer or a refused save drew them. The side column's product moves are then
-    /// buttons of the save form: the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
+    /// T609 Y2 (K-1654): the form shows entries the record does not hold yet - it is drawn with the sent entries, whichever step refused or answered them (the handler, the validation filter, the forgery
+    /// check). A version conflict is not one: its one submit button is "Yine de kaydet" (07 2.4.5). The side column's product moves are then
+    /// buttons of the save form, and so are the variant rows' (T610 Y2-kalan; K-1658): the move saves the entries first, so an uploaded image is never lost to a move made without "Kaydet".
     /// </summary>
-    public bool HasUnsavedEntries { get; private set; }
+    public bool HasUnsavedEntries => _sent is not null && !IsConflicted;
 
     /// <summary>The in-place message of a refused publish move or deletion (K-799); null otherwise.</summary>
     public MessageView? Refusal { get; private set; }
@@ -257,7 +262,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return false;
         }
 
-        Form = context.HandlerArguments.Values.OfType<SaveProductInput>().FirstOrDefault() ?? Form;
+        _sent = context.HandlerArguments.Values.OfType<SaveProductInput>().FirstOrDefault();
         return true;
     }
 
@@ -463,7 +468,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         if (id is null)
         {
             // The new product's VAT rate starts from the firm's default (P-10; 02 3.6.2); the rest is empty.
-            Form = new SaveProductInput { VatRate = (await _settings.GetProductDefaultsAsync(ct)).DefaultVatRate, Variants = [new SaveProductVariantRow()] };
+            _recorded = new SaveProductInput { VatRate = (await _settings.GetProductDefaultsAsync(ct)).DefaultVatRate, Variants = [new SaveProductVariantRow()] };
             return Page();
         }
 
@@ -491,8 +496,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         }
 
         OmitBlankOptions(input);
-        Form = input;
-        HasUnsavedEntries = true;
+        _sent = input;
         int? variantRow = VariantRowOf(input.ImageTarget, input.Variants.Count);
         bool gallery = string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
         if (id is not null)
@@ -569,8 +573,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
                 return NotFound();
             }
 
-            Form = input;
-            HasUnsavedEntries = true;
+            _sent = input;
             _rejections.Rejected(ErrorCode.InvalidListValue);
             ModelState.AddModelError("Input.Categories", ProductSaveRefusals.OnePrimaryCategoryText);
             return FormResults.Redisplay(this);
@@ -620,13 +623,11 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         ProductSaveResult result = await _transactions.RunAsync(inner => _catalog.SaveProductAsync(command, inner), ct);
         if (!result.IsRejected && result.ProductId is { } savedId)
         {
-            // T609 Y2 (K-1654): a move sent with the unsaved entries runs after the save, in its own transaction against the saved record - UC-115's path and answer; a refused
-            // move leaves the saved entries in place and says why.
+            // T609 Y2, T610 Y2-kalan (K-1654, K-1658): a move sent with the unsaved entries - the product's, or a variant's named by Input.VariantId in the save handler's address - runs after the save, in its own
+            // transaction against the saved record - UC-115's path and answer (a variant of another product is 404); a refused move leaves the saved entries in place and says why.
             if (id is not null && input.PublishStatus is { } target && Enum.IsDefined(target))
             {
-                PublishChangeResult change = await _transactions.RunAsync(
-                    inner => AtCurrentVersionAsync(savedId, null, (version, t) => _transitions.ChangeProductStatusAsync(savedId, target, version, t), PublishChangeResult.NotFound, inner),
-                    ct);
+                PublishChangeResult change = await _transactions.RunAsync(inner => MoveAsync(savedId, input.VariantId, target, inner), ct);
                 return await PublishAnswerAsync(savedId, change, returnUrl, ct);
             }
 
@@ -640,7 +641,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         }
 
         PanelProductRecord? current = Record;
-        Form = input;
+        _sent = input;
         _rejections.Rejected(code);
         if (code is ErrorCode.RecordVersionConflict or ErrorCode.DisplayedValueConflict && current is not null)
         {
@@ -660,7 +661,6 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return FormResults.Conflict(this);
         }
 
-        HasUnsavedEntries = true;
         ProductSaveRefusals.AddTo(ModelState, result.FieldErrors, field => VariantName(input, field));
         return FormResults.Redisplay(this);
     }
@@ -728,9 +728,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return NotFound();
         }
 
-        PublishChangeResult result = await _transactions.RunAsync(
-            inner => AtCurrentVersionAsync(productId, null, (version, t) => _transitions.ChangeProductStatusAsync(productId, target, version, t), PublishChangeResult.NotFound, inner),
-            ct);
+        PublishChangeResult result = await _transactions.RunAsync(inner => MoveAsync(productId, null, target, inner), ct);
         return await PublishAnswerAsync(productId, result, returnUrl, ct);
     }
 
@@ -744,11 +742,16 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
             return NotFound();
         }
 
-        PublishChangeResult result = await _transactions.RunAsync(
-            inner => AtCurrentVersionAsync(productId, input.VariantId, (version, t) => _transitions.ChangeVariantStatusAsync(input.VariantId, target, version, t), PublishChangeResult.NotFound, inner),
-            ct);
+        PublishChangeResult result = await _transactions.RunAsync(inner => MoveAsync(productId, input.VariantId, target, inner), ct);
         return await PublishAnswerAsync(productId, result, returnUrl, ct);
     }
+
+    // UC-115's one write for the three ways a move arrives (the side column's form, a variant row's form, a button of the save form after the save): the product's status, or the variant's when
+    // one is named - a variant of another product reads no version and is 404.
+    private Task<PublishChangeResult> MoveAsync(Guid productId, Guid? variantId, PublishStatus target, CancellationToken ct) =>
+        variantId is { } variant
+            ? AtCurrentVersionAsync(productId, variant, (version, t) => _transitions.ChangeVariantStatusAsync(variant, target, version, t), PublishChangeResult.NotFound, ct)
+            : AtCurrentVersionAsync(productId, null, (version, t) => _transitions.ChangeProductStatusAsync(productId, target, version, t), PublishChangeResult.NotFound, ct);
 
     /// <summary>
     /// UC-116, the product branch: without the mark the answer is the confirmation state with the open order count (200, nothing written; K-655, K-797); with it the product is deleted and
@@ -1050,7 +1053,7 @@ internal sealed class ProductFormModel : PageModel, IReadsOnForgeryRefusal
         Variants = views;
         UnmetConditions = [.. record.UnmetGateConditions.Select(ConditionName)];
         ProductMoves = MovesOf(record.PublishStatus);
-        Form = InputOf(record);
+        _recorded = InputOf(record);
         return true;
     }
 

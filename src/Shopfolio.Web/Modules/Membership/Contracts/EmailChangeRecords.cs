@@ -142,13 +142,17 @@ public sealed record EmailRevertLinkReading(VerificationLinkStatus Status);
 /// </summary>
 public sealed class EmailRevertResult : IOperationResult
 {
-    private EmailRevertResult(Guid? customerId, bool resetLinkSent, VerificationLinkStatus status, bool addressTaken)
+    private EmailRevertResult(Guid? customerId, bool resetLinkSent, VerificationLinkStatus status, bool addressTaken, bool googleLinkRemoved = false)
     {
         CustomerId = customerId;
         ResetLinkSent = resetLinkSent;
         Status = status;
         AddressTaken = addressTaken;
+        GoogleLinkRemoved = googleLinkRemoved;
     }
+
+    /// <summary>True when the account had a Google sign-in and the revert removed it (02 3.13.14; T610 P3-7): the result tells the removal only then.</summary>
+    public bool GoogleLinkRemoved { get; }
 
     public bool IsReverted => CustomerId is not null;
 
@@ -164,7 +168,7 @@ public sealed class EmailRevertResult : IOperationResult
 
     public bool IsRejected => !IsReverted;
 
-    internal static EmailRevertResult Reverted(Guid customerId, bool resetLinkSent) => new(customerId, resetLinkSent, VerificationLinkStatus.Used, false);
+    internal static EmailRevertResult Reverted(Guid customerId, bool resetLinkSent, bool googleLinkRemoved) => new(customerId, resetLinkSent, VerificationLinkStatus.Used, false, googleLinkRemoved);
 
     internal static EmailRevertResult LinkInvalid(VerificationLinkStatus status) => new(null, false, status, false);
 

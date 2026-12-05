@@ -126,8 +126,22 @@ public sealed class SaveContentInput : IFormInput
     [SpecAssignedName]
     public string? Search { get; set; }
 
+    /// <summary>
+    /// K-1660: sent by the form's default button only - the Enter key -, the word the page drew in the product search's field; empty is a drawn empty field, null is a pressed button. Another word in
+    /// <see cref="Search"/> means that Enter was pressed on a search.
+    /// </summary>
+    [SpecAssignedName]
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string? DrawnSearch { get; set; }
+
     [SpecAssignedName]
     public string? ImageTarget { get; set; }
+
+    /// <summary>
+    /// T610 Y2-kalan (K-1658): the side column's publish move sent with the form's unsaved entries - an upload, a refused save or a search drew them. The entries are saved first (UC-158), then the
+    /// move runs against the saved record (UC-159); the status is not the form's field and a plain save leaves it empty.
+    /// </summary>
+    public PublishStatus? PublishStatus { get; set; }
 }
 
 /// <summary>The form of UC-159 (07 5.2 <c>ChangePublishStatusInput</c>): the target publish status, written absolutely. It carries no version (K-1193 (1)).</summary>
@@ -200,6 +214,10 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     // The handler's context, kept for the forgery refusal's read (D-1843), and whether that read found the record.
     private PageHandlerExecutingContext? _executing;
     private bool _refusalFound = true;
+
+    // The entries of the record, and the sent entries once the form is drawn again with them: the form has no third source, as the product form's.
+    private SaveContentInput _recorded = new();
+    private SaveContentInput? _sent;
     private string _outcomeScreen = PanelFramePaths.CorporateContent;
 
     public ContentFormModel(
@@ -230,7 +248,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     public PanelContentForm? Record { get; private set; }
 
     /// <summary>The entries the form shows: the record's values when it opens, the sent values when it is shown again.</summary>
-    public SaveContentInput Form { get; private set; } = new();
+    public SaveContentInput Form => _sent ?? _recorded;
 
     public IReadOnlyList<ProvinceInfo> Provinces { get; private set; } = [];
 
@@ -252,6 +270,13 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
     public string? UploadRefusalTarget { get; private set; }
 
     public bool IsConflicted { get; private set; }
+
+    /// <summary>
+    /// T610 Y2-kalan (K-1658; DEMO_E2E_F6_3 step 18): the form shows entries the record does not hold yet - it is drawn with the sent entries (an upload's answer, a refused save, a search's interim send);
+    /// a version conflict is not one: its one submit button is "Yine de kaydet" (07 2.4.5). The side column's move is then a
+    /// button of the save form, as the product form's (<see cref="UnsavedEntries"/>), and the column says so.
+    /// </summary>
+    public bool HasUnsavedEntries => _sent is not null && !IsConflicted;
 
     public string FormPath { get; private set; } = ContentRoutes.Root;
 
@@ -368,7 +393,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return false;
         }
 
-        Form = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault() ?? Form;
+        _sent = context.HandlerArguments.Values.OfType<SaveContentInput>().FirstOrDefault();
         await LoadLinkedAsync(HttpContext.RequestAborted);
         return true;
     }
@@ -391,7 +416,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         return Page();
     }
@@ -409,10 +433,22 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
+        if (IsEnterOnSearch(input))
+        {
+            return await OnPostSearchProductsAsync(tip, id, input, ct);
+        }
+
         PanelContentSaveCommand command = CommandOf(type, id, input);
         PanelContentSaveResult result = await _transactions.RunAsync(token => _content.SavePanelContentAsync(command, token), AddressIndexes, ct);
         if (!result.IsRejected && result.Id is { } savedId)
         {
+            // T610 Y2-kalan (K-1658): a move sent with the unsaved entries runs after the save, in its own transaction against the saved record - UC-159's path and answer; a refused move leaves the
+            // saved entries in place and says why.
+            if (id is not null && input.PublishStatus is { } target && target is PublishStatus.Draft or PublishStatus.Published)
+            {
+                return await MoveAnswerAsync(type, savedId, target, ct);
+            }
+
             return FormResults.SeeOther(ContentRoutes.FormPath(type, savedId), NoticeCode.Saved);
         }
 
@@ -432,7 +468,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             await LoadAsync(type, id, ct);
         }
 
-        Form = input;
+        _sent = input;
         OmitRemoved(input);
         await LoadLinkedAsync(ct);
         if (CodeOf(result.Outcome) is { } code)
@@ -462,6 +498,10 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         }
     }
 
+    /// <summary>K-1660: Enter was pressed after another word was typed in the product search's field - a search, which writes nothing, not a save. Without the script the page cannot tell the key's field.</summary>
+    private static bool IsEnterOnSearch(SaveContentInput input) =>
+        input.DrawnSearch is { } drawn && !string.IsNullOrWhiteSpace(input.Search) && !string.Equals(input.Search.Trim(), drawn.Trim(), StringComparison.Ordinal);
+
     /// <summary>
     /// UC-158 <c>SearchProducts</c>: the interim send of the same form - it writes nothing. The form is shown again with every sent entry and its version and, under the search field, the products whose name has the
     /// word - draft and archived ones too, each with its status badge; the ticked ones join the end of the linked products on the next send (K-1193 (3)).
@@ -475,7 +515,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = input;
+        _sent = input;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         string? word = string.IsNullOrWhiteSpace(input.Search) ? null : input.Search.Trim();
@@ -504,7 +544,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = input;
+        _sent = input;
         AppendChosen(input);
         await LoadLinkedAsync(ct);
         bool gallery = HasGallery && string.Equals(input.ImageTarget, GalleryTarget, StringComparison.Ordinal);
@@ -561,10 +601,17 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
+        return await MoveAnswerAsync(type, key, target, ct);
+    }
+
+    // UC-159's write and answer for both ways a move arrives (its own form; a button of the save form after the save): moved, 303 to the form with "Kaydedildi" (T610 P3-1, DEMO_E2E_F6_3 step 18;
+    // the product's moves say it since T609 P2-10); the gate's refusal (422) shows the record as stored with the empty fields named.
+    private async Task<IActionResult> MoveAnswerAsync(PanelContentType type, Guid key, PublishStatus target, CancellationToken ct)
+    {
         PanelContentChangeResult result = await _transactions.RunAsync(token => _content.ChangePanelContentStatusAsync(type, key, target, token), ct);
         if (!result.IsRejected)
         {
-            return FormResults.SeeOther(ContentRoutes.FormPath(type, key));
+            return FormResults.SeeOther(ContentRoutes.FormPath(type, key), NoticeCode.Saved);
         }
 
         if (result.Outcome == PanelContentChangeOutcome.NotFound || !await LoadAsync(type, key, ct))
@@ -573,7 +620,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
         }
 
         _rejections.Rejected(ErrorCode.PublishGateIncomplete);
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         Refusal = Messages.InPlace(MessageMeaning.Error, GateRefusal(result.Missing), "content-publish-refused");
         return FormResults.Redisplay(this);
@@ -594,7 +640,6 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
             return NotFound();
         }
 
-        Form = InputOf(Record!);  // non-null: the handler returned early when the record was not found
         await LoadLinkedAsync(ct);
         if (type == PanelContentType.AboutPage)
         {
@@ -846,7 +891,7 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
         NoticeCode? notice = NoticeParameter.Read(Request, NoticeKind.ShortLived);
         Notice = notice is { } code && NoticeTexts.TryShortLived(code, out string? text) ? Messages.ShortLivedSuccess(text) : null;
-        Form = InputOf(record);
+        _recorded = InputOf(record);
         return true;
     }
 

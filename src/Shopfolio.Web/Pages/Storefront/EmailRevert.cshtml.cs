@@ -48,8 +48,9 @@ internal sealed class EmailRevertModel : PageModel, IReadsOnForgeryRefusal
     public async Task<IActionResult> OnGetAsync(string key, CancellationToken ct)
     {
         EmailRevertLinkReading reading = await _membership.ReadEmailRestoreLinkAsync(key, ct);
-        bool done = NoticeParameter.Read(Request, NoticeKind.Result) == NoticeCode.EmailChangeReverted;
-        Show(key, reading.Status, done, notApplied: false);
+        NoticeCode? result = NoticeParameter.Read(Request, NoticeKind.Result);
+        bool done = result is NoticeCode.EmailChangeReverted or NoticeCode.EmailChangeRevertedGoogleRemoved;
+        Show(key, reading.Status, done, notApplied: false, googleRemoved: result == NoticeCode.EmailChangeRevertedGoogleRemoved);
         return Page();
     }
 
@@ -69,7 +70,9 @@ internal sealed class EmailRevertModel : PageModel, IReadsOnForgeryRefusal
                 BrowserCookies.Delete(HttpContext, CookieNames.Session);
             }
 
-            return FormResults.SeeOther(FramePaths.EmailRevert + "/" + Uri.EscapeDataString(key), NoticeCode.EmailChangeReverted);
+            // T610 (P3-7; DEMO_E2E_F6_3 step 47): the code tells whether the revert removed a Google sign-in, so the result says the removal only when there was one (07 6.3.2; K-1659).
+            NoticeCode done = outcome.Result.GoogleLinkRemoved ? NoticeCode.EmailChangeRevertedGoogleRemoved : NoticeCode.EmailChangeReverted;
+            return FormResults.SeeOther(FramePaths.EmailRevert + "/" + Uri.EscapeDataString(key), done);
         }
 
         if (outcome.Result.AddressTaken)
@@ -97,10 +100,10 @@ internal sealed class EmailRevertModel : PageModel, IReadsOnForgeryRefusal
         Show(key, reading.Status, done: false, notApplied: false);
     }
 
-    private void Show(string key, VerificationLinkStatus status, bool done, bool notApplied)
+    private void Show(string key, VerificationLinkStatus status, bool done, bool notApplied, bool googleRemoved = false)
     {
         LinkKey = key;
-        Landing = EmailRevertLandings.Of(status, done, notApplied);
+        Landing = EmailRevertLandings.Of(status, done, notApplied, googleRemoved);
     }
 
     private sealed record RevertOutcome(EmailRevertResult Result) : IOperationResult

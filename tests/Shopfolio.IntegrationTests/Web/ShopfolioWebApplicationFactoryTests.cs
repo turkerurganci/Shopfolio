@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 using Shopfolio.Infrastructure;
+using Shopfolio.Infrastructure.Files;
 using Shopfolio.IntegrationTests.Database;
 
 using DsnBuilder = Npgsql.NpgsqlConnectionStringBuilder;
@@ -33,6 +34,22 @@ public sealed class ShopfolioWebApplicationFactoryTests
         using HttpResponseMessage response = await client.GetAsync(new Uri("/not-mapped", UriKind.Relative), ct);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    /// <summary>T610 fix 1: the production directories cannot be created by the CI runner's user, so an upload there answered 500; on a developer's machine the same test wrote to them and passed.</summary>
+    [Fact]
+    public async Task FileStore_OfATestHost_IsItsOwnTemporaryDirectory_NeverTheProductionOne()
+    {
+        await using ShopfolioWebApplicationFactory first = new(_database.Dsn);
+        await using ShopfolioWebApplicationFactory second = new(_database.Dsn);
+
+        FileStoreDirectories directories = first.Services.GetRequiredService<FileStoreDirectories>();
+        FileStoreDirectories others = second.Services.GetRequiredService<FileStoreDirectories>();
+
+        Assert.StartsWith(Path.GetTempPath(), directories.Images, StringComparison.Ordinal);
+        Assert.StartsWith(Path.GetTempPath(), directories.Digital, StringComparison.Ordinal);
+        Assert.NotEqual(directories.Images, directories.Digital);
+        Assert.NotEqual(directories.Images, others.Images);
     }
 
     [Fact]

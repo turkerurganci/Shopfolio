@@ -165,9 +165,9 @@ public sealed partial class EmailRevertPageTests : IAsyncLifetime
         (HttpStatusCode doneStatus, string done, _) = await GetAsync(factory, post.Headers.Location!.OriginalString);
 
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
-        Assert.Equal($"{Path(seeded.Key)}?notice={NoticeCode.EmailChangeReverted}", post.Headers.Location.OriginalString);
+        Assert.Equal($"{Path(seeded.Key)}?notice={NoticeCode.EmailChangeRevertedGoogleRemoved}", post.Headers.Location.OriginalString);
         Assert.Equal(HttpStatusCode.OK, doneStatus);
-        Assert.Contains(EmailRevertLandings.Reverted, done, StringComparison.Ordinal);
+        Assert.Contains(EmailRevertLandings.RevertedWithGoogleRemoved, done, StringComparison.Ordinal);
         Assert.DoesNotContain("button--primary", done, StringComparison.Ordinal);
         Assert.Contains(SetCookies(post), c => c.StartsWith(CookieNames.Session + "=", StringComparison.Ordinal) && c.Contains("expires=", StringComparison.OrdinalIgnoreCase));
 

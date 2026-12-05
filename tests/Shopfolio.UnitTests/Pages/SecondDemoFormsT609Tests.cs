@@ -50,6 +50,23 @@ public sealed class SecondDemoFormsT609Tests
         }
     }
 
+    [Fact]
+    public void TheCartsOwnSentences_SpeakInTheSizVoice_T610_P35()
+    {
+        // T610 (P3-5; DEMO_E2E_F6_3 step 46): the empty cart said "Sepetin boş." beside "Sepetiniz …"; every sentence of the screen speaks "siz" (04 8.2.9; K-1659).
+        string[] sentences =
+        [
+            CartTexts.EmptySentence, CartTexts.PriceChanged, CartTexts.NoOrderableItem, CartTexts.PaymentUnavailable, CartTexts.RemovedFromShowcase("Kupa"), CartTexts.MergeAdded(["Kupa"]),
+        ];
+        System.Text.RegularExpressions.Regex senVoice = new(@"\b(Sepetin|sepetin|Sepetindeki|sepetindeki|sepetinden|sepetine|eklediğinden|ziyaretinden|dene)\b", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+        Assert.Equal("Sepetiniz boş.", CartTexts.EmptySentence);
+        foreach (string sentence in sentences)
+        {
+            Assert.False(senVoice.IsMatch(sentence), sentence);
+        }
+    }
+
     [Theory]
     [InlineData(ProductType.Physical, FieldRequirement.Required)]
     [InlineData(null, FieldRequirement.Required)]

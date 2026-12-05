@@ -87,19 +87,20 @@ internal static class AccountEmailTemplates
             return null;
         }
 
-        List<EmailBlock> blocks =
-        [
-            new EmailParagraph(Greeting),
-            new EmailParagraph("Hesabınız için şifre sıfırlama istendi."),
-        ];
-        if (afterRevert)
-        {
-            blocks.Add(new EmailParagraph("Hesabınızın e-posta adresi eski hâline döndürüldü ve şifreniz geçersiz kılındı; yeni bir şifre belirlemek için bu bağlantıyı kullanın."));
-        }
+        // T610 (P3-6; DEMO_E2E_F6_3 step 48; K-1659): after a revert nobody asked for the reset and the password is already unusable, so the mail says what happened instead of
+        // "şifre sıfırlama istendi" and does not tell the reader to ignore it with "şifreniz değişmez" (08 PasswordResetLink).
+        List<EmailBlock> blocks = [new EmailParagraph(Greeting)];
+        blocks.Add(afterRevert
+            ? new EmailParagraph("Hesabınızın e-posta adresi eski hâline döndürüldü ve şifreniz geçersiz kılındı; yeni bir şifre belirlemek için bu bağlantıyı kullanın.")
+            : new EmailParagraph("Hesabınız için şifre sıfırlama istendi."));
 
         blocks.Add(new EmailButton("Şifremi sıfırla", links.Account(ResetScreen, keys.Derive(linkId), isAdmin)));
         blocks.Add(new EmailParagraph($"Bağlantı {Minutes(ProductConstants.PasswordResetLinkMinutes)} geçerlidir ve bir kez kullanılır. Şifre sıfırlandığında hesabınızın bütün oturumları kapanır."));
-        blocks.Add(new EmailParagraph("Bunu siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez."));
+        if (!afterRevert)
+        {
+            blocks.Add(new EmailParagraph("Bunu siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez."));
+        }
+
         return new EmailContent("Şifre sıfırlama", null, blocks);
     }
 

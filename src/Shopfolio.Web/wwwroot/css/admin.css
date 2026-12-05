@@ -414,6 +414,9 @@
         color: var(--color-text);
         vertical-align: top;
 
+        /* A title stands over the start of its cells, not in the middle of the column (T611; E-33's variant table). */
+        text-align: start;
+
         /* A column is at least as wide as its longest word: an order number, an amount and an e-mail address stay whole (T611). */
         overflow-wrap: break-word;
     }
@@ -1162,6 +1165,224 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 
 .content-form__delete {
     margin-top: var(--space-4);
+}
+
+/* E-33, the product form (T611; 04 9.5, 9.5.24): a sectioned form; on the wide class the sections on the left and the publish state in a side column on the right. Below it one column, the
+   side column first - it comes first in the markup. */
+.product-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+    .product-form:has(> .product-form__side) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18rem;
+        align-items: start;
+    }
+
+    .product-form > .product-form__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: var(--space-4);
+    }
+
+    .product-form:has(> .product-form__side) > :not(.product-form__side) {
+        grid-column: 1;
+    }
+}
+
+.product-form__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.product-form__heading > h1 {
+    margin: 0;
+}
+
+.product-form__type,
+.product-form__file-state,
+.product-form__discount-state,
+.product-form__slug {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.product-form__back {
+    flex-basis: 100%;
+}
+
+.product-form__entries {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+}
+
+.product-form__entries > button {
+    justify-self: start;
+}
+
+/* Every group of the form is a bordered section; a label sits on its field, groups and rows keep a space between them. */
+.product-form__categories,
+.product-form__options,
+.product-form__gallery,
+.product-form__variant-entries,
+.product-form__file,
+.product-form__discount {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+}
+
+.product-form__categories > legend,
+.product-form__options > legend,
+.product-form__gallery > legend,
+.product-form__variant-entries > legend,
+.product-form__file > legend,
+.product-form__discount > legend {
+    padding: 0 var(--space-1);
+    font-weight: 600;
+}
+
+.product-form__option,
+.product-form__variant-entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+.product-form__values,
+.product-form__value,
+.product-form__stock,
+.product-form__variant-file,
+.product-form__image {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.product-form__values {
+    gap: var(--space-2);
+}
+
+:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry) > label:not(:first-child) {
+    margin-top: var(--space-2);
+}
+
+:is(.product-form__categories, .product-form__options, .product-form__gallery, .product-form__variant-entries, .product-form__file, .product-form__option, .product-form__variant-entry, .product-form__values) > button {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+}
+
+/* A part for another product type stays hidden although its group above has a display of its own (T606 P1-3, data-js="type-only"). */
+.product-form [hidden] {
+    display: none;
+}
+
+.product-form__new-variant {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* A category is its box and name, then the "Ana kategori" box and name, on one line; a sub-category stands under its parent, indented by its level. */
+.product-form__category {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: var(--touch-target);
+}
+
+.product-form__category[data-level="2"] {
+    padding-inline-start: var(--space-5);
+}
+
+.product-form__category[data-level="3"] {
+    padding-inline-start: var(--space-7);
+}
+
+.product-form__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+.product-form__side > h2,
+.product-form__gate-heading,
+.product-form__address,
+.product-form__unsaved {
+    margin: 0;
+}
+
+.product-form__side > h2 {
+    font-size: var(--font-size-large);
+}
+
+.product-form__gate-heading {
+    font-size: var(--font-size-base);
+}
+
+.product-form__gate {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+}
+
+.product-form__address {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.product-form__unsaved {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-warning);
+    background: var(--color-warning-surface);
+}
+
+.product-form__move {
+    margin: 0;
+}
+
+.product-form__variants {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.product-form__variants > h2 {
+    margin: 0;
+}
+
+.product-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.product-form__holders {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
 }
 
 /* E-37, the order's screen (T611; 04 9.9.42, K-803): two columns on the wide class - the work's sections on the left (heading, marks, next step and operation groups, items, defect claims,

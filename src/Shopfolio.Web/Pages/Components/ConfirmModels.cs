@@ -51,12 +51,6 @@ public sealed record ConfirmView(
     /// </summary>
     public IReadOnlyList<ConfirmItem> Items { get; init; } = [];
 
-    /// <summary>
-    /// True puts the focus on "Vazgeç" when the page opens, which also brings the step onto the screen without a script: the window always takes it (04 2.4.4); a customer's step only when it opens
-    /// below the page's head - the account deletion after the re-authentication (04 5.25.13; T611 P4-7).
-    /// </summary>
-    public bool TakesFocus { get; init; } = Surface == ConfirmSurface.AdminWindow;
-
     /// <summary>The lines of the body in order: the warning if any, the sentence, the irreversible sentence if it applies.</summary>
     public IReadOnlyList<string> Lines
     {

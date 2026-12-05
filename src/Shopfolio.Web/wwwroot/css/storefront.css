@@ -1631,7 +1631,7 @@
     overflow-wrap: anywhere;
 }
 
-.order-history__total {
+.order-history__row > .order-history__total {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -1660,6 +1660,11 @@
 
     .account-nav__list {
         flex-direction: column;
+    }
+
+    /* The vertical list's links are one width, the column's. */
+    .account-nav__link {
+        display: flex;
     }
 
     .order-history__head {
@@ -1709,7 +1714,7 @@
 }
 
 .order-tracking > h1 {
-    margin: 0;
+    margin-block-end: 0;
 }
 
 .order-tracking__reminder {

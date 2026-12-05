@@ -518,11 +518,7 @@ internal sealed class ProfileModel : PageModel, IOutcomeTarget
                 [
                     new("Input." + nameof(DeleteAccountInput.ReauthenticationToken), permitValue),
                     new("Input." + nameof(DeleteAccountInput.Confirmed), "true"),
-                ]) with
-            {
-                // The step opens at the foot of the screen: the focus on "Vazgeç" brings it onto the screen (P4-7).
-                TakesFocus = true,
-            };
+                ]);
         }
     }
 

@@ -30,6 +30,29 @@ if (form) {
         }
     });
 
+    // Enter in the coupon's field is "Uygula" (T611 P4-1); Enter in the form's other fields is the form's default button, the confirmation's send. Without the script the default button answers.
+    form.addEventListener("keydown", (event) => {
+        const field = event.target;
+        if (event.key === "Enter" && !event.isComposing && field instanceof HTMLInputElement && field.name === "CouponCode" && field.type !== "hidden" && applyCoupon) {
+            event.preventDefault();
+            sendWith(applyCoupon);
+        }
+    });
+
+    // The summary is a folded row on the narrow and medium class (04 5.13.32): open without the script and on the wide class; folded here unless it carries a message (a coupon's answer).
+    const fold = form.querySelector('[data-js="summary-fold"]');
+    const wide = window.matchMedia("(min-width: 1024px)");
+    if (fold && !wide.matches && !fold.querySelector(".message, .field--invalid, .coupon__applied")) {
+        fold.open = false;
+    }
+
+    // The wide class has no row to open it by: the summary is open there.
+    wide.addEventListener("change", () => {
+        if (fold && wide.matches) {
+            fold.open = true;
+        }
+    });
+
     for (const box of form.querySelectorAll('input[type="checkbox"][name="IsBillingSameAsShipping"]')) {
         const fields = box.closest('[data-js="address-form"]')?.querySelector(".form-fields");
         if (!fields) {

@@ -123,6 +123,8 @@ else
                 </li>
             }
         </ul>
+        @* 04 5.12.18 (T611): on the wide class the breakdown, the province restriction's row and the way on stand in the right column; on the narrow class under the lines. *@
+        <div class="cart__side">
         @if (Model.DeliveryRestriction is { } restriction)
         {
             <div class="delivery cart__delivery">
@@ -166,6 +168,7 @@ else
                 }
             </div>
         </section>
+        </div>
     </div>
 }
 @section Scripts {

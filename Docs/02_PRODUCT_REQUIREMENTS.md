@@ -658,7 +658,7 @@ Boş kategorinin menüdeki görünürlüğü §3.28.6'dadır.
 
 **3.12.3 Tek dosyanın boyut tavanı vardır;** değeri §11'dedir. Kabul edilen dosya türleri ve yüklenen dosyanın güvenliği `05`'in işidir (K-143).
 
-**3.12.4 Dijital üründe adet her zaman 1'dir.** Adet seçici yoktur; bir sipariş kalemi dijital ürünün tek bir satışıdır. Aynı dijital varyantı sepete ikinci kez eklemeye çalışan müşteri "Bu ürün zaten sepetinde" mesajını görür. Aynı ürünün farklı dijital varyantları ayrı kalemlerdir — PDF ve EPUB aynı siparişte alınabilir (K-153).
+**3.12.4 Dijital üründe adet her zaman 1'dir.** Adet seçici yoktur; bir sipariş kalemi dijital ürünün tek bir satışıdır. Aynı dijital varyantı sepete ikinci kez eklemeye çalışan müşteri "Bu ürün zaten sepetinizde" mesajını görür. Aynı ürünün farklı dijital varyantları ayrı kalemlerdir — PDF ve EPUB aynı siparişte alınabilir (K-153).
 
 **3.12.5 İndirmenin adet sınırı vardır, süre sınırı yoktur.** Müşteri dosyayı sipariş sayfasından belli sayıda indirebilir; hak **sipariş kalemi başına** sayılır ve değeri §11'dedir. Hakkı dolmayan müşteri sipariş sayfasına girebildiği sürece indirir (K-146). Hak sipariş anında kaleme donar; firmanın değeri değiştirmesi yalnız yeni siparişlere işler (§3.23.1; K-713). İndirmenin sayıldığı an `05`'in işidir (K-146).
 
@@ -1420,7 +1420,7 @@ Envanter §2.1'in sekiz akışına göre dizilir; önce bütün akışlara uygul
 | 6.2.5 | Sepetteki ürün ya da varyant arşive ya da taslağa alınmış veya silinmiştir | Kalem sepetten çıkar ve müşteriye bir kez söylenir (§3.16.7) | K-130 |
 | 6.2.6 | Müşteri stoktan fazla adet seçer ya da stok sepetteki adedin altına düşer | "Bu adette stok yok" — adet söylenmez; kalem adet düşürülene kadar siparişe girmez (§3.16.8) | K-150 |
 | 6.2.7 | Müşteri bir siparişte alınabilecek adedi aşar | Ürün sepete eklenmez ve sınır sayısıyla söylenir; sonradan aşılan sınırda kalemler mesajla sepette kalır (§3.16.9, §3.16.10) | K-151, K-152 |
-| 6.2.8 | Aynı dijital varyant sepete ikinci kez eklenir | "Bu ürün zaten sepetinde" (§3.12.4) | K-153 |
+| 6.2.8 | Aynı dijital varyant sepete ikinci kez eklenir | "Bu ürün zaten sepetinizde" (§3.12.4) | K-153 |
 | 6.2.9 | Üye, daha önce aldığı dijital varyantı yeniden sepete ekler | Engellenmez; "Bu ürünü daha önce aldınız — sipariş sayfanızdan indirebilirsiniz" uyarısı gösterilir (§3.12.9) | K-236 |
 | 6.2.10 | Teslimat adresi firmanın teslimat yapmadığı bir ildedir | Sipariş verilemez ve sebebi söylenir; defterdeki o adres ödeme adımında seçilemez (§3.20.1) | K-133 |
 | 6.2.11 | Fiziksel kalemli sepetin tutarı asgari sipariş tutarının altındadır | Sipariş verilemez; eksik tutar gösterilir (§3.18.1) | K-155 |

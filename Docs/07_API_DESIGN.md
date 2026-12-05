@@ -2651,7 +2651,7 @@ Kaynağın sırasıyla: `03 §1` (durum makinesi — durumlar, geçişler, kalem
 | `03 §3.2.1.5` | Ürün ya da varyant arşive, taslağa alınmış ya da silinmiş — kalem sepetten çıkar, bir kez söylenir | UC-19 | eşlendi |
 | `03 §3.2.1.6` | Stoktan fazla adet — "Bu adette stok yok", adet söylenmez | UC-05 · UC-20 · UC-19 · konvansiyon — API2-07 | eşlendi |
 | `03 §3.2.1.7` | P-9 aşılır — eklenmez, sınır sayısıyla söylenir; sınır sonradan düşerse kalemler mesajla kalır | UC-05 · UC-20 · UC-19 · konvansiyon — API2-07 | eşlendi |
-| `03 §3.2.1.8` | Aynı dijital varyant ikinci kez — "Bu ürün zaten sepetinde" | UC-05 · konvansiyon — API2-07 | eşlendi |
+| `03 §3.2.1.8` | Aynı dijital varyant ikinci kez — "Bu ürün zaten sepetinizde" | UC-05 · konvansiyon — API2-07 | eşlendi |
 | `03 §3.2.1.9` | Üye daha önce aldığı dijital varyantı ekler — engellenmez, uyarı gösterilir | UC-05 | eşlendi |
 | `03 §3.2.1.10` | Teslimat adresi teslimat yapılmayan ilde — kabul edilmez, sebep söylenir; defterdeki adres seçilemez | UC-22 · UC-25 · UC-27 · konvansiyon — API2-07 | eşlendi |
 | `03 §3.2.1.11` | Asgari sipariş tutarının altı — ödeme adımına geçilmez, eksik tutar gösterilir | UC-19 · UC-22 | eşlendi |

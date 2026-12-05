@@ -24,6 +24,6 @@ public enum CartAddOutcome
     /// <summary>The quantity of the product's lines together would pass the firm's per-order limit (02 3.16.9); the result carries the limit. It wins over <see cref="NoStock"/>.</summary>
     OverOrderLimit,
 
-    /// <summary>A digital variant already in the cart: the second add is refused, the line keeps its one ("Bu ürün zaten sepetinde"; 02 3.12.4).</summary>
+    /// <summary>A digital variant already in the cart: the second add is refused, the line keeps its one ("Bu ürün zaten sepetinizde"; 02 3.12.4).</summary>
     AlreadyInCart,
 }

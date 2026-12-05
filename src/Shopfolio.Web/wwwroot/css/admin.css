@@ -427,58 +427,19 @@
         content: none;
     }
 
-    /* Ten columns (the order list) do not fit one line with whole words: the seven primary ones are the table, the three secondary ones stand under them in the same row with their titles (T611). */
+    /* A wide list of many columns (the order list's ten) is still a table on the wide class (04 2.13.4, 9.8.14) and does not scroll sideways at 1024 px: its cells are tighter and its text a step
+       smaller; a free text (the buyer's name and address, the items) breaks where it must, a number, a code or an amount never does (panel-table__cell--one-line), and a badge breaks between its words (T611). */
     .panel-table:has(th:nth-child(10)) {
-        display: grid;
-        grid-template-columns: repeat(7, auto);
-        background: none;
+        font-size: var(--font-size-small);
     }
 
-    .panel-table:has(th:nth-child(10)) > *,
-    .panel-table:has(th:nth-child(10)) tr {
-        display: grid;
-        grid-column: 1 / -1;
-        grid-template-columns: subgrid;
-    }
-
-    .panel-table:has(th:nth-child(10)) :is(thead, tbody) {
-        gap: 0;
-        background: var(--color-surface);
-    }
-
-    .panel-table:has(th:nth-child(10)) tr {
-        gap: 0;
-        padding-block: var(--space-2);
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .panel-table:has(th:nth-child(10)) :is(th, td) {
-        min-width: auto;
-        padding: var(--space-1) var(--space-2);
-        border: 0;
-    }
-
-    .panel-table:has(th:nth-child(10)) th.panel-table__cell--secondary {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+    .panel-table:has(th:nth-child(10)) .panel-table__row > td,
+    .panel-table:has(th:nth-child(10)) .panel-table__head th {
+        padding: var(--space-2) var(--space-1);
     }
 
     .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary {
-        grid-column: span 2;
-        min-width: 0;
-        font-size: var(--font-size-small);
         overflow-wrap: anywhere;
-    }
-
-    .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary:nth-child(3) {
-        grid-column: span 3;
-    }
-
-    .panel-table:has(th:nth-child(10)) td.panel-table__cell--secondary::before {
-        content: attr(data-label) ": ";
     }
 
     .panel-table:has(th:nth-child(10)) .badge {
@@ -1579,6 +1540,31 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 .order-detail__section > h2 {
     margin: 0;
     font-size: var(--font-size-large);
+}
+
+/* The narrow class's folded operation group (04 9.9.42): order-detail.js turns the group's title into this button; it reads as the title with an arrow that turns as the group opens. */
+.order-detail__fold {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.order-detail__fold::after {
+    content: "\25BE";
+}
+
+.order-detail__fold[aria-expanded="true"]::after {
+    content: "\25B4";
 }
 
 .order-detail__section > h3 {

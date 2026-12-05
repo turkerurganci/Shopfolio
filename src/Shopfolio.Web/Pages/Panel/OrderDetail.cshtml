@@ -7,6 +7,7 @@
 @using Shopfolio.Modules.Ordering.Contracts
 @using Shopfolio.Modules.Payment.Contracts
 @using Shopfolio.Pages.Components
+@using Shopfolio.Pages.Frame
 @using Shopfolio.Pages.Panel
 @model OrderDetailModel
 @*
@@ -94,7 +95,7 @@
 </section>
 @if (Model.IsOpen(OrderOperation.MarkDeliveryFailed) || Model.IsOpen(OrderOperation.ResendOrder) || Model.IsOpen(OrderOperation.CloseOrder))
 {
-    <section class="order-detail__section" id="siparis-islemleri" aria-labelledby="order-operations-heading">
+    <section class="order-detail__section" id="siparis-islemleri" data-js="operation-group" aria-labelledby="order-operations-heading">
         <h2 id="order-operations-heading">Sipariş işlemleri</h2>
         @if (Model.IsOpen(OrderOperation.MarkDeliveryFailed))
         {
@@ -326,3 +327,7 @@
 </section>
 </div>
 </div>
+
+@section Scripts {
+    <script type="module" src="@ViewContext.HttpContext.StaticAsset("js/pages/panel/order-detail.js")"></script>
+}

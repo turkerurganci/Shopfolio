@@ -33,7 +33,7 @@
 }
 @if (drawn.Count > 0 || orphan is not null)
 {
-    <section class="order-detail__section" id="duzeltmeler" aria-labelledby="corrections-heading">
+    <section class="order-detail__section" id="duzeltmeler" data-js="operation-group" aria-labelledby="corrections-heading">
         <h2 id="corrections-heading">@OrderDetailModel.CorrectionsHeading</h2>
         @if (orphan is not null)
         {

@@ -79,7 +79,7 @@ public sealed partial class ProductFormPageTests
 
     private static string VariantRowOf(string html, Guid variantId)
     {
-        int start = html.IndexOf($"<tr data-variant=\"{variantId:D}\">", StringComparison.Ordinal);
+        int start = html.IndexOf($"data-variant=\"{variantId:D}\"", StringComparison.Ordinal);
         Assert.True(start >= 0, "The variant table draws the variant's row.");
         return html[start..html.IndexOf("</tr>", start, StringComparison.Ordinal)];
     }

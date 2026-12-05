@@ -93,8 +93,8 @@ public sealed partial class ProductFormPageTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, status);
         string row = RowOf(html, variants[0]);
-        Assert.Contains("<td>7</td>", row, StringComparison.Ordinal);
-        Assert.Contains("<td>3</td>", row, StringComparison.Ordinal);
+        Assert.Contains("data-label=\"Stok\">7</td>", row, StringComparison.Ordinal);
+        Assert.Contains("data-label=\"Ayrılmış\">3</td>", row, StringComparison.Ordinal);
         Assert.Contains($"<li>{ProductFormModel.ConditionName(PublishCondition.MainCategory)}</li>", html, StringComparison.Ordinal);
         Assert.Contains($"<li>{ProductFormModel.ConditionName(PublishCondition.PublishedVariant)}</li>", html, StringComparison.Ordinal);
         Assert.DoesNotContain($"<li>{ProductFormModel.ConditionName(PublishCondition.Name)}</li>", html, StringComparison.Ordinal);

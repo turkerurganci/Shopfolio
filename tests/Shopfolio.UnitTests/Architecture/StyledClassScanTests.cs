@@ -25,6 +25,7 @@ public sealed class StyledClassScanTests
         ["contact-form"] = "Names the contact form for the tests; the look is the form's (.form).",
         ["copy-button"] = "Names the IBAN's copy button for the tests; the look is the secondary button's (.button--secondary) in its group (.copy).",
         ["empty-state__action"] = "Names the empty list's way out for the tests; the look is the secondary button's (.button--secondary).",
+        ["faq"] = "Names the FAQ page's own section for the tests, which read the page from it; the look is its list's (.faq__list).",
         ["home-showcase--rows-1"] = "Names the content-first layout's one showcase row for the tests; the server gives that layout's four cards (HomepageReader), the grid draws them.",
         ["home-showcase--rows-2"] = "Names the store-first layout's two showcase rows for the tests; the server gives that layout's eight cards (HomepageReader), the grid draws them.",
         ["loading__text"] = "Names the text a loading region must carry (04 2.7.2) for the tests; it is plain text.",

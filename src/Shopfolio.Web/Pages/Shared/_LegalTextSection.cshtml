@@ -36,7 +36,7 @@
     {
         <p class="legal-section__complete">@LegalTextsModel.CompleteText</p>
     }
-    else
+    else if (Model.Completion.Count > 0)
     {
         <ul class="legal-section__completion">
             @foreach (CompletionItemView item in Model.Completion)

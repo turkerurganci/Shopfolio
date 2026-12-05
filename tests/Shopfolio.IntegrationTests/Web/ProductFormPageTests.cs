@@ -93,8 +93,8 @@ public sealed partial class ProductFormPageTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, status);
         string row = RowOf(html, variants[0]);
-        Assert.Contains("<td>7</td>", row, StringComparison.Ordinal);
-        Assert.Contains("<td>3</td>", row, StringComparison.Ordinal);
+        Assert.Contains("data-label=\"Stok\">7</td>", row, StringComparison.Ordinal);
+        Assert.Contains("data-label=\"Ayrılmış\">3</td>", row, StringComparison.Ordinal);
         Assert.Contains($"<li>{ProductFormModel.ConditionName(PublishCondition.MainCategory)}</li>", html, StringComparison.Ordinal);
         Assert.Contains($"<li>{ProductFormModel.ConditionName(PublishCondition.PublishedVariant)}</li>", html, StringComparison.Ordinal);
         Assert.DoesNotContain($"<li>{ProductFormModel.ConditionName(PublishCondition.Name)}</li>", html, StringComparison.Ordinal);
@@ -705,6 +705,27 @@ public sealed partial class ProductFormPageTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.UnprocessableEntity, existing.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, goneValid.StatusCode);
+    }
+
+    [Fact]
+    public async Task SaveProduct_OfADraftWithItsNameEmptied_IsTheSameProductsForm_WithTheEntriesInPlace_AndTheNamesFieldMessage_D1947()
+    {
+        // T611 P4-2 (DEMO_E2E_F6_4 step 16; D-1947): was 500 and an empty "Yeni ürün" form.
+        (Guid productId, Guid[] variants) = await AddProductAsync("Kupa", PublishStatus.Draft, PublishStatus.Draft, (10m, 7));
+        int version = await VersionOfAsync(productId);
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+
+        using HttpResponseMessage response = await PostAsync(client, productId, "SaveProduct", await SaveFieldsAsync(productId, variants[0], name: string.Empty, price: "13"));
+        string html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Ct));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains("<h1>Kupa</h1>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain($"<h1>{ProductFormModel.NewTitle}</h1>", html, StringComparison.Ordinal);
+        Assert.Matches("name=\"Input.Name\"[^>]*aria-invalid=\"true\"|aria-invalid=\"true\"[^>]*name=\"Input.Name\"", html);
+        Assert.Matches("name=\"Input.Variants\\[0\\].Price\"[^>]*value=\"13\"|value=\"13\"[^>]*name=\"Input.Variants\\[0\\].Price\"", html);
+        Assert.Equal("Kupa", await NameOfAsync(productId));
+        Assert.Equal(version, await VersionOfAsync(productId));
     }
 
     [Fact]

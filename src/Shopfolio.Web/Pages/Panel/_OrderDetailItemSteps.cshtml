@@ -33,7 +33,7 @@
 }
 @if (any)
 {
-    <section class="order-detail__section" id="kalem-islemleri" aria-labelledby="order-item-steps-heading">
+    <section class="order-detail__section" id="kalem-islemleri" data-js="operation-group" aria-labelledby="order-item-steps-heading">
         <h2 id="order-item-steps-heading">Kalem işlemleri</h2>
         @if (cancelWhole || cancelItems.Count > 0)
         {
@@ -62,8 +62,8 @@
                         <option value="@option.Value" selected="@(option.Value == sentReason)">@option.Text</option>
                     }
                 </select>
-                <p class="order-detail__warning order-detail__reason-warning order-detail__reason-warning--out-of-stock" role="alert" id="cancel-out-of-stock-warning" hidden="@(!warnsOutOfStock)">@OrderDetailModel.OutOfStockLegalNoticeText</p>
-                <p class="order-detail__reminder order-detail__reason-warning order-detail__reason-warning--agreed" id="cancel-owner-check-reminder" hidden="@(!remindsOwnerCheck)">@OrderDetailModel.OwnerCheckReminderText</p>
+                <p class="order-detail__warning order-detail__reason-warning--out-of-stock" role="alert" id="cancel-out-of-stock-warning" hidden="@(!warnsOutOfStock)">@OrderDetailModel.OutOfStockLegalNoticeText</p>
+                <p class="order-detail__reminder order-detail__reason-warning--agreed" id="cancel-owner-check-reminder" hidden="@(!remindsOwnerCheck)">@OrderDetailModel.OwnerCheckReminderText</p>
                 <label for="cancel-reason-note">@Reasons.ExplanationLabel</label>
                 <textarea id="cancel-reason-note" name="Input.ReasonNote">@Model.Cancel.ReasonNote</textarea>
                 <p class="field__hint">@Reasons.ExplanationHint</p>

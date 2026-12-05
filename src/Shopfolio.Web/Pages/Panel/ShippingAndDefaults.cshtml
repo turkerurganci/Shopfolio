@@ -59,7 +59,7 @@
                 }
                 @foreach (ProvinceChoiceView province in Model.ProvinceChoices)
                 {
-                    <label class="province-list__box">
+                    <label>
                         <input type="checkbox" name="Input.ProvinceIds" value="@province.Id" @(province.IsSelected ? "checked" : null)>
                         @province.Name
                     </label>

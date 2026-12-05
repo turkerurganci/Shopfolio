@@ -63,7 +63,7 @@ else if (!Model.IsOpen)
 else
 {
     <partial name="_FormErrorSummary" model="summary" />
-    <form method="post" asp-antiforgery="true" action="@(FramePaths.Register)?handler=Register" id="registration-form" data-js="submit-once">
+    <form method="post" asp-antiforgery="true" action="@(FramePaths.Register)?handler=Register" id="registration-form" class="form" data-js="submit-once">
         <partial name="_Field" model="nameField" />
         <partial name="_Field" model="emailField" />
         @if (Model.EmailIsTaken)

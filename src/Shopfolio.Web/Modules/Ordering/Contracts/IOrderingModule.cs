@@ -367,7 +367,18 @@ public sealed record OrderForPayment(Guid OrderId, decimal Total, Shopfolio.Modu
 public sealed record OrderOfItem(Guid OrderItemId, Guid OrderId);
 
 /// <summary>The labels of an order item for a list that names it (T532): the item's order and its number, the product name the order recorded and the option values the item was bought with (06 4.18).</summary>
-public sealed record OrderItemLabel(Guid OrderItemId, Guid OrderId, string OrderNumber, string ProductName, string? FirstOptionValue, string? SecondOptionValue);
+public sealed record OrderItemLabel(Guid OrderItemId, Guid OrderId, string OrderNumber, string ProductName, string? FirstOptionValue, string? SecondOptionValue)
+{
+    /// <summary>The item's name as the panel writes it: the product name the order recorded, then the option values the item was bought with in parentheses.</summary>
+    public string ItemName
+    {
+        get
+        {
+            string[] options = [.. new[] { FirstOptionValue, SecondOptionValue }.OfType<string>().Where(v => !string.IsNullOrWhiteSpace(v))];
+            return options.Length == 0 ? ProductName : $"{ProductName} ({string.Join(", ", options)})";
+        }
+    }
+}
 
 /// <summary>An order that holds units of a variant's stock or capacity: its id, its number and the reserved units.</summary>
 public sealed record ReservationHolder(Guid OrderId, string OrderNumber, int Quantity);

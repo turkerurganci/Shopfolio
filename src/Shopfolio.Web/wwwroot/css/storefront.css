@@ -157,6 +157,12 @@
     gap: var(--space-2);
 }
 
+/* The button keeps its word on one line; the field gives way (768 px: the "Ara" button broke letter by letter, T611). */
+.site-search > .button {
+    flex: none;
+    white-space: nowrap;
+}
+
 .site-search__input {
     flex: 1 1 auto;
     min-width: 0;
@@ -452,6 +458,10 @@
     gap: var(--space-5);
 }
 
+.site-footer__identity {
+    min-width: 0;
+}
+
 .site-footer__heading {
     margin: 0 0 var(--space-3);
     font-size: var(--font-size-large);
@@ -498,8 +508,10 @@
     font-weight: 600;
 }
 
+/* The links stand together at the top of their column, however tall the identity block beside them is. */
 .footer-links {
     display: grid;
+    align-content: start;
     gap: var(--space-1);
 }
 
@@ -654,6 +666,203 @@
     overflow-wrap: anywhere;
 }
 
+/* E-13 the payment step (T611; 04 5.13.32, K-757, K-1668). Narrow and medium: one column - a folded row (item count, total) above the sections that leads to the whole summary above the
+   confirmation, the total in a row at the foot of the screen. Wide: the five sections on the left, the summary on the right, in sight while the page scrolls. The markup order is the folded row,
+   the sections, the summary, the confirmation; the columns are the style sheet's, and the Tab key never jumps up to the left. */
+.checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+.checkout__section {
+    margin-block: var(--space-5) 0;
+}
+
+/* The confirmation is set apart from the sections above it: what is confirmed starts under a rule. */
+.checkout__confirm {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.checkout__section > h2,
+.checkout__summary-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-large);
+}
+
+.checkout__email,
+.checkout__reminder {
+    margin: 0 0 var(--space-3);
+    overflow-wrap: anywhere;
+}
+
+.checkout__book,
+.checkout__methods {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+}
+
+/* T611 P4-4: a chosen saved address closes the new address's fields; "Yeni adres" opens them - with or without a script. */
+.checkout__section:has(.checkout__book input[name="AddressBookId"]:checked:not([value=""])) > .checkout__new-address {
+    display: none;
+}
+
+.checkout__new-address {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.checkout__summary {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+/* The folded row (narrow and medium): the item count and the total in the summary's box, a touch target that leads down to the whole summary and the coupon (K-1668). */
+.checkout__fold {
+    margin: var(--space-4) 0 0;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+.checkout__fold-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+    min-height: var(--touch-target);
+    color: var(--color-text);
+}
+
+.checkout__fold-row > strong {
+    margin-inline-start: auto;
+}
+
+.checkout__lines {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* T611 P4-5: the name, the quantity and the amount are three cells; the amount is aligned to the end and never breaks. */
+.checkout__line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+}
+
+.checkout__line-name {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.checkout__line-quantity {
+    color: var(--color-text-muted);
+}
+
+.checkout__line-amount,
+.checkout__total strong,
+.checkout__fold-row strong {
+    white-space: nowrap;
+}
+
+.checkout__line-amount {
+    text-align: end;
+}
+
+.checkout__shipping {
+    margin: 0 0 var(--space-2);
+}
+
+.checkout__total {
+    margin: var(--space-3) 0;
+    font-size: var(--font-size-large);
+}
+
+/* The confirmation: the summary text in the body's type, not a typewriter's; the e-mail line wraps. */
+.checkout__legal {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.checkout__legal > h3,
+.checkout__legal > p {
+    margin: 0;
+}
+
+/* "How the order is placed": its four items a bulleted list (T611; DEMO_E2E_F6_4 §2 item 6), each item's title line and text line as written. */
+.checkout__guide {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    list-style: disc;
+}
+
+.checkout__summary-text {
+    margin: 0;
+    font-family: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.checkout__email-line {
+    overflow-wrap: anywhere;
+}
+
+.checkout__back {
+    margin-block: var(--space-5);
+}
+
+/* The row at the foot of the screen (narrow and medium): the total stays in sight. */
+.checkout__bar {
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-surface);
+    text-align: end;
+}
+
+@media (min-width: 1024px) {
+    .checkout {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        column-gap: var(--space-6);
+    }
+
+    .checkout > * {
+        grid-column: 1;
+    }
+
+    /* The summary is the RIGHT column: it comes after the sections in the markup, so the Tab key goes right to it and on down to the confirmation without an upward jump to
+       the left (WCAG 2.4.3; K-1668). It spans the rows of the sections and stays in sight as the page scrolls. */
+    .checkout > .checkout__summary {
+        grid-column: 2;
+        grid-row: 1 / span 30;
+        position: sticky;
+        top: var(--space-4);
+        max-height: calc(100vh - 2 * var(--space-4));
+        overflow-y: auto;
+        margin-block-start: var(--space-5);
+    }
+
+    .checkout__fold,
+    .checkout__bar {
+        display: none;
+    }
+}
+
 /* ---- Home page and category page (E-01, E-02; T502; 04 5.1, 5.2) ---- */
 
 .home-block {
@@ -689,6 +898,11 @@
     display: block;
     max-width: 100%;
     height: auto;
+}
+
+/* The text column of the side-by-side layout may shrink below its longest word. */
+.home-intro__text {
+    min-width: 0;
 }
 
 .home-intro__summary {
@@ -789,6 +1003,12 @@
     font-size: var(--font-size-small);
 }
 
+.breadcrumb__item {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
 .breadcrumb__item + .breadcrumb__item::before {
     content: "/";
     margin-inline-end: var(--space-2);
@@ -804,6 +1024,11 @@
 .category-title {
     margin: 0 0 var(--space-4);
     overflow-wrap: anywhere;
+}
+
+/* A page with no breadcrumb above its title (E-03) keeps the title off the header. */
+.category-title:first-child {
+    margin-block-start: var(--space-5);
 }
 
 .category-layout {
@@ -1015,6 +1240,11 @@
     font-weight: 600;
 }
 
+.buy-state--sold-out {
+    border-color: var(--color-sales-closed);
+    color: var(--color-sales-closed);
+}
+
 .buy-state--preview {
     border-color: var(--color-draft-text);
     background: var(--color-draft);
@@ -1088,6 +1318,13 @@
     overflow-wrap: anywhere;
 }
 
+/* A draft question or branch the administrator previews is marked along its edge too, not only by its label. */
+.faq__item--draft,
+.branch--draft {
+    border-inline-start: 4px solid var(--color-draft-text);
+    padding-inline-start: var(--space-3);
+}
+
 .faq__draft,
 .branch__draft {
     display: inline-block;
@@ -1102,7 +1339,8 @@
 }
 
 /* ---- Contact page (E-10; 04 5.10) ----
-   Narrow: one column in the order of the identity block, the form and the branches (04 5.10.15). Wide: the identity block and the branches on the left, the form on the right. The identity block is
+   Narrow: one column in the order of the identity block, the form and the branches (04 5.10.15). Wide: the identity block and the branches on the left, the form on the right; the branches begin below the form's row, so the
+   Tab key goes from the form's button down to them, never up (WCAG 2.4.3; T611). The identity block is
    never folded and a long title or address breaks into lines (04 8.3.3). */
 
 .contact__layout {
@@ -1129,6 +1367,10 @@
     min-width: 0;
 }
 
+.contact__title {
+    margin-block: 0 var(--space-4);
+}
+
 .contact__heading {
     margin-block: 0 var(--space-3);
 }
@@ -1141,7 +1383,9 @@
     margin-block-start: var(--space-3);
 }
 
-.contact-form__notice {
+.contact-form__notice,
+.registration__privacy,
+.sign-in__privacy {
     margin-block: var(--space-3) 0;
     font-size: var(--font-size-small);
 }
@@ -1155,7 +1399,8 @@
     overflow: hidden;
 }
 
-.contact-sent {
+.contact-sent,
+.registration-sent {
     display: grid;
     gap: var(--space-3);
     justify-items: start;
@@ -1219,7 +1464,7 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas:
             "identity form"
-            "branches form";
+            "branches .";
         align-items: start;
     }
 }
@@ -1232,6 +1477,19 @@
 
 .account-layout__content {
     min-width: 0;
+}
+
+/* The five sections of the account screen (04 5.25.3 to 5.25.7): each its own block, a line between them, its heading close to its content. */
+.account-section {
+    padding-block: var(--space-4);
+}
+
+.account-section + .account-section {
+    border-block-start: 1px solid var(--color-border);
+}
+
+.account-section > h2 {
+    margin-block: 0 var(--space-3);
 }
 
 .account-nav__list {
@@ -1280,6 +1538,24 @@
 .address-card__name {
     margin: 0 0 var(--space-2);
     font-size: var(--font-size-large);
+}
+
+/* The card reads recipient first, then where, then the line and the phone (04 5.26.4); a long line breaks, the phone does not. */
+.address-card__recipient {
+    font-weight: 600;
+}
+
+.address-card__place,
+.address-card__phone {
+    color: var(--color-text-muted);
+}
+
+.address-card__line {
+    overflow-wrap: anywhere;
+}
+
+.address-card__phone {
+    white-space: nowrap;
 }
 
 .address-card__actions {
@@ -1338,6 +1614,26 @@
     font-weight: 600;
 }
 
+/* The number, the day and the total never break inside (04 5.27.11); the first item's line does, anywhere. */
+.order-history__number,
+.order-history__date,
+.order-history__total {
+    white-space: nowrap;
+}
+
+.order-history__date {
+    color: var(--color-text-muted);
+}
+
+.order-history__items {
+    overflow-wrap: anywhere;
+}
+
+.order-history__row > .order-history__total {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .order-history__link::after {
     content: "";
     position: absolute;
@@ -1362,6 +1658,11 @@
 
     .account-nav__list {
         flex-direction: column;
+    }
+
+    /* The vertical list's links are one width, the column's. */
+    .account-nav__link {
+        display: flex;
     }
 
     .order-history__head {
@@ -1403,14 +1704,119 @@
     }
 }
 
+/* E-15 — the order tracking (04 5.15.8): one column, the two fields one under the other; the reminder of the two other ways is set apart under the form. */
+.order-tracking {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 40rem;
+}
+
+.order-tracking > h1 {
+    margin-block-end: 0;
+}
+
+.order-tracking__reminder {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.order-tracking__reminder > p {
+    margin: 0 0 var(--space-2);
+}
+
+/* E-20 — the way to the sign-in under a taken e-mail belongs to that field: it sits close under it. */
+.field__follow {
+    margin-block-start: calc(-1 * var(--space-2));
+    font-size: var(--font-size-small);
+}
+
 /* E-14 — the order confirmation and waiting screen and the payment page (T510; 04 5.14.6, 5.14.11; 08 2.1.4 item 2; K-1558) */
 .order-confirmation {
     display: grid;
     gap: var(--space-4);
+    max-width: 48rem;
+    padding-block-start: var(--space-5);
 }
 
-/* The IBAN stays on one line at every width and can be selected and copied as one block (04 5.14.11). */
-.order-confirmation__iban {
+.order-confirmation__heading > h1,
+.order-confirmation__heading > p {
+    margin: 0 0 var(--space-2);
+}
+
+/* The card's way on and the transfer's facts stand in one box under the heading (T611; 04 5.14.3, 5.14.4). */
+.order-confirmation__card,
+.order-confirmation__transfer {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+.order-confirmation__card > p,
+.order-confirmation__transfer > h2,
+.order-confirmation__transfer > p,
+.order-confirmation__form {
+    margin: 0;
+}
+
+.order-confirmation__transfer > h2,
+.payment-page > h2 {
+    font-size: var(--font-size-large);
+}
+
+.payment-page {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.payment-page > h2,
+.payment-page > p {
+    margin: 0;
+}
+
+/* The transfer's facts on E-14 and E-16 (04 5.14.4, 5.16.4): a label above its value on the narrow class, side by side from the medium class. */
+.order-confirmation__transfer > dl,
+.order-page__transfer > dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-4);
+    margin: 0;
+}
+
+.order-confirmation__transfer > dl > dt,
+.order-page__transfer > dl > dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.order-confirmation__transfer > dl > dd,
+.order-page__transfer > dl > dd {
+    margin: 0 0 var(--space-3);
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .order-confirmation__transfer > dl,
+    .order-page__transfer > dl {
+        grid-template-columns: max-content minmax(0, 1fr);
+        align-items: baseline;
+    }
+
+    .order-confirmation__transfer > dl > dt,
+    .order-page__transfer > dl > dt {
+        font-size: var(--font-size-base);
+    }
+}
+
+/* The IBAN never breaks: it stays on one line at every width and can be selected and copied as one block; the copy button goes under it where the line is short (04 5.14.11, 5.16.21). */
+.order-confirmation__iban,
+.order-page__iban {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     white-space: nowrap;
     overflow-x: auto;
 }
@@ -1442,6 +1848,138 @@
     color: var(--color-text-muted);
 }
 
+/* E-12 the cart (T611; 04 5.12.18). Narrow: one column - a line has the picture and the name on one row, the price, the quantity and the line amount on the row under it; the breakdown and the way
+   on under the lines. Wide: the lines on the left, the breakdown, the province restriction and the way on in the right column. */
+.cart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.cart__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--color-border);
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+}
+
+.cart-line > * {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.cart-line__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cart-line__name > a {
+    display: inline-flex;
+    align-items: center;
+}
+
+.cart-line > .cart-line__price {
+    grid-column: 1;
+    white-space: nowrap;
+}
+
+.cart-line > .cart-line__quantity {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.cart-line__quantity > .change-notice,
+.cart-line__quantity > .message,
+.cart-line__quantity > .error-summary {
+    flex: 1 0 100%;
+}
+
+.cart-line__quantity > input {
+    inline-size: 5rem;
+    min-height: var(--touch-target);
+}
+
+.cart-line > .cart-line__total {
+    grid-column: 3;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: end;
+}
+
+.cart-line > .cart-line__remove {
+    justify-self: start;
+}
+
+.cart__summary {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+.cart__breakdown,
+.order-page__breakdown > dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-3);
+}
+
+.cart__breakdown > dd,
+.order-page__breakdown > dl > dd {
+    margin: 0;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* The payable total is the breakdown's last pair, the line the eye looks for. */
+.cart__breakdown > dt:last-of-type,
+.cart__breakdown > dd:last-of-type,
+.order-page__total {
+    font-weight: 600;
+    font-size: var(--font-size-large);
+}
+
+.cart__delivery {
+    margin-block-end: var(--space-4);
+}
+
+.cart__proceed {
+    display: grid;
+    margin-block-start: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+    .cart {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        column-gap: var(--space-6);
+    }
+
+    .cart > * {
+        grid-column: 1;
+    }
+
+    .cart > .cart__side {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        position: sticky;
+        top: var(--space-4);
+    }
+}
+
 /* The order page's item picture is a thumbnail like the cart line's, never the page width (T607, P1-6; DEMO_E2E_F6 step 31). */
 .order-items__image {
     display: block;
@@ -1449,4 +1987,329 @@
     block-size: 4rem;
     max-inline-size: 100%;
     object-fit: cover;
+}
+
+/* E-16 the order page (T611; 04 5.16.21). Narrow and medium: one column in the order of 5.16.3. Wide: two columns - the heading, what is expected, the items and the operations on the left;
+   the breakdown, the delivery and the addresses on the right; the documents under both at full width. The two badges stay two at every width. */
+.order-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 var(--space-6);
+    align-items: start;
+    padding-block-start: var(--space-5);
+}
+
+.order-page__heading > h1 {
+    margin: 0 0 var(--space-2);
+}
+
+.order-page__date {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-muted);
+}
+
+.order-page section {
+    margin-block: var(--space-5) 0;
+}
+
+.order-page section > h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-large);
+}
+
+.order-page section > h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--font-size-base);
+}
+
+/* What is expected from the customer is a lasting message in its place (04 5.16.4): set apart from the regions under it. */
+.order-page__expected {
+    padding: var(--space-4);
+    border: 1px solid var(--color-info);
+    border-inline-start-width: 4px;
+    border-radius: var(--radius-1);
+    background: var(--color-info-surface);
+}
+
+.order-page__transfer > p {
+    margin: 0 0 var(--space-3);
+}
+
+/* An item's row: the picture and the name on one line, the quantity, the unit price and the amount on the line under it, the records and the item's own field and button under those. */
+.order-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--color-border);
+}
+
+.order-items__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--color-border);
+}
+
+.order-items__item > * {
+    flex: 1 0 100%;
+    margin: 0;
+}
+
+.order-items__item > .order-items__image {
+    flex: 0 0 4rem;
+}
+
+.order-items__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.order-items__image + .order-items__name {
+    flex: 1 1 calc(100% - 4rem - var(--space-3));
+    min-width: 0;
+}
+
+.order-items__item > .order-items__quantity,
+.order-items__item > .order-items__price,
+.order-items__item > .order-items__amount {
+    flex: 0 1 auto;
+    white-space: nowrap;
+}
+
+.order-items__price,
+.order-items__open,
+.order-items__delivery-date,
+.order-items__downloads-left {
+    color: var(--color-text-muted);
+}
+
+.order-items__open {
+    margin-inline-start: var(--space-2);
+}
+
+.order-items__item > .order-items__amount {
+    margin-inline-start: auto;
+    font-weight: 600;
+}
+
+.order-items__exemption {
+    font-size: var(--font-size-small);
+    color: var(--color-warning);
+}
+
+.order-items__item > .order-items__download {
+    flex: 0 0 auto;
+}
+
+.order-items__downloads-left {
+    font-size: var(--font-size-small);
+}
+
+/* The IBAN form on an item's row or in "Sizden beklenen" (04 5.16.12): its reason above the field, the save button under it. */
+.order-iban {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 40rem;
+}
+
+.order-iban > .button {
+    justify-self: start;
+}
+
+.order-iban__reason {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* The operations are equal secondary buttons side by side; none stands out and none is hidden (04 5.16.2). */
+.order-operations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-refunds {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+.order-page__delivery > p,
+.order-page__addresses > p,
+.order-page__address > p {
+    margin: 0 0 var(--space-1);
+    overflow-wrap: anywhere;
+}
+
+.order-page__address {
+    margin-block-start: var(--space-3);
+}
+
+.order-page__address > h3 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-base);
+}
+
+/* The documents open in place one under the other (04 5.16.9); the summary line is a full touch target. */
+.order-document {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    margin-block-end: var(--space-2);
+}
+
+.order-document > summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    cursor: pointer;
+}
+
+.order-document > ul,
+.order-document__text {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-3);
+    overflow-wrap: anywhere;
+}
+
+.order-document__text > p {
+    margin: 0 0 var(--space-2);
+}
+
+@media (min-width: 1024px) {
+    .order-page {
+        grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+
+    .order-page__side {
+        padding: 0 var(--space-4) var(--space-4);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-1);
+        background: var(--color-surface-alt);
+    }
+
+    .order-page__documents {
+        grid-column: 1 / -1;
+    }
+}
+
+/* E-17, E-18, E-19 the customer's operation screens (T611; 04 5.17.15, 5.18.15, 5.19.12): one column on every class. An item's row has its name on one line and the quantity field and the open
+   units under it; the name wraps. The last step's parts stand together (the confirmation's own box). The description field is the form's full width; the return address wraps, never cut. */
+.operation-screen {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+    padding-block-start: var(--space-5);
+}
+
+.operation-screen > h1 {
+    margin: 0;
+}
+
+.operation-screen__form {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.operation-screen__form > .field {
+    max-width: none;
+}
+
+.operation-screen__items {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+    list-style: none;
+}
+
+.operation-screen__items > legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font-weight: 600;
+}
+
+.operation-screen__item {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--color-border);
+}
+
+.operation-screen__choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+}
+
+.operation-screen__choice > span,
+.operation-screen__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.operation-screen__item > .field {
+    max-width: 10rem;
+}
+
+.operation-screen__quantity,
+.operation-screen__limit,
+.operation-screen__last-day {
+    color: var(--color-text-muted);
+}
+
+.operation-screen__condition {
+    color: var(--color-warning);
+    font-weight: 600;
+}
+
+.operation-screen__refund,
+.operation-screen__fee {
+    margin: 0;
+}
+
+/* The return information and the reopened claim are boxes of their own between the items and the last step. */
+.operation-screen__return,
+.operation-screen__claim {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-1);
+    background: var(--color-surface-alt);
+}
+
+.operation-screen__return > h2 {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+.operation-screen__return > p,
+.operation-screen__claim > p,
+section.operation-screen__refund > p {
+    margin: 0;
+}
+
+section.operation-screen__refund {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.operation-screen__address {
+    font-style: normal;
+    overflow-wrap: anywhere;
+}
+
+.operation-screen__description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }

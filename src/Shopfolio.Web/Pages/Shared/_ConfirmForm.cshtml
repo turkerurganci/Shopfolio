@@ -5,16 +5,16 @@
     The form of the confirmation (T541; 04 2.4.1): the same anatomy in the window and in the customer's step. After the click the button can not be pressed twice and says that the operation continues
     (data-js="submit-once", 09 16.2 item 3); without the script the protection is the post-redirect-get and the server's re-check (07 2.5.1).
 *@
-<form method="post" action="@(Model.ActionPath)?handler=@(Model.Handler)" asp-antiforgery="true" class="confirm__form" data-js="submit-once">
+<form method="post" action="@(Model.ActionPath)?handler=@(Model.Handler)" asp-antiforgery="true" data-js="submit-once">
     <h2 class="confirm__title" id="@ConfirmView.HeadingId">@Model.OperationName</h2>
-    <div class="confirm__body">
+    <div>
         @if (Model.Items.Count > 0)
         {
             @* The customer's last step names what it takes, item by item with its units (04 5.17.6; K-795). *@
             <ul class="confirm__items">
                 @foreach (ConfirmItem item in Model.Items)
                 {
-                    <li class="confirm__item"><span class="confirm__item-name">@item.Name</span> · <span class="confirm__item-quantity">@Shopfolio.Infrastructure.DisplayFormat.Number(item.Quantity) adet</span></li>
+                    <li><span class="confirm__item-name">@item.Name</span> · <span class="confirm__item-quantity">@Shopfolio.Infrastructure.DisplayFormat.Number(item.Quantity) adet</span></li>
                 }
             </ul>
         }

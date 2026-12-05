@@ -4,7 +4,7 @@
    No live countdown, no hour, minute or second. The legal interest line shows only on the panel's shipping and service periods once they have run out. *@
 <span class="period-indicator@(Model.IsOver ? " period-indicator--over" : string.Empty)">
     <span class="period-indicator__label">@Model.Label:</span>
-    <span class="period-indicator__text">@Model.Text</span>
+    <span>@Model.Text</span>
     @if (Model.ShowsLegalInterest)
     {
         <span class="period-indicator__interest" role="alert">@PeriodIndicator.LegalInterestMessage</span>

@@ -191,7 +191,7 @@ public static class CartAddMessages
     /// </summary>
     public const string NoStockText = "Bu adette stok yok";
 
-    public const string AlreadyInCartText = "Bu ürün zaten sepetinde";
+    public const string AlreadyInCartText = "Bu ürün zaten sepetinizde";
 
     public const string RepurchaseWarningText = "Bu ürünü daha önce aldınız — sipariş sayfanızdan indirebilirsiniz";
 

@@ -56,7 +56,7 @@
             {
                 <div class="contact-sent" id="contact-sent">
                     <partial name="_Message" model='Messages.InPlace(MessageMeaning.Success, "Mesajınız firmaya iletildi. Cevap, yazdığınız e-posta adresine gelecek.")' />
-                    <a class="button button--secondary contact-sent__new" href="@FramePaths.Contact">Yeni bir mesaj yaz</a>
+                    <a class="button button--secondary" href="@FramePaths.Contact">Yeni bir mesaj yaz</a>
                 </div>
             }
             else if (!Model.Form.IsOpen)
@@ -99,7 +99,7 @@
                 <ul class="branch-list">
                     @foreach (ContactBranchView branch in content.Branches)
                     {
-                        string address = string.Join(" ", new[] { branch.AddressLine, branch.District, branch.ProvinceName }.Where(part => !string.IsNullOrWhiteSpace(part)));
+                        string address = Shopfolio.Infrastructure.DisplayFormat.Address(branch.AddressLine, branch.District, branch.ProvinceName);
                         <li class="branch@(branch.IsDraft ? " branch--draft" : string.Empty)">
                             @if (branch.ImageId is Guid imageId)
                             {

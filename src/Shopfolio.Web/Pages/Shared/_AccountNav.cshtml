@@ -18,7 +18,7 @@
     <ul class="account-nav__list">
         @foreach ((string text, string path) in items)
         {
-            <li class="account-nav__item">
+            <li>
                 @if (string.Equals(path, Model, StringComparison.Ordinal))
                 {
                     <a class="account-nav__link account-nav__link--current" href="@path" aria-current="page">@text</a>

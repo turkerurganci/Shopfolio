@@ -11,7 +11,10 @@
     addresses and e-mail, documents. Every value comes from the page model; the view decides nothing - no status name, no date sum (09 8.3 item 2c). A closed operation has no button
     at all (04 5.16.6). No meta refresh and no script refreshes the page while a card result is awaited (04 5.16.4). The documents open in place (04 5.16.9).
 *@
+@* T611 (04 5.16.21): the main column (heading to operations) and the side column (breakdown, delivery, addresses) are two groups in the order of 5.16.3; the style sheet sets them side by side
+   on the wide class and keeps the documents under both. *@
 <article class="order-page" aria-labelledby="order-page-title">
+    <div>
     <header class="order-page__heading">
         <h1 id="order-page-title">Sipariş @Model.Summary.OrderNumber</h1>
         <p class="order-page__date">Sipariş tarihi: @Model.CreatedOnText</p>
@@ -70,7 +73,7 @@
         </section>
     }
 
-    <section class="order-page__items" aria-labelledby="order-items-title">
+    <section aria-labelledby="order-items-title">
         <h2 id="order-items-title">Kalemler</h2>
         <ul class="order-items">
             @foreach (OrderPageItem item in Model.Detail.Items)
@@ -131,7 +134,7 @@
 
     @if (Model.ScreenLinks.Count > 0 || Model.OperationReasonText is not null)
     {
-        <section class="order-page__operations" aria-labelledby="order-operations-title">
+        <section aria-labelledby="order-operations-title">
             <h2 id="order-operations-title">İşlemler</h2>
             @if (Model.OperationReasonText is string reason)
             {
@@ -145,7 +148,9 @@
             </ul>
         </section>
     }
+    </div>
 
+    <div class="order-page__side">
     <section class="order-page__breakdown" aria-labelledby="order-breakdown-title">
         <h2 id="order-breakdown-title">Tutarın dökümü</h2>
         <dl>
@@ -163,8 +168,8 @@
                 <dt>Kargo ücreti</dt>
                 <dd>@(Model.Detail.Breakdown.IsShippingFree ? "Kargo ücretsiz" : DisplayFormat.Amount(Model.Detail.Breakdown.ShippingFee))</dd>
             }
-            <dt>Toplam</dt>
-            <dd>@DisplayFormat.Amount(Model.Detail.Breakdown.Total)</dd>
+            <dt class="order-page__total">Toplam</dt>
+            <dd class="order-page__total">@DisplayFormat.Amount(Model.Detail.Breakdown.Total)</dd>
             <dt>Ödeme yöntemi</dt>
             <dd>@Model.PaymentMethodText</dd>
         </dl>
@@ -241,6 +246,7 @@
             }
         }
     </section>
+    </div>
 
     <section class="order-page__documents" aria-labelledby="order-documents-title">
         <h2 id="order-documents-title">Belgeler</h2>

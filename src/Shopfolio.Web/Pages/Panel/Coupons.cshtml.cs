@@ -156,9 +156,9 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
 
     private static readonly PanelTableColumn[] Columns =
     [
-        new("Kod", true),
+        new("Kod", true, IsOneLine: true),
         new("Tür ve değer", true),
-        new("Asgari sepet tutarı", false),
+        new("Asgari sepet tutarı", false, IsOneLine: true),
         new("Geçerlilik aralığı", false),
         new("Kullanım", true),
         new("Hâl", true),

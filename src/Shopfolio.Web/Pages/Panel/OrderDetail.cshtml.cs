@@ -353,7 +353,7 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
         PanelStepResult result = await RunStepAsync((steps, token) => steps.MarkPaidAsync(id, admin, input.Version, input.Confirmed, token), ct);
         return result.Refusal == TransitionRefusal.ConfirmationRequired
             ? await AskAsync(id, () => MarkPaidConfirm(id, input.Version), ct)
-            : await AnswerAsync(id, result, ct, NoticeCode.Saved);
+            : await AnswerAsync(id, result, ct);
     }
 
     /// <summary>UC-124: the shipment; the carrier and the tracking number or the own-vehicle declaration are required (422); unconfirmed 200, confirmed 303.</summary>
@@ -475,13 +475,18 @@ public sealed partial class OrderDetailModel : PageModel, IReadsOnForgeryRefusal
             fields);
     }
 
-    private async Task<IActionResult> AnswerAsync(Guid id, PanelStepResult result, CancellationToken ct, NoticeCode? success = null)
+    /// <summary>
+    /// The one success answer of the order's page: every operation that wrote comes back to the order with "Kaydedildi" (07 6.3.1: UC-123 ... UC-154 -> UC-92; T611 P4-3,
+    /// DEMO_E2E_F6_4 steps 34-44). A refused operation never comes here - its answer is the page with the refusal, without the notice.
+    /// </summary>
+    private static IActionResult Saved(Guid id) => FormResults.SeeOther(PathOf(id), NoticeCode.Saved);
+
+    private async Task<IActionResult> AnswerAsync(Guid id, PanelStepResult result, CancellationToken ct)
     {
         switch (result.Refusal)
         {
             case null:
-                // T610 (P3-1; DEMO_E2E_F6_3 steps 34, 40, 46): a step whose 07 6.3.1 row names a success code (UC-123, UC-129, UC-134 -> UC-92) says it on the order's page.
-                return success is { } successCode ? FormResults.SeeOther(PathOf(id), successCode) : FormResults.SeeOther(PathOf(id));
+                return Saved(id);
             case TransitionRefusal.OrderNotFound:
                 return NotFound();
             case TransitionRefusal.VersionConflict:

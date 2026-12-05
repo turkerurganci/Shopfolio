@@ -432,7 +432,7 @@ public sealed partial class LegalTextPageTests : IAsyncLifetime
             Form(("Input.LegalTextType", "CookiePolicy"), ("Input.Text", "<p>aynı metin</p>"), ("Input.Version", "1")),
             Ct);
         Assert.Equal(HttpStatusCode.SeeOther, first.StatusCode);
-        Assert.Equal(PanelPath, first.Headers.Location?.OriginalString);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address(PanelPath, Shopfolio.Infrastructure.Notices.NoticeCode.Saved), first.Headers.Location?.OriginalString); // T611 P4-3: UC-174 -> UC-102
         (_, string afterFirst) = await GetAsync(client, PanelPath);
         string version = FieldValue(SectionOf(afterFirst, "cookie-policy"), "Input.Version")!;
 
@@ -442,7 +442,7 @@ public sealed partial class LegalTextPageTests : IAsyncLifetime
             Ct);
 
         Assert.Equal(HttpStatusCode.SeeOther, second.StatusCode);
-        Assert.Equal(PanelPath, second.Headers.Location?.OriginalString);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address(PanelPath, Shopfolio.Infrastructure.Notices.NoticeCode.Saved), second.Headers.Location?.OriginalString); // T611 P4-3: UC-174 -> UC-102
         Assert.Equal([1, 2], await NumbersAsync("CookiePolicy"));
         Assert.Equal(2, await ScalarAsync<int>("SELECT count(*)::int FROM audit_logs WHERE target_record_type = 'LegalTextVersion'"));
         (_, string after) = await GetAsync(client, PanelPath);

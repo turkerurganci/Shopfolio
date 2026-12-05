@@ -99,8 +99,7 @@ internal sealed class PanelRequestListService : IPanelRequestList
     internal static string ItemNameOf(OrderItemLabel label)
     {
         ArgumentNullException.ThrowIfNull(label);
-        string[] options = [.. new[] { label.FirstOptionValue, label.SecondOptionValue }.OfType<string>().Where(v => !string.IsNullOrWhiteSpace(v))];
-        return options.Length == 0 ? label.ProductName : $"{label.ProductName} ({string.Join(", ", options)})";
+        return label.ItemName;
     }
 
     private static ContactRequestStatus[] ContactStatusesOf(IReadOnlyCollection<PanelRequestStatus> statuses) =>

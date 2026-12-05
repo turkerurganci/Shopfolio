@@ -90,6 +90,12 @@ public sealed class FieldView
     /// <summary>True for the first wrong field of a submitted form: the field's tag carries <c>autofocus</c> (04 2.3.2).</summary>
     public bool Autofocus { get; internal init; }
 
+    /// <summary>
+    /// The id of the form the field belongs to when it is not the form it stands in (the <c>form</c> attribute); null for the enclosing form. The payment step's coupon field is its coupon form's
+    /// (T611 P4-1): Enter there sends that form's first button, "Uygula".
+    /// </summary>
+    public string? FormOwner { get; internal init; }
+
     /// <summary>The element id: the framework's id of the name (<c>Input.RecipientName</c> to <c>Input_RecipientName</c>), the id the label, the summary and the message are tied by.</summary>
     public string Id => FormErrorSummary.FieldIdOf(Name);
 
@@ -164,8 +170,12 @@ public static class Fields
     public static FieldView Email(string name, string label, FieldRequirement requirement, string? value = null, string? autocomplete = "email") =>
         new(name, label, FieldKind.Email, requirement) { Value = value, Autocomplete = autocomplete };
 
+    /// <summary>
+    /// A telephone field. The number is shown grouped as every other place writes it (04 8.2.6; T611 P4-9): "0212 555 00 00", not the stored ten digits; the save reads the grouped text as the
+    /// same number (<see cref="Shopfolio.Infrastructure.RequestFormat.StoredPhone"/>). A text that is no number of ten digits stays as it was typed.
+    /// </summary>
     public static FieldView Telephone(string name, string label, FieldRequirement requirement, string? value = null, string? autocomplete = "tel") =>
-        new(name, label, FieldKind.Telephone, requirement) { Value = value, Autocomplete = autocomplete };
+        new(name, label, FieldKind.Telephone, requirement) { Value = value is null ? null : Shopfolio.Infrastructure.DisplayFormat.Phone(value), Autocomplete = autocomplete };
 
     public static FieldView TextArea(string name, string label, FieldRequirement requirement, string? value = null, int? maxLength = null, string? autocomplete = null, string? hint = null) =>
         new(name, label, FieldKind.TextArea, requirement) { Value = value, MaxLength = CheckedLimit(maxLength), Autocomplete = autocomplete, Hint = hint };
@@ -229,6 +239,28 @@ public static class Fields
             ReadOnly = field.ReadOnly,
             Error = Messages.ForField(field.Id, error.Text),
             Autofocus = string.Equals(field.Id, summary.FirstFieldId, StringComparison.OrdinalIgnoreCase),
+            FormOwner = field.FormOwner,
+        };
+    }
+
+    /// <summary>The field as one of the form <paramref name="formId"/> (the <c>form</c> attribute), wherever it stands.</summary>
+    public static FieldView InForm(FieldView field, string formId)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        ArgumentException.ThrowIfNullOrWhiteSpace(formId);
+        return new FieldView(field.Name, field.Label, field.Kind, field.Requirement)
+        {
+            Value = field.Value,
+            MaxLength = field.MaxLength,
+            Options = field.Options,
+            Hint = field.Hint,
+            Min = field.Min,
+            Max = field.Max,
+            Autocomplete = field.Autocomplete,
+            ReadOnly = field.ReadOnly,
+            Error = field.Error,
+            Autofocus = field.Autofocus,
+            FormOwner = formId,
         };
     }
 
@@ -255,6 +287,7 @@ public static class Fields
             ReadOnly = true,
             Error = field.Error,
             Autofocus = field.Autofocus,
+            FormOwner = field.FormOwner,
         };
     }
 

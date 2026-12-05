@@ -65,6 +65,21 @@ public sealed partial class CheckoutPageTests
         {
             Assert.Contains(CouponFields.RejectedMessage, html, StringComparison.Ordinal);
             Assert.DoesNotContain("class=\"coupon__applied\"", html, StringComparison.Ordinal);
+
+            // The refused code stays in its field, which is marked and names the field's own message (04 2.12.1.1): the customer sees why no order was placed, beside the code.
+            Match field = Regex.Match(html, "<input [^>]*name=\"CouponCode\"[^>]*>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            Assert.True(field.Success);
+            Assert.Contains("value=\"YOKBOYLEKOD\"", field.Value, StringComparison.Ordinal);
+            Assert.Contains("aria-invalid=\"true\"", field.Value, StringComparison.Ordinal);
+            string describedBy = Regex.Match(field.Value, "aria-describedby=\"([^\"]+)\"", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)).Groups[1].Value;
+            Match message = Regex.Match(
+                html,
+                "<div class=\"message [^\"]*message--field\"[^>]*id=\"(?<id>[^\"]+)\"[^>]*>(?:(?!</div>).)*" + Regex.Escape(CouponFields.RejectedMessage),
+                RegexOptions.CultureInvariant | RegexOptions.Singleline,
+                TimeSpan.FromSeconds(1));
+            Assert.True(message.Success, "kupon reddi alan iletisi olarak çizilmedi");
+            Assert.Contains(message.Groups["id"].Value, describedBy.Split(' '));
+            Assert.True(message.Index > field.Index, "kupon reddi alanın yanında değil");
         }
 
         // The coupon's answer, not the confirmation's: no box is marked; the typed values - the guest's e-mail included - stay; the ticks stay while the summary stays (a refused code), an applied code changes the summary and clears them (04 2.12.7.3).

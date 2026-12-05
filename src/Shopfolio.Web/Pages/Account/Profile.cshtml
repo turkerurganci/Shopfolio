@@ -126,7 +126,9 @@
     </ul>
 </section>
 
-<section class="account-section" id="account-delete" aria-labelledby="account-delete-heading">
+@* After the re-authentication the last step opens in this section, at the foot of the screen: the section takes the focus, which brings it - heading, summary and step - onto the screen with or
+   without a script (P4-7). "Vazgeç" does not take it: the customer's step is no window (04 2.4.5). *@
+<section class="account-section" id="account-delete" aria-labelledby="account-delete-heading" tabindex="@(Model.Confirmation is null ? null : "-1")" autofocus="@(Model.Confirmation is not null)">
     <h2 id="account-delete-heading">@AccountTexts.DeleteHeading</h2>
     <p id="account-delete-summary">@AccountTexts.DeleteSummary</p>
     @if (Model.DeleteMessage is { } deleteMessage)

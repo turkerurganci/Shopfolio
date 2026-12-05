@@ -66,6 +66,9 @@ internal sealed class BrandModel : PageModel
 
     public const string NameFallbackPrefix = "Marka adı girilene kadar sitenin alan adı gösterilir: ";
 
+    /// <summary>T611 P4-8 (02 3.29.3; K-1649): until a brand name is entered the storefront and the e-mails show the company identity's "İşletme adı" when the firm filled it.</summary>
+    public const string BusinessNameFallbackPrefix = "Marka adı girilene kadar firma kimliğindeki işletme adı gösterilir: ";
+
     public const string LogoFallbackText = "Logo yüklenmediyse marka adı yazıyla gösterilir.";
 
     public const string ColorPlaceholderHint = "#RRGGBB biçiminde, örneğin #1A56DB. Boş bırakırsanız ürünün varsayılan rengi kullanılır.";
@@ -92,13 +95,14 @@ internal sealed class BrandModel : PageModel
 
     private readonly ICorporateContentModule _content;
     private readonly ICatalogModule _catalog;
+    private readonly Shopfolio.Modules.Settings.Contracts.ISettingsModule _settings;
     private readonly ITransactionRunner _transactions;
     private readonly RejectionLog _rejections;
     private BrandingSection _section = new(null, null, null, null, true, 1);
     private BrandIdentity? _identity;
     private bool _ran;
 
-    public BrandModel(ICorporateContentModule content, ICatalogModule catalog, ITransactionRunner transactions, RejectionLog rejections)
+    public BrandModel(ICorporateContentModule content, ICatalogModule catalog, ITransactionRunner transactions, RejectionLog rejections, Shopfolio.Modules.Settings.Contracts.ISettingsModule settings)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -108,6 +112,7 @@ internal sealed class BrandModel : PageModel
         _catalog = catalog;
         _transactions = transactions;
         _rejections = rejections;
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
     }
 
     /// <summary>The entries the form shows: the stored values when it opens, the sent values when it is shown again (with the new image after an upload).</summary>
@@ -124,6 +129,12 @@ internal sealed class BrandModel : PageModel
 
     /// <summary>The brand as the site shows it now: what an empty part falls back to (04 9.15.3-9.15.6).</summary>
     public BrandIdentity Identity => _identity ?? throw new InvalidOperationException("The screen is read before it is loaded.");
+
+    /// <summary>
+    /// The hint under the empty brand name (04 9.15.3; T611 P4-8): what the storefront shows in its place - the company identity's "İşletme adı", else the domain - by the storefront's own rule
+    /// (<see cref="BrandNames.NameOf"/>); null once a name is entered.
+    /// </summary>
+    public string? NameFallbackText { get; private set; }
 
     /// <summary>The colour of the sample and the text on it: the typed colour when it is a colour, else the stored one; the text is the system's contrast choice (K-742).</summary>
     public FrameBrand SampleBrand { get; private set; } = new(string.Empty, null, null, string.Empty, FrameStyle.DefaultBrandColor, FrameStyle.DefaultBrandTextColor);
@@ -293,7 +304,11 @@ internal sealed class BrandModel : PageModel
     private async Task LoadAsync(CancellationToken ct)
     {
         _section = await _content.GetBrandingAsync(ct);
-        _identity = await _content.GetBrandIdentityAsync(ct);
+        BrandIdentity stored = await _content.GetBrandIdentityAsync(ct);
+        Shopfolio.Modules.Settings.Contracts.LegalIdentity legal = await _settings.GetLegalIdentityAsync(ct);
+        _identity = StorefrontFrameBuilder.WithBusinessNameFallback(stored, legal);
+        NameFallbackText = stored.HasBrandName ? null
+            : (BrandNames.NameOf(stored, legal.BusinessName) is null ? NameFallbackPrefix : BusinessNameFallbackPrefix) + _identity.DisplayName;
         NoticeCode? notice = NoticeParameter.Read(Request, NoticeKind.ShortLived);
         Notice = notice is { } code && NoticeTexts.TryShortLived(code, out string? text) ? Messages.ShortLivedSuccess(text) : null;
         if (!_ran)

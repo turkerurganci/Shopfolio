@@ -143,6 +143,14 @@ internal sealed class ProductSaves
         List<(int Row, Variant Variant, ProductSaveVariant Input)> rows = await ApplyVariantsAsync(product, command, variants, options, values, now, errors, pendingValues, ct);
         await CheckImagesAsync(command, rows, variants, errors, ct);
         await CheckCategoriesAsync(command, errors, ct);
+
+        // 04 7.2.4.2: the name is required on every save. A new row's blank code already asked for it (K-1189 (3)); an existing product's variants keep their codes, so an emptied name
+        // is refused here as the field's 422 - it never reaches the database's NOT NULL (T611 P4-2; D-1947).
+        if (name.Length == 0 && !errors.Any(e => e.Field == nameof(ProductSaveCommand.Name) && e.Code == ErrorCode.FieldRequired))
+        {
+            errors.Add(new ProductSaveFieldError(nameof(ProductSaveCommand.Name), ErrorCode.FieldRequired));
+        }
+
         if (errors.Count > 0)
         {
             return ProductSaveResult.Refused(errors);

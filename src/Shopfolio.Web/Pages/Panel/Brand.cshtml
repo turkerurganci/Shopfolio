@@ -16,7 +16,7 @@
     ViewData["Title"] = BrandModel.Title;
     SaveBrandingInput entries = Model.Form;
     string logoUpload = PanelFramePaths.Brand + "?handler=UploadImage";
-    string? nameFallback = string.IsNullOrWhiteSpace(entries.BrandName) ? BrandModel.NameFallbackPrefix + Model.Identity.DisplayName : null;
+    string? nameFallback = string.IsNullOrWhiteSpace(entries.BrandName) ? Model.NameFallbackText : null;
     FrameBrand sample = Model.SampleBrand;
 }
 <h1>@BrandModel.Title</h1>
@@ -26,6 +26,8 @@
 }
 <p id="brand-applied">@BrandModel.AppliedNote</p>
 <partial name="_FormErrorSummary" model="Model.Summary" />
+@* K-1660 (T611 P4-1; D-1951): Enter is "Kaydet", not "Logoyu yükle", the form's first visible submit button. *@
+@DefaultSave.Button("brand-save")
 <form method="post" asp-antiforgery="true" action="@(PanelFramePaths.Brand)?handler=SaveBranding" upload-form="Logo" class="form" data-js="submit-once" id="brand-save">
     @VersionFields.Version(entries.Version, "Input")
     @{

@@ -313,6 +313,20 @@ public sealed class ProductSavesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnExistingProductsNameEmptied_IsTheNamesRequiredRefusal_AndNothingIsWritten_D1947()
+    {
+        // T611 P4-2 (DEMO_E2E_F6_4 step 16; D-1947): the existing variant keeps its code, so no code is suggested from the name; the empty name reached the database's NOT NULL (500).
+        (Product product, Variant variant) = await SeedAsync(ProductType.Physical, stock: 5);
+
+        ProductSaveResult result = await RunAsync(Existing(product, variant, price: 150m, stock: 5, shown: 5) with { Name = "  " });
+
+        AssertField(result, "Name", ErrorCode.FieldRequired);
+        await using AppDbContext db = NewContext();
+        Product after = await db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id, Ct);
+        Assert.Equal((product.Name, product.Version), (after.Name, after.Version));
+    }
+
+    [Fact]
     public async Task AStockCodeAnotherVariantHolds_IsRefused_KK5()
     {
         await SeedAsync(ProductType.Digital, stock: null, sku: "AYNI-KOD");

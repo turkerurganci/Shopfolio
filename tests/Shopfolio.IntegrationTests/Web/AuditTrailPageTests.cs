@@ -13,6 +13,8 @@ using Shopfolio.IntegrationTests.Database;
 using Shopfolio.IntegrationTests.Pages;
 using Shopfolio.Modules.Administration;
 using Shopfolio.Modules.Administration.Contracts;
+using Shopfolio.Modules.Catalog.Contracts;
+using Shopfolio.Modules.Ordering;
 using Shopfolio.Pages.Components;
 using Shopfolio.Pages.Panel;
 
@@ -149,6 +151,42 @@ public sealed class AuditTrailPageTests : IAsyncLifetime
         Assert.Contains(AuditTrailModel.HomeLabel, none, StringComparison.Ordinal);
         Assert.Contains(AuditTrailModel.NoMatchText, noMatch, StringComparison.Ordinal);
         Assert.Contains(AuditTrailModel.RemoveFilterLabel, noMatch, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnItemsRow_NamesTheItem_SoTwoReturnsOfOneOrderAreTwoDifferentRows_P4_11()
+    {
+        // T611 P4-11 (DEMO_E2E_F6_4 step 52): "İade malını teslim aldı" said the order, the quantity and the date - two items of one order were two equal rows. The item's key stays out of the row.
+        (Guid orderId, string number, _) = await TestSessions.OrderAsync(_database.Dsn, null);
+        OrderItem cup = OrderItem.Create(orderId, null, null, ProductType.Physical, "Kupa", 1, 50m, 20m, 8.33m, DateTimeOffset.UtcNow);
+        cup.FirstOptionValue = "Kırmızı";
+        OrderItem plate = OrderItem.Create(orderId, null, null, ProductType.Physical, "Tabak", 1, 50m, 20m, 8.33m, DateTimeOffset.UtcNow);
+        await using (AppDbContext db = NewContext())
+        {
+            db.OrderItems.AddRange(cup, plate);
+            foreach ((OrderItem item, int minute) in new[] { (cup, 0), (plate, 1) })
+            {
+                db.AuditLogs.Add(AuditLog.Create(
+                    AuditOperation.ReceiveReturn,
+                    _adminId,
+                    "Test yonetici",
+                    "seed@example.com",
+                    "Order",
+                    orderId,
+                    new AuditDetails(number, values: [new AuditValue("ItemId", item.Id.ToString("D")), new AuditValue("Quantity", "1"), new AuditValue("ArrivalDate", "2026-03-01")]),
+                    new DateTimeOffset(2026, 3, 1, 9, minute, 0, TimeSpan.Zero)));
+            }
+
+            await db.SaveChangesAsync(Ct);
+        }
+
+        using HttpClient client = ClientOf(Open());
+
+        (_, string html) = await GetAsync(client, Path);
+
+        Assert.Contains("Ürün: Kupa (Kırmızı); Adet: 1", html, StringComparison.Ordinal);
+        Assert.Contains("Ürün: Tabak; Adet: 1", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(cup.Id.ToString("D"), html, StringComparison.Ordinal);
     }
 
     // ---- helpers ----

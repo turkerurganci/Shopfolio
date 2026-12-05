@@ -65,14 +65,16 @@ public sealed class AuditTrailModel : PageModel
     private readonly IAuditTrail _trail;
     private readonly Shopfolio.Modules.Settings.Contracts.ISettingsModule _settings;
     private readonly TimeProvider _time;
+    private readonly Shopfolio.Modules.Ordering.Contracts.IOrderingModule _ordering;
 
-    public AuditTrailModel(IAuditTrail trail, TimeProvider time, Shopfolio.Modules.Settings.Contracts.ISettingsModule settings)
+    public AuditTrailModel(IAuditTrail trail, TimeProvider time, Shopfolio.Modules.Settings.Contracts.ISettingsModule settings, Shopfolio.Modules.Ordering.Contracts.IOrderingModule ordering)
     {
         ArgumentNullException.ThrowIfNull(trail);
         ArgumentNullException.ThrowIfNull(time);
         _trail = trail;
         _time = time;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _ordering = ordering ?? throw new ArgumentNullException(nameof(ordering));
     }
 
     public PanelTable? Table { get; private set; }
@@ -136,10 +138,19 @@ public sealed class AuditTrailModel : PageModel
 
         // T609 (P2-11): a province is stored by its code (the return address, the delivery provinces); the row names it.
         Dictionary<string, string> provinces = (await _settings.GetProvincesAsync(ct)).ToDictionary(p => p.Code, p => p.Name, StringComparer.Ordinal);
-        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces))]);
+
+        // T611 (P4-11; DEMO_E2E_F6_4 step 52): an item's row names the item - two returns of one order were two equal rows. The name is the one the order recorded (ordering's one label).
+        Guid[] itemIds = [.. page.Items.SelectMany(r => r.Details?.Values ?? []).Where(v => v.Name == ItemKeyName && Guid.TryParse(v.Value, out _)).Select(v => Guid.Parse(v.Value!))];
+        Dictionary<string, string> items = itemIds.Length == 0
+            ? []
+            : (await _ordering.FindItemLabelsAsync(itemIds, ct)).ToDictionary(l => l.OrderItemId.ToString("D"), l => l.ItemName, StringComparer.OrdinalIgnoreCase);
+        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces, items))]);
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }
+
+    /// <summary>The stored name of an order item's key in a trail row (the ordering module writes it).</summary>
+    private const string ItemKeyName = "ItemId";
 
     /// <summary>The administrator filter's option text: the name written in the rows, with the suffix when the account is gone (04 9.23.3).</summary>
     public static string LabelOf(AuditAdminOption admin)
@@ -149,7 +160,7 @@ public sealed class AuditTrailModel : PageModel
     }
 
     /// <summary>One row (04 9.23.4): when, who with the name and address of that moment, the area, the operation, the touched record and the old-new values. No cell carries a customer's personal data (the module refuses to write it).</summary>
-    public static PanelTableRow RowOf(AuditRow row, IReadOnlyDictionary<string, string>? provinceNames = null)
+    public static PanelTableRow RowOf(AuditRow row, IReadOnlyDictionary<string, string>? provinceNames = null, IReadOnlyDictionary<string, string>? itemNames = null)
     {
         ArgumentNullException.ThrowIfNull(row);
         return new PanelTableRow(
@@ -159,14 +170,14 @@ public sealed class AuditTrailModel : PageModel
                 AuditTexts.AreaOf(row.Area),
                 AuditTexts.OperationOf(row.Operation, row.Details),
                 RecordOf(row),
-                ValuesOf(row.Details, provinceNames),
+                ValuesOf(row.Details, provinceNames, itemNames),
             ],
             null);
     }
 
     private static string RecordOf(AuditRow row) => row.Details?.DisplayName is { Length: > 0 } name ? AuditTexts.RecordNameOf(name) : "—";
 
-    private static string ValuesOf(AuditDetails? details, IReadOnlyDictionary<string, string>? provinceNames)
+    private static string ValuesOf(AuditDetails? details, IReadOnlyDictionary<string, string>? provinceNames, IReadOnlyDictionary<string, string>? itemNames)
     {
         if (details is null)
         {
@@ -176,7 +187,12 @@ public sealed class AuditTrailModel : PageModel
         // T606 (P1-1; DEMO_E2E_F6 step 53): the names and the codes are read as the words the screens use, and a record's key (a GUID) is left to the record column.
         // T609 (P2-11; DEMO_E2E_F6_2 step 52): a change's values are read by the same rule as a value (closed values, amounts, provinces, image keys).
         IEnumerable<string> changes = details.Changes.Select(c => AuditTexts.ChangeOf(c, provinceNames, details.Changes.Count == 1 ? details.DisplayName : null));
-        IEnumerable<string> values = details.Values.Where(v => !AuditTexts.IsKeyValue(v.Name)).Select(v => $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value, provinceNames)}");
+        // T611 (P4-11): the item's key is not shown, its name stands in its place when the order still holds the item.
+        IEnumerable<string> values = details.Values
+            .Select(v => v.Name == ItemKeyName && v.Value is { } key && itemNames is not null && itemNames.TryGetValue(key, out string? item)
+                ? $"{AuditTexts.ValueNameOf(v.Name)}: {item}"
+                : AuditTexts.IsKeyValue(v.Name) ? null : $"{AuditTexts.ValueNameOf(v.Name)}: {AuditTexts.ValueOf(v.Name, v.Value, provinceNames)}")
+            .OfType<string>();
         return string.Join("; ", changes.Concat(values));
     }
 

@@ -36,7 +36,7 @@ public sealed partial class OrderDetailPageTests
         }
 
         (HttpStatusCode delivered, string? deliveredAt) = await PostForLocationAsync(
-            client, page + "?handler=MarkDelivered", [("Input.Version", version.ToString(System.Globalization.CultureInfo.InvariantCulture)),("Input.DeliveryDate", DateText(DateOnly.FromDateTime(DateTime.UtcNow)))], key);
+            client, page + "?handler=MarkDelivered", [("Input.Version", version.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("Input.DeliveryDate", DateText(DateOnly.FromDateTime(DateTime.UtcNow)))], key);
 
         string expected = NoticeParameter.Address(page, NoticeCode.Saved);
         Assert.Equal((HttpStatusCode.SeeOther, expected, HttpStatusCode.SeeOther, expected), (shipped, shippedAt, delivered, deliveredAt));

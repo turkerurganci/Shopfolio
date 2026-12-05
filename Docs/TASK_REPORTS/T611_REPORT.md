@@ -1,0 +1,116 @@
+# T611 — Dördüncü demo bulguları: ekran yerleşimi, nöbetçi sınıf testi, Enter, başarı mesajları, ödeme adımı
+
+**Faz:** F6 | **Durum:** ⏳ Doğrulama bekliyor | **Tarih:** 2026-12-05
+
+> Taslağı **yapım chat'i** doldurur; **doğrulama chat'i** finalize eder.
+> Validator bu raporu **Faz 3'e kadar açmaz** (izolasyon kuralı).
+
+Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6_4.md` (G1, P4-1…P4-12, §5 gözlemler — K-1662). İş beş yapım parçasında (A ortak parçalar ve nöbetçi test; B müşteri ödeme ve sipariş ekranları; C panel yerleşimi; D panel davranış bulguları; E hesap ve hafif müşteri ekranları) ve bir kapanış turunda (K) yapıldı; bu rapor bütün task'ı anlatır. Görüntüler: yardımcı durum klasörü `impl/T611/goruntu/{A,B,C,E,K}` (390/768/1280).
+
+---
+
+## Yapılan İşler
+
+- **KK1 nöbetçi test.** `tests/Shopfolio.UnitTests/Architecture/StyledClassScan.cs` + `StyledClassScanTests.cs`: işaretlemede (görünüm, kod, betik) geçen her sınıfın, sayfanın yüklediği CSS'te boş olmayan bir kuralı vardır; kuralı gerekmeyen sınıf işaretlemeden kalktı, test/betik kancası olan sınıflar gerekçeli `Hooks` listesinde. Kırmızı başlangıç 335 bulgu / 297 ad; birleşik dalda yeşil.
+- **KK2–KK9 ortak parçalar (A).** Sınıfsız gönder düğmesi tek kural (`button[type="submit"]:not([class])`), `button--danger`, form boşlukları, onay kutusu, tablolar (`IsOneLine`), altbilgi ve adres ayracı (`DisplayFormat.Address`), yasal liste, E-51/E-41, ipucu notu.
+- **KK10–KK16 müşteri ekranları (B).** E-12, E-13 (özet bölümlerden önce; işlem rehberi listesi), E-14, E-16, E-17, E-18, E-19.
+- **KK17–KK20 panel ekranları (C) ve hafif ekranlar (A, C, E).** E-33 (kart tablolar, yan sütun solda — K-1665 (6)), E-37 (iki sütun, düzeltmeler kalemlerden sonra, dar sınıfta katlanan gruplar), E-36, E-43, E-25, E-26, E-27, E-15, E-10, E-20, SSS ve öteki ekranlar.
+- **KK21–KK32 davranış bulguları (B, D, E).** P4-1 Enter (E-13 onay, kupon alanında "Uygula"; E-43 "Kaydet"), P4-2 boş ad 422, P4-3 "Kaydedildi" (E-37 bütün işleyiciler, E-47), P4-4 yeni adres alanları, P4-5 özet satırı, P4-6 düzeltme alanları dolu, P4-7 silme onayı ekranda, P4-8 marka metni, P4-9 telefon biçimi, P4-10 "sepetinizde", P4-11 iade satırı ürünü söyler, P4-12 E-47 durum bir kez.
+- **Kapanış turu (K).** (1) 768 px'te üst çerçevenin "Ara" düğmesi harf harf kırılıyordu: düğme tek satır, alan esner (`storefront.css` `.site-search > .button`). (2) Birleşik dalda erişilebilirlik denetimi E-10 ve E-13'te 1.3.2/2.4.3 sonuçsuzdu (odak yukarı-sola sıçrıyordu): E-13 geniş sınıfta özet solda, E-10'da şubeler formun satırının altından başlar (K-1668; `04` 5.10.15, 5.13.32). (3) P4-9'un sonucu olan iki test beklentisi biçimli telefona çevrildi (aşağıda). (4) Belge sürüm notları. (5) Biçim düzeltmesi (`OrderDetailPageTests.T611.cs` boşluk).
+
+## Etkilenen Modüller / Dosyalar
+
+- Vitrin: `Checkout.cshtml(.cs)`, `PlaceOrderInput.cs`, `VariantSelection.cs`, `Cart.cshtml`, `Orders/*` (`_OrderPage`, işlem ekranları), `Account/Profile.cshtml`, `Tracking.cshtml`, `Contact.cshtml`, `Faq.cshtml`, `Shared/_IbanField`, `_CouponField`, `_Field`, `_AddressForm`, `_StorefrontHeader` (değişmedi; CSS)
+- Panel: `OrderDetail*.cs(.cshtml)`, `Orders.cshtml.cs`, `Coupons.cshtml.cs`, `Brand.cshtml(.cs)`, `LegalTexts.cshtml.cs`, `AuditTrail.cshtml.cs`, `_ProductFormBody`, `_ContentFormBody`, `order-detail.js`
+- Ortak: `FieldModels.cs` (`Fields.Telephone`, `FormOwner`/`InForm`), `ListModels.cs`, `AuditTexts.cs`, `DisplayFormat.cs`, `NoticeRoutes.cs`; CSS `base.css`, `components.css`, `storefront.css`, `admin.css`
+- Modüller: `Catalog/ProductSaves.cs`, `Ordering/Carts.cs`, `Ordering/Contracts/*` (metin ve sözleşme okuyucuları), `Administration/PanelRequestListService.cs`
+- Belgeler: `02` v0.123, `03` v0.53, `04` v0.68, `07` v0.57; `PRODUCT_DISCOVERY_STATUS.md` (K-1665, K-1668; belge tablosu hücreleri); `IMPLEMENTATION_STATUS.md` (T611 satırı); `STATUS_CHANGELOG.d/T611.md`; `DEFERRED_BACKLOG.d/T610.md` (D-1947, D-1951 ✅)
+
+## Para kuralı değişmedi
+
+Ödeme, sipariş ve geri ödeme sayfalarında dokunulanlar yalnız **gösterim ve form yönlendirmesidir**; tutar, kupon hesabı, durum geçişi, stok, IBAN ve geri ödeme kuralları değişmedi, yeni yazma kuralı yok.
+
+- `Checkout.cshtml(.cs)`, `PlaceOrderInput.cs`: özet yerleşimi ve satırı (adet ile tutar ayrı), işlem rehberi listesi, yeni adres alanlarının açılması, **kupon formu yolu**: kupon alanı ayrı `<form id="…">`'a (`?handler=ApplyCoupon`) `form` niteliğiyle bağlı; Enter kupon alanında "Uygula"yı, öteki alanlarda onayı gönderir; uygulama aynı `ApplyCoupon` işleyicisi ve modül çağrısıdır; okunan alanlar tek `Posted()` yardımcısında (`Kept.*`), betiksiz yolda gönderilmemiş alanlar kaybolur (⚠ 1).
+- `OrderDetail*.cs`: işleyicilerin yazım çağrıları aynı; başarı yanıtı tek `OrderDetailModel.Saved(id)` (P4-3), düzeltme formları kayıtlı değerle açılır (P4-6).
+- `_OrderPage`, `Orders/*` işlem ekranları: yalnız işaretleme sırası ve CSS.
+- `Carts.cs`: yalnız ret metni ("sepetinizde"). `ProductSaves.cs`: adın tek zorunluluk denetimi (boş ad 422; yayındaki üründe yayın kapısı reddi korunur) — fiyat/stok yazımı değişmedi.
+
+## Kabul Kriterleri Kontrolü (öz denetim)
+
+Kırmızı = düzeltme yokken (parça devir notları ve bu tur); yeşil = birleşik son hâl (bu tur). Yerleşim satırlarında ölçü `04` Responsive notu + üç genişlikteki görüntü.
+
+| KK | Bulgu / ekran | Kanıt (test ya da `04` maddesi + görüntü) | Kırmızı özeti | Dosya | Sonuç |
+|---|---|---|---|---|---|
+| KK1 | Nöbetçi | `StyledClassScanTests.EveryClassOfTheMarkup_HasARuleInASheetItsPageLoads_KK1` + ayırt edici örnekler (`AClassWithNoRule_IsAFinding…`, `ASheet_StylesTheClassesOfItsSelectors_NotOfAnEmptyRuleOrAComment_KK1`, `TheHookList_HoldsOnlyClassesThatAreUsedAndHaveNoRule_KK1`) | 335 bulgu / 297 ad (`nobetci-kirmizi-baslangic.txt`) | `StyledClassScan*.cs`, CSS, görünümler | ✓ Unit TAM 8508/8508 |
+| KK2 | Düğmeler | E-45, E-46, E-13 1280/768/390 | sınıfsız gönder düğmesi kuralsız | `components.css` | ✓ |
+| KK3 | Boşluk | kayıt formu 390/320/1280 | alanlar bitişik | `components.css`, `Register.cshtml` | ✓ |
+| KK4 | Onay kutusu | E-45/E-46 il ızgarası | `field--check` kuralsız | `components.css`, `admin.css` | ✓ |
+| KK5 | Tablolar | siparişler 1280/1024/768/390 | numara/tutar kırılıyor | `admin.css`, `ListModels.cs` (`IsOneLine`) | ✓ (⚠ 4) |
+| KK6 | Altbilgi, adres | `DisplayFormatTests.Address_SeparatesTheDistrictFromTheProvince_T611KK6`; ürün/arama 1280/390/320 | ilçe ile il ayraçsız | `DisplayFormat.cs`, `storefront.css` | ✓ |
+| KK7 | Yasal liste | aydınlatma 1280/390; E-13 rehberi `TheHowTheOrderIsPlacedText_IsABulletedListOfItsFourItems_T611` | düz paragraf | `components.css`, `Checkout.cshtml` | ✓ |
+| KK8 | E-51, E-41 | satış özeti 1280/1024/390; E-41 1280 | özel aralık hep açık | `admin.css`, `_ContentFormBody` | ✓ |
+| KK9 | İpucu notu | E-41 | rozet/ipucu kuralsız | `_ContentFormBody`, CSS | ✓ |
+| KK10 | E-12 (5.12.18) | 390/768/1280 + 320 | — | `Cart.cshtml`, `storefront.css` | ✓ |
+| KK11 | E-13 (5.13.32) | 390/768/1280; erişilebilirlik denetimi E-13 betikli/betiksiz | birleşik dalda E-13 / 1.3.2, 2.4.3 sonuçsuz ("yukarı sıçrama 1: button -> button[name=LeaveTarget]") | `Checkout.cshtml`, `checkout.js`, `storefront.css`, `04` 5.13.32 (K-1668) | ✓ (bu tur) |
+| KK12 | E-14 (5.14.11) | 390/768/1280 | — | `storefront.css` | ✓ |
+| KK13 | E-16 (5.16.21) | 3 sipariş × 390/768/1280 | — | `_OrderPage.cshtml`, `storefront.css` | ✓ |
+| KK14 | E-17 (5.17.15) | iptal + gecikme feshi 390/768/1280 | — | `storefront.css`, `components.css` | ✓ (⚠ 3) |
+| KK15 | E-18 (5.18.15) | 390/768/1280 | — | aynı | ✓ |
+| KK16 | E-19 (5.19.12) | 390/768/1280 | — | aynı | ✓ |
+| KK17 | E-33 (9.5.24, 9.5) | 390/768 kart, 1280 tablo; yan sütun solda; audit E-33 ✓ | odak yukarı-sola sıçrıyordu | `_ProductFormBody`, `admin.css`, `04` 9.5 (K-1665 (6)) | ✓ |
+| KK18 | E-37 (9.9.42, 9.9.5) | 1280 iki sütun, 768/390 tek sütun; dar sınıfta katlı | düzeltmeler kalemlerden önce; formlar bitişik | `OrderDetail.cshtml`, `order-detail.js`, `admin.css`, `04` (K-1665 (1)(2)) | ✓ |
+| KK19 | Hafif ekranlar | E-31, E-06, E-10, E-15, E-26, E-45, E-46, E-49 üç genişlik; E-10 audit (bu tur) | E-10 / 1.3.2, 2.4.3 ("button -> a[href=maps…]") | `storefront.css`, `admin.css`, `04` 5.10.15 (K-1668) | ✓ |
+| KK20 | Öteki ekranlar | E-03, E-20, E-25, E-27, E-30, E-35, E-36, E-41…E-44, E-51, E-52; bu tur ana sayfa (`_ProductCard`, `_HomeCardBlock`), ürün (`_ShareButton`), giriş, ödeme dönüşü 390/768/1280, yatay taşma yok | 768'de "Ara" harf harf (bu tur) | `storefront.css` | ✓ |
+| KK21 | P4-1 (D-1951) | `EnterKeyTests.OnTheBrandForm_EnterSaves_AndUploadsNothing_D1951`, `FourthDemoCheckoutTests.EnterInAnAddressField_IsTheConfirmationsSend_AndInTheCouponFieldItApplies_P41`, `CheckoutPageTests.TheFormsFirstSubmitButton_IsTheConfirmationsSend_T611_P41` | "ret 1, ad yazılmadı"; Enter kuponu uygulamıyordu | `Brand.cshtml`, `Checkout.cshtml(.cs)`, `FieldModels.cs` | ✓ chromium iki yol |
+| KK22 | P4-2 (D-1947) | `ProductSavesTests.AnExistingProductsNameEmptied_…_D1947`, `ProductFormPageTests.SaveProduct_OfADraftWithItsNameEmptied_…_D1947` | DbUpdateException / 500 | `ProductSaves.cs` | ✓ |
+| KK23 | P4-3 | `PanelSuccessNoticeTests` (`EveryPostHandler_HasItsSavedRow_ToItsScreen`, `TheScan_FindsAPlainRedirect…`), `OrderDetailPageTests.MarkShipped_ThenMarkDelivered_…_KK23`, `SaveInternalNote_…_KK23`, `ARefusedOperation_DrawsNoSavedNotice_…_KK23`, `LegalTextPageTests.APublication_ComesBackWithSaved_…_KK23` | 4/5 kırmızı | `OrderDetail*.cs`, `LegalTexts.cshtml.cs`, `NoticeRoutes.cs`, `07` 6.3.1 | ✓ |
+| KK24 | P4-4 | `FourthDemoCheckoutTests.ASavedAddress_ClosesTheNewAddressFields_AndYeniAdresOpensThem_P44` | alanlar hep açık | `Checkout.cshtml`, `storefront.css` | ✓ |
+| KK25 | P4-5 | `CheckoutPageTests.TheSummaryLine_SaysTheQuantityAndTheAmountApart_T611_P45` | adet ve tutar bitişik | `Checkout.cshtml` | ✓ |
+| KK26 | P4-6 | `OrderDetailPageTests.TheCarrierAndDeliveryDateCorrections_OpenWithTheRecordedValues_T611_P46_KK26` | "Sub-string not found" | `OrderDetail.Corrections.cs` | ✓ |
+| KK27 | P4-7 | `FourthDemoAccountTests.AfterTheReauthentication_TheDeletionStepIsOnTheScreen_P47` (390x844, 1280x720; iki yol) | "silme adımı ekran dışında" | `Profile.cshtml` | ✓ |
+| KK28 | P4-8 | `ContentPanelPageTests.TheBrandNamesFallbackText_SaysTheBusinessName_…_P4_8` | alan adı yazıyordu | `Brand.cshtml(.cs)`, `04` 9.15.3, `07` eşleme | ✓ |
+| KK29 | P4-9 | `FormComponentModelTests.ATelephoneField_ShowsTheNumberGrouped_…_P4_9` | "2125550000" | `FieldModels.cs` `Fields.Telephone` | ✓ |
+| KK30 | P4-10 | `FourthDemoCustomerT611Tests.TheSecondAddOfADigitalVariant_SpeaksInTheSizVoice_T611_P410` (Unit) | "sepetinde" | `Carts.cs`, `02`, `03`, `04` | ✓ |
+| KK31 | P4-11 | `AuditTrailPageTests.AnItemsRow_NamesTheItem_…_P4_11` | kimlik yazıyordu | `AuditTrail.cshtml.cs`, `AuditTexts.cs` | ✓ |
+| KK32 | P4-12 | `LegalTextPageTests.ATextWithoutAPublishedVersion_SaysItOnceInItsSection_T611_P412_KK32` | "Assert.Single: 2 items" | `LegalTexts.cshtml.cs` | ✓ |
+| KK33 | K-1662 | karar kaydı `PRODUCT_DISCOVERY_STATUS.md` K-1662; §5 gözlemlerine kod dokunmadı | — | — | ✓ kapsam dışı |
+
+## Değişen var olan test beklentileri
+
+1. `AccountAddressAndOrderHistoryPageTests.TheAddForm_…_KK2`: düzenleme formunda telefon `value="0532 123 45 67"` (P4-9: alan biçimli açılır; kayıt aynı numara). Davranış değişmedi.
+2. `AccessibilityCriteriaTests.WhatTheVisitorTyped_IsKept…_VALA342`: dönüşte telefon alanı biçimli ("0532 123 45 67") — bu turdan önce "boşalan alan 1: ShippingPhone «0532 123 45 67»" diye kırmızıydı; değer kaybolmuyor, biçimleniyor.
+3. `OrderDetailPageTests.Refunds.cs` `ProcessRefund_TwoCancellations…`: ikinci gönderimin `Location`'ı `Saved` bildirimi taşır (P4-3, C).
+4. E-33 iki test satırı eşdeğer denetime çevrildi (K-1665 (3), C).
+
+## Test Sonuçları (kapanış turu, birleşik dal)
+
+- **Unit TAM:** 8508 / 8508 ✓ (nöbetçi KK1 dahil).
+- **Integration (TAM: CI):** `AccountAddressAndOrderHistoryPageTests`, `HomeAndFirmPageTests`, `PaymentAndShippingPagesTests`, `ContentPanelPageTests`, `ContactPageTests`, `CheckoutPageTests`, `FourthDemoCheckoutTests`, `FormComponentTests`, `FieldValidationTests`, `MemberRecordPageTests`, `ValidationStateTests`, `ProductSavesTests`, `ProductFormPageTests`, `AuditTrailPageTests` 462/462; `OrderPageTests`, `AfterSalesScreenTests`, `StateRolePageTests`, `DefectClaimFieldTests`, `WithdrawalDeclarationTests`, `AccountProfilePageTests`, `MyAccountPageTests`, `OrderTrackingPageTests`, `FaqPageTests`, `RegistrationPageTests`, `NotFoundPageTests`, `StorefrontHomeAndCategoryTests`, `StorefrontSearchAndProductTests`, `OrderListPageTests`, `ListComponentTests`, `LegalTextPageTests` 273/273; `OrderDetailPageTests` 58 + 69 = 127/127; `PageFormPatternTests`, `NarrowClassTests`, `EnterKeyTests` 49/49.
+- **Tarayıcı (chromium):** erişilebilirlik kümesi (`AccessibilityAudit/Scan/Criteria/Record/Cluster/States`) betikli 39/39 ve betiksiz 39/39 (düzeltmeden önce betikli 37/39: VAL-A342 ve E-10/E-13 hücreleri); ana akış `EndToEndFlowTests` betikli 4/4, betiksiz 4/4; `FourthDemoAccountTests`, `ConfirmWindowTests`, `ScriptlessPathTests`, `OrderPageThumbnailObservationTests`, `ProductPageObservationTests`, `ScriptlessFlowTests` 74/74. firefox/webkit CI E2E'de; bu rapor "üç motor ✓" demez.
+- **`dotnet format --verify-no-changes --include <dalın değiştirdiği 50 .cs>`:** temiz (bu turda bir boşluk düzeltildi).
+
+## E-13 "Ödeme yöntemi" kutusu (ortam ölçümü)
+
+Görüntü ortamında (aynı veri) ödeme adımı 1280'de "Ödeme yöntemi" kümesinde "Havale"yi gösteriyor (`goruntu/K/e13-ozet-solda-1280.png`); `company_settings` havaleyi açık sayıyor. Kart görünmez, çünkü yerel ortamda kart ödeme hattı (`ConditionalLine.CardPayment`) yapılandırılmamış. Bu T611'in gerilemesi değil: `ShownMethods`/`OpenMethods` ve `PaymentMethods.ListOpenAsync` dalda değişmedi; B'nin gördüğü boş küme bu turda yeniden üretilemedi (ortam/veri durumu).
+
+## Altyapı Değişiklikleri
+
+Yok (göç, CI, imaj değişmedi).
+
+## Known Limitations / Follow-up
+
+- **D-1947, D-1951:** `DEFERRED_BACKLOG.d/T610.md`'de ✅ (KK22, KK21 testleri yukarıda). Yeni D açılmadı (D-1966–D-1967 kullanılmadı).
+- **K-1665** (C) ve **K-1668** (kapanış) `PRODUCT_DISCOVERY_STATUS.md`'de kayıtlı; K-1663, K-1664, K-1666, K-1667 kullanılmadı.
+- Integration TAM ve üç motorlu E2E: CI.
+
+## ⚠ Kararlar ve açık noktalar
+
+1. **B ⚠1 kabul:** betiksiz yolda kupon uygulanınca kupon formuna ait olmayan, gönderilmemiş alanlar kaybolur.
+2. **`ConflictControls.Button` sınıfsız:** görünüş tek seçiciden (`button[type="submit"]:not([class])`; K-1665 (5)); var olan testler `<button type="submit">Kaydet</button>`'ı sabitliyor.
+3. **E-17/E-18 kalem görseli yok:** model görsel taşımıyor; 5.17.15 "görsel ile ad" yalnız ad satırıyla karşılandı (sözleşme değişikliği gerekirdi).
+4. **Sipariş listesi (E-36) 1024'te** alıcı sütunu dar (K-1665 (4)).
+5. **E-33 yan sütun solda** (K-1665 (6)) ve **E-13 özet geniş sınıfta solda** (K-1668 (1)): işaretleme sırası dar sınıfın sırası olduğundan görsel sıra sekme sırasına uysun diye; `04` 9.5 ve 5.13.32 güncellendi.
+6. **`04` 9.9.5 ve 9.5:** "Düzeltmeler" kalemlerden sonra (K-1665 (1)); 9.5 Bilgi hiyerarşisi yan sütun solda — K-1665 kaynak hücresine "9.5 Bilgi hiyerarşisi" eklendi.
+7. **E-15 alan etiketleri "(zorunlu)" yazmıyor:** ortak `_Field` kullanılmıyor; var olan durum, değiştirilmedi (E ⚠4).
+8. **`PanelTableColumn.IsOneLine`** yeni parametre (A).
+9. **E-10 şubeler** geniş sınıfta formun satırının altından başlar (K-1668 (2)); kimlik bloğunun altında boşluk kalır.

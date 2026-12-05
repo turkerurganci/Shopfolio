@@ -145,8 +145,8 @@ internal sealed class ProductSaves
         await CheckCategoriesAsync(command, errors, ct);
 
         // 04 7.2.4.2: the name is required on every save - the name's one check, beside a new row's blank code (K-1189 (3)) and on an existing product whose variants keep their codes, so an
-        // emptied name is the field's 422 and never reaches the database's NOT NULL (T611 P4-2; D-1947).
-        if (name.Length == 0)
+        // emptied name is the field's 422 and never reaches the database's NOT NULL (T611 P4-2; D-1947). A published product's emptied name is its gate's refusal (CheckGate), as before.
+        if (name.Length == 0 && product.PublishStatus != PublishStatus.Published)
         {
             errors.Add(new ProductSaveFieldError(nameof(ProductSaveCommand.Name), ErrorCode.FieldRequired));
         }

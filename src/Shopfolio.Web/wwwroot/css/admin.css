@@ -120,9 +120,12 @@
     padding: var(--space-2);
 }
 
+/* The narrowed menu of the medium class: the "Bekleyen iş" mark goes under the entry's name rather than breaking it (T611). */
 .panel-menu__link {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: var(--space-1);
     min-height: var(--touch-target);
     padding: var(--space-2) var(--space-3);
     border-inline-start: 0.25rem solid transparent;
@@ -1245,10 +1248,34 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 .product-form__thumb,
 .content-form__branch-image,
 .brand-form__logo,
-.brand-form__favicon,
-.brand-form__sample {
+.brand-form__favicon {
     max-width: 8rem;
     max-height: 8rem;
+}
+
+/* E-43's samples (04 9.15.15) at their drawn size, never wider than the column: the colour sample's button and band read as they do on the storefront. */
+.brand-form__sample {
+    max-width: 100%;
+    height: auto;
+}
+
+/* On the wide class the fields on the left and the sample on the right; below it the sample stays under its field (the markup's order). */
+@media (min-width: 1024px) {
+    .form-section:has(> .brand-form__sample) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        column-gap: var(--space-5);
+    }
+
+    .form-section:has(> .brand-form__sample) > * {
+        grid-column: 1;
+    }
+
+    .form-section:has(> .brand-form__sample) > .brand-form__sample {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+    }
 }
 
 .content-form__delete {

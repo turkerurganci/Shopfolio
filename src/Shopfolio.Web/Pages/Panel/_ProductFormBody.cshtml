@@ -317,7 +317,7 @@
                         <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line">@variant.Price</td>
                         @if (record.ProductType != ProductType.Digital)
                         {
-                            <td class="panel-table__cell panel-table__cell--secondary" data-label="@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")">@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
+                            <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--card-1" data-label="@(record.ProductType == ProductType.Service ? "Kontenjan" : "Stok")">@(variant.StockQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? ProductsModel.UnlimitedText)</td>
                             <td class="panel-table__cell panel-table__cell--secondary" data-label="Ayrılmış">@variant.ReservedQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)@if (variant.Holders.Count > 0)
                                 {
                                     <ul class="product-form__holders" aria-label="Ayıran siparişler">

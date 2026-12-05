@@ -1164,6 +1164,198 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     margin-top: var(--space-4);
 }
 
+/* E-37, the order's screen (T611; 04 9.9.42, K-803): two columns on the wide class - the work's sections on the left (heading, marks, next step and operation groups, items, defect claims,
+   corrections), the record's on the right (amount and payment record, delivery, customer and addresses, internal note, e-mail history, documents). Below the wide class one column in the
+   markup's order, which is the reading order. */
+.order-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    overflow-wrap: anywhere;
+}
+
+.order-detail__work,
+.order-detail__record {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .order-detail {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+        gap: var(--space-5);
+    }
+}
+
+.order-detail__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+}
+
+.order-detail__header > h1 {
+    margin: 0;
+}
+
+.order-detail__meta {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.order-detail__back {
+    flex-basis: 100%;
+}
+
+.order-detail__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+/* A region with nothing to say (no mark, no step left) draws no empty box. */
+.order-detail__section:not(:has(*)) {
+    display: none;
+}
+
+.order-detail__section > h2 {
+    margin: 0;
+    font-size: var(--font-size-large);
+}
+
+.order-detail__section > h3 {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+.order-detail__section p {
+    margin: 0;
+}
+
+.order-detail__items,
+.order-detail__claims,
+.order-detail__refunds,
+.order-detail__history,
+.order-detail__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-detail__item,
+.order-detail__claim {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.order-detail__item,
+.order-detail__claim,
+.order-detail__history > li {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-detail__item:last-child,
+.order-detail__claim:last-child,
+.order-detail__history > li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.order-detail__item-name {
+    font-weight: 600;
+}
+
+.order-detail__claim-text {
+    white-space: pre-line;
+}
+
+.order-detail__exemption,
+.order-detail__note-hint,
+.order-detail__note-author,
+.order-detail__declaration {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.order-detail__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+}
+
+.order-detail__facts dd {
+    margin: 0;
+}
+
+.order-detail__transfer,
+.order-detail__pending-refund,
+.order-detail__refund {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+.order-detail__reminder {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-info);
+    background: var(--color-info-surface);
+}
+
+.order-detail__warning {
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: 4px solid var(--color-warning);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+}
+
+.order-detail__iban-awaited {
+    color: var(--color-warning);
+    font-weight: 600;
+}
+
+.order-detail__question {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2);
+}
+
+.order-detail__note {
+    width: 100%;
+}
+
+.order-detail__document {
+    max-height: 24rem;
+    overflow-y: auto;
+    padding: var(--space-3);
+    background: var(--color-surface-alt);
+    white-space: pre-line;
+}
+
 /* E-37's firm cancellation (T528; 04 9.9.19, 2.4.3; K-798 (1), (6), K-1547 (3)): the reason's warning shows in the form as its reason is chosen, before the window, and goes with another
    reason. The server draws it for a sent reason; without :has() it comes with the window. */
 .form:has(option[value="OutOfStock"]:checked) .order-detail__reason-warning--out-of-stock,

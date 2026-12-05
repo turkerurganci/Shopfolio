@@ -1282,8 +1282,8 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     margin-top: var(--space-4);
 }
 
-/* E-33, the product form (T611; 04 9.5, 9.5.24): a sectioned form; on the wide class the sections on the left and the publish state in a side column on the right. Below it one column, the
-   side column first - it comes first in the markup. */
+/* E-33, the product form (T611; 04 9.5, 9.5.24; K-1665): a sectioned form; on the wide class the publish state is a side column on the LEFT and the sections beside it - the side column
+   comes first in the markup, so the visual order is the tab order. Below it one column, the side column first. */
 .product-form {
     display: flex;
     flex-direction: column;
@@ -1294,19 +1294,19 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 @media (min-width: 1024px) {
     .product-form:has(> .product-form__side) {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 18rem;
+        grid-template-columns: 18rem minmax(0, 1fr);
         align-items: start;
     }
 
     .product-form > .product-form__side {
-        grid-column: 2;
+        grid-column: 1;
         grid-row: 1 / span 2;
         position: sticky;
         top: var(--space-4);
     }
 
     .product-form:has(> .product-form__side) > :not(.product-form__side) {
-        grid-column: 1;
+        grid-column: 2;
     }
 }
 
@@ -1601,6 +1601,24 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 
 .order-detail__section p {
     margin: 0;
+}
+
+/* The narrow class's folded group body (order-detail.js): it repeats the section's column, so the group's parts keep their space after a fold - and after the page widens again. */
+.order-detail__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.order-detail__body[hidden] {
+    display: none;
+}
+
+/* An operation group's forms are separate operations (04 9.9.5, 9.9.31; T611 C): what follows a form starts under a hairline, so one form's button never reads as the start of the next form. */
+.order-detail__section > .form + *,
+.order-detail__body > .form + * {
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--color-border);
 }
 
 .order-detail__items,

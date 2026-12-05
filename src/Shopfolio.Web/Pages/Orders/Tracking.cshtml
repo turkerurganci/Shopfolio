@@ -29,25 +29,25 @@
             <partial name="_Message" model='Messages.InPlace(MessageMeaning.Error, TrackingModel.NotMatchedText, "order-lookup-message")' />
         }
         <partial name="_FormErrorSummary" model="summary" />
-        <div class="form__field">
-            <label for="@numberId">Sipariş numarası</label>
-            <input id="@numberId" name="Input.OrderNumber" value="@Model.Input.OrderNumber" autocomplete="off" required
+        <div class="field">
+            <label class="field__label" for="@numberId">Sipariş numarası</label>
+            <input class="field__control" id="@numberId" name="Input.OrderNumber" value="@Model.Input.OrderNumber" autocomplete="off" required
                    aria-invalid="@(summary.IsInvalid(numberId) ? "true" : null)" aria-describedby="@Messages.FieldMessageId(numberId)" autofocus="@(summary.AutofocusFor(numberId).Length > 0)" />
             @foreach (FormFieldError error in summary.Fields.Where(f => f.FieldId == numberId))
             {
                 <partial name="_Message" model='Messages.ForField(error.FieldId, error.Text)' />
             }
         </div>
-        <div class="form__field">
-            <label for="@emailId">E-posta</label>
-            <input id="@emailId" name="Input.ContactEmail" type="email" value="@Model.Input.ContactEmail" autocomplete="email" required
+        <div class="field">
+            <label class="field__label" for="@emailId">E-posta</label>
+            <input class="field__control" id="@emailId" name="Input.ContactEmail" type="email" value="@Model.Input.ContactEmail" autocomplete="email" required
                    aria-invalid="@(summary.IsInvalid(emailId) ? "true" : null)" aria-describedby="@Messages.FieldMessageId(emailId)" autofocus="@(summary.AutofocusFor(emailId).Length > 0)" />
             @foreach (FormFieldError error in summary.Fields.Where(f => f.FieldId == emailId))
             {
                 <partial name="_Message" model='Messages.ForField(error.FieldId, error.Text)' />
             }
         </div>
-        <div class="form__actions">
+        <div>
             <button type="submit" class="button button--primary" data-busy-label="Sorgulanıyor">Siparişi göster</button>
             @if (isLimited)
             {

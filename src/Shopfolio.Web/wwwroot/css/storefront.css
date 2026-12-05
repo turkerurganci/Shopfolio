@@ -903,6 +903,11 @@
     height: auto;
 }
 
+/* The text column of the side-by-side layout may shrink below its longest word. */
+.home-intro__text {
+    min-width: 0;
+}
+
 .home-intro__summary {
     margin: 0 0 var(--space-3);
     font-size: var(--font-size-large);
@@ -1238,6 +1243,11 @@
     font-weight: 600;
 }
 
+.buy-state--sold-out {
+    border-color: var(--color-sales-closed);
+    color: var(--color-sales-closed);
+}
+
 .buy-state--preview {
     border-color: var(--color-draft-text);
     background: var(--color-draft);
@@ -1311,6 +1321,13 @@
     overflow-wrap: anywhere;
 }
 
+/* A draft question or branch the administrator previews is marked along its edge too, not only by its label. */
+.faq__item--draft,
+.branch--draft {
+    border-inline-start: 4px solid var(--color-draft-text);
+    padding-inline-start: var(--space-3);
+}
+
 .faq__draft,
 .branch__draft {
     display: inline-block;
@@ -1352,6 +1369,10 @@
     min-width: 0;
 }
 
+.contact__title {
+    margin-block: 0 var(--space-4);
+}
+
 .contact__heading {
     margin-block: 0 var(--space-3);
 }
@@ -1364,7 +1385,9 @@
     margin-block-start: var(--space-3);
 }
 
-.contact-form__notice {
+.contact-form__notice,
+.registration__privacy,
+.sign-in__privacy {
     margin-block: var(--space-3) 0;
     font-size: var(--font-size-small);
 }
@@ -1378,7 +1401,8 @@
     overflow: hidden;
 }
 
-.contact-sent {
+.contact-sent,
+.registration-sent {
     display: grid;
     gap: var(--space-3);
     justify-items: start;
@@ -1457,6 +1481,19 @@
     min-width: 0;
 }
 
+/* The five sections of the account screen (04 5.25.3 to 5.25.7): each its own block, a line between them, its heading close to its content. */
+.account-section {
+    padding-block: var(--space-4);
+}
+
+.account-section + .account-section {
+    border-block-start: 1px solid var(--color-border);
+}
+
+.account-section > h2 {
+    margin-block: 0 var(--space-3);
+}
+
 .account-nav__list {
     display: flex;
     flex-wrap: wrap;
@@ -1503,6 +1540,24 @@
 .address-card__name {
     margin: 0 0 var(--space-2);
     font-size: var(--font-size-large);
+}
+
+/* The card reads recipient first, then where, then the line and the phone (04 5.26.4); a long line breaks, the phone does not. */
+.address-card__recipient {
+    font-weight: 600;
+}
+
+.address-card__place,
+.address-card__phone {
+    color: var(--color-text-muted);
+}
+
+.address-card__line {
+    overflow-wrap: anywhere;
+}
+
+.address-card__phone {
+    white-space: nowrap;
 }
 
 .address-card__actions {
@@ -1561,6 +1616,26 @@
     font-weight: 600;
 }
 
+/* The number, the day and the total never break inside (04 5.27.11); the first item's line does, anywhere. */
+.order-history__number,
+.order-history__date,
+.order-history__total {
+    white-space: nowrap;
+}
+
+.order-history__date {
+    color: var(--color-text-muted);
+}
+
+.order-history__items {
+    overflow-wrap: anywhere;
+}
+
+.order-history__row > .order-history__total {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .order-history__link::after {
     content: "";
     position: absolute;
@@ -1585,6 +1660,11 @@
 
     .account-nav__list {
         flex-direction: column;
+    }
+
+    /* The vertical list's links are one width, the column's. */
+    .account-nav__link {
+        display: flex;
     }
 
     .order-history__head {
@@ -1624,6 +1704,32 @@
     .order-history__status {
         order: 0;
     }
+}
+
+/* E-15 — the order tracking (04 5.15.8): one column, the two fields one under the other; the reminder of the two other ways is set apart under the form. */
+.order-tracking {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 40rem;
+}
+
+.order-tracking > h1 {
+    margin-block-end: 0;
+}
+
+.order-tracking__reminder {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--color-border);
+}
+
+.order-tracking__reminder > p {
+    margin: 0 0 var(--space-2);
+}
+
+/* E-20 — the way to the sign-in under a taken e-mail belongs to that field: it sits close under it. */
+.field__follow {
+    margin-block-start: calc(-1 * var(--space-2));
+    font-size: var(--font-size-small);
 }
 
 /* E-14 — the order confirmation and waiting screen and the payment page (T510; 04 5.14.6, 5.14.11; 08 2.1.4 item 2; K-1558) */

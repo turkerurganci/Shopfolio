@@ -588,6 +588,8 @@ internal sealed class ContentFormModel : PageModel, IOutcomeTarget, IReadsOnForg
 
         // The form is drawn from Form, not from the posted model state: the new image's key reaches its hidden field.
         ModelState.Clear();
+        // T612 P5-3 (DEMO_E2E_F6_5 step 18; 04 2.3.1.4): the upload tells its success as the product form's does.
+        Notice = Messages.ShortLivedSuccess(ProductFormModel.ImageUploadedText);
         return Page();
     }
 

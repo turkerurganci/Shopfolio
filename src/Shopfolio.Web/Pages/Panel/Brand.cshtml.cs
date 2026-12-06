@@ -264,6 +264,8 @@ internal sealed class BrandModel : PageModel
         // The form is drawn from Form, not from the posted model state: the new image's key reaches its hidden field.
         ModelState.Clear();
         Draw();
+        // T612 P5-2 (DEMO_E2E_F6_5 steps 10-11; 04 2.3.1.4): the upload tells its success as the product form's does.
+        Notice = Messages.ShortLivedSuccess(ProductFormModel.ImageUploadedText);
         return Page();
     }
 

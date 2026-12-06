@@ -107,7 +107,8 @@
     </form>
     @if (Model.FilledPreview is not null)
     {
-        <div class="legal-section__preview" id="@(Model.IdPrefix)-preview">
+        @* T612 P5-11: "rich-text" gives the firm's lists their marks, as on the storefront's legal page. *@
+        <div class="legal-section__preview rich-text" id="@(Model.IdPrefix)-preview">
             <h4>Yer tutucuların kimlikteki güncel değerlerle görünümü</h4>
             @RichText.Render(Model.FilledPreview)
         </div>

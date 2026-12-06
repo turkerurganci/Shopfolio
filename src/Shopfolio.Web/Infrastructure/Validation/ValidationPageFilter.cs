@@ -37,7 +37,9 @@ internal sealed class ValidationPageFilter : IAsyncPageFilter
         ArgumentNullException.ThrowIfNull(next);
 
         bool logged = false;
-        if (!context.ModelState.IsValid)
+        // A handler with field rules of its own runs with the binding's errors and shows the form itself: its errors and the binding's are translated and logged together after it (T612, P5-7).
+        bool handlerRules = context.HandlerMethod?.MethodInfo.IsDefined(typeof(HandlerFieldRulesAttribute), inherit: false) == true;
+        if (!context.ModelState.IsValid && !handlerRules)
         {
             logged = Translate(context, logRejection: true);
             if (HandlerRequiredFilter.IsWritingMethod(context.HttpContext.Request.Method) && context.HandlerInstance is PageModel page)
@@ -86,7 +88,10 @@ internal sealed class ValidationPageFilter : IAsyncPageFilter
                 }
 
                 // A rule that shares its code with another limit gives its own pattern of that code (the net quantity's three decimals under the amount's code).
-                string? rulePattern = target.ConversionRule is { } fieldRule && string.Equals(fieldRule.Code, code, StringComparison.Ordinal) ? fieldRule.MessagePattern : null;
+                // An empty list is a choice not made (T612, P5-1): its required message asks for the choice.
+                string? rulePattern = target.ConversionRule is { } fieldRule && string.Equals(fieldRule.Code, code, StringComparison.Ordinal) ? fieldRule.MessagePattern
+                    : target.HoldsRows && code == FieldCodes.FieldRequired ? FieldMessageCatalog.SelectionRequiredPattern
+                    : null;
                 entry.Errors[i] = new ModelError(FieldMessageCatalog.Build(code, target.Label, parameter, rulePattern));
                 rejected.Add(new FieldRejection(pair.Key, code));
             }

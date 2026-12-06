@@ -10,7 +10,8 @@
     information, no description field (K-783). No confirmation step, no upload, no choice of remedy (04 5.19.5).
 *@
 @{
-    FormErrorSummary summary = FormErrorSummary.From(ViewData.ModelState);
+    // T612 (P5-7, KK11): the summary follows the screen: the item, its units, the description.
+    FormErrorSummary summary = FormErrorSummary.From(ViewData.ModelState, ["OrderItemId", "Quantity", "Description"]);
 }
 <article class="operation-screen" aria-labelledby="operation-screen-title">
     <h1 id="operation-screen-title">@OrderScreenTexts.DefectClaimName</h1>

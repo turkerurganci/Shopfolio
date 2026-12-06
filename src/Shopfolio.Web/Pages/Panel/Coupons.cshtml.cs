@@ -483,8 +483,8 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
     public static PanelTableRow RowOf(CouponRecord coupon) => new(
         [
         coupon.Code,
-        coupon.Kind == CouponKind.Percentage ? $"{PercentageKindText} · {DisplayFormat.Percent(coupon.Value)}" : $"{AmountKindText} · {DisplayFormat.Amount(coupon.Value)}",
-        coupon.MinimumBasketAmount is { } minimum ? DisplayFormat.Amount(minimum) : NoMinimumText,
+        coupon.Kind == CouponKind.Percentage ? $"{PercentageKindText} · {DisplayFormat.Percent(coupon.Value)}" : $"{AmountKindText} · {DisplayFormat.UnbrokenAmount(coupon.Value)}",
+        coupon.MinimumBasketAmount is { } minimum ? DisplayFormat.UnbrokenAmount(minimum) : NoMinimumText,
         DisplayFormat.DateRange(coupon.StartDate, coupon.EndDate),
         $"{DisplayFormat.Number(coupon.UsedCount)} kullanıldı · {DisplayFormat.Number(coupon.ReservedCount)} ayrıldı · {DisplayFormat.Number(coupon.TotalUsageLimit)} toplam",
         ValidityText(coupon.Validity),

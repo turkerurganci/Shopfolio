@@ -5984,7 +5984,7 @@ Her task bir `####` bloğudur; alanlar şu sırayla ve birer kez yazılır (K-14
   1. P5-1 (adım 41): müşteri doğrulama metinlerinde model özelliği adı geçmez (bütün müşteri formlarını tarayan test); boş cayma seçiminde sade Türkçe metin.
   2. P5-2, P5-3, P5-4 (adım 10–11, 18, 56): logo/simge yükleme, kurumsal içerik görseli, "Satışı yeniden aç" bildirim gösterir; üçü var olan başarı bildirimi testine eklenir.
   3. P5-5, P5-6, P5-7 (adım 16, 31, 41–42): hata özeti formun başında, alan sırasında; bütün alan hataları birlikte.
-  4. P5-8 (17): E-35 tutar ile birim bölünmez. P5-9 (44): E-37 kupon satırı eksi işaretli. P5-10 (37): kargosuz siparişte teslim tarihi alanı dolu, kalemi belli. P5-11: E-47 önizlemede liste madde işaretli.
+  4. P5-8 (17): E-35 tutar ile birim bölünmez. P5-9 (44): E-37 kupon satırı eksi işaretli. P5-10 (37): kargosuz siparişte (teslim edilmiş fiziksel kalem ya da iade ulaşma kaydı yok) teslim tarihi düzeltmesi sunulmaz; sunulduğunda alan kayıtlı tarihle dolu ve kalemi belli (K-1672). P5-11: E-47 önizlemede liste madde işaretli.
   5. Değişen ekran 390/768/1280 px'te görüntüyle; nöbetçi sınıf ve geniş tablo testi yeşil; gözlemler kapsam dışı (K-1670); para, stok, durum kuralı değişmez.
 - **Test beklentisi:** Unit, Integration, E2E
 - **Doğrulama kontrol listesi:**
@@ -6001,7 +6001,7 @@ Her task bir `####` bloğudur; alanlar şu sırayla ve birer kez yazılır (K-14
   - KK11: P5-5…P5-7 ortak test.
   - KK12: P5-8 tutar ve birim.
   - KK13: P5-9 kupon eksi işareti.
-  - KK14: P5-10 teslim tarihi alanı.
+  - KK14: P5-10 kargosuz siparişte teslim tarihi düzeltmesi sunulmaz; sunulduğunda alan dolu ve kalemli (K-1672).
   - KK15: P5-11 liste işareti.
   - KK16: 390/768/1280 px görüntü.
   - KK17: önce kırmızı test.

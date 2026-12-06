@@ -45,6 +45,34 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
 
     private static readonly InvalidEmailAttribute EmailRule = new();
 
+    /// <summary>
+    /// The names of the form's fields in the order the page draws them (T612, P5-6; 04 2.3.2, 5.13): the contact, the saved address, the delivery address, the billing address, the payment
+    /// method, the coupon and the confirmation's boxes. The error summary lists the wrong fields in this order, not in the model state's alphabetical one.
+    /// </summary>
+    public static IReadOnlyList<string> FormOrder(AddressFormView? shipping, AddressFormView billing, IReadOnlyList<string> boxOrder)
+    {
+        ArgumentNullException.ThrowIfNull(billing);
+        ArgumentNullException.ThrowIfNull(boxOrder);
+        List<string> order = [nameof(PlaceOrderInput.ContactEmail)];
+        if (shipping is not null)
+        {
+            order.Add(nameof(PlaceOrderInput.AddressBookId));
+            order.AddRange(shipping.FieldOrder);
+            order.Add(nameof(PlaceOrderInput.SaveToAddressBook));
+        }
+
+        if (billing.SameAsShippingName is { } same)
+        {
+            order.Add(same);
+        }
+
+        order.AddRange(billing.FieldOrder);
+        order.Add(nameof(PlaceOrderInput.PaymentMethod));
+        order.Add(nameof(PlaceOrderInput.CouponCode));
+        order.AddRange(boxOrder);
+        return order;
+    }
+
     private readonly ICheckout _checkout;
     private readonly IConfirmationStep _confirmationStep;
     private readonly IPaymentMethods _paymentMethods;

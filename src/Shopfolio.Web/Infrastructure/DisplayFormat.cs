@@ -24,6 +24,7 @@ public static class DisplayFormat
     private const string RangeSeparator = " – ";
     private const string DateTimeSeparator = ", ";
     private const string PercentSign = "%";
+    private const char NoBreakSpace = ' ';
     private const string DaysUnit = "gün";
     private const string BusinessDaysUnit = "iş günü";
     private const int IbanGroup = 4;
@@ -81,6 +82,12 @@ public static class DisplayFormat
 
         return amount.ToString(amount % 1 == 0 ? WholeFormat : KurusFormat, Culture) + " " + Currency;
     }
+
+    /// <summary>
+    /// An amount laid on one line (T612 P5-8; 04 8.2.4): <see cref="Amount"/> with a no-break space between the number and "TL", for a narrow table cell where an ordinary space let the line
+    /// put "50" and "TL" on two lines (DEMO_E2E_F6_5 step 17). The text reads the same.
+    /// </summary>
+    public static string UnbrokenAmount(decimal amount) => Amount(amount).Replace(' ', NoBreakSpace);
 
     /// <summary>A period in days (04 8.2.5): "3 gün".</summary>
     public static string Days(int days) => Number(days) + " " + DaysUnit;

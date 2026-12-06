@@ -113,6 +113,16 @@ public sealed partial class OrderDetailModel
     public string? SentDeliveryDate { get; private set; }
 
     /// <summary>
+    /// The items whose delivery date the correction changes (T612 P5-10, DEMO_E2E_F6_5 step 37): the delivered physical items only - UC-148 corrects nothing else (02 3.20.11). A digital or a
+    /// service item's delivery is no shipment's; an order without a delivered physical item draws no delivery date form, as the correction would only be refused.
+    /// </summary>
+    public IReadOnlyList<string> DeliveryDateItemNames =>
+        [.. Detail.Items.Where(i => i.ProductType == ProductType.Physical && i.DeliveryDate is not null).Select(i => i.Name).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>The delivery date field's label (T612 P5-10): it names the items the date belongs to.</summary>
+    public string DeliveryDateFieldLabel => $"Teslim tarihi ({string.Join(", ", DeliveryDateItemNames)})";
+
+    /// <summary>
     /// The carrier correction's values (04 9.9.31; T611 P4-6, DEMO_E2E_F6_4 steps 34-37): the sent ones of a refused correction, otherwise the shipment as recorded - as the address
     /// correction is filled with the order's address. Kept apart from the shipment step's own form.
     /// </summary>

@@ -207,7 +207,8 @@
         @if (Model.Detail.Breakdown.CouponShare != 0)
         {
             <dt>Kupon@(Model.Detail.Breakdown.CouponCode is { } coupon ? $" ({coupon})" : string.Empty)</dt>
-            <dd>@DisplayFormat.Amount(Model.Detail.Breakdown.CouponShare)</dd>
+            @* T612 P5-9: the coupon's share is a deducted amount - the minus sign as on the storefront's order page (04 8.2.4). *@
+            <dd>@DisplayFormat.Amount(-Model.Detail.Breakdown.CouponShare)</dd>
         }
         <dt>KDV</dt>
         <dd>@DisplayFormat.Amount(Model.Detail.Breakdown.Vat)</dd>

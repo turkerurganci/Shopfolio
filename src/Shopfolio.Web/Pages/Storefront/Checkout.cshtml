@@ -24,19 +24,22 @@
     ConfirmationSummary summary = step.Summary!; // non-null: a step without a summary goes back to the cart
     ThresholdMessage? freeShipping = ThresholdMessages.FreeShipping(step.Shipping);
     PlaceOrderInput form = Model.Form;
-    FormErrorSummary errors = FormErrorSummary.From(ViewData.ModelState);
     string action = FramePaths.Checkout + "?handler=";
     // The saved address chosen when the step opens is the model's choice (T607 P2-7; T609 Y3: CheckoutModel.ShowAsync) - the same address the preview below was made of.
     Guid? selectedBookId = form.AddressBookId;
     IReadOnlyList<string> boxOrder = ConsentBoxes.FormOrder(CheckoutModel.BoxPrefix, Model.Basket);
-    ConsentBoxesView boxes = ConsentBoxes.Create(CheckoutModel.BoxPrefix, Model.Basket, Model.SentBoxes, Model.BoxReset, errors);
     AddressFormView shipping = AddressForms.Create(AddressVariant.Delivery, "Shipping", Model.Provinces,
-        new AddressValuesView(null, form.ShippingRecipientName, form.ShippingProvinceId?.ToString("D"), form.ShippingDistrict, form.ShippingAddressLine, form.ShippingPhone)).Bind(errors);
+        new AddressValuesView(null, form.ShippingRecipientName, form.ShippingProvinceId?.ToString("D"), form.ShippingDistrict, form.ShippingAddressLine, form.ShippingPhone));
     // The box "same as the delivery address" is the model's value, the one the preview below was read with (T609 Y3: CheckoutModel.OnGetAsync sets it when nothing was sent).
     AddressFormView billing = AddressForms.Create(AddressVariant.Billing, "Billing", Model.Provinces,
         new AddressValuesView(null, form.BillingRecipientName, form.BillingProvinceId?.ToString("D"), form.BillingDistrict, form.BillingAddressLine),
         offerSameAsShipping: Model.AddressNeed.OffersBillingSameAsShipping, sameAsShippingName: nameof(PlaceOrderInput.IsBillingSameAsShipping),
-        sameAsShippingChecked: form.IsBillingSameAsShipping).Bind(errors);
+        sameAsShippingChecked: form.IsBillingSameAsShipping);
+    // T612 P5-6 (DEMO_E2E_F6_5 step 31): the summary lists the wrong fields in the order the page draws them, not in the model state's alphabetical order.
+    FormErrorSummary errors = FormErrorSummary.From(ViewData.ModelState, CheckoutModel.FormOrder(Model.AddressNeed.AsksShipping ? shipping : null, billing, boxOrder));
+    ConsentBoxesView boxes = ConsentBoxes.Create(CheckoutModel.BoxPrefix, Model.Basket, Model.SentBoxes, Model.BoxReset, errors);
+    shipping = shipping.Bind(errors);
+    billing = billing.Bind(errors);
 }
 @section Head {
     @* A closed screen (02 3.30.5 item 1): noindex, the tab title is the screen's name and the brand name. *@
@@ -124,7 +127,7 @@
 
     <section class="checkout__section" aria-labelledby="checkout-method">
         <h2 id="checkout-method">Ödeme yöntemi</h2>
-        <fieldset class="checkout__methods">
+        <fieldset class="checkout__methods" id="@nameof(PlaceOrderInput.PaymentMethod)">
             <legend>Ödeme yöntemi</legend>
             @foreach (PaymentMethod method in Model.ShownMethods)
             {

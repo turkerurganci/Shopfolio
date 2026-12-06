@@ -10,7 +10,8 @@
     last step. The last step of the script-free path is the server's answer to the first POST (07 2.2.4). No reason field, no label, no upload (04 5.18.8).
 *@
 @{
-    FormErrorSummary summary = FormErrorSummary.From(ViewData.ModelState);
+    // T612 (P5-7, KK11): the summary follows the screen: the items and their units, then the IBAN.
+    FormErrorSummary summary = FormErrorSummary.From(ViewData.ModelState, ["Items", .. Enumerable.Range(0, Model.Rows.Count).Select(i => $"Items[{i}].Quantity"), "Iban"]);
 }
 <article class="operation-screen" aria-labelledby="operation-screen-title">
     <h1 id="operation-screen-title">@OrderScreenTexts.WithdrawalName</h1>

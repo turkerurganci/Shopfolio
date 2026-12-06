@@ -6,6 +6,7 @@ using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Notices;
 using Shopfolio.Infrastructure.Routing;
 using Shopfolio.Infrastructure.Validation;
+using Shopfolio.IntegrationTests.Web;
 using Shopfolio.Modules.Ordering.Contracts;
 using Shopfolio.Pages.Components;
 using Shopfolio.Pages.Orders;
@@ -31,7 +32,7 @@ public sealed partial class AfterSalesScreenTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, sent.StatusCode);
         Assert.Contains("Cayılacak ürünler için en az bir seçim yapın.", html, StringComparison.Ordinal);
         Assert.Contains(FieldMessageCatalog.Build(FieldCodes.FieldRequired, IbanFields.Label, null), html, StringComparison.Ordinal);
-        Assert.Contains("2 alanda hata var", html, StringComparison.Ordinal);
+        ErrorSummaryOrder.AssertAtHeadInFieldOrder(html, 2);
         Assert.DoesNotContain("Items boş olamaz.", html, StringComparison.Ordinal);
         Assert.Equal(0, await WithdrawalCountAsync(host, itemId));
     }
@@ -48,7 +49,7 @@ public sealed partial class AfterSalesScreenTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, sent.StatusCode);
         Assert.Contains("Cayılacak ürünler için en az bir seçim yapın.", html, StringComparison.Ordinal);
         Assert.Contains(FieldMessageCatalog.Build(FieldCodes.InvalidIban, IbanFields.Label, null), html, StringComparison.Ordinal);
-        Assert.Contains("2 alanda hata var", html, StringComparison.Ordinal);
+        ErrorSummaryOrder.AssertAtHeadInFieldOrder(html, 2);
     }
 
     [Fact]
@@ -92,7 +93,7 @@ public sealed partial class AfterSalesScreenTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, sent.StatusCode);
         Assert.Contains(FieldMessageCatalog.Build(FieldCodes.FieldRequired, OrderScreenTexts.DefectClaimItemLabel, null), html, StringComparison.Ordinal);
         Assert.Contains(FieldMessageCatalog.Build(FieldCodes.FieldRequired, OrderScreenTexts.DefectClaimDescriptionLabel, null), html, StringComparison.Ordinal);
-        Assert.Contains("2 alanda hata var", html, StringComparison.Ordinal);
+        ErrorSummaryOrder.AssertAtHeadInFieldOrder(html, 2);
         await using AppDbContext db = host.NewContext();
         Assert.Equal(0, await db.DefectClaims.CountAsync(c => items.Contains(c.OrderItemId), Ct));
     }

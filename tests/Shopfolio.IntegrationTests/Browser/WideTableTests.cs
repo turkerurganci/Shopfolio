@@ -9,7 +9,7 @@ namespace Shopfolio.IntegrationTests.Browser;
 /// T611 fifth validation round, finding 1 (demo §2 item 4): the cure of the fourth broke short words, codes and titles letter by letter ("Va/ry/an/t", "HOSGELDIN1/0", "Öde/me", "2026-8VQMMX"); the
 /// panel's tables are measured with long data at three widths of the wide class for both: no sideways scroll and no word split over two lines outside a long-text cell.
 /// </summary>
-public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
+public sealed partial class WideTableTests(BrowserHost host) : BrowserTestBase(host)
 {
     private const string Measure = """
         () => {

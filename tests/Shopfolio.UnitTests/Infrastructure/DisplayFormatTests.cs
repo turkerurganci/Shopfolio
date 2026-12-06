@@ -95,6 +95,21 @@ public sealed class DisplayFormatTests
         Assert.DoesNotContain("TRY", DisplayFormat.Amount(10m), StringComparison.Ordinal);
     }
 
+    // T612 P5-8: the one-line amount is the amount with a no-break space between the number and "TL", nothing else changed.
+    [Theory]
+    [InlineData("50")]
+    [InlineData("1200.5")]
+    [InlineData("-12.5")]
+    public void UnbrokenAmount_IsTheAmount_WithANoBreakSpaceBeforeTL_T612(string value)
+    {
+        decimal amount = decimal.Parse(value, CultureInfo.InvariantCulture);
+        string unbroken = DisplayFormat.UnbrokenAmount(amount);
+
+        Assert.Equal(DisplayFormat.Amount(amount).Replace(" ", " ", StringComparison.Ordinal), unbroken);
+        Assert.EndsWith(" TL", unbroken, StringComparison.Ordinal);
+        Assert.DoesNotContain(" ", unbroken, StringComparison.Ordinal);
+    }
+
     // 04 8.2.5: a period in days or business days.
     [Fact]
     public void DaysAndBusinessDays_AreTheNumberAndTheUnit()

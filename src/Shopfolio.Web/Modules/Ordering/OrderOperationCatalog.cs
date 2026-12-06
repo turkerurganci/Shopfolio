@@ -80,7 +80,7 @@ internal static class OrderOperationCatalog
         Firm(OrderOperation.RemoveOrReduceItem, OperationScope.Item, RemoveOrReduce),
         Firm(OrderOperation.CorrectAddress, OperationScope.Order, i => Open(IsAddressCorrectable(i.Order))),
         Firm(OrderOperation.CorrectCarrier, OperationScope.Order, i => Open(i.Order.HasPhysicalItem && i.Order.HasShipped && !i.Order.ClosedWithoutShipping)),
-        Firm(OrderOperation.CorrectDeliveryOrArrivalDate, OperationScope.Order, i => Open(i.Order.Items.Any(item => item.DeliveryDate is not null || item.Period.HasArrivalRecord))),
+        Firm(OrderOperation.CorrectDeliveryOrArrivalDate, OperationScope.Order, i => Open(i.Order.Items.Any(item => (item.ProductType == ProductType.Physical && item.DeliveryDate is not null) || item.Period.HasArrivalRecord))),
         Firm(OrderOperation.CorrectTransition, OperationScope.Order, i => Open(i.Order.HasCorrectableTransition)),
         Firm(OrderOperation.WriteInternalNote, OperationScope.Order, i => Open(!i.Order.PersonalDataDisposed)),
         // T605 P2-11, T609 Y1: an order whose goods never went out has none on their way back - its termination's units never left the firm, whatever the order's status. The

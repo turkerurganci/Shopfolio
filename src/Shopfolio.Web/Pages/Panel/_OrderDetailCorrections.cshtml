@@ -15,7 +15,8 @@
     bool address = Model.IsOpen(OrderOperation.CorrectAddress) && (Model.ShippingAddressForm is not null || Model.BillingAddressForm is not null);
     bool carrier = Model.IsOpen(OrderOperation.CorrectCarrier);
     bool dates = Model.IsOpen(OrderOperation.CorrectDeliveryOrArrivalDate);
-    bool delivery = dates && Model.Detail.Items.Any(i => i.DeliveryDate is not null);
+    // T612 P5-10: only a delivered physical item has a delivery date UC-148 corrects (02 3.20.11).
+    bool delivery = dates && Model.DeliveryDateItemNames.Count > 0;
     bool arrivals = dates && Model.Corrections.ArrivalRecords.Count > 0;
     bool transition = Model.IsOpen(OrderOperation.CorrectTransition) && Model.Corrections.Transitions.Count > 0;
     bool email = Model.IsOpen(OrderOperation.CorrectGuestEmail);
@@ -121,7 +122,7 @@
                     <partial name="_FormErrorSummary" model="deliverySummary" />
                 }
                 @VersionFields.Version(Model.Operations.Version, "Input")
-                <label for="correct-delivery-date">Teslim tarihi</label>
+                <label for="correct-delivery-date">@Model.DeliveryDateFieldLabel</label>
                 <input id="correct-delivery-date" type="date" name="Input.DeliveryDate" value="@Model.SentDeliveryDate" required autofocus="@(deliverySummary is not null && deliverySummary.AutofocusFor("correct-delivery-date").Length > 0)" aria-invalid="@(Model.AsksCorrectionDeliveryOrder ? null : Model.InvalidFor(OrderDetailModel.DeliveryDateFormId))" aria-describedby="@(Model.AsksCorrectionDeliveryOrder ? null : Model.DescribedBy(OrderDetailModel.DeliveryDateFormId))" />
                 @* The order question's own message is the question's (it stays after it); the date's refusal sits under the date. *@
                 @if (!Model.AsksCorrectionDeliveryOrder && Model.CorrectionMessageFor(OrderDetailModel.DeliveryDateFormId) is { } deliveryMessage)

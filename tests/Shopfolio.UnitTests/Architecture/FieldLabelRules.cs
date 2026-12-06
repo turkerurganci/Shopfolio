@@ -145,23 +145,49 @@ internal static class FieldLabelRules
                 continue;
             }
 
+            // A list or a nested row is a field too (T612, P5-1; DEMO_E2E_F6_5 step 41): a rule of the whole list ("choose at least one item") writes its message under the list's own
+            // key (Items), and the list's name reached the customer as "Items boş olamaz.". So a property that holds rows has a visible name like a scalar does, whether it has a setter
+            // or is a read-only list the binder fills.
+            bool holdsRows = property.PropertyType != typeof(string) && typeof(IEnumerable).IsAssignableFrom(property.PropertyType);
             foreach (Type leaf in Leaves(property.PropertyType))
             {
                 if (IsScalar(leaf))
                 {
-                    if (property.SetMethod?.IsPublic == true)
+                    if (property.SetMethod?.IsPublic == true || holdsRows)
                     {
-                        DisplayAttribute? display = property.GetCustomAttribute<DisplayAttribute>(inherit: true);
-                        fields.Add((model, property, !string.IsNullOrWhiteSpace(display?.Name)));
+                        fields.Add((model, property, HasDisplayName(property)));
                     }
                 }
                 else if (leaf.IsClass)
                 {
+                    if (holdsRows || property.SetMethod?.IsPublic == true)
+                    {
+                        fields.Add((model, property, HasDisplayName(property)));
+                    }
+
                     Walk(leaf, visited, fields);
                 }
             }
         }
     }
+
+    /// <summary>
+    /// Whether the property carries a display name in one of the forms the framework's metadata reads (the label <c>FieldTargets</c> takes first): <c>[Display(Name = ...)]</c> or
+    /// <c>[DisplayName(...)]</c>. An empty name is no name, and a name that is one code identifier and nothing else (<c>[Display(Name = "OrderItems")]</c>, <c>"Items"</c>) is no visible
+    /// name either; words around a brand's CamelCase ("WhatsApp numarası") are words.
+    /// </summary>
+    internal static bool HasDisplayName(PropertyInfo property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        string? name = property.GetCustomAttribute<DisplayAttribute>(inherit: true)?.Name
+            ?? property.GetCustomAttribute<System.ComponentModel.DisplayNameAttribute>(inherit: true)?.DisplayName;
+        return !string.IsNullOrWhiteSpace(name) && !IsPropertyName(name, property.Name);
+    }
+
+    /// <summary>A display name that is only an identifier: the property's own name, or a single ASCII CamelCase word with a hump (<c>OrderItems</c>).</summary>
+    internal static bool IsPropertyName(string displayName, string propertyName) =>
+        string.Equals(displayName.Trim(), propertyName, StringComparison.Ordinal)
+        || System.Text.RegularExpressions.Regex.IsMatch(displayName.Trim(), @"^[A-Z][a-z]+[A-Z][A-Za-z0-9]*$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     private static bool IsScalar(Type type) =>
         type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) || type == typeof(Guid) || type == typeof(DateOnly) || type == typeof(TimeSpan);

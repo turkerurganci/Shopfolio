@@ -184,7 +184,8 @@ public sealed class FieldValidationTests
         Answer a = await Post(host, "ReturnItems", Form());
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, a.Status);
-        Assert.Contains("data-field=\"Items\">Kalemler boş olamaz.</span>", a.Body, StringComparison.Ordinal);
+        // An empty list is a choice not made (T612, P5-1): the message asks for the choice.
+        Assert.Contains("data-field=\"Items\">Kalemler için en az bir seçim yapın.</span>", a.Body, StringComparison.Ordinal);
         Assert.Empty(host.Store.Returns());
     }
 

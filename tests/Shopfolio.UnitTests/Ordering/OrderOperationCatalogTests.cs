@@ -295,6 +295,20 @@ public sealed class OrderOperationCatalogTests
         Assert.True(IsOpen(Order(OrderStatus.Delivered, PaymentStatus.Paid, PaymentMethod.Card, delivered), OrderOperation.CorrectDeliveryOrArrivalDate));
     }
 
+    // T612 P5-10 (DEMO_E2E_F6_5 step 37): a digital or a service item's delivery is no delivery mark (03 1.11.25 "teslim işaretinden sonra"); the writer corrects only a delivered physical
+    // item's date (UC-148, 02 3.20.11), so an order whose only delivered items are digital or service ones offers no date correction - the panel drew an empty form the writer refused.
+    [Fact]
+    public void CorrectDeliveryDate_NeedsADeliveredPhysicalItem_NotADigitalOrServiceOne_1_11_25_T612()
+    {
+        DateOnly day = new(2026, 11, 7);
+        OrderOperationFacts digitalAndService = Order(
+            OrderStatus.Cancelled, PaymentStatus.Paid, PaymentMethod.Card, Item(ProductType.Digital, delivery: day), Item(ProductType.Service, delivery: day), Item(ProductType.Physical, open: 0));
+        OrderOperationFacts withPhysical = Order(OrderStatus.Delivered, PaymentStatus.Paid, PaymentMethod.Card, Item(ProductType.Digital, delivery: day), Item(ProductType.Physical, delivery: day));
+
+        Assert.False(IsOpen(digitalAndService, OrderOperation.CorrectDeliveryOrArrivalDate));
+        Assert.True(IsOpen(withPhysical, OrderOperation.CorrectDeliveryOrArrivalDate));
+    }
+
     [Fact]
     public void CardRefund_WhileTheOutcomeIsAwaited_OnlyTheNotRealizedMarkIsOpen_1_11_32()
     {

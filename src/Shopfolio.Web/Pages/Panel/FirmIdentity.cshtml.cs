@@ -291,7 +291,8 @@ public sealed class FirmIdentityModel : PageModel
         ArgumentNullException.ThrowIfNull(input);
         ITransactionRunner runner = HttpContext.RequestServices.GetRequiredService<ITransactionRunner>();
         await runner.RunAsync(token => _settings.ReopenSalesAsync(input.Original, token), ct);
-        return FormResults.SeeOther(PanelFramePaths.FirmIdentityAndSales);
+        // T612 P5-4 (DEMO_E2E_F6_5 step 56; 07 6.3.1): the reopening tells its success; the section's state and the gate's other conditions stand below it as before.
+        return FormResults.SeeOther(PanelFramePaths.FirmIdentityAndSales, NoticeCode.Saved);
     }
 
     private async Task LoadAsync(CancellationToken ct)

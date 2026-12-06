@@ -43,6 +43,8 @@
 @DefaultSave.Button("product-save")
 @* 04 9.5, 9.5.24 (T611): the publish state is the side column on the left on the wide class (K-1665) and comes first on the narrow and medium classes - before the form in the markup, so the reading and tab order
    follow the screen. The default save button stays above it: Enter is "Kaydet", not a move of the side column (K-1660). *@
+@* T612 P5-5 (DEMO_E2E_F6_5 step 16; 04 2.3.2): the error summary is the head of the form - above the publish state's side column, not after it; its links reach the fields of the save form. *@
+<partial name="_FormErrorSummary" model="Model.ErrorSummary()" />
 <div class="product-form">
 @if (record is not null)
 {
@@ -91,7 +93,6 @@
     </aside>
 }
 <form method="post" asp-antiforgery="true" action="@(Model.FormPath)?handler=SaveProduct" upload-form="ProductGallery" class="product-form__entries" id="product-save" data-unnamed-option="@ProductFormModel.UnnamedOptionLabel" data-required-text="@FieldRequirements.TextOf(FieldRequirement.Required)" data-optional-text="@FieldRequirements.TextOf(FieldRequirement.Optional)">
-    <partial name="_FormErrorSummary" model="Model.ErrorSummary()" />
     @if (entries.Version is { } version)
     {
         @VersionFields.Version(version, "Input")

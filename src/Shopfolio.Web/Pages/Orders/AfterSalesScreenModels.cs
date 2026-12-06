@@ -288,6 +288,7 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
     /// <summary>UC-43 (07 4.18.2).</summary>
     [GatedOperation]
     [OutcomeUncertain("UC-43")]
+    [HandlerFieldRules]
     public async Task<IActionResult> OnPostSubmitWithdrawalAsync(SubmitWithdrawalInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -330,14 +331,11 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
             lines.Add((itemId, quantity, row.OriginalOpenQuantity));
         }
 
-        if (ModelState.IsValid && lines.Count == 0)
+        // Every field rule of the form is decided before the form is shown again (T612, P5-7; 04 5.18.10, 7.3.5): no item chosen, the IBAN the transfer line requires and the binding's
+        // own errors (the IBAN's format) appear together, not one per submission.
+        if (chosen.Count == 0)
         {
             ModelState.AddFieldError(nameof(SubmitWithdrawalInput.Items), FieldCodes.FieldRequired);
-        }
-
-        if (!ModelState.IsValid)
-        {
-            return await ReloadAsync(ct) ?? FormResults.Redisplay(this);
         }
 
         if (await ReloadAsync(ct) is IActionResult closed)
@@ -345,24 +343,31 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
             return closed;
         }
 
-        // A chosen item the withdrawal is not open for now (the window or the right closed meanwhile) is the closed answer, the request is not applied (04 5.18.11).
-        if (lines.Any(l => !Rows.Any(r => r.OrderItemId == l.ItemId)))
+        // The closed and the changed-quantity answers keep their place (T612): a valid choice meets them before the IBAN's required rule, as before.
+        if (ModelState.IsValid)
         {
-            return Closed();
-        }
+            // A chosen item the withdrawal is not open for now (the window or the right closed meanwhile) is the closed answer, the request is not applied (04 5.18.11).
+            if (lines.Any(l => !Rows.Any(r => r.OrderItemId == l.ItemId)))
+            {
+                return Closed();
+            }
 
-        // Units above the open ones, or open units other than the ones the screen showed, are refused here as the confirmed write refuses them (K-1170 (4), K-1202): the last step
-        // never says "kaydedilecek" for a choice the write will not apply. The whole request, every item.
-        if (lines.Any(l => Rows.First(r => r.OrderItemId == l.ItemId) is { } row && (l.Quantity > row.OpenQuantity || l.Shown != row.OpenQuantity)))
-        {
-            return QuantityChanged();
+            // Units above the open ones, or open units other than the ones the screen showed, are refused here as the confirmed write refuses them (K-1170 (4), K-1202): the last
+            // step never says "kaydedilecek" for a choice the write will not apply. The whole request, every item.
+            if (lines.Any(l => Rows.First(r => r.OrderItemId == l.ItemId) is { } row && (l.Quantity > row.OpenQuantity || l.Shown != row.OpenQuantity)))
+            {
+                return QuantityChanged();
+            }
         }
 
         // The transfer line's IBAN (04 5.18.6, 5.17.12): required when none is on file; its format is the field's rule.
         if (_asksIban && string.IsNullOrWhiteSpace(input.Iban))
         {
             ModelState.AddFieldError(nameof(SubmitWithdrawalInput.Iban), FieldCodes.FieldRequired);
-            await ReloadAsync(ct);
+        }
+
+        if (!ModelState.IsValid)
+        {
             return FormResults.Redisplay(this);
         }
 
@@ -499,6 +504,7 @@ public sealed class AccessWithdrawalModel(IOrderingModule ordering, IOrderPage p
 public sealed class SubmitWithdrawalInput : IFormInput
 {
     [SpecAssignedName]
+    [Display(Name = OrderScreenTexts.WithdrawalItemsLabel)]
     public IList<WithdrawalItemRow> Items { get; } = [];
 
     [Display(Name = IbanFields.Label)]
@@ -617,6 +623,7 @@ public abstract class DefectClaimPageModel : AfterSalesScreenModel
 
     /// <summary>UC-45 (07 4.19.2).</summary>
     [GatedOperation]
+    [HandlerFieldRules]
     public async Task<IActionResult> OnPostSubmitDefectClaimAsync(SubmitDefectClaimInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);

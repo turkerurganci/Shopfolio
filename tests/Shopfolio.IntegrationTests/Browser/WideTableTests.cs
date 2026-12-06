@@ -348,7 +348,7 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
             (SeededOrder order, Guid[] items) = await BrowserSeed.NewOrderWithItemsAsync(Host.Dsn, "ordinary-table", 1);
             await DataRecord.ScalarAsync(
                 Host.Dsn,
-                "UPDATE orders SET contact_email = @email, normalized_contact_email = @email, shipping_recipient_name = 'Mehmet Misafir' WHERE id = @id; " +
+                "UPDATE orders SET contact_email = @email, normalized_contact_email = @email WHERE id = @id; " +
                 "INSERT INTO defect_claims (id, created_at, order_item_id, quantity, description, defect_claim_status, status_history) VALUES (gen_random_uuid(), now(), @item, 1, 'Kusurlu', 'Open', '[]'::jsonb); " +
                 "INSERT INTO contact_requests (id, created_at, name, email, phone, contact_topic, message, contact_request_status) VALUES (gen_random_uuid(), now(), 'İban İste', 'iban.iste@example.com', NULL, 'GeneralQuestion', 'Olağan adresli talep', 'Open'); SELECT 1",
                 ("email", OrdinaryEmail),

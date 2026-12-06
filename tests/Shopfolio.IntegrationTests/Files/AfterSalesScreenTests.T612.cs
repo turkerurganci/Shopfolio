@@ -3,7 +3,10 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 
 using Shopfolio.Infrastructure;
+using Shopfolio.Infrastructure.Notices;
+using Shopfolio.Infrastructure.Routing;
 using Shopfolio.Infrastructure.Validation;
+using Shopfolio.Modules.Ordering.Contracts;
 using Shopfolio.Pages.Components;
 using Shopfolio.Pages.Orders;
 
@@ -47,6 +50,34 @@ public sealed partial class AfterSalesScreenTests
         Assert.Contains(FieldMessageCatalog.Build(FieldCodes.InvalidIban, IbanFields.Label, null), html, StringComparison.Ordinal);
         Assert.Contains("2 alanda hata var", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task WithoutAnIban_TheClosedAndTheChangedQuantityAnswers_StayAsTheyWere_P5_7()
+    {
+        await using FileEndpointsHost host = new(_database.Dsn);
+        (Guid orderId, string key, Guid itemId, _) = await SeedAsync(host, "Shipped", 2);
+        (Guid closedId, string closedKey, Guid closedItem, _) = await SeedAsync(host, "Preparing", 2);
+        string screen = Withdrawal(key);
+
+        // The IBAN's required rule moved before the closed and changed-quantity checks only for a request with other field errors; a valid choice still meets them first.
+        using HttpResponseMessage exceeds = await PostAsync(host, screen, "SubmitWithdrawal", [.. Row(0, itemId, "3", 2), new("Confirmed", "true")]);
+        using HttpResponseMessage stale = await PostAsync(host, screen, "SubmitWithdrawal", [.. Row(0, itemId, "1", 1)]);
+        using HttpResponseMessage closed = await PostAsync(host, Withdrawal(closedKey), "SubmitWithdrawal", [.. Row(0, closedItem, "1", 2), new("Confirmed", "true")]);
+
+        string exceeded = NoticeParameter.Address(OrderRoutes.AccessPath(key), NoticeCode.QuantityExceedsOpen);
+        Assert.Equal((HttpStatusCode.SeeOther, exceeded), (exceeds.StatusCode, exceeds.Headers.Location!.OriginalString));
+        Assert.Equal((HttpStatusCode.SeeOther, exceeded), (stale.StatusCode, stale.Headers.Location!.OriginalString));
+        Assert.Equal(
+            (HttpStatusCode.SeeOther, NoticeParameter.Address(OrderRoutes.AccessPath(closedKey), NoticeCode.OperationClosed)),
+            (closed.StatusCode, closed.Headers.Location!.OriginalString));
+        Assert.Equal(0, await WithdrawalCountAsync(host, itemId));
+        Assert.Equal(0, await WithdrawalCountAsync(host, closedItem));
+        await using AppDbContext db = host.NewContext();
+        Assert.Equal([OrderStatus.Shipped, OrderStatus.Preparing], [await StatusOfAsync(db, orderId), await StatusOfAsync(db, closedId)]);
+    }
+
+    private static async Task<OrderStatus> StatusOfAsync(AppDbContext db, Guid orderId) =>
+        await db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.OrderStatus).SingleAsync(Ct);
 
     [Fact]
     public async Task TheDefectClaimWithoutAnItemAndWithoutADescription_ShowsBothErrorsTogether_P5_7()

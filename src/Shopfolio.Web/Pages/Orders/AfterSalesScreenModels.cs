@@ -343,6 +343,23 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
             return closed;
         }
 
+        // The closed and the changed-quantity answers keep their place (T612): a valid choice meets them before the IBAN's required rule, as before.
+        if (ModelState.IsValid)
+        {
+            // A chosen item the withdrawal is not open for now (the window or the right closed meanwhile) is the closed answer, the request is not applied (04 5.18.11).
+            if (lines.Any(l => !Rows.Any(r => r.OrderItemId == l.ItemId)))
+            {
+                return Closed();
+            }
+
+            // Units above the open ones, or open units other than the ones the screen showed, are refused here as the confirmed write refuses them (K-1170 (4), K-1202): the last
+            // step never says "kaydedilecek" for a choice the write will not apply. The whole request, every item.
+            if (lines.Any(l => Rows.First(r => r.OrderItemId == l.ItemId) is { } row && (l.Quantity > row.OpenQuantity || l.Shown != row.OpenQuantity)))
+            {
+                return QuantityChanged();
+            }
+        }
+
         // The transfer line's IBAN (04 5.18.6, 5.17.12): required when none is on file; its format is the field's rule.
         if (_asksIban && string.IsNullOrWhiteSpace(input.Iban))
         {
@@ -352,19 +369,6 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
         if (!ModelState.IsValid)
         {
             return FormResults.Redisplay(this);
-        }
-
-        // A chosen item the withdrawal is not open for now (the window or the right closed meanwhile) is the closed answer, the request is not applied (04 5.18.11).
-        if (lines.Any(l => !Rows.Any(r => r.OrderItemId == l.ItemId)))
-        {
-            return Closed();
-        }
-
-        // Units above the open ones, or open units other than the ones the screen showed, are refused here as the confirmed write refuses them (K-1170 (4), K-1202): the last step
-        // never says "kaydedilecek" for a choice the write will not apply. The whole request, every item.
-        if (lines.Any(l => Rows.First(r => r.OrderItemId == l.ItemId) is { } row && (l.Quantity > row.OpenQuantity || l.Shown != row.OpenQuantity)))
-        {
-            return QuantityChanged();
         }
 
         if (!input.Confirmed)

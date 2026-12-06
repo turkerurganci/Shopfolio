@@ -107,8 +107,8 @@ public sealed class RequestsModel : PageModel
     private static readonly PanelTableColumn[] Columns =
     [
         new("Tür", true),
-        new("Talep", true),
-        new("E-posta / sipariş", false),
+        new("Talep", true, IsLongText: true),
+        new("E-posta / sipariş", false, IsLongText: true),
         new("Açılış tarihi", false),
         new("Durum", true),
         new("İşaret", true),

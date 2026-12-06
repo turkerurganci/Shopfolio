@@ -161,11 +161,11 @@ public sealed record ListSearch(ListKind Kind, string ListRoot, string Label, st
     public bool IsShown => ListCatalog.HasSearch(Kind);
 }
 
-/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card.</summary>
-public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0, bool IsOneLine = false)
+/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card. A one-line column (a number, an amount, a date, a code) never wraps; a long-text column (an e-mail address, a name, a free text) may break between any two letters (T611).</summary>
+public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0, bool IsOneLine = false, bool IsLongText = false)
 {
     /// <summary>The cell's classes: its primary or secondary kind and, when the column has a place of its own in the narrow class's card, that place (1-4; D-1386; 04 9.8.14).</summary>
-    public string CellClasses => "panel-table__cell " + (IsOneLine ? "panel-table__cell--one-line " : string.Empty) + (IsPrimary ? "panel-table__cell--primary" : "panel-table__cell--secondary") + (CardOrder > 0 ? " panel-table__cell--card-" + CardOrder : string.Empty);
+    public string CellClasses => "panel-table__cell " + (IsOneLine ? "panel-table__cell--one-line " : string.Empty) + (IsLongText ? "panel-table__cell--long-text " : string.Empty) + (IsPrimary ? "panel-table__cell--primary" : "panel-table__cell--secondary") + (CardOrder > 0 ? " panel-table__cell--card-" + CardOrder : string.Empty);
 }
 
 /// <summary>
@@ -235,6 +235,9 @@ public sealed record PanelTable
     public IReadOnlyList<PanelTableColumn> Columns { get; }
 
     public IReadOnlyList<PanelTableRow> Rows { get; }
+
+    /// <summary>Whether the table needs more room than a narrow holder gives on the wide class: it stays in the medium class's layout until its own holder is wide enough (04 2.13.4; T611, K-1665).</summary>
+    public bool IsLateWide { get; init; }
 
     /// <summary>The index of the column whose cell carries the row's link: the one the table named, else the first primary one.</summary>
     public int LinkColumn => _linkColumn ?? Columns.Select((c, i) => (c, i)).First(x => x.c.IsPrimary).i;

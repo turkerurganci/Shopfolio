@@ -293,7 +293,7 @@
 {
     <section class="product-form__variants" aria-labelledby="product-variants-heading">
         <h2 id="product-variants-heading">Seçenekler ve varyantlar</h2>
-        <table class="panel-table" id="product-variants">
+        <table class="panel-table panel-table--late-wide" id="product-variants">
             <thead class="panel-table__head">
                 <tr>
                     <th scope="col">Varyant</th>
@@ -313,7 +313,7 @@
                 {
                     <tr data-variant="@variant.Id.ToString("D")" class="panel-table__row">
                         <td class="panel-table__cell panel-table__cell--primary">@variant.Label</td>
-                        <td class="panel-table__cell panel-table__cell--secondary" data-label="Stok kodu">@variant.StockCode</td>
+                        <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Stok kodu">@variant.StockCode</td>
                         <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line">@variant.Price</td>
                         @if (record.ProductType != ProductType.Digital)
                         {

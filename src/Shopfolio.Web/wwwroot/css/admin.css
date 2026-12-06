@@ -272,8 +272,16 @@
     width: 100%;
 }
 
-/* A title stands over the start of its cells, not in the middle of the column - also in a table drawn without the list's row classes (T611; E-33's variant table). A title keeps its
-   words whole (a cell's value may break inside a word; a list of seven columns or more below breaks its titles too). */
+/* The wide class's table also asks for room: the panel's body measures every list (always wide enough on the wide class), and a list too wide for a narrow holder (panel-table--late-wide: the
+   order list's ten columns, the coupons' one-line codes, E-33's variants in the form's column) is measured by its own holder - below 52rem it keeps the medium class's layout on the wide class
+   too, its secondary cells under the row (04 2.13.4; T611, K-1665). */
+.panel-body,
+:has(> .panel-table--late-wide) {
+    container: panel-list / inline-size;
+}
+
+/* A title stands over the start of its cells, not in the middle of the column - also in a table drawn without the list's row classes (T611; E-33's variant table). A title never breaks
+   inside a word: the column is at least as wide as its title's longest word. */
 .panel-table th {
     text-align: start;
     overflow-wrap: normal;
@@ -311,9 +319,16 @@
     background: var(--color-surface);
 }
 
+/* A cell's word breaks only where it cannot fit its line: on the wide class a column is at least as wide as its longest word, so a short word, a number or a code is never cut (T611). */
 .panel-table__cell {
     min-width: 0;
     text-align: start;
+    overflow-wrap: break-word;
+}
+
+/* A long free value (an e-mail address, an address of the site, a record's name, a free text) may break between any two letters: its column gives way to the others and the table never scrolls
+   sideways (04 2.13.4; K-1665 (4)). Only such a cell carries the class (T611). */
+.panel-table td.panel-table__cell--long-text {
     overflow-wrap: anywhere;
 }
 
@@ -357,8 +372,8 @@
     order: 6;
 }
 
-/* A number (an order number), an amount or a date is read as one word (T611): its value never breaks; the column's title may. A free code (a coupon code, a stock code) may be long and breaks like a long word (04 2.13.4). */
-.panel-table td.panel-table__cell--one-line {
+/* A row's menu keeps its marker and its label ("İşlemler") on one line (T611; E-49). */
+.panel-table td.panel-table__cell--menu .category-tree__actions-label {
     white-space: nowrap;
 }
 
@@ -382,8 +397,15 @@
         gap: var(--space-2) var(--space-4);
     }
 
+    /* A primary cell is never narrower than its longest word: when the row cannot hold the cells, the next one goes to a new line instead of a word breaking (T611). */
     .panel-table td.panel-table__cell--primary {
         flex: 1 1 0;
+        min-width: auto;
+    }
+
+    /* A one-line value in the row (an order number, an amount, a date, a code) does not break even at its hyphen; under the row it has the whole line and breaks only where it is longer (T611). */
+    .panel-table td.panel-table__cell--primary.panel-table__cell--one-line {
+        white-space: nowrap;
     }
 
     .panel-table td.panel-table__cell--secondary {
@@ -392,85 +414,92 @@
 }
 
 @media (min-width: 1024px) {
-    .panel-table {
-        display: table;
-        border-collapse: collapse;
-        background: var(--color-surface);
-    }
+    @container panel-list (min-width: 52rem) {
+        .panel-table {
+            display: table;
+            border-collapse: collapse;
+            background: var(--color-surface);
+        }
 
-    .panel-table__caption {
-        display: table-caption;
-    }
+        .panel-table__caption {
+            display: table-caption;
+        }
 
-    .panel-table__head {
-        position: static;
-        width: auto;
-        height: auto;
-        margin: 0;
-        overflow: visible;
-        clip-path: none;
-        display: table-header-group;
-    }
+        .panel-table__head {
+            position: static;
+            width: auto;
+            height: auto;
+            margin: 0;
+            overflow: visible;
+            clip-path: none;
+            display: table-header-group;
+        }
 
-    .panel-table tbody {
-        display: table-row-group;
-    }
+        .panel-table tbody {
+            display: table-row-group;
+        }
 
-    .panel-table__row {
-        display: table-row;
-        padding: 0;
-        border: 0;
-    }
+        .panel-table__row {
+            display: table-row;
+            padding: 0;
+            border: 0;
+        }
 
-    .panel-table__row > td,
-    .panel-table__head th {
-        display: table-cell;
-        padding: var(--space-3);
-        border-bottom: 1px solid var(--color-border);
-        color: var(--color-text);
-        vertical-align: top;
-    }
+        .panel-table__row > td,
+        .panel-table__head th {
+            display: table-cell;
+            padding: var(--space-3);
+            border-bottom: 1px solid var(--color-border);
+            color: var(--color-text);
+            vertical-align: top;
+        }
 
-    /* A long word of a free text (an e-mail address, a product name, a code in a text) may break inside the cell, so the table never scrolls sideways (04 2.13.4; the cell's overflow-wrap stays
-       "anywhere"); a number, an amount and a date keep one line (panel-table__cell--one-line). */
-    .panel-table td.panel-table__cell--secondary::before {
-        content: none;
-    }
+        .panel-table td.panel-table__cell--secondary::before {
+            content: none;
+        }
 
-    /* A cell's own label ("Son gün: ") stands in the card and in the medium class's row; on the wide class the column's title says it on the screen and the label stays for readers only, as the
-       head does on the narrow class (T611, D-1997; no cell content is removed - KK9). */
-    .panel-table__cell-label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
+        /* A number (an order number), an amount, a date or a code (a coupon code, a stock code) stays on one line in the table (T611). A code is one word: in a card or a medium row it breaks
+           only where it is wider than the whole line, so the narrow class never scrolls sideways. */
+        .panel-table td.panel-table__cell--one-line {
+            white-space: nowrap;
+        }
 
-    /* A list of seven columns or more (E-33's variant table in the form's column at 1024 px) has tighter cells, and its titles too may break inside a word, so it fits its column (04 2.13.4; T611). */
-    .panel-table:has(th:nth-child(7)) .panel-table__row > td,
-    .panel-table:has(th:nth-child(7)) .panel-table__head th {
-        padding: var(--space-3) var(--space-2);
-    }
+        /* A long-text column keeps room for a short value (an address like sahip@example.com stays whole); only a longer one breaks (T611). */
+        .panel-table td.panel-table__cell--long-text {
+            min-width: 9rem;
+        }
 
-    .panel-table:has(th:nth-child(7)) .panel-table__head th {
-        overflow-wrap: anywhere;
-    }
+        /* A cell's own label ("Son gün: ") stands in the card and in the medium class's row; on the wide class the column's title says it on the screen and the label stays for readers only, as the
+           head does on the narrow class (T611, D-1997; no cell content is removed - KK9). */
+        .panel-table__cell-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
 
-    /* A wide list of many columns (the order list's ten) is still a table on the wide class (04 2.13.4, 9.8.14) and does not scroll sideways at 1024 px: its cells are tighter and its text a step
-       smaller; a free text (the buyer's name and address, the items) breaks where it must, a number, an amount or a date never does (panel-table__cell--one-line), and a badge breaks between its words (T611). */
-    .panel-table:has(th:nth-child(10)) {
-        font-size: var(--font-size-small);
-    }
+        /* A list of seven columns or more (E-33's variant table in the form's column) has tighter cells (T611). */
+        .panel-table:has(th:nth-child(7)) .panel-table__row > td,
+        .panel-table:has(th:nth-child(7)) .panel-table__head th {
+            padding: var(--space-3) var(--space-2);
+        }
 
-    .panel-table:has(th:nth-child(10)) .panel-table__row > td,
-    .panel-table:has(th:nth-child(10)) .panel-table__head th {
-        padding: var(--space-2) var(--space-1);
-    }
+        /* A wide list of many columns (the order list's ten) is still a table on the wide class (04 2.13.4, 9.8.14) and does not scroll sideways at 1024 px: its cells are tighter and its text a step
+           smaller; a free text (the buyer's name and address, the items) breaks where it must (panel-table__cell--long-text), a number, an amount, a date and a badge never do (T611). */
+        .panel-table:has(th:nth-child(10)) {
+            font-size: var(--font-size-small);
+        }
 
-    .panel-table:has(th:nth-child(10)) .badge {
-        white-space: normal;
+        .panel-table:has(th:nth-child(10)) .panel-table__row > td,
+        .panel-table:has(th:nth-child(10)) .panel-table__head th {
+            padding: var(--space-2) var(--space-1);
+        }
+
+        .panel-table:has(th:nth-child(10)) td.panel-table__cell--long-text {
+            min-width: 6rem;
+        }
     }
 }
 

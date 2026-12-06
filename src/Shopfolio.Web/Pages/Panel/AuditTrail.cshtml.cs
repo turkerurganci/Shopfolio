@@ -55,11 +55,11 @@ public sealed class AuditTrailModel : PageModel
     private static readonly PanelTableColumn[] Columns =
     [
         new("Tarih ve saat", true),
-        new("Yönetici", true),
+        new("Yönetici", true, IsLongText: true),
         new("Alan", false),
         new("İşlem", true),
-        new("Kayıt", false),
-        new("Değerler", false),
+        new("Kayıt", false, IsLongText: true),
+        new("Değerler", false, IsLongText: true),
     ];
 
     private readonly IAuditTrail _trail;

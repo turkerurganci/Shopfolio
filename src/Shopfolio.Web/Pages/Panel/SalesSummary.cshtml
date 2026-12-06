@@ -97,7 +97,7 @@
                 @foreach (TopSellerView seller in Model.TopSellers)
                 {
                     <tr class="panel-table__row">
-                        <td class="panel-table__cell panel-table__cell--primary" data-label="Ürün">@seller.Product</td>
+                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary" data-label="Ürün">@seller.Product</td>
                         <td class="panel-table__cell panel-table__cell--secondary" data-label="Satılan adet">@seller.Quantity</td>
                         <td class="panel-table__cell panel-table__cell--secondary" data-label="Tutar">@seller.Amount</td>
                     </tr>

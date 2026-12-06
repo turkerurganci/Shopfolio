@@ -112,7 +112,7 @@ public sealed class ProductsModel : PageModel
     private static readonly PanelTableColumn[] Columns =
     [
         new("Görsel", true),
-        new("Ürün", true),
+        new("Ürün", true, IsLongText: true),
         new("Tip", false),
         new("Durum", true),
         new("Varyant", false),

@@ -28,7 +28,7 @@ Bulgu kaynağı `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6_5.md` (P5-1…P5-11; K-1669
 - Müşteri ekranları: `Pages/Orders/AfterSalesScreenModels.cs`, `OrderScreenModels.cs`, `OrderScreenTexts.cs`, `_DefectClaimScreen.cshtml`, `_WithdrawalScreen.cshtml`, `Pages/Storefront/Checkout.cshtml(.cs)`
 - Panel: `Brand.cshtml.cs`, `ContentForm.cshtml.cs`, `_ContentFormBody.cshtml`, `Coupons.cshtml.cs`, `FirmIdentity.cshtml.cs`, `OrderDetail.cshtml`, `OrderDetail.Corrections.cs`, `_OrderDetailCorrections.cshtml`, `_ProductFormBody.cshtml`, `Pages/Shared/_LegalTextSection.cshtml`, `wwwroot/css/admin.css`
 - Testler: Unit `FieldLabelRuleTests`, `FieldLabelRules`, `ViolationSamples/ModelBinding/Models.cs`, `PanelSuccessNoticeTests.T612`, `DisplayFormatTests`, `OrderOperationCatalogTests`; Integration `AfterSalesScreenTests.T612`, `CheckoutPageTests.T612`, `ProductFormPageTests.T612`, `OrderDetailPageTests.T612`, `LegalTextPageTests.T612`, `FieldValidationTests`, `ErrorSummaryOrder` (yeni ortak denetim); tarayıcı `WideTableTests.T612`, `BranchImageLayoutTests` (yeni)
-- Belgeler: `07` 6.3.1 (`Saved` satırına UC-166), `11` T612 kabul kriteri 4 ve KK14 (K-1672), `PRODUCT_DISCOVERY_STATUS.md` (K-1672), `IMPLEMENTATION_STATUS.md` (T612 satırı), `STATUS_CHANGELOG.d/T612.md`, `DEFERRED_BACKLOG.d/T612.md` (D-2026)
+- Belgeler: `07` 6.3.1 (`Saved` satırına UC-166), `11` T612 kabul kriteri 4 ve KK14 (K-1672), `PRODUCT_DISCOVERY_STATUS.md` (K-1672), `IMPLEMENTATION_STATUS.md` (T612 satırı), `STATUS_CHANGELOG.d/T612.md`, `DEFERRED_BACKLOG.d/T612.md` (D-2026, D-2027)
 
 ## Para, stok, durum kuralı değişmedi (KK19)
 
@@ -62,11 +62,11 @@ Kırmızı = düzeltme yokken (tur notları: `helper-state/.../impl/T612/devir.m
 | KK13 P5-9 kupon eksi işareti | ✓ | `OrderDetailPageTests.TheCouponRow_CarriesTheMinusSign_AsTheStorefrontDoes_T612_P59_KK13` (kırmızı → yeşil); `E-37-siparis-kupon-*.png` |
 | KK14 P5-10 (K-1672) | ✓ | sunulmaz: `OrderDetailPageTests.AnOrderWithoutADeliveredPhysicalItem_DrawsNoEmptyDeliveryDateForm_T612_P510_KK14`, `OrderOperationCatalogTests.CorrectDeliveryDate_NeedsADeliveredPhysicalItem_NotADigitalOrServiceOne_1_11_25_T612`; dolu ve kalemli: `TheDeliveryDateField_NamesThePhysicalItems_AndOpensWithTheirDate_T612_P510_KK14`; `E-37-siparis-teslim-*.png` ("Teslim tarihi (Kupa, Tabak)", 05.12.2026), `E-37-siparis-dijital-*.png` |
 | KK15 P5-11 liste işareti | ✓ | `LegalTextPageTests.ThePreview_DrawsTheListsWithTheirMarks_T612_P511_KK15` (kırmızı → yeşil); `E-47-yasal-*.png` |
-| KK16 390/768/1280 görüntü | ✓ | on ekran (E-13, E-18, E-19, E-33, E-35, E-37, E-41, E-43, E-44, E-47) üç genişlikte `helper-state/shopfolio/impl/T612/goruntu/` (45 dosya); taşma 0; bakılanlar ve bulgular "Görüntüler" bölümünde |
+| KK16 390/768/1280 görüntü | ✓ | on ekran (E-13, E-18, E-19, E-33, E-35, E-37, E-41, E-43, E-44, E-47) üç genişlikte `helper-state/shopfolio/impl/T612/goruntu/` (45 dosya); taşma 0; devirde bakılmayan 21 görüntünün hepsine devam 6'da bakıldı (liste ve bulgular "Görüntü bakışı (devam 6)"), T612'nin bozduğu şey yok, düzeltme gerekmedi; E-13 sorusu betik etkisi, kanıt "E-13 ödeme yöntemi sorusu" |
 | KK17 önce kırmızı test | ✓ | her davranış bulgusunda (P5-1 tarama 14 ihlal; P5-2…P5-11 testleri; E-41 `BranchImageLayoutTests` 6/6 kırmızı "taşan 53 px; dar grup True") kırmızı koşu düzeltmeden önce, tur notlarında |
 | KK18 nöbetçi ve geniş tablo yeşil | ✓ | `StyledClassScanTests` 19/19; `WideTableTests` + `BranchImageLayoutTests` üç motor × iki yol 36/36 |
 | KK19 para, stok, durum değişmedi | ✓ | yukarıdaki bölüm |
-| KK20 K-1670, K-1671 | ✓ | gözlemlere (K-1670 listesi) dokunulmadı, yeni park kalemi yok; K-1671 doğrulama biçimi ana oturumun; kenar çubuğu gözlemi T612 dışı, D-2026 |
+| KK20 K-1670, K-1671 | ✓ | gözlemlere (K-1670 listesi) dokunulmadı; K-1671 doğrulama biçimi ana oturumun; T612 dışı iki gözlem kayıtta: kenar çubuğu D-2026, E-33 boş kayıtta tek hata D-2027 |
 
 ## Test Sonuçları
 
@@ -96,6 +96,7 @@ Yol: `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T612/goruntu/`
 ## Known Limitations / Follow-up
 
 - D-2026 (kenar çubuğu, F6 faz kapısı).
+- D-2027 (E-33 boş kayıtta yalnız "Tip" hatası; T612 öncesi, F6 faz kapısı).
 
 ## Son koşular (PR sonrası)
 
@@ -110,4 +111,38 @@ Head `37305f7d` ikilisiyle (soğuk restore + build temiz), test DB Postgres 17 `
 
 Erişilebilirlik `audit` Scripted 1/1 devam 4'te. Sayfa tarayıcı testlerinin firefox/webkit payı CI "8. E2E"de.
 
-Görüntü bakışı (bu tur): E-37-siparis-dijital 1280 — dijital + kargolanmamış fiziksel kalemli siparişte "Düzeltmeler"de teslim tarihi formu yok (K-1672 beklentisi), taşma yok; E-41-sube-yeni 390 — "Görsel" grubu sütun genişliğinde, "Kaydet" grubun altında; E-13-odeme-hata 390 — özet formun başında, 13 hata sayfa sırasında (iletişim → teslimat → fatura → ödeme yöntemi → onay kutuları), alan mesajları sade. Gözlem (T612 dışı, T611 ⚠ ile aynı ortam etkisi): ödeme yöntemi grubunda tek seçenek "Havale" işaretli görünürken özet "Ödeme yöntemi boş olamaz" diyor — görüntü betiği boş form gönderiyor, sayfa tek seçeneği yeniden işaretli çiziyor; davranış değişikliği T612'de yok, düzeltilmedi. Devirdeki öteki bakılmayan görüntüler (E-19 768; E-37 teslim 390/768, kupon 768/1280; E-47 390/768; E-13 GET; E-41-kurumsal; E-18/E-43 390+768; E-35 768/1280; E-33 768/1280) bu turda bakılmadı (bütçe) — ⚠, ölçüm taşma 0.
+Görüntü bakışı (bu tur): E-37-siparis-dijital 1280 — dijital + kargolanmamış fiziksel kalemli siparişte "Düzeltmeler"de teslim tarihi formu yok (K-1672 beklentisi), taşma yok; E-41-sube-yeni 390 — "Görsel" grubu sütun genişliğinde, "Kaydet" grubun altında; E-13-odeme-hata 390 — özet formun başında, 13 hata sayfa sırasında (iletişim → teslimat → fatura → ödeme yöntemi → onay kutuları), alan mesajları sade. Gözlem (T612 dışı, T611 ⚠ ile aynı ortam etkisi): ödeme yöntemi grubunda tek seçenek "Havale" işaretli görünürken özet "Ödeme yöntemi boş olamaz" diyor — görüntü betiği boş form gönderiyor, sayfa tek seçeneği yeniden işaretli çiziyor; davranış değişikliği T612'de yok, düzeltilmedi. Devirdeki öteki bakılmayan görüntüler (E-19 768; E-37 teslim 390/768, kupon 768/1280; E-47 390/768; E-13 GET; E-41-kurumsal; E-18/E-43 390+768; E-35 768/1280; E-33 768/1280) bu turda bakılmadı (bütçe) — devam 6'da bakıldı, aşağıda.
+
+## Görüntü bakışı (devam 6)
+
+Devirdeki listenin 21 görüntüsünün hepsine Read ile bakıldı (taşma, üst üste binme, kesik metin, sıra, P5 karşılığı):
+
+| Görüntü | P5 karşılığı / bulgu |
+|---|---|
+| E-19-ayip-hata 768 | özet formun başında, alan altında aynı sade mesaj (P5-5/P5-7); sorun yok |
+| E-37-siparis-teslim 390, 768 | "Teslim tarihi (Kupa, Tabak)" alanı 05.12.2026 ile dolu (P5-10); sorun yok |
+| E-37-siparis-kupon 768, 1280 | kargolu sipariş, teslim tarihi formu dolu ve kalemli; sorun yok. 1280'de kenar çubuğu "Yasal metinler"de kesik — tam sayfa çekimin etkisi (`admin.css` `.panel-menu__list` `position: sticky; max-height: 100vh; overflow-y: auto`, T552), D-2026 |
+| E-47-yasal 390, 768 | önizleme okunur, taşma yok (P5-11 liste maddeleri sözleşme metninde); sorun yok |
+| E-13-odeme 390, 768, 1280 | alan sırası iletişim → teslimat → fatura → ödeme yöntemi → özet → onay; 1280'de özet sağ sütunda. 768'de alttaki "Ödenecek toplam" şeridi "Sipariş özeti" başlığını örtüyor — `.checkout__bar` `position: sticky; bottom: 0` (T611), tam sayfa çekimde ilk pencerenin altında (900 px) duruyor; gerçek ekranda pencerenin altında kayar. T612 dışı, çekim etkisi |
+| E-41-kurumsal 390, 768, 1280 | liste kartları, rozetler ve "Yeni" düğmeleri düzgün; 1280'de kenar çubuğu kesiği (D-2026) |
+| E-18-cayma-hata 390, 768 | özet "Cayılacak ürünler için en az bir seçim yapın." sade metin (P5-1), formun başında; sorun yok |
+| E-43-marka-logo 390, 768 | "Görsel yüklendi" bildirimi görünür (P5-2). Bildirim 390'da "Logoyu yükle"nin altına, 768'de "Site simgesi" başlığının yanına düşüyor — kısa süreli bildirim `components.css` `.message--short-lived` `position: fixed` (04 2.3.1.4), tam sayfa çekimde ilk pencerenin altında; çekim etkisi |
+| E-35-kuponlar 768, 1280 | "50 TL", "500 TL" bölünmeden (P5-8); 768 kart, 1280 tablo; sorun yok |
+| E-33-urun-hata 768, 1280 | özet formun başında, yayın durumundan önce (P5-5); sorun yok. Gözlem (T612 öncesi, T612 `_ProductFormBody.cshtml`'de yalnız özetin yerini değiştirdi): boş kayıtta özet yalnız "Ürün tipi boş olamaz." diyor; ürün adı ve üretim yeri de boş ve zorunlu — D-2027 |
+
+T612'nin bozduğu bir şey görülmedi; düzeltme ve yeniden çekim gerekmedi.
+
+## E-13 ödeme yöntemi sorusu (devam 6)
+
+Soru: hata görüntüsünde tek seçenek "Havale" işaretli görünürken özet "Ödeme yöntemi boş olamaz" diyor. Sonuç: **görüntü betiğinin etkisi**, uygulama hatası değil.
+
+- Alanı değiştiren adım: `impl/T612/cek.sh` `PLACE` adımı `#checkout-form input[type=checkbox],#checkout-form input[type=radio]` hepsini `checked=false` yapıp gönderiyor — ödeme yöntemi radyosu da boşalıyor, istek `PaymentMethod` taşımıyor; işleyici (`Checkout.cshtml.cs` `input.PaymentMethod is null` → `FieldRequired`) doğru olarak "boş" diyor. Yeniden çizimde `ChosenMethod` seçilebilir tek yöntemi varsayılan alıyor (`DefaultMethod()`), radyo işaretli çiziliyor; sonraki gönderim yöntemi taşır.
+- Ölçüm (kart ayarsız, tek yöntem Havale; `impl/T612/e13-kanit.sh`, görüntüler `impl/T612/kanit/e13-*-390.png`; onay kutuları işaretsiz, sipariş oluşmadı):
+
+| Yol | Gönderimden önce | Gönderilen `PaymentMethod` | Özette ödeme yöntemi hatası |
+|---|---|---|---|
+| betikli (cek.sh `PLACE`, her kutu ve radyo boşaltılır) | Havale işaretli | yok | var |
+| (a) yöntem seçilmeden (yalnız ödeme radyosu betikle boşaltılır) | Havale işaretli | yok | var |
+| (b) betiksiz, "Havale" seçili | Havale işaretli | `BankTransfer` | yok (yalnız onay kutusu hataları) |
+
+- (a) gerçek kullanıcıda oluşmaz: sayfa tek yöntemi baştan işaretli açar, işaretli radyo kullanıcı tarafından boşaltılamaz. T612'nin bu alandaki değişikliği yalnız `fieldset`'e kimlik (`id="PaymentMethod"`, özet bağlantısının hedefi); gönderim ve seçim mantığı `git diff origin/main` ile aynı. Düzeltme gerekmedi.

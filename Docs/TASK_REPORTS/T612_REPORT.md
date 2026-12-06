@@ -99,4 +99,15 @@ Yol: `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T612/goruntu/`
 
 ## Son koşular (PR sonrası)
 
-(bu bölüm PR açıldıktan sonraki koşularla doldurulur)
+Head `37305f7d` ikilisiyle (soğuk restore + build temiz), test DB Postgres 17 `track_commit_timestamp=on`:
+
+| Koşu | Sonuç |
+|---|---|
+| Erişilebilirlik firefox `audit` Scriptless (önceki iki çökmenin yeniden koşusu) | 1/1 yeşil, 328 sn, çökme yok |
+| Erişilebilirlik firefox `scan` Scripted (`AccessibilityScanTests` + `AccessibilityCriteriaTests`) | 6/6 yeşil, 282 sn |
+| Erişilebilirlik firefox `scan` Scriptless | 6/6 yeşil, 265 sn |
+| Değişen sayfaların tarayıcı testleri chromium iki yol: `ValidationStateTests` (hata özeti, cayma/ayıp, ödeme adımı, ürün formu, panel formları), `DefectClaimFieldTests`, `FourthDemoCheckoutTests` (ödeme adımı, kupon), `EnterKeyTests`, `BrandColourObservationTests` (marka), `NarrowClassTests` (panel sipariş, kupon, yasal metin, içerik, satış kapısı dar sınıf) | 143/143 yeşil, 164 sn |
+
+Erişilebilirlik `audit` Scripted 1/1 devam 4'te. Sayfa tarayıcı testlerinin firefox/webkit payı CI "8. E2E"de.
+
+Görüntü bakışı (bu tur): E-37-siparis-dijital 1280 — dijital + kargolanmamış fiziksel kalemli siparişte "Düzeltmeler"de teslim tarihi formu yok (K-1672 beklentisi), taşma yok; E-41-sube-yeni 390 — "Görsel" grubu sütun genişliğinde, "Kaydet" grubun altında; E-13-odeme-hata 390 — özet formun başında, 13 hata sayfa sırasında (iletişim → teslimat → fatura → ödeme yöntemi → onay kutuları), alan mesajları sade. Gözlem (T612 dışı, T611 ⚠ ile aynı ortam etkisi): ödeme yöntemi grubunda tek seçenek "Havale" işaretli görünürken özet "Ödeme yöntemi boş olamaz" diyor — görüntü betiği boş form gönderiyor, sayfa tek seçeneği yeniden işaretli çiziyor; davranış değişikliği T612'de yok, düzeltilmedi. Devirdeki öteki bakılmayan görüntüler (E-19 768; E-37 teslim 390/768, kupon 768/1280; E-47 390/768; E-13 GET; E-41-kurumsal; E-18/E-43 390+768; E-35 768/1280; E-33 768/1280) bu turda bakılmadı (bütçe) — ⚠, ölçüm taşma 0.

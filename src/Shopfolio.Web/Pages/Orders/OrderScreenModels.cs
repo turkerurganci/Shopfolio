@@ -439,6 +439,7 @@ public sealed class CancelOrderInput : IFormInput
 public sealed class CancelOrderItemsInput : IFormInput
 {
     [SpecAssignedName]
+    [Display(Name = OrderScreenTexts.CancelItemsLabel)]
     public IList<CancelOrderItemsInputLine> Items { get; } = [];
 
     [Display(Name = IbanFields.Label)]

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages.Infrastructure;
 namespace Shopfolio.Infrastructure.Validation;
 
 /// <summary>What the page filter needs to know about a model-state key: the field's label and, if its type conversion is a rule's failure, that rule.</summary>
-internal sealed record FieldTarget(string Label, FieldRuleAttribute? ConversionRule);
+internal sealed record FieldTarget(string Label, FieldRuleAttribute? ConversionRule, bool HoldsRows = false);
 
 /// <summary>
 /// Finds the model field a model-state key stands for (<c>input.Items[0].Quantity</c>, <c>Name</c>): the handler's parameters and the page's bound
@@ -110,6 +110,6 @@ internal sealed class FieldTargets
 
         // The label: the property's display name, then the catalog's visible name for the property (T606, P1-1), and only then the raw name.
         string label = metadata.DisplayName ?? FieldLabelCatalog.LabelOf(metadata.PropertyName ?? fallbackName) ?? metadata.PropertyName ?? fallbackName;
-        return new FieldTarget(label, rule);
+        return new FieldTarget(label, rule, metadata.IsEnumerableType && metadata.ModelType != typeof(string));
     }
 }

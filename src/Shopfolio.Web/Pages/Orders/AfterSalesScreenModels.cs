@@ -288,6 +288,7 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
     /// <summary>UC-43 (07 4.18.2).</summary>
     [GatedOperation]
     [OutcomeUncertain("UC-43")]
+    [HandlerFieldRules]
     public async Task<IActionResult> OnPostSubmitWithdrawalAsync(SubmitWithdrawalInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -330,19 +331,27 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
             lines.Add((itemId, quantity, row.OriginalOpenQuantity));
         }
 
-        if (ModelState.IsValid && lines.Count == 0)
+        // Every field rule of the form is decided before the form is shown again (T612, P5-7; 04 5.18.10, 7.3.5): no item chosen, the IBAN the transfer line requires and the binding's
+        // own errors (the IBAN's format) appear together, not one per submission.
+        if (chosen.Count == 0)
         {
             ModelState.AddFieldError(nameof(SubmitWithdrawalInput.Items), FieldCodes.FieldRequired);
-        }
-
-        if (!ModelState.IsValid)
-        {
-            return await ReloadAsync(ct) ?? FormResults.Redisplay(this);
         }
 
         if (await ReloadAsync(ct) is IActionResult closed)
         {
             return closed;
+        }
+
+        // The transfer line's IBAN (04 5.18.6, 5.17.12): required when none is on file; its format is the field's rule.
+        if (_asksIban && string.IsNullOrWhiteSpace(input.Iban))
+        {
+            ModelState.AddFieldError(nameof(SubmitWithdrawalInput.Iban), FieldCodes.FieldRequired);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return FormResults.Redisplay(this);
         }
 
         // A chosen item the withdrawal is not open for now (the window or the right closed meanwhile) is the closed answer, the request is not applied (04 5.18.11).
@@ -356,14 +365,6 @@ public abstract class WithdrawalPageModel : AfterSalesScreenModel, IOutcomeTarge
         if (lines.Any(l => Rows.First(r => r.OrderItemId == l.ItemId) is { } row && (l.Quantity > row.OpenQuantity || l.Shown != row.OpenQuantity)))
         {
             return QuantityChanged();
-        }
-
-        // The transfer line's IBAN (04 5.18.6, 5.17.12): required when none is on file; its format is the field's rule.
-        if (_asksIban && string.IsNullOrWhiteSpace(input.Iban))
-        {
-            ModelState.AddFieldError(nameof(SubmitWithdrawalInput.Iban), FieldCodes.FieldRequired);
-            await ReloadAsync(ct);
-            return FormResults.Redisplay(this);
         }
 
         if (!input.Confirmed)
@@ -499,6 +500,7 @@ public sealed class AccessWithdrawalModel(IOrderingModule ordering, IOrderPage p
 public sealed class SubmitWithdrawalInput : IFormInput
 {
     [SpecAssignedName]
+    [Display(Name = OrderScreenTexts.WithdrawalItemsLabel)]
     public IList<WithdrawalItemRow> Items { get; } = [];
 
     [Display(Name = IbanFields.Label)]
@@ -617,6 +619,7 @@ public abstract class DefectClaimPageModel : AfterSalesScreenModel
 
     /// <summary>UC-45 (07 4.19.2).</summary>
     [GatedOperation]
+    [HandlerFieldRules]
     public async Task<IActionResult> OnPostSubmitDefectClaimAsync(SubmitDefectClaimInput input, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);

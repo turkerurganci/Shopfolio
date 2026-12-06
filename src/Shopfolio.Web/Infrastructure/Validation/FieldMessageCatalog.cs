@@ -65,7 +65,15 @@ internal static class FieldMessageCatalog
     /// The text of a net quantity's refusal (04 7.2.4.13, 9.5.21; K-1013, K-1018): its code is the amount's (07 6.2.2 names none of its own), but the amount's text says two decimals and
     /// the net quantity carries three - so the rule gives this pattern of the same form (<see cref="FieldRuleAttribute.MessagePattern"/>; T525 ⚠, D-1397).
     /// </summary>
-    internal const string NetQuantityPattern = "{0} sıfırdan büyük bir sayı olmalıdır; en çok üç ondalık yazılabilir ve en çok {1} olabilir.";
+    internal const string NetQuantityPattern =
+        "{0} sıfırdan büyük bir sayı olmalıdır; en çok üç ondalık yazılabilir ve en çok {1} olabilir.";
+
+    /// <summary>
+    /// The text of an empty list (T612, P5-1; DEMO_E2E_F6_5 step 41; 04 7.1.9.1 "Alan mesajı — eksik seçim"): <see cref="FieldCodes.FieldRequired"/> on a list is a choice not made, so the
+    /// message asks for the choice - "Cayılacak ürünler için en az bir seçim yapın." - instead of saying the list is empty. The code stays the one of 07 6.2.2; the filter gives this pattern
+    /// for a field that holds rows.
+    /// </summary>
+    internal const string SelectionRequiredPattern = "{0} için en az bir seçim yapın.";
 
     /// <summary>
     /// The messages of the codes that belong to no field (09 3.4 item 4, 8.2 item 4; D-141): the action-level sentence a refusal shows at the place of the action (04 2.7.3.1).

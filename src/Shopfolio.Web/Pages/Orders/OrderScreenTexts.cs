@@ -25,6 +25,9 @@ public static class OrderScreenTexts
 
     public const string WithdrawalItemsLabel = "Cayılacak ürünler";
 
+    /// <summary>The name of the customer's item cancellation's selection in its message (T612, P5-1): "İptal edilecek ürünler için en az bir seçim yapın."</summary>
+    public const string CancelItemsLabel = "İptal edilecek ürünler";
+
     /// <summary>04 5.18.4; K-509: the line of an item frozen with a conditional exemption.</summary>
     public const string PackagingConditionText = "Koruyucu ambalajı açılmamışsa cayabilirsiniz.";
 

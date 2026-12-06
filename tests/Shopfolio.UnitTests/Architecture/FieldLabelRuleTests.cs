@@ -54,6 +54,17 @@ public sealed class FieldLabelRuleTests
         Type[] models = [.. ModelsOf(_sample.Value).Where(t => t.Name is "LabeledFieldInput" or "UnlabeledFieldInput")];
 
         Assert.Equal(2, models.Length);
-        Assert.Equal(["UnlabeledFieldInput.Remark", "UnlabeledFieldInput.Tally"], FieldLabelRules.Violations(models));
+        Assert.Equal(["UnlabeledFieldInput.Choices", "UnlabeledFieldInput.Remark", "UnlabeledFieldInput.Tags", "UnlabeledFieldInput.Tally"], FieldLabelRules.Violations(models));
+    }
+
+    [Theory]
+    [InlineData("Items", "Items", true)]
+    [InlineData("OrderItems", "Items", true)]
+    [InlineData("Ürün", "Items", false)]
+    [InlineData("WhatsApp numarası", "WhatsAppNumber", false)]
+    [InlineData("IBAN", "Iban", false)]
+    public void DisplayNameThatIsAnIdentifier_IsNoVisibleName(string displayName, string propertyName, bool identifier)
+    {
+        Assert.Equal(identifier, FieldLabelRules.IsPropertyName(displayName, propertyName));
     }
 }

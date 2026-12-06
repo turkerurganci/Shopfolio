@@ -84,6 +84,11 @@ namespace Shopfolio.Pages.Samples
     {
         [Display(Name = "Ad")]
         public string Name { get; set; } = string.Empty;
+
+        // T612 (P5-1): the other attribute form of a display name, on a read-only list the binder fills - quiet.
+        [SpecAssignedName]
+        [System.ComponentModel.DisplayName("Notlar")]
+        public IList<string> Notes { get; } = [];
     }
 
     public sealed class UnlabeledFieldInput : IFormInput
@@ -93,6 +98,14 @@ namespace Shopfolio.Pages.Samples
 
         [SpecAssignedName]
         public int Tally { get; set; }
+
+        // T612 (P5-1; DEMO_E2E_F6_5 step 41): a read-only list without a name ("Items boş olamaz."), and a list whose display name is its property name - two violations.
+        [SpecAssignedName]
+        public IList<string> Choices { get; } = [];
+
+        [SpecAssignedName]
+        [Display(Name = "Tags")]
+        public IList<string> Tags { get; } = [];
     }
 
     public sealed class AdminAddNoteInput : IFormInput

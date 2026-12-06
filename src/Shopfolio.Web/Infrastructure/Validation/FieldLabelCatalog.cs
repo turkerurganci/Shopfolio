@@ -62,6 +62,17 @@ internal static class FieldLabelCatalog
         ["Amount"] = "Tutar",
         ["Text"] = "Not",
 
+        // The lists and the nested rows of the forms (T612, P5-1): a rule of the whole list writes its message under the list's own name.
+        ["Items"] = "Kalem",
+        ["Images"] = "Görseller",
+        ["LinkedProducts"] = "İlgili ürünler",
+        ["SocialLinks"] = "Sosyal medya bağlantıları",
+        ["Categories"] = "Kategoriler",
+        ["Discount"] = "İndirim",
+        ["Options"] = "Seçenekler",
+        ["Variants"] = "Varyantlar",
+        ["Values"] = "Seçenek değerleri",
+
         // The product form (04 9.5.21); "varyant" is the word of a variant row throughout (P1-3).
         ["Description"] = "Açıklama",
         ["ProductType"] = "Ürün tipi",

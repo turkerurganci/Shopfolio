@@ -156,10 +156,10 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
 
     private static readonly PanelTableColumn[] Columns =
     [
-        new("Kod", true),
+        new("Kod", true, IsOneLine: true),
         new("Tür ve değer", true),
-        new("Asgari sepet tutarı", false),
-        new("Geçerlilik aralığı", false),
+        new("Asgari sepet tutarı", false, IsOneLine: true),
+        new("Geçerlilik aralığı", false, IsMoment: true),
         new("Kullanım", true),
         new("Hâl", true),
     ];
@@ -402,7 +402,7 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
     {
         _loaded = true;
         CouponListPage list = await _catalog.ListCouponsAsync(page, ct);
-        Table = list.Items.Count == 0 ? null : new PanelTable("Kuponlar", Columns, [.. list.Items.Select(RowOf)]);
+        Table = list.Items.Count == 0 ? null : new PanelTable("Kuponlar", Columns, [.. list.Items.Select(RowOf)]) { IsLateWide = true };
         Pager = Pager.Of(PanelFramePaths.Coupons, new CouponQuery(), list.PageNumber, list.PageCount);
         Empty = list.Items.Count == 0
             ? EmptyStates.WithFirstRecordButton(EmptySentence, NewCouponLabel, PanelFramePaths.Coupons + "/" + NewKey)

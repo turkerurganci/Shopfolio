@@ -121,18 +121,18 @@ public sealed class OrdersModel : PageModel
         }
 
         DateTimeOffset now = _time.GetUtcNow();
-        Table = new PanelTable("Siparişler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress, now))]);
+        Table = new PanelTable("Siparişler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress, now))]) { IsLateWide = true, OwnClass = "panel-table--orders" };
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }
 
     private static readonly PanelTableColumn[] Columns =
     [
-        new("Sipariş", true, 1),
-        new("Tarih", true, 1),
-        new("Alıcı", false),
-        new("Kalemler", false),
-        new("Toplam", true, 4),
+        new("Sipariş", true, 1, IsOneLine: true),
+        new("Tarih", true, 1, IsMoment: true),
+        new("Alıcı", false, IsLongText: true),
+        new("Kalemler", false, IsLongText: true),
+        new("Toplam", true, 4, IsOneLine: true),
         new("Ödeme yöntemi", false),
         new("Sipariş durumu", true, 2),
         new("Ödeme durumu", true, 2),

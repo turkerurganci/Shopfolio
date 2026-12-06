@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Html;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
 using Shopfolio.Infrastructure;
 using Shopfolio.Infrastructure.Lists;
 
@@ -161,11 +164,101 @@ public sealed record ListSearch(ListKind Kind, string ListRoot, string Label, st
     public bool IsShown => ListCatalog.HasSearch(Kind);
 }
 
-/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card.</summary>
-public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0)
+/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card. A one-line column (a number, an amount, a date, a code) never wraps; a long-text column (an e-mail address, a name, a free text) keeps an ordinary word whole and breaks only a word longer than its column between two letters (<see cref="PanelCellText"/>; T611). A moment column (a date and a time, a range of dates) keeps each date and each time on one line and lets the line break between them: at most two lines per moment (<see cref="PanelCellText.OfMoments"/>; T611 fix 7c).</summary>
+public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0, bool IsOneLine = false, bool IsLongText = false, bool IsMoment = false)
 {
     /// <summary>The cell's classes: its primary or secondary kind and, when the column has a place of its own in the narrow class's card, that place (1-4; D-1386; 04 9.8.14).</summary>
-    public string CellClasses => "panel-table__cell " + (IsPrimary ? "panel-table__cell--primary" : "panel-table__cell--secondary") + (CardOrder > 0 ? " panel-table__cell--card-" + CardOrder : string.Empty);
+    public string CellClasses => "panel-table__cell " + (IsOneLine ? "panel-table__cell--one-line " : string.Empty) + (IsLongText ? "panel-table__cell--long-text " : string.Empty) + (IsPrimary ? "panel-table__cell--primary" : "panel-table__cell--secondary") + (CardOrder > 0 ? " panel-table__cell--card-" + CardOrder : string.Empty);
+
+    /// <summary>The cell's text as the column draws it: a long-text column marks its words (<see cref="PanelCellText"/>); any other column's text stays plain.</summary>
+    public IHtmlContent TextOf(string? text) => IsMoment ? PanelCellText.OfMoments(text) : IsLongText ? PanelCellText.Of(text) : new HtmlContentBuilder().Append(text);
+}
+
+/// <summary>
+/// The text of a long-text cell (an e-mail address, a name, a free text; T611, K-1665 (4)). The cell breaks between words like any other and its column is at least as wide as its longest word, so an
+/// ordinary value - an e-mail address, an order number, a code of up to <see cref="LongestWholeWord"/> characters - is never cut between two letters. A code with a hyphen or a slash in it (a stock
+/// code, "SKU-ATÖLYE-DERSI"), after which a line could break, stays on one line (<c>panel-table__whole-word</c>); an e-mail address stays plain text and may break only at a hyphen of its own. Only a
+/// longer word may break between any two letters (<c>panel-table__long-word</c>), so it never widens its column past the others.
+/// </summary>
+public static class PanelCellText
+{
+    /// <summary>The longest word that never breaks inside itself.</summary>
+    public const int LongestWholeWord = 30;
+
+    // The marks after which a line may break inside a word.
+    private static readonly char[] LineBreakMarks = ['-', '‐', '–', '—', '/'];
+
+    // A date as DisplayFormat writes it ("5 Aralık 2026"), with the comma that follows it and the dash that starts a range ("1 Ekim 2026 –"), or a time ("05:29").
+    private static readonly System.Text.RegularExpressions.Regex MomentPart = new(@"\d{1,2} \p{L}+ \d{4}(?: –)?,?|\d{2}:\d{2}", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    /// <summary>
+    /// The text of a date-and-time cell (T611 fix 7c): each date and each time is one line (<c>panel-table__whole-word</c>, which does not break) and the line may break between them, so
+    /// "5 Aralık 2026, 05:29" is the date over the time in a narrow column and one line in a wide one - never four lines. The text itself is unchanged.
+    /// </summary>
+    public static IHtmlContent OfMoments(string? text)
+    {
+        HtmlContentBuilder html = new();
+        if (string.IsNullOrEmpty(text))
+        {
+            return html;
+        }
+
+        int index = 0;
+        foreach (System.Text.RegularExpressions.Match part in MomentPart.Matches(text))
+        {
+            html.Append(text[index..part.Index]);
+            TagBuilder moment = new("span");
+            moment.AddCssClass("panel-table__whole-word");
+            moment.InnerHtml.Append(part.Value);
+            html.AppendHtml(moment);
+            index = part.Index + part.Length;
+        }
+
+        html.Append(text[index..]);
+        return html;
+    }
+
+    /// <summary>The cell's text with its words marked; the text itself is unchanged (the spaces stay, every character is encoded).</summary>
+    public static IHtmlContent Of(string? text)
+    {
+        HtmlContentBuilder html = new();
+        if (string.IsNullOrEmpty(text))
+        {
+            return html;
+        }
+
+        int index = 0;
+        while (index < text.Length)
+        {
+            int end = index;
+            bool isSpace = char.IsWhiteSpace(text[index]);
+            while (end < text.Length && char.IsWhiteSpace(text[end]) == isSpace)
+            {
+                end++;
+            }
+
+            string part = text[index..end];
+            string? kind = isSpace ? null
+                : part.Length > LongestWholeWord ? "panel-table__long-word"
+                : part.IndexOfAny(LineBreakMarks) >= 0 && !part.Contains('@', StringComparison.Ordinal) ? "panel-table__whole-word"
+                : null;
+            if (kind is null)
+            {
+                html.Append(part);
+            }
+            else
+            {
+                TagBuilder word = new("span");
+                word.AddCssClass(kind);
+                word.InnerHtml.Append(part);
+                html.AppendHtml(word);
+            }
+
+            index = end;
+        }
+
+        return html;
+    }
 }
 
 /// <summary>
@@ -235,6 +328,16 @@ public sealed record PanelTable
     public IReadOnlyList<PanelTableColumn> Columns { get; }
 
     public IReadOnlyList<PanelTableRow> Rows { get; }
+
+    /// <summary>Whether the table needs more room than a narrow holder gives on the wide class: it stays in the medium class's layout until its own holder is wide enough (04 2.13.4; T611, K-1665).</summary>
+    public bool IsLateWide { get; init; }
+
+    /// <summary>The table's own class, when its holder must be wider than the late-wide threshold before it is drawn as a table: the style sheet gives that class its own container rule (the order
+    /// list's ten columns, whose ordinary values stay whole: <c>panel-table--orders</c>, 66rem; 04 2.13.4; T611, K-1665 (7)).</summary>
+    public string? OwnClass { get; init; }
+
+    /// <summary>The table element's classes.</summary>
+    public string TableClasses => string.Join(' ', new[] { "panel-table", IsLateWide ? "panel-table--late-wide" : null, OwnClass }.Where(c => c is not null));
 
     /// <summary>The index of the column whose cell carries the row's link: the one the table named, else the first primary one.</summary>
     public int LinkColumn => _linkColumn ?? Columns.Select((c, i) => (c, i)).First(x => x.c.IsPrimary).i;

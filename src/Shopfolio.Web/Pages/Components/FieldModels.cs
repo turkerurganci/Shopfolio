@@ -164,8 +164,12 @@ public static class Fields
     public static FieldView Email(string name, string label, FieldRequirement requirement, string? value = null, string? autocomplete = "email") =>
         new(name, label, FieldKind.Email, requirement) { Value = value, Autocomplete = autocomplete };
 
+    /// <summary>
+    /// A telephone field. The number is shown grouped as every other place writes it (04 8.2.6; T611 P4-9): "0212 555 00 00", not the stored ten digits; the save reads the grouped text as the
+    /// same number (<see cref="Shopfolio.Infrastructure.RequestFormat.StoredPhone"/>). A text that is no number of ten digits stays as it was typed.
+    /// </summary>
     public static FieldView Telephone(string name, string label, FieldRequirement requirement, string? value = null, string? autocomplete = "tel") =>
-        new(name, label, FieldKind.Telephone, requirement) { Value = value, Autocomplete = autocomplete };
+        new(name, label, FieldKind.Telephone, requirement) { Value = value is null ? null : Shopfolio.Infrastructure.DisplayFormat.Phone(value), Autocomplete = autocomplete };
 
     public static FieldView TextArea(string name, string label, FieldRequirement requirement, string? value = null, int? maxLength = null, string? autocomplete = null, string? hint = null) =>
         new(name, label, FieldKind.TextArea, requirement) { Value = value, MaxLength = CheckedLimit(maxLength), Autocomplete = autocomplete, Hint = hint };

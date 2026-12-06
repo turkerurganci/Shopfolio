@@ -50,6 +50,13 @@
     <input type="hidden" name="@nameof(PlaceOrderInput.SummaryFingerprint)" value="@Model.Fingerprint" />
     <input type="hidden" name="@nameof(PlaceOrderInput.PreInformationFormVersionId)" value="@confirmation.ShownPreInformationFormId.ToString("D")" />
     <input type="hidden" name="@nameof(PlaceOrderInput.DistanceSalesContractVersionId)" value="@confirmation.ShownDistanceSalesContractId.ToString("D")" />
+    @* T611 P4-1 (DEMO_E2E_F6_4 step 10-11; K-1660): Enter in a field sends the form's first submit button; before this one it was the sign-in link (guest) or "Uygula" (member). The default
+       button is the confirmation's own send; in the coupon field it applies a code not yet applied and places no order (fix round 2; with a script checkout.js sends "Uygula"). *@
+    @DefaultSave.Button("checkout-form")
+
+    @* 04 5.13.32 (K-1668): on the narrow and medium class the summary is a folded row above the sections - the item count and the total -; the row is a link to the whole summary, which stands
+       once, after the sections (beside the confirmation; on the wide class the right column). The wide class has no row (the style sheet hides it). *@
+    <p class="checkout__fold"><a class="checkout__fold-row" href="#checkout-summary"><span>Sipariş özeti: @summary.Lines.Count kalem</span> <strong>@DisplayFormat.Amount(summary.Total)</strong></a></p>
 
     <section class="checkout__section" aria-labelledby="checkout-contact">
         <h2 id="checkout-contact">İletişim</h2>
@@ -95,14 +102,18 @@
                     </div>
                 </fieldset>
             }
-            <partial name="_AddressForm" model="shipping" />
-            @if (Model.IsMember)
-            {
-                <div class="field field--check">
-                    <input type="checkbox" id="save-to-book" name="@nameof(PlaceOrderInput.SaveToAddressBook)" value="true" checked="@form.SaveToAddressBook" />
-                    <label for="save-to-book">Bu adresi adres defterime kaydet</label>
-                </div>
-            }
+            @* T611 P4-4 (step 29-33): the new address's fields are open only while "Yeni adres" is chosen (or there is no saved address); a chosen saved address closes them. The rule is the
+               style sheet's (:has), so it holds with and without a script; the server reads the fields only for "Yeni adres", as before. *@
+            <div class="checkout__new-address">
+                <partial name="_AddressForm" model="shipping" />
+                @if (Model.IsMember)
+                {
+                    <div class="field field--check">
+                        <input type="checkbox" id="save-to-book" name="@nameof(PlaceOrderInput.SaveToAddressBook)" value="true" checked="@form.SaveToAddressBook" />
+                        <label for="save-to-book">Bu adresi adres defterime kaydet</label>
+                    </div>
+                }
+            </div>
         </section>
     }
 
@@ -131,12 +142,16 @@
         </fieldset>
     </section>
 
+    @* The summary (04 5.13.32; K-1668): after the sections in the markup, right before the confirmation, so the Tab key reaches it after them - on the wide class it is the right column that
+       stays in sight as the page scrolls (the Tab key goes right to it, then back down to the confirmation; no upward jump), on the narrow and medium class it stands whole above the
+       confirmation (the folded row above the sections leads here). One summary, one coupon field. *@
     <aside class="checkout__summary" aria-labelledby="checkout-summary" data-js="checkout-summary">
-        <h2 id="checkout-summary">Sipariş özeti</h2>
+        <h2 id="checkout-summary" class="checkout__summary-title">Sipariş özeti</h2>
         <ul class="checkout__lines">
             @foreach (ConfirmationSummaryLine line in summary.Lines)
             {
-                <li><span>@line.ProductName</span> <span>× @line.Quantity</span> <span>@DisplayFormat.Amount(line.Payable)</span></li>
+                @* T611 P4-5 (step 29-33): the quantity and the amount are cells of their own, never one run of figures ("Kupa × 2 500 TL"). *@
+                <li class="checkout__line"><span class="checkout__line-name">@line.ProductName</span> <span class="checkout__line-quantity">@line.Quantity adet</span> <span class="checkout__line-amount">@DisplayFormat.Amount(line.Payable)</span></li>
             }
         </ul>
         @* 04 5.13.10, 5.13.26: the shipping line only with a physical item - the fee or "Kargo ücretsiz" -, and the free shipping threshold's remaining amount right under it (02 3.19.5); at the
@@ -168,6 +183,9 @@
                 }
                 else
                 {
+                    @* T611 P4-1 (fix round 2): the code's field and "Uygula" are this form's, so "Uygula" sends the step's fields as typed (04 2.7.3.1). Enter in the field sends the form's first
+                       button, the confirmation's send: the confirmation applies a code the summary has not applied and places no order (CheckoutModel.OnPostPlaceOrderAsync); with a script
+                       checkout.js sends "Uygula" itself. *@
                     @if (Model.Coupon.CodeField is FieldView codeField)
                     {
                         <partial name="_Field" model="Fields.Bind(codeField, errors)" />
@@ -201,7 +219,14 @@
             <div class="checkout__legal-box" role="region" aria-labelledby="checkout-pre-information" tabindex="0"><pre class="legal-text__plain">@confirmation.PreInformationFormText</pre></div>
             <h3 id="checkout-distance-sales">Mesafeli Satış Sözleşmesi</h3>
             <div class="checkout__legal-box" role="region" aria-labelledby="checkout-distance-sales" tabindex="0"><pre class="legal-text__plain">@confirmation.DistanceSalesContractText</pre></div>
-            <p>@confirmation.HowTheOrderIsPlacedText</p>
+            @* T611 (DEMO_E2E_F6_4 §2 item 6): the four items of "how the order is placed" are a bulleted list; the text is one string whose items a blank line parts (ProcessGuide.Text), so it is
+               parted there and each item keeps its words and its line break. *@
+            <ul class="checkout__guide">
+                @foreach (string item in confirmation.HowTheOrderIsPlacedText.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <li class="legal-text__plain">@item</li>
+                }
+            </ul>
             <p><a href="@FramePaths.PrivacyNotice">@FramePaths.PrivacyNoticeTitle</a></p>
             <p>@confirmation.WithdrawalSummaryText</p>
         </div>
@@ -225,7 +250,9 @@
             <button type="submit" class="button button--primary" data-js="submit-once" data-busy-label="@LoadingViews.BusyLabelOf(confirmation.ConfirmButtonText)">@confirmation.ConfirmButtonText</button>
         }
     </section>
-    <p><button type="submit" class="link-button" formaction="@(action)Leave" formnovalidate name="@nameof(PlaceOrderInput.LeaveTarget)" value="@CheckoutModel.CartTarget">@CheckoutTexts.BackToCart</button></p>
+    <p class="checkout__back"><button type="submit" class="link-button" formaction="@(action)Leave" formnovalidate name="@nameof(PlaceOrderInput.LeaveTarget)" value="@CheckoutModel.CartTarget">@CheckoutTexts.BackToCart</button></p>
+    @* 04 5.13.32: on the narrow and medium class a row at the foot of the screen keeps the total in sight; it repeats the confirmation's total, so it is not read twice. *@
+    <p class="checkout__bar" aria-hidden="true">Ödenecek toplam: <strong>@DisplayFormat.Amount(summary.Total)</strong></p>
 </form>
 @section Scripts {
     <script type="module" src="@ViewContext.HttpContext.StaticAsset("js/pages/storefront/checkout.js")"></script>

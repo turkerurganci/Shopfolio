@@ -412,6 +412,29 @@ public sealed partial class ContentPanelPageTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheBrandNamesFallbackText_SaysTheBusinessName_WhenTheStorefrontShowsIt_P4_8()
+    {
+        // T611 P4-8 (DEMO_E2E_F6_4 steps 10-11): the hint said the domain while the storefront showed the company identity's "İşletme adı" (02 3.29.3; K-1649).
+        await ExecuteAsync("UPDATE brandings SET brand_name = NULL");
+        await ExecuteAsync("UPDATE companies SET business_name = 'Ayşe Atölyesi'");
+        try
+        {
+            await using WebApplicationFactory<Program> factory = Open();
+            using HttpClient client = ClientOf(factory);
+
+            (_, string html) = await GetAsync(client, PanelFramePaths.Brand);
+
+            Assert.Contains(BrandModel.BusinessNameFallbackPrefix + "Ayşe Atölyesi", html, StringComparison.Ordinal);
+            Assert.DoesNotContain(BrandModel.NameFallbackPrefix, html, StringComparison.Ordinal);
+            Assert.Contains("Site simgesi örneği: A", html, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await ExecuteAsync("UPDATE companies SET business_name = NULL");
+        }
+    }
+
+    [Fact]
     public async Task TheBranchImage_IsWritten_OnANewRecordAndOnAnEdit_AndADeletedImage_Is422_AtTheImage()
     {
         Guid first = await SeedImageAsync();

@@ -64,7 +64,7 @@ public sealed record DigitalAddRequest(Guid VariantId, ProductType ProductType, 
 
 /// <summary>
 /// The answer to <see cref="DigitalAddRequest"/>. A digital variant is always one unit (<see cref="IsQuantityAllowed"/>) and is not added a second time to the
-/// same cart (<see cref="IsAlreadyInCart"/>, "Bu ürün zaten sepetinde"); a member who bought it before is warned, not stopped (<see cref="ShowsRepurchaseWarning"/>);
+/// same cart (<see cref="IsAlreadyInCart"/>, "Bu ürün zaten sepetinizde"); a member who bought it before is warned, not stopped (<see cref="ShowsRepurchaseWarning"/>);
 /// a guest is never warned, because a guest's past is not known. For any other product type every field is the neutral one.
 /// </summary>
 public sealed record DigitalAddCheck(bool IsQuantityAllowed, bool IsAlreadyInCart, bool WasBoughtBefore)

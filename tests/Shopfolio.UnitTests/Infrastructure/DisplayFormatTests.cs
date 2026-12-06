@@ -160,6 +160,14 @@ public sealed class DisplayFormatTests
             turkish);
     }
 
+    [Theory]
+    [InlineData("Atatürk Cad. 5", "Çankaya", "Ankara", "Atatürk Cad. 5, Çankaya / Ankara")]
+    [InlineData("Atatürk Cad. 5", null, "Ankara", "Atatürk Cad. 5, Ankara")]
+    [InlineData(null, "Çankaya", " ", "Çankaya")]
+    [InlineData(null, null, null, "")]
+    public void Address_SeparatesTheDistrictFromTheProvince_T611KK6(string? line, string? district, string? province, string expected) =>
+        Assert.Equal(expected, DisplayFormat.Address(line, district, province));
+
     private static string[] Texts(DateTimeOffset instant) =>
     [
         DisplayFormat.Date(instant), DisplayFormat.Time(instant), DisplayFormat.DateAndTime(instant), DisplayFormat.Number(1250L),

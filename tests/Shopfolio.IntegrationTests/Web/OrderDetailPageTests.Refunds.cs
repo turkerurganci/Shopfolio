@@ -61,7 +61,7 @@ public sealed partial class OrderDetailPageTests
         Assert.Contains("TR33 0006 1005 1978 6457 8413 26", window, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, foreign);
         Assert.Equal(HttpStatusCode.SeeOther, done);
-        Assert.Equal(Path(seeded), location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address(Path(seeded), Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
 
         await using AppDbContext db = NewContext();
         Refund refund = await db.Refunds.AsNoTracking().SingleAsync(r => r.OrderId == seeded.OrderId, Ct);
@@ -563,7 +563,7 @@ public sealed partial class OrderDetailPageTests
         Assert.Contains($"name=\"Input.ShownIban\" value=\"{OtherRefundIban}\"", window, StringComparison.Ordinal);
         Assert.DoesNotContain($"name=\"Input.ShownIban\" value=\"{ValidRefundIban}\"", window, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.SeeOther, done);
-        Assert.Equal(Path(seeded.Order), location);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address(Path(seeded.Order), Shopfolio.Infrastructure.Notices.NoticeCode.Saved), location); // T611 P4-3: 07 6.3.1
 
         // Sent with the step; the IBAN's life then deletes B and keeps the item's pending A (02 7.4.5).
         await using AppDbContext db = NewContext();
@@ -774,7 +774,7 @@ public sealed partial class OrderDetailPageTests
         (HttpStatusCode secondDone, string? secondLocation) = await PostForLocationAsync(
             client, Path(seeded, "ProcessRefund"), [("Input.CancellationId", first.ToString("D")), ("Input.Version", next), ("Input.Confirmed", "true"), ("Input.ShownIban", ValidRefundIban)], key);
         Assert.Equal(HttpStatusCode.SeeOther, secondDone);
-        Assert.Equal(Path(seeded), secondLocation);
+        Assert.Equal(Shopfolio.Infrastructure.Notices.NoticeParameter.Address(Path(seeded), Shopfolio.Infrastructure.Notices.NoticeCode.Saved), secondLocation); // T611 P4-3: 07 6.3.1
         await using AppDbContext last = NewContext();
         Assert.False(await last.RefundIbans.AnyAsync(i => i.OrderId == seeded.OrderId, Ct));
         Assert.NotNull((await last.Refunds.AsNoTracking().SingleAsync(r => r.CancellationId == first, Ct)).SentAt);

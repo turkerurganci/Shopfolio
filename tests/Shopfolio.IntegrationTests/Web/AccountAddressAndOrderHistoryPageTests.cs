@@ -192,7 +192,8 @@ public sealed partial class AccountAddressAndOrderHistoryPageTests : IAsyncLifet
         Assert.Contains("value=\"Ev\"", edit, StringComparison.Ordinal);
         Assert.Contains("value=\"Ali Veli\"", edit, StringComparison.Ordinal);
         Assert.Contains("Atatürk Bulvarı 1", edit, StringComparison.Ordinal);
-        Assert.Contains("5321234567", edit, StringComparison.Ordinal);
+        // The telephone field shows the stored number grouped (P4-9, T611): "0532 123 45 67".
+        Assert.Contains($"value=\"{DisplayFormat.Phone("5321234567")}\"", edit, StringComparison.Ordinal);
         Assert.Contains($"<option value=\"{_ankara}\" selected", edit, StringComparison.Ordinal);
         Assert.Contains(AddressBookTexts.EditHeading, edit, StringComparison.Ordinal);
         Assert.Contains(AddressBookTexts.OrdersAreFrozen, edit, StringComparison.Ordinal);

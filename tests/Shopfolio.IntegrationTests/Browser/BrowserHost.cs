@@ -311,9 +311,9 @@ public sealed class BrowserHost : IAsyncLifetime
 
     /// <summary>
     /// A fresh context of the engine for the way: with the script on or off, the application's own proxy header (the application takes its scheme from it, 09 15.1 item 8) and,
-    /// for a signed-in actor, the session cookie of the seeded account.
+    /// for a signed-in actor, the session cookie of the seeded account (or of the member whose session key is <paramref name="memberKey"/>).
     /// </summary>
-    public async Task<IBrowserContext> ContextAsync(string engine, ScriptPath path, Actor actor = Actor.Visitor, int width = DesktopWidth, string? cartKey = null)
+    public async Task<IBrowserContext> ContextAsync(string engine, ScriptPath path, Actor actor = Actor.Visitor, int width = DesktopWidth, string? cartKey = null, string? memberKey = null)
     {
         IBrowser browser = await BrowserAsync(engine);
         IBrowserContext context = await browser.NewContextAsync(new BrowserNewContextOptions
@@ -338,6 +338,11 @@ public sealed class BrowserHost : IAsyncLifetime
         if (actor == Actor.ListedCustomer)
         {
             cookies.Add(Secure(CookieNames.Session, Seed.ListedCustomerKey));
+        }
+
+        if (memberKey is not null)
+        {
+            cookies.Add(Secure(CookieNames.Session, memberKey));
         }
 
         if (actor == Actor.SecondAdmin)

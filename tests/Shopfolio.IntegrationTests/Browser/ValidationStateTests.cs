@@ -98,7 +98,8 @@ public sealed class ValidationStateTests(BrowserHost host) : BrowserTestBase(hos
         new("E-46", "SaveReturnAddress", "", "iade adresi formu", Actor.Admin, _ => "/panel/kargo-sureler-ve-varsayilanlar", "company_settings"),
         new("E-47", "SaveLegalTextDraft", "@0", "yasal metin taslağı formu (barındırma yerli)", Actor.Admin, _ => "/panel/yasal-metinler", "legal_text_versions"),
         new("E-47", "SaveLegalTextDraft", "@1", "yasal metin taslağı formu", Actor.Admin, _ => "/panel/yasal-metinler", "legal_text_versions"),
-        new("E-49", "SendAdminInvitation", "@1", "yönetici daveti gönderme formu", Actor.Admin, _ => "/panel/yonetici-hesaplari", "admin_invitations"),
+        // T611 (04 9.20.17): the invitation form stands above the lists, so it is the first form of its handler; the resend forms of the invitations follow.
+        new("E-49", "SendAdminInvitation", "@0", "yönetici daveti gönderme formu", Actor.Admin, _ => "/panel/yonetici-hesaplari", "admin_invitations"),
         new("E-50", "ChangeName", "change-name-form", "yöneticinin ad formu", Actor.Admin, _ => "/panel/hesabim", "admins"),
         new("E-50", "ChangeEmail", "change-email-form", "yöneticinin yeni e-posta formu (yeniden doğrulamadan sonra)", Actor.Visitor, _ => "/panel/giris", "admins", Prepare: r => AdminReopensAsync(r, "EmailChange"), FromFlow: true),
         new("E-50", "ChangePassword", "change-password-form", "yöneticinin yeni şifre formu (yeniden doğrulamadan sonra)", Actor.Visitor, _ => "/panel/giris", "admins", Prepare: r => AdminReopensAsync(r, "PasswordChange"), FromFlow: true),

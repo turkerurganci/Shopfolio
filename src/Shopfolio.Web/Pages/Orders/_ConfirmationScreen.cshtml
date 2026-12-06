@@ -21,7 +21,7 @@
     {
         <section class="order-confirmation__card">
             <p>@ConfirmationPageModel.CardWaitingText</p>
-            <form method="post" asp-antiforgery="true" action="@(Model.ScreenPath)?handler=@ConfirmationPageModel.StartPaymentHandler" class="order-confirmation__form" data-js="submit-once">
+            <form method="post" asp-antiforgery="true" action="@(Model.ScreenPath)?handler=@ConfirmationPageModel.StartPaymentHandler" data-js="submit-once">
                 <button type="submit" class="button button--primary" data-busy-label="@LoadingViews.BusyLabelOf(ConfirmationPageModel.OpenPaymentLabel)">@ConfirmationPageModel.OpenPaymentLabel</button>
             </form>
         </section>

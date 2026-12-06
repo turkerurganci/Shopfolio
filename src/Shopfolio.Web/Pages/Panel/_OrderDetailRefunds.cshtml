@@ -19,7 +19,7 @@
 }
 @if (orderLines.Count > 0 || amountFormOpen || ibanRequestOpen)
 {
-    <section class="order-detail__section" id="geri-odemeler" aria-labelledby="order-refunds-heading">
+    <section class="order-detail__section" id="geri-odemeler" data-js="operation-group" aria-labelledby="order-refunds-heading">
         <h2 id="order-refunds-heading">@OrderDetailModel.RefundSectionTitle</h2>
         @foreach (PanelRefundLine line in orderLines)
         {

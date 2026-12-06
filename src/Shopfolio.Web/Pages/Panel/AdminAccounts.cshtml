@@ -1,11 +1,14 @@
 @page "/panel/yonetici-hesaplari"
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @using Shopfolio.Pages.Components
+@using Shopfolio.Pages.Lists
 @using Shopfolio.Pages.Panel
 @model AdminAccountsModel
 @*
     E-49, the administrator accounts screen (T522; 04 9.20; 07 UC-103): the administrators in alphabetical order (the own row says "siz" and has no removal; with one administrator no row has one), the valid
     invitations newest first (hidden when there is none), and the invitation form. The removal's confirmation is the page's own state (07 2.2.4). No inline style, no inline script.
+    04 9.20.17 (T611): the two lists are the panel list's table (2.13.4) - two tables one under the other on the wide class, the e-mail and the sender under the row on the medium class, cards on the narrow
+    class with the operations in the card's menu. The invitation form opens above the lists on the narrow class; it stands before them in the markup in every class, so the reading and tab order follow the screen.
 *@
 @{
     Layout = "_PanelLayout";
@@ -26,57 +29,6 @@
 {
     <partial name="_Confirm" model="Model.Confirmation" />
 }
-<section class="admin-accounts" aria-labelledby="admin-list-heading">
-    <h2 id="admin-list-heading">Yöneticiler</h2>
-    <ul class="admin-accounts__list" id="admin-list">
-        @foreach (AdminAccountRowView admin in Model.Admins)
-        {
-            <li class="admin-accounts__row">
-                <span class="admin-accounts__name">@admin.Name@if (admin.IsSelf)
-                {
-                    <text> (@AdminAccountsModel.YouText)</text>
-                }</span>
-                <span class="admin-accounts__email">@admin.Email</span>
-                @if (admin.CanRemove)
-                {
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RemoveAdmin" class="admin-accounts__action">
-                        <input type="hidden" name="Input.AdminId" value="@admin.Id.ToString("D")" />
-                        <button type="submit" class="button button--secondary">@AdminAccountsModel.RemoveLabel</button>
-                    </form>
-                }
-            </li>
-        }
-    </ul>
-</section>
-@if (Model.Invitations.Count > 0)
-{
-    <section class="admin-accounts" aria-labelledby="admin-invitation-heading">
-        <h2 id="admin-invitation-heading">Davetler</h2>
-        <ul class="admin-accounts__list" id="admin-invitation-list">
-            @foreach (AdminInvitationRowView invitation in Model.Invitations)
-            {
-                <li class="admin-accounts__row">
-                    <span class="admin-accounts__email">@invitation.Email</span>
-                    <span class="admin-accounts__sender">@invitation.SenderName</span>
-                    <span class="admin-accounts__sent">@invitation.SentOn</span>
-                    <span class="admin-accounts__ends">Son gün: @invitation.LinkEndsOn</span>
-                    @if (invitation.EmailNotDelivered)
-                    {
-                        <span class="panel-marks__item">@RequestTexts.EmailNotDeliveredMark</span>
-                    }
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RevokeAdminInvitation" class="admin-accounts__action">
-                        <input type="hidden" name="Input.AdminInvitationId" value="@invitation.Id.ToString("D")" />
-                        <button type="submit" class="button button--secondary">@AdminAccountsModel.RevokeLabel</button>
-                    </form>
-                    <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=SendAdminInvitation" class="admin-accounts__action">
-                        <input type="hidden" name="@AdminAccountsModel.EmailFieldName" value="@invitation.Email" />
-                        <button type="submit" class="button button--secondary" title="@AdminAccountsModel.ReplacesInvitationText">@AdminAccountsModel.ResendLabel</button>
-                    </form>
-                </li>
-            }
-        </ul>
-    </section>
-}
 <section class="admin-accounts" aria-labelledby="admin-invite-heading">
     <h2 id="admin-invite-heading">@AdminAccountsModel.InviteHeading</h2>
     @if (Model.SentEmailHasValidInvitation)
@@ -91,3 +43,87 @@
         <button type="submit" class="button button--primary" data-busy-label="@LoadingViews.BusyLabelOf(AdminAccountsModel.InviteButtonLabel)">@AdminAccountsModel.InviteButtonLabel</button>
     </form>
 </section>
+<section class="admin-accounts" aria-labelledby="admin-list-heading">
+    <h2 id="admin-list-heading">Yöneticiler</h2>
+    <table class="panel-table" id="admin-list" aria-labelledby="admin-list-heading">
+        <thead class="panel-table__head">
+            <tr>
+                <th scope="col" class="panel-table__cell panel-table__cell--primary">Ad</th>
+                <th scope="col" class="panel-table__cell panel-table__cell--secondary">E-posta</th>
+                <th scope="col" class="panel-table__cell panel-table__cell--primary">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (AdminAccountRowView admin in Model.Admins)
+            {
+                <tr class="panel-table__row">
+                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Ad">@PanelCellText.Of(admin.Name)@if (admin.IsSelf)
+                    {
+                        <text> (@AdminAccountsModel.YouText)</text>
+                    }</td>
+                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="E-posta">@PanelCellText.Of(admin.Email)</td>
+                    <td class="panel-table__cell panel-table__cell--primary panel-table__cell--menu" data-label="İşlemler">
+                        @if (admin.CanRemove)
+                        {
+                            <details class="category-tree__actions">
+                                <summary class="category-tree__actions-label">İşlemler<span class="u-visually-hidden"> — @admin.Name</span></summary>
+                                <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RemoveAdmin" class="admin-accounts__action">
+                                    <input type="hidden" name="Input.AdminId" value="@admin.Id.ToString("D")" />
+                                    <button type="submit" class="button button--secondary">@AdminAccountsModel.RemoveLabel</button>
+                                </form>
+                            </details>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+@if (Model.Invitations.Count > 0)
+{
+    <section class="admin-accounts" aria-labelledby="admin-invitation-heading">
+        <h2 id="admin-invitation-heading">Davetler</h2>
+        <table class="panel-table panel-table--late-wide" id="admin-invitation-list" aria-labelledby="admin-invitation-heading">
+            <thead class="panel-table__head">
+                <tr>
+                    <th scope="col" class="panel-table__cell panel-table__cell--primary">Davet edilen adres</th>
+                    <th scope="col" class="panel-table__cell panel-table__cell--secondary">Gönderen</th>
+                    <th scope="col" class="panel-table__cell panel-table__cell--secondary">Gönderim tarihi</th>
+                    <th scope="col" class="panel-table__cell panel-table__cell--primary">Son gün</th>
+                    <th scope="col" class="panel-table__cell panel-table__cell--primary">İşaret</th>
+                    <th scope="col" class="panel-table__cell panel-table__cell--primary">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (AdminInvitationRowView invitation in Model.Invitations)
+                {
+                    <tr class="panel-table__row">
+                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Davet edilen adres">@PanelCellText.Of(invitation.Email)</td>
+                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="Gönderen">@PanelCellText.Of(invitation.SenderName)</td>
+                        <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Gönderim tarihi">@invitation.SentOn</td>
+                        <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line" data-label="Son gün"><span class="panel-table__cell-label">Son gün: </span>@invitation.LinkEndsOn</td>
+                        <td class="panel-table__cell panel-table__cell--primary" data-label="İşaret">
+                            @if (invitation.EmailNotDelivered)
+                            {
+                                <span class="panel-marks__item">@RequestTexts.EmailNotDeliveredMark</span>
+                            }
+                        </td>
+                        <td class="panel-table__cell panel-table__cell--primary panel-table__cell--menu" data-label="İşlemler">
+                            <details class="category-tree__actions">
+                                <summary class="category-tree__actions-label">İşlemler<span class="u-visually-hidden"> — @invitation.Email</span></summary>
+                                <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=RevokeAdminInvitation" class="admin-accounts__action">
+                                    <input type="hidden" name="Input.AdminInvitationId" value="@invitation.Id.ToString("D")" />
+                                    <button type="submit" class="button button--secondary">@AdminAccountsModel.RevokeLabel</button>
+                                </form>
+                                <form method="post" asp-antiforgery="true" action="@(AdminAccountsModel.ListRoot)?handler=SendAdminInvitation" class="admin-accounts__action">
+                                    <input type="hidden" name="@AdminAccountsModel.EmailFieldName" value="@invitation.Email" />
+                                    <button type="submit" class="button button--secondary" title="@AdminAccountsModel.ReplacesInvitationText">@AdminAccountsModel.ResendLabel</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}

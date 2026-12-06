@@ -126,6 +126,34 @@ public sealed class EnterKeyTests(BrowserHost host) : BrowserTestBase(host)
         Assert.True(_wrong.Count == 0, string.Join(Environment.NewLine, _wrong));
     }
 
+    /// <summary>
+    /// T611 P4-1 (DEMO_E2E_F6_4 steps 10-11; D-1951): on the brand form Enter in the name or the colour field is "Kaydet", not "Logoyu yükle" - the form's first submit button in the page's order.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Ways))]
+    public async Task OnTheBrandForm_EnterSaves_AndUploadsNothing_D1951(string engine, ScriptPath path)
+    {
+        await using IBrowserContext context = await Host.ContextAsync(engine, path, Actor.Admin);
+        WatchedPage page = await NewPageAsync(context);
+        IPage p = page.Page;
+
+        // The other browser tests read the storefront's name and colour: the row is put back as it was.
+        await using BrandRestore restore = await BrandRestore.TakeAsync(Host.Dsn);
+        foreach (string field in new[] { "Input.BrandName", "Input.BrandColor" })
+        {
+            string label = "Marka " + Guid.NewGuid().ToString("N")[..8];
+            await GoAsync(page, "/panel/marka");
+            await p.Locator("[name='Input.BrandName']").FillAsync(label);
+            await p.Locator("[name='Input.BrandColor']").FillAsync("#336699");
+            await EnterAsync(page, $"[name='{field}']");
+            int refusals = await p.Locator("#brand-logo .message, #brand-favicon .message").CountAsync();
+            string row = await DataRecord.ScalarAsync(Host.Dsn, "SELECT brand_name || ' ' || brand_color FROM brandings");
+            Expect($"marka, {field}", $"{label} #336699; ret 0", $"{row}; ret {refusals}");
+        }
+
+        Assert.True(_wrong.Count == 0, string.Join(Environment.NewLine, _wrong));
+    }
+
     /// <summary>The form's default button is for the key only: Tab does not stop at it, the accessibility tree has one "Kaydet", and it takes no room on the page.</summary>
     [Theory]
     [MemberData(nameof(Ways))]
@@ -137,7 +165,7 @@ public sealed class EnterKeyTests(BrowserHost host) : BrowserTestBase(host)
         {
             await using IBrowserContext context = await Host.ContextAsync(engine, path, Actor.Admin, width);
             WatchedPage page = await NewPageAsync(context);
-            foreach ((string address, string form) in new[] { ($"/panel/urunler/{product.ProductId}", "product-save"), ($"/panel/kurumsal-icerik/hizmet/{offering}", "content-save") })
+            foreach ((string address, string form) in new[] { ($"/panel/urunler/{product.ProductId}", "product-save"), ($"/panel/kurumsal-icerik/hizmet/{offering}", "content-save"), ("/panel/marka", "brand-save") })
             {
                 await GoAsync(page, address);
                 ILocator button = page.Page.Locator($"button[form='{form}'][aria-hidden='true']");
@@ -172,6 +200,22 @@ public sealed class EnterKeyTests(BrowserHost host) : BrowserTestBase(host)
 
     private Task<string> ProductAsync(Guid id) =>
         DataRecord.ScalarAsync(Host.Dsn, "SELECT p.publish_status || ' ' || v.publish_status || ' ' || v.price FROM products p JOIN variants v ON v.product_id = p.id WHERE p.id = @i", ("i", id));
+
+    private sealed class BrandRestore(string dsn, string row) : IAsyncDisposable
+    {
+        public static async Task<BrandRestore> TakeAsync(string dsn) =>
+            new(dsn, await DataRecord.ScalarAsync(dsn, "SELECT coalesce(brand_name, '') || '|' || coalesce(brand_color, '') FROM brandings"));
+
+        public async ValueTask DisposeAsync()
+        {
+            string[] parts = row.Split('|');
+            await DataRecord.ScalarAsync(
+                dsn,
+                "UPDATE brandings SET brand_name = nullif(@n, ''), brand_color = nullif(@c, '') RETURNING 'ok'",
+                ("n", parts[0]),
+                ("c", parts[1]));
+        }
+    }
 
     private void Expect(string step, string expected, string observed)
     {

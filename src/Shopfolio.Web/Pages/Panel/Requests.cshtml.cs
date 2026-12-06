@@ -99,7 +99,7 @@ public sealed class RequestsModel : PageModel
             return Page();
         }
 
-        Table = new PanelTable("Talepler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress))]);
+        Table = new PanelTable("Talepler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress))]) { IsLateWide = true };
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }
@@ -107,9 +107,9 @@ public sealed class RequestsModel : PageModel
     private static readonly PanelTableColumn[] Columns =
     [
         new("Tür", true),
-        new("Talep", true),
-        new("E-posta / sipariş", false),
-        new("Açılış tarihi", false),
+        new("Talep", true, IsLongText: true),
+        new("E-posta / sipariş", false, IsLongText: true),
+        new("Açılış tarihi", false, IsMoment: true),
         new("Durum", true),
         new("İşaret", true),
     ];

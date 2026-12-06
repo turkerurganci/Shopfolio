@@ -22,10 +22,6 @@
 }
 <div class="content-form__heading">
     <h1>@Model.Title</h1>
-    @if (exists && record is not null)
-    {
-        <partial name="_Badge" model="StatusBadges.ForCorporateContent(record.PublishStatus)" />
-    }
     <a class="content-form__back" href="@ContentFormModel.ListPath">@ContentListModel.Title</a>
 </div>
 @if (Model.Notice is not null)
@@ -43,6 +39,9 @@
 <partial name="_FormErrorSummary" model="FormErrorSummary.From(ViewContext.ModelState)" />
 @* K-1660: Enter is "Kaydet" - before the side column, whose publish move is the save form's button too. Where the form searches products it carries the word the page drew: another word typed since is a search. *@
 @DefaultSave.Button("content-save", Model.HasProducts ? "Input.DrawnSearch" : null, entries.Search)
+@* 04 9.13.4, 9.13.17 (T611): E-33's layout (9.5) - on the wide class the publish state is the side column on the left (K-1665) and the fields beside it; on the narrow and medium classes it comes first.
+   It stands before the form in the markup, so the reading and tab order follow the screen. *@
+<div class="content-form">
 @if (exists && record is not null)
 {
     <aside class="content-form__side" id="content-side" aria-label="Yayın durumu">
@@ -245,3 +244,4 @@
     }
     @ConflictControls.RecordSaveControl(Model.IsConflicted, Model.FormPath)
 </form>
+</div>

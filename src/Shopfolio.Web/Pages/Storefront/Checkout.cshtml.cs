@@ -199,24 +199,7 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         }
 
         CartOwner owner = StorefrontFrameBuilder.CartOwnerOf(HttpContext)!; // non-null: SessionClosedUnder answers a request without a cart owner
-        if (await ShowAsync(owner, input, appliesCoupon: !string.IsNullOrWhiteSpace(input.CouponCode), ct) is IActionResult away)
-        {
-            return away;
-        }
-
-        switch (Step!.Coupon?.Outcome) // non-null: ShowAsync sets the step when it shows the page
-        {
-            case CouponOutcome.AttemptLimitExceeded:
-                return FormResults.AttemptLimitExceeded(this, ErrorCode.CouponAttemptLimitExceeded);
-            case CouponOutcome.Rejected:
-            case CouponOutcome.BelowMinimumBasket:
-                ErrorCode code = Step.Coupon.Outcome == CouponOutcome.Rejected ? ErrorCode.CouponRejected : ErrorCode.CouponBelowMinimumBasket;
-                HttpContext.RequestServices.GetRequiredService<RejectionLog>().Rejected(code);
-                ModelState.AddModelError(nameof(PlaceOrderInput.CouponCode), CouponFields.RefusalText(Step.Coupon.Outcome, Step.Coupon.MinimumBasketAmount));
-                return FormResults.Redisplay(this);
-            default:
-                return Page();
-        }
+        return await ApplyCouponAsync(owner, input, ct);
     }
 
     public async Task<IActionResult> OnPostRemoveCouponAsync(PlaceOrderInput input, CancellationToken ct)
@@ -288,6 +271,16 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         }
 
         CartOwner owner = StorefrontFrameBuilder.CartOwnerOf(HttpContext)!; // non-null: SessionClosedUnder answers a request without a cart owner
+
+        // T611 P4-1 (fix round 2; 04 2.7.3.1): Enter in the code's field sends this button, and a code typed but not applied is not what the shown summary confirms. A sent code that the shown
+        // summary has not applied - no line carries a coupon share - is applied first, as "Uygula" applies it: no order, the step again with the sent values. The applied code comes back
+        // with a summary that carries its shares and goes on to the order as before; the order's own checks (the fingerprint, the boxes, the summary's comparison) are unchanged.
+        ConfirmationSummary? shown = CheckoutForms.ReadFingerprint(input.SummaryFingerprint);
+        if (!string.IsNullOrWhiteSpace(input.CouponCode) && shown?.Lines.Any(l => l.CouponShare > 0) != true)
+        {
+            return await ApplyCouponAsync(owner, input, ct);
+        }
+
         bool isMember = owner.CustomerId is not null;
 
         // The fields and the boxes are checked before the order's transaction, all together (07 4.13.6; 04 5.13.18).
@@ -395,6 +388,29 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         }
     }
 
+    // UC-23's answer (07 4.13.2) - for "Uygula" and for the confirmation's send with a code the shown summary has not applied (T611 P4-1) -: the step again with the sent values.
+    private async Task<IActionResult> ApplyCouponAsync(CartOwner owner, PlaceOrderInput input, CancellationToken ct)
+    {
+        if (await ShowAsync(owner, input, appliesCoupon: !string.IsNullOrWhiteSpace(input.CouponCode), ct) is IActionResult away)
+        {
+            return away;
+        }
+
+        switch (Step!.Coupon?.Outcome) // non-null: ShowAsync sets the step when it shows the page
+        {
+            case CouponOutcome.AttemptLimitExceeded:
+                return FormResults.AttemptLimitExceeded(this, ErrorCode.CouponAttemptLimitExceeded);
+            case CouponOutcome.Rejected:
+            case CouponOutcome.BelowMinimumBasket:
+                ErrorCode code = Step.Coupon.Outcome == CouponOutcome.Rejected ? ErrorCode.CouponRejected : ErrorCode.CouponBelowMinimumBasket;
+                HttpContext.RequestServices.GetRequiredService<RejectionLog>().Rejected(code);
+                ModelState.AddModelError(nameof(PlaceOrderInput.CouponCode), CouponFields.RefusalText(Step.Coupon.Outcome, Step.Coupon.MinimumBasketAmount));
+                return FormResults.Redisplay(this);
+            default:
+                return Page();
+        }
+    }
+
     // The page again with the sent values, 422 (07 4.13.6): the named refusal writes its one rejection line (09 8.2 item 3).
     private async Task<IActionResult> RefuseAsync(CartOwner owner, PlaceOrderInput input, ErrorCode? code, CancellationToken ct, bool logs = true, bool checksGate = true)
     {
@@ -416,11 +432,14 @@ internal sealed class CheckoutModel : PageModel, IOutcomeTarget
         return FormResults.Redisplay(this);
     }
 
+    // Whether the sent form carried a field (the one direct read of the form; DirectRequestReadScan's list).
+    private bool Posted(string name) => Request.HasFormContentType && Request.Form.ContainsKey(name);
+
     // 07 4.13: a member whose session closed under the form - the form had no e-mail field, the request has no member - has the form kept and goes to the sign-in; a request without a cart goes to the cart.
     private IActionResult? SessionClosedUnder(PlaceOrderInput input)
     {
         CartOwner? owner = StorefrontFrameBuilder.CartOwnerOf(HttpContext);
-        bool memberForm = Request.HasFormContentType && !Request.Form.ContainsKey(nameof(PlaceOrderInput.ContactEmail));
+        bool memberForm = Request.HasFormContentType && !Posted(nameof(PlaceOrderInput.ContactEmail));
         if (memberForm && owner?.CustomerId is null)
         {
             WriteCookie(input);

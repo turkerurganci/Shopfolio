@@ -5,7 +5,7 @@
     The single file upload (T544; 04 OB-19, 2.12.8.5): the logo, the site icon and the digital file are one file each; a new file replaces the current one. The line under the label says what the field takes
     - the format and the size limits come from the product constants. Only the panel draws this view (04 2.12.8.6). The form must be multipart.
 *@
-<div class="field single-upload@(Model.IsInvalid ? " field--invalid" : string.Empty)" data-js="single-upload">
+<div class="field@(Model.IsInvalid ? " field--invalid" : string.Empty)" data-js="single-upload">
     <label class="field__label" for="@Model.Id">@Model.Label</label>
     @if (Model.Hint is not null)
     {

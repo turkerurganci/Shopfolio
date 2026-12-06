@@ -76,6 +76,52 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
         }
         """;
 
+    // The date and time cells of the main region's tables (T611 fix 7c): a cell that holds nothing but moments (a date, a date and a time, a range of dates) is laid over at most two lines per moment
+    // and no date ("5 Aralık 2026") and no time ("05:29") splits over two lines.
+    private const string MomentProbe = """
+        () => {
+          const lines = (range) => {
+            const tops = [];
+            for (const r of range.getClientRects()) {
+              if (r.width < 1) continue;
+              if (!tops.some(t => Math.abs(t - r.top) < 4)) tops.push(r.top);
+            }
+            return tops.length;
+          };
+          const dateRe = /\d{1,2} \p{L}+ \d{4}/gu;
+          const timeRe = /\d{2}:\d{2}/g;
+          const faults = [];
+          let seen = 0;
+          for (const cell of document.querySelectorAll('main td')) {
+            const text = cell.textContent.trim();
+            const rest = text.replace(dateRe, '').replace(timeRe, '').replace(/son \p{L}+|[,\s–·-]/gu, '');
+            const dates = (text.match(dateRe) || []).length;
+            const times = (text.match(timeRe) || []).length;
+            if (rest.length > 0 || dates === 0 || cell.getClientRects().length === 0 || !cell.checkVisibility()) continue;
+            seen++;
+            const whole = document.createRange();
+            whole.selectNodeContents(cell);
+            const allowed = 2 * Math.max(1, times);
+            const count = lines(whole);
+            if (count > allowed) faults.push(text + ' [' + count + ' satır, en çok ' + allowed + ']');
+            const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+            for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+              for (const re of [dateRe, timeRe]) {
+                re.lastIndex = 0;
+                let m;
+                while ((m = re.exec(n.data))) {
+                  const range = document.createRange();
+                  range.setStart(n, m.index);
+                  range.setEnd(n, m.index + m[0].length);
+                  if (lines(range) > 1) faults.push(text + ' [bölünen parça: ' + m[0] + ']');
+                }
+              }
+            }
+          }
+          return JSON.stringify({ seen, faults });
+        }
+        """;
+
     private const string Scrollbar = "() => { const s = document.createElement('style'); s.textContent = 'html{overflow-y:scroll} ::-webkit-scrollbar{width:17px}'; document.head.append(s); return 1; }";
 
     // The long value each screen of the long data shows on its first page (the measure is worth nothing on a list that does not show it).
@@ -235,6 +281,48 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
             }
         }
 
+        Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+    }
+
+    // T611 fix 7c (the previous worker's warning 3): E-36's "Tarih" column at 1440 laid "5 Aralık 2026, 05:29" over four lines. A cell of moments is at most two lines - the date and the time are two
+    // one-line parts the line may break between - and no part splits, at the wide class's widths (1280 also with a scroll bar) and at 1440, in every panel table that holds a moment.
+    [Theory]
+    [MemberData(nameof(Ways))]
+    public async Task WithOrdinaryData_ADateAndTimeCell_IsAtMostTwoLines_AndNeitherPartSplits_KK5_KK19_KK20(string engine, ScriptPath path)
+    {
+        await SeedOrdinaryDataAsync();
+        await using IBrowserContext context = await Host.ContextAsync(engine, path, Actor.Admin);
+        WatchedPage page = await NewPageAsync(context);
+        IPage p = page.Page;
+        await GoAsync(page, "/panel/yonetici-hesaplari");
+        await p.Locator("input[name='Input.Email']:not([type=hidden])").FillAsync($"davet{Interlocked.Increment(ref _unique)}{engine[..2]}{(path == ScriptPath.Scripted ? "m" : "k")}@example.com");
+        await NavigateAsync(page, () => p.Locator("main form button[type=submit]").First.ClickAsync());
+
+        string[] screens = ["/panel/kuponlar", "/panel/siparisler", "/panel/talepler", "/panel/yonetici-hesaplari", "/panel/islem-izi"];
+        List<string> wrong = [];
+        bool anyMoment = false;
+        foreach ((int width, bool scrollbar) in new[] { (1024, false), (1100, false), (1280, false), (1280, true), (1440, false), (390, false) })
+        {
+            await p.SetViewportSizeAsync(width, 800);
+            foreach (string screen in screens)
+            {
+                await GoAsync(page, screen);
+                if (scrollbar)
+                {
+                    await p.EvaluateAsync(Scrollbar);
+                }
+
+                using System.Text.Json.JsonDocument seen = System.Text.Json.JsonDocument.Parse(await p.EvaluateAsync<string>(MomentProbe));
+                anyMoment |= seen.RootElement.GetProperty("seen").GetInt32() > 0;
+                string[] faults = [.. seen.RootElement.GetProperty("faults").EnumerateArray().Select(f => f.GetString() ?? string.Empty)];
+                if (faults.Length > 0)
+                {
+                    wrong.Add($"{width} px{(scrollbar ? " (kaydırma çubuklu)" : string.Empty)} {screen}: {string.Join(" | ", faults.Distinct().Take(6))}");
+                }
+            }
+        }
+
+        Assert.True(anyMoment, "Hiçbir tabloda tarih hücresi bulunamadı; ölçü boş.");
         Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
     }
 

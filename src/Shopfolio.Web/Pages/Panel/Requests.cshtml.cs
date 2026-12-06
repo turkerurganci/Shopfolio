@@ -109,7 +109,7 @@ public sealed class RequestsModel : PageModel
         new("Tür", true),
         new("Talep", true, IsLongText: true),
         new("E-posta / sipariş", false, IsLongText: true),
-        new("Açılış tarihi", false),
+        new("Açılış tarihi", false, IsMoment: true),
         new("Durum", true),
         new("İşaret", true),
     ];

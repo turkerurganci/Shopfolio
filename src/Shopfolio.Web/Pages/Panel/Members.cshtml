@@ -134,7 +134,7 @@
                                 {
                                     <tr class="panel-table__row">
                                         <td class="panel-table__cell panel-table__cell--primary" data-label="Sipariş numarası"><a href="@order.Path">@order.Number</a></td>
-                                        <td class="panel-table__cell panel-table__cell--secondary" data-label="Sipariş tarihi">@order.Date</td>
+                                        <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Sipariş tarihi">@order.Date</td>
                                         <td class="panel-table__cell panel-table__cell--secondary" data-label="Toplam">@order.Total</td>
                                         <td class="panel-table__cell panel-table__cell--primary" data-label="Durum"><partial name="_OrderBadges" model="order.Badges" /></td>
                                     </tr>

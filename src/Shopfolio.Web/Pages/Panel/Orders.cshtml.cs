@@ -129,7 +129,7 @@ public sealed class OrdersModel : PageModel
     private static readonly PanelTableColumn[] Columns =
     [
         new("Sipariş", true, 1, IsOneLine: true),
-        new("Tarih", true, 1),
+        new("Tarih", true, 1, IsMoment: true),
         new("Alıcı", false, IsLongText: true),
         new("Kalemler", false, IsLongText: true),
         new("Toplam", true, 4, IsOneLine: true),

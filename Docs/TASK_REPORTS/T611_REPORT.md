@@ -368,3 +368,35 @@ Yardımcının kararı (eskalasyon): ölçü belgesi `04` değişmedi; ekranlar 
 | KK20 — E-52 (ve E-27 vitrin) | "sahip@example.com", SKU, "Yayın durumu" bütün; "Toplam" bütün | E-52 1024/1100 orta, 1280 tablo, 0/0 (önce kırık); E-27 ayşe 320–1440 + çubuklu 0/0, uzun ürün adı kendi sütununda | ✓ `panel-islem-izi-1100.png`, `hesap-siparisler-320.png`, `hesap-siparisler-1280s.png`, `hesap-siparisler-uzun-1024.png` |
 | Para, stok, durum kuralı | değişmez | yalnız CSS, tablo sınıfı işaretleri, test | ✓ |
 | Yeni adlar İngilizce | sınıf, özellik, test | `panel-table--orders`, `OwnClass`, `TableClasses`, `WithOrdinaryData_…` | ✓ |
+
+### Düzeltme 7c (2026-12-06; önceki işçinin ⚠3'ü — tarih hücresi en çok iki satır)
+
+- **Sorun:** E-36 1440 tablo düzeninde "Tarih" sütunu dardı; "5 Aralık 2026, 05:29" dört satıra iniyor, tarih parçası bölünüyordu.
+- **Karar (yardımcı):** panel tablolarında tarih-saat hücresi en çok iki satır: tarih ("5 Aralık 2026,") ve saat ("05:29") ayrı tek satır öğeler (`nowrap`), aralarında satır kırılabilir; yalnız tarihli hücre ve tarih aralığı tarih başına tek satır. Eşikler değişmedi (E-36 66rem, ötekiler 52rem); K-1665 (7) tek cümleyle güncellendi.
+- **Değişiklik:** `PanelCellText.OfMoments` (tek nokta; tarih ve saat parçalarını `panel-table__whole-word` ile işaretler, metin aynı kalır) + `PanelTableColumn.IsMoment`; E-36 "Tarih", E-52 "Tarih ve saat", E-38 "Açılış tarihi", E-35 "Geçerlilik aralığı" sütunlarında açıldı; E-40 bağlı siparişlerin tarih hücresi `one-line` oldu. Yeni CSS yok (var olan `panel-table__whole-word`).
+- **Kalıcı ölçü:** `WideTableTests.WithOrdinaryData_ADateAndTimeCell_IsAtMostTwoLines_AndNeitherPartSplits_KK5_KK19_KK20` — E-35, E-36, E-38, E-49, E-52 × 1024/1100/1280/1280 çubuklu/1440/390: yalnız tarih-saat içeren hücre ≤ 2 satır (saat başına 2) ve tarih/saat parçaları bölünmez. Önce (dal ucu f4441729, chromium betikli) KIRMIZI: E-36 1024/1100/1440 ve E-52 1280/1280s/1440'ta "6 Aralık 2026, 11:23" 3 satır ve tarih bölünüyor; sonra yeşil.
+- **Elle tarama:** `goruntu/F7/d-seed/{seed,seed-s,seed-e27}.txt` (probe `mom=hücre/en çok satır/bölünen`): 8 panel yolu (+ olağan davet) × 320/390/768/1024/1100/1280/1440 + 1280 çubuklu ve E-27: taşma 0, kırık 0, tarih hücresi en çok 2 satır, bölünen parça 0. Ayrıntı `impl/T611/tablo-taramasi.md` "düzeltme 7c".
+- **⚠:** (1) E-52 "Değerler" sütunundaki serbest metin içindeki tarih ("Ulaşma tarihi: 5 Aralık 2026") tarih hücresi değildir; "Aralık / 2026" arasından satır kırabilir (kabul). (2) E-40 üye siparişleri ve E-27 tarih hücreleri tarih-saat değil yalnız tarihtir; tek satır.
+
+### Düzeltme 7c koşuları (kod: bu commit)
+
+| Koşu | Sonuç |
+|---|---|
+| Yeni tarih ölçüsü önce (f4441729, chromium betikli) | KIRMIZI (E-36 ve E-52) |
+| `WideTableTests` üç motor iki yol | 24/24 |
+| `NarrowClassTests` üç motor iki yol | 36/36 |
+| Sayfa Integration (OrderListPage*, RequestsPage*) / (RequestsDefectClaimTests, AuditTrail*, AdminAccountsPageTests, CouponsPageTests, MemberRecordPageTests, SalesSummary*, ProductListPage*) | 25/25 · 121/121 |
+| Erişilebilirlik firefox, her yol ve küme ayrı | audit betikli 1/1, betiksiz 1/1; scan betikli 6/6, betiksiz 6/6 |
+| Unit TAM (nöbetçi dahil) | 8508/8508 |
+| `dotnet format --verify-no-changes` (değişen `.cs`) | temiz |
+
+### Düzeltme 7c öz denetimi
+
+| Madde | Ölçü | Görülen | Sonuç |
+|---|---|---|---|
+| KK5 — panel tabloları | taşma 0; tarih-saat hücresi ≤ 2 satır, parça bölünmez | 8 yol × 8 genişlik + E-27: taşma 0, bölünen 0, en çok 2 satır; `WideTableTests` 24/24 | ✓ `goruntu/F7/tarih-siparisler-1440.png` (tarih üstte, saat altta), `tarih-islem-izi-1280.png`, `tarih-kuponlar-1280.png` ("4 Aralık 2026 –" / "4 Ocak 2027") |
+| KK19 — E-35, E-36, E-38, E-49 | olağan değerler bütün; tarih ≤ 2 satır | E-36 1440 tablo, 1024–1280 orta; "5 Aralık 2026, 05:29" her yerde iki satır (768–1440), kartta tek satır; kırık 0 | ✓ `tarih-siparisler-1440.png`, `tarih-siparisler-390.png` (kart: tek satır) |
+| KK20 — E-52 | tarih-saat ≤ 2 satır; "sahip@example.com" bütün | 1280 tablo: tarih üstte saat altta; 0/0 | ✓ `tarih-islem-izi-1280.png` |
+| KK17 — E-33 | değişmedi | bu turda E-33'e dokunulmadı; `WideTableTests` yeşil | ✓ |
+| Para, stok, durum kuralı | değişmez | yalnız görünüm işareti ve test | ✓ |
+| Yeni adlar İngilizce | sınıf, özellik, test | `OfMoments`, `IsMoment`, `MomentProbe`, `WithOrdinaryData_ADateAndTimeCell_…` | ✓ |

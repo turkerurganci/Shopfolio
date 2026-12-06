@@ -159,7 +159,7 @@ internal sealed class CouponsModel : PageModel, IReadsOnForgeryRefusal
         new("Kod", true, IsOneLine: true),
         new("Tür ve değer", true),
         new("Asgari sepet tutarı", false, IsOneLine: true),
-        new("Geçerlilik aralığı", false),
+        new("Geçerlilik aralığı", false, IsMoment: true),
         new("Kullanım", true),
         new("Hâl", true),
     ];

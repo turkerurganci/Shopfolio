@@ -164,14 +164,14 @@ public sealed record ListSearch(ListKind Kind, string ListRoot, string Label, st
     public bool IsShown => ListCatalog.HasSearch(Kind);
 }
 
-/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card. A one-line column (a number, an amount, a date, a code) never wraps; a long-text column (an e-mail address, a name, a free text) keeps an ordinary word whole and breaks only a word longer than its column between two letters (<see cref="PanelCellText"/>; T611).</summary>
-public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0, bool IsOneLine = false, bool IsLongText = false)
+/// <summary>A column of a panel table (04 2.13.4): the title, whether it is primary - the primary columns stay in the row on the medium class; the secondary ones go under it - and, when the narrow class's card orders its information by priority (04 9.8.14), the column's place in the card. A one-line column (a number, an amount, a date, a code) never wraps; a long-text column (an e-mail address, a name, a free text) keeps an ordinary word whole and breaks only a word longer than its column between two letters (<see cref="PanelCellText"/>; T611). A moment column (a date and a time, a range of dates) keeps each date and each time on one line and lets the line break between them: at most two lines per moment (<see cref="PanelCellText.OfMoments"/>; T611 fix 7c).</summary>
+public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrder = 0, bool IsOneLine = false, bool IsLongText = false, bool IsMoment = false)
 {
     /// <summary>The cell's classes: its primary or secondary kind and, when the column has a place of its own in the narrow class's card, that place (1-4; D-1386; 04 9.8.14).</summary>
     public string CellClasses => "panel-table__cell " + (IsOneLine ? "panel-table__cell--one-line " : string.Empty) + (IsLongText ? "panel-table__cell--long-text " : string.Empty) + (IsPrimary ? "panel-table__cell--primary" : "panel-table__cell--secondary") + (CardOrder > 0 ? " panel-table__cell--card-" + CardOrder : string.Empty);
 
     /// <summary>The cell's text as the column draws it: a long-text column marks its words (<see cref="PanelCellText"/>); any other column's text stays plain.</summary>
-    public IHtmlContent TextOf(string? text) => IsLongText ? PanelCellText.Of(text) : new HtmlContentBuilder().Append(text);
+    public IHtmlContent TextOf(string? text) => IsMoment ? PanelCellText.OfMoments(text) : IsLongText ? PanelCellText.Of(text) : new HtmlContentBuilder().Append(text);
 }
 
 /// <summary>
@@ -187,6 +187,36 @@ public static class PanelCellText
 
     // The marks after which a line may break inside a word.
     private static readonly char[] LineBreakMarks = ['-', '‐', '–', '—', '/'];
+
+    // A date as DisplayFormat writes it ("5 Aralık 2026"), with the comma that follows it and the dash that starts a range ("1 Ekim 2026 –"), or a time ("05:29").
+    private static readonly System.Text.RegularExpressions.Regex MomentPart = new(@"\d{1,2} \p{L}+ \d{4}(?: –)?,?|\d{2}:\d{2}", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
+    /// <summary>
+    /// The text of a date-and-time cell (T611 fix 7c): each date and each time is one line (<c>panel-table__whole-word</c>, which does not break) and the line may break between them, so
+    /// "5 Aralık 2026, 05:29" is the date over the time in a narrow column and one line in a wide one - never four lines. The text itself is unchanged.
+    /// </summary>
+    public static IHtmlContent OfMoments(string? text)
+    {
+        HtmlContentBuilder html = new();
+        if (string.IsNullOrEmpty(text))
+        {
+            return html;
+        }
+
+        int index = 0;
+        foreach (System.Text.RegularExpressions.Match part in MomentPart.Matches(text))
+        {
+            html.Append(text[index..part.Index]);
+            TagBuilder moment = new("span");
+            moment.AddCssClass("panel-table__whole-word");
+            moment.InnerHtml.Append(part.Value);
+            html.AppendHtml(moment);
+            index = part.Index + part.Length;
+        }
+
+        html.Append(text[index..]);
+        return html;
+    }
 
     /// <summary>The cell's text with its words marked; the text itself is unchanged (the spaces stay, every character is encoded).</summary>
     public static IHtmlContent Of(string? text)

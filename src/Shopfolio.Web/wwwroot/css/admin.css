@@ -275,21 +275,10 @@
 /* The wide class's table also asks for room: the panel's body measures every list (always wide enough on the wide class), and a list too wide for a narrow holder (panel-table--late-wide: the
    order list's ten columns, the coupons' one-line codes, E-33's variants in the form's column, and the lists whose ordinary e-mail addresses and order numbers stay whole - E-38's requests,
    E-49's invitations, E-52's trail) is measured by its own holder - below 52rem it keeps the medium class's layout on the wide class
-   too, its secondary cells under the row (04 2.13.4; T611, K-1665). The threshold is written in the holder's em: a holder at the text's size measures 52rem. */
+   too, its secondary cells under the row (04 2.13.4; T611, K-1665). A list that needs a wider holder still has a class and a container rule of its own (panel-table--orders, 66rem). */
 .panel-body,
-:has(> .panel-table--late-wide),
-.panel-table-frame {
+:has(> .panel-table--late-wide) {
     container: panel-list / inline-size;
-}
-
-/* The order list's ten columns, whose ordinary values never break, need a holder of 66rem (T611, K-1665 (7)): their frame holds only the table and stands at 66/52 of the text's size, so the same
-   threshold of 52em measures 66rem there; the table takes the text's size back. */
-.panel-table-frame {
-    font-size: calc(var(--font-size-base) * 66 / 52);
-}
-
-.panel-table-frame > .panel-table {
-    font-size: var(--font-size-base);
 }
 
 /* A title stands over the start of its cells, not in the middle of the column - also in a table drawn without the list's row classes (T611; E-33's variant table). A title never breaks
@@ -431,7 +420,7 @@
 }
 
 @media (min-width: 1024px) {
-    @container panel-list (min-width: 52em) {
+    @container panel-list (min-width: 52rem) {
         .panel-table {
             display: table;
             border-collapse: collapse;
@@ -516,6 +505,72 @@
 
         .panel-table:has(th:nth-child(10)) td.panel-table__cell--long-text {
             min-width: 6rem;
+        }
+    }
+
+    /* The order list's ten columns, whose ordinary e-mail addresses and order numbers never break, are a table only from a holder of 66rem (T611, K-1665 (7)); in a narrower holder (1024, 1100 and
+       1280 px, also with a scroll bar) the list keeps the medium class's layout, its secondary cells under the row: this rule takes the table's lines above back for this list alone. */
+    @container panel-list (max-width: 66rem) {
+        .panel-table--orders:has(th:nth-child(10)) {
+            display: block;
+            border-collapse: separate;
+            background: none;
+            font-size: inherit;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__caption {
+            display: block;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__head {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) tbody {
+            display: flex;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__row {
+            display: flex;
+            padding: var(--space-3);
+            border: 1px solid var(--color-border);
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__row > td {
+            display: revert;
+            padding: revert;
+            border-bottom: revert;
+            vertical-align: revert;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--secondary::before {
+            content: attr(data-label) ": ";
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--secondary.panel-table__cell--one-line {
+            white-space: normal;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--long-text {
+            min-width: 0;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--primary.panel-table__cell--long-text {
+            min-width: auto;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__cell-label {
+            position: static;
+            width: auto;
+            height: auto;
+            overflow: visible;
+            clip-path: none;
+            white-space: normal;
         }
     }
 }

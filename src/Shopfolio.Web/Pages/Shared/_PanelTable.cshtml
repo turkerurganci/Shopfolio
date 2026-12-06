@@ -3,11 +3,7 @@
 @model PanelTable
 @* The panel list (04 2.13.4, 2.13.6; T545): one table markup, three layouts by the style sheet - a table on the wide class, the secondary columns under the row on the medium class, a card list on the
    narrow class. No cell is hidden, nothing scrolls sideways, and there is no selection column and no bulk action. Every cell carries its column's title for the layouts that have no header row. *@
-@if (Model.IsExtraWide)
-{
-    @:<div class="panel-table-frame">
-}
-<table class="@(Model.IsLateWide ? "panel-table panel-table--late-wide" : "panel-table")">
+<table class="@Model.TableClasses">
     <caption class="panel-table__caption">@Model.Caption</caption>
     <thead class="panel-table__head">
         <tr>
@@ -47,7 +43,3 @@
         }
     </tbody>
 </table>
-@if (Model.IsExtraWide)
-{
-    @:</div>
-}

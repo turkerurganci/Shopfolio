@@ -302,9 +302,12 @@ public sealed record PanelTable
     /// <summary>Whether the table needs more room than a narrow holder gives on the wide class: it stays in the medium class's layout until its own holder is wide enough (04 2.13.4; T611, K-1665).</summary>
     public bool IsLateWide { get; init; }
 
-    /// <summary>Whether the table needs a holder of 66rem before it is drawn as a table (the order list's ten columns, whose ordinary values stay whole): it stands in a frame of its own that measures it
-    /// (04 2.13.4; T611, K-1665 (7)).</summary>
-    public bool IsExtraWide { get; init; }
+    /// <summary>The table's own class, when its holder must be wider than the late-wide threshold before it is drawn as a table: the style sheet gives that class its own container rule (the order
+    /// list's ten columns, whose ordinary values stay whole: <c>panel-table--orders</c>, 66rem; 04 2.13.4; T611, K-1665 (7)).</summary>
+    public string? OwnClass { get; init; }
+
+    /// <summary>The table element's classes.</summary>
+    public string TableClasses => string.Join(' ', new[] { "panel-table", IsLateWide ? "panel-table--late-wide" : null, OwnClass }.Where(c => c is not null));
 
     /// <summary>The index of the column whose cell carries the row's link: the one the table named, else the first primary one.</summary>
     public int LinkColumn => _linkColumn ?? Columns.Select((c, i) => (c, i)).First(x => x.c.IsPrimary).i;

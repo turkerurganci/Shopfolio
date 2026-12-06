@@ -48,6 +48,7 @@ public sealed class StyledClassScanTests
             "panel-table__cell--card-1", "panel-table__cell--card-2", "panel-table__cell--card-3", "panel-table__cell--card-4",
             "panel-table__cell--one-line",
         ],
+        ["@Model.TableClasses"] = ["panel-table", "panel-table--late-wide", "panel-table--orders"],
     };
 
     private static string[] Modifiers<TEnum>(string block)

@@ -285,3 +285,40 @@ Yardımcının kararı (eskalasyon): ölçü belgesi `04` değişmedi; ekranlar 
 - **Testler:** restore, build `-warnaserror` 0/0, format (dalın 56 `.cs`) temiz; Unit 8508/8508; Integration OrderDetailPage+AuditTrailPage+AdminAccountsPage+ProductSaves+LegalTextPage 213/213, CheckoutPage+ContentPanelPage+ProductFormPage+AccountAddressAndOrderHistoryPage 185/185; WideTable+FourthDemoCheckout+FourthDemoAccount+EnterKey üç motor iki yol 60/60; ConfirmWindow+ValidationState+NarrowClass chromium 141/141; erişilebilirlik firefox her yol ayrı audit 1/1 + scan 6/6 (iki yol); `EndToEndFlowTests` chromium 4/4 · 4/4; `--locked-mode` restore çıkış 0.
 - **Yapım raporu karşılaştırması:** 1 uyuşmazlık — düzeltme 5 öz denetimi KK5'i ✓ sayıyor ("13 yol × 6 genişlik, taşma 0"); tarama yalnız taşmayı ölçmüş, `e33-varyant-1024` ve E-35/E-36/E-52'de sözcük ortasından kırılmayı (demonun §2 madde 4 bulgusu) görmemiş. Öteki maddeler (TurkeyTime, D-1996, D-1997, test koşuları) uyumlu.
 - **K-notları:** yok. D-1968, D-1969, D-1970, D-1977 açık kalır.
+
+## Düzeltme 6 (2026-12-06; doğrulama tur 5 Bulgu 1 — taşma yok VE kısa sözcük kırılmaz)
+
+- **Hücre kuralı (`admin.css`):** panel tablosu hücresi `overflow-wrap: break-word` (sütun en uzun sözcük kadar); harf arasından kırılma (`anywhere`) yalnız uzun serbest değer hücrelerinde — yeni hücre sınıfı `panel-table__cell--long-text` (`PanelTableColumn.IsLongText`; geniş tabloda `min-width: 9rem`, on sütunlu tabloda `6rem`). Long-text sütunlar: işlem izi Yönetici/Kayıt/Değerler, sipariş Alıcı/Kalemler, talep Talep ve E-posta/sipariş, ürün listesi Ürün, E-49 ad/e-posta/davet adresi/gönderen, satış özeti Ürün. Numara, tutar, tarih, sipariş/kupon/stok kodu, rozet ve durum tek satır (kupon "Kod" ve stok kodu yeniden tek satır; on sütunda rozet `white-space: normal` kalktı); başlıklardaki yedi sütun `anywhere` kuralı kalktı; menü etiketi ("▶ İşlemler") nowrap. `storefront.css`: E-27 başlık `overflow-wrap: normal` ("Toplam" kırılıyordu).
+- **Orta düzene erken geçiş (yardımcı kararı 2; K-1665 (7), sapma — `04` cümleleri değişmez):** geniş tablo kuralları `@media (min-width: 1024px) { @container panel-list (min-width: 52rem) {…} }` içinde. Kap `.panel-body` (geniş sınıfta her zaman ≥ 63rem) ya da `:has(> .panel-table--late-wide)` (tablonun kendi tutucusu). `PanelTable.IsLateWide` → `panel-table--late-wide`: **E-33 varyant** (1024–1280 orta düzen; form sütunu dar), **E-35 kupon** ve **E-36 sipariş** (1024 ve 1100 orta düzen, 1280 tablo).
+- **Kalıcı test:** `Browser/WideTableTests.WithLongData_ThePanelTables_NeitherScrollSideways_NorSplitAShortWord_AndAreCardsAt390_KK5_KK17_KK19_KK20` — uzun veri (56–59 kr. e-posta, 83 kr. ürün adı), E-33, E-35, E-36, E-38, E-49, E-52 ve E-27 1024, 1100 ve kaydırma çubuklu 1280'de: (a) yatay taşma 0, (b) uzun değer sınıfı dışındaki hücre ve başlıklarda iki satıra bölünen sözcük yok (Range `getClientRects`), menü etiketi tek satır, (c) 390'da kart (satır `table-row` değil). Önce (3bab580d, chromium iki yol) 2/2 kırmızı: E-33 "Varyant | Stok | kodu", E-35 "T551KUPON | Geçerli", E-36 "Ödeme | yöntemi", E-49 "[menü İşlemler]", E-52 "hesapları", E-27 "Toplam"; sonra yeşil.
+- **Elle tarama:** `impl/T611/tablo-taramasi.md` "düzeltme 6" — 11 yol (E-27, E-32, E-33 iki ürün, E-35, E-36, E-38, E-40, E-49, E-51, E-52) × 320/390/768/1024/1100/1280 + kaydırma çubuklu 1280: sayfa scroll = client her satırda, hiçbir tablo kabını aşmıyor; kırık sözcük 0 — yalnız iki kabul ⚠ (aşağıda). Önce (3bab580d) 1024'te kırık: E-36 89, E-52 51, E-49 18, E-32 12, E-33 9–12, E-35 3, E-38 3. Olağan uzunlukta kodlar (≤ 20 kr.: `HOSGELDIN10`, `2026-8VQMMX`, sipariş numaraları, seed SKU) hiçbir genişlikte bölünmedi. Ham ölçüm `goruntu/F6/olcum/before.txt`, `after-son.txt`.
+- **⚠ kabul (yardımcı kararı; K-1665 (7)):** (1) yapay ≥ 36 karakter kodlar — kupon `YILBASIKAMPANYASIOZELINDIRIMKODU2026` 320 kartta, stok kodu `SKU-VAZO-MAVISIRLIBUYUKBOYOZELSERI2026-01a2` 320/390 kartta ve 1024/1100 orta düzende — kendi genişliğinden dar satırda satır sonunda bölünür, taşma yok. (2) E-36 1280'de Alıcı sütunu (uzun değer sınıfı) dar; uzun ad ve e-posta harf arasından kırılır (`goruntu/F6/panel-siparisler-1280s.png`).
+- **Görüntüler:** `impl/T611/goruntu/F6/` — ekran başına 390 · 1024 · 1280s (kuponlar 320 · 1100 · 1280s; E-27 `hesap-siparisler-{390,1100,1280}`). BAK: E-36 1280s, E-35 1100 (orta düzen), E-33 Vazo 1100, E-49 1024 — kısa sözcük, kod ve başlık kırığı yok, "▶ İşlemler" tek satır.
+
+### Düzeltme 6 koşuları (son CSS — long-text `min-width` dahil — dal ucu db03b37b)
+
+| Koşu | Sonuç |
+|---|---|
+| `WideTableTests` önce (3bab580d, chromium iki yol) | 2/2 kırmızı (yukarıda) |
+| `WideTableTests` üç motor iki yol | 12/12 |
+| `NarrowClassTests` üç motor iki yol | 36/36 |
+| `FourthDemo*` + `EnterKeyTests` üç motor iki yol tek çağrı | 54/54 |
+| Erişilebilirlik firefox, her yol ve küme ayrı (`SHOPFOLIO_BROWSER_CLUSTER` audit / scan) | betikli 1/1 + 6/6; betiksiz 1/1 + 6/6 |
+| `ProductFormPageTests` + `CouponsPage*` + `OrderListPage*` + `AdminAccountsPageTests` + `AuditTrail*` (min-width öncesi; sunucu tarafı, CSS'ten etkilenmez) | 128/128 |
+| `ProductListPage*` + `RequestsPage*` + `RequestsDefectClaim*` + `AuditTrail*` (aynı) | 61/61 |
+| `EndToEndFlowTests` chromium betikli / betiksiz (ayrı) | 4/4 · 4/4 |
+| Unit TAM | 8508/8508 |
+| `dotnet format --verify-no-changes` (değişen 7 `.cs`) | temiz |
+| Build | 0 uyarı, 0 hata |
+| Integration TAM | CI |
+
+### Düzeltme 6 öz denetimi
+
+| Madde | Ölçü | Görülen | Sonuç |
+|---|---|---|---|
+| KK5 — panel tabloları | `04` 2.13.4: hiçbir sınıfta yatay kaydırma yok VE kısa sözcük, kod, başlık sözcük ortasından kırılmaz; uzun veri | 11 yol × 7 genişlik taşma 0, kırık 0 (yalnız ⚠1–⚠2 kabul); `WideTableTests` 12/12 | ✓ `goruntu/F6/panel-siparisler-1024.png`, `panel-siparisler-1280s.png`, `panel-talepler-1024.png`, `panel-urunler-1024.png` |
+| KK17 — E-33 varyant tablosu | taşma yok; "Varyant", "Stok kodu", "Kırmızı", düğmeler bütün; 390 kart | 1024–1280 orta düzen (kap < 52rem), kırık 0; 43 kr. yapay stok kodu dar satırda bölünür (⚠1); Atölye Dersi 0/0 | ✓ `panel-urunler-01a24406-e3c6-76b4-8beb-4e5b81c27ec3-{390,1024,1280s}.png`, `panel-urunler-01a24407-41b3-7eb6-a28a-18921f551a0a-1024.png` |
+| KK19 — E-35, E-36, E-38, E-49 | taşma yok; "HOSGELDIN10", "Geçerli", "Ödeme yöntemi", "2026-8VQMMX" bütün; "▶ İşlemler" tek satır | E-35/E-36 1024–1100 orta düzen, 1280 tablo; E-38 ve E-49 tablo; kırık 0; E-49 1024 e-posta yalnız long-text hücrede kırılıyor | ✓ `panel-kuponlar-{320,1100,1280s}.png`, `panel-siparisler-1280s.png`, `panel-talepler-1024.png`, `panel-yonetici-hesaplari-1024.png` |
+| KK20 — E-52 (ve E-27 vitrin) | taşma yok; "Yönetici hesapları", "Yayın durumu" bütün | E-52 1024/1100/1280s tablo, kırık 0 (önce 51); E-27 ayşe 320–1280s 0/0, "Toplam" bütün | ✓ `panel-islem-izi-{390,1024,1280s}.png`, `hesap-siparisler-{390,1100,1280}.png` |
+| Para, stok, durum kuralı | değişmez | yalnız CSS, sütun işaretleri (`IsLongText`, `IsLateWide`), test | ✓ |
+| Yeni adlar İngilizce | sınıf, özellik, test | `panel-table__cell--long-text`, `panel-table--late-wide`, `IsLongText`, `IsLateWide`, `WithLongData_…` | ✓ |

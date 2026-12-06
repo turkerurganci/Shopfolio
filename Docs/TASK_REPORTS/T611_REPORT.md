@@ -232,3 +232,43 @@ Yardımcının kararı (eskalasyon): ölçü belgesi `04` değişmedi; ekranlar 
 - **Testler:** restore, build `-warnaserror` 0/0, format (dalın 55 `.cs`) temiz; Unit 8508/8508; Integration AdminAccounts+ContentPanel+CheckoutPage+LegalTextPage 147/147, OrderDetailPage+ProductFormPage+AuditTrailPage+AccountAddress…+ProductSaves 249/251 (2 = Bulgu 1); ConfirmWindow+ValidationState+NarrowClass chromium 141/141; erişilebilirlik firefox her yol ayrı denetim 1/1 + 1/1, tarama 6/6 + 6/6; ana akış chromium 4/4 + 4/4; kilitli restore çıkış 0.
 - **Yapım raporu karşılaştırması:** 2 uyuşmazlık — düzeltme 4 "Yatay taşma hiçbirinde yok" ve "Integration TAM: CI" diyor; 1024'te ve kaydırma çubuklu 1280'de E-49 taşıyor (Bulgu 2), dal CI Integration kırmızı (Bulgu 1). Öteki maddeler (E-41, E-49 düzeni, değişen üç test seçicisi — menü önce açılır, davet formu ilk form `@0`) gerekçeli ve uyumlu.
 - **K-notları:** D-1996 (`04` 9.13.4 "alanlar solda" cümlesi E-41'in yeni düzeniyle çelişiyor), D-1997 (E-49 "Son gün:" hücrede tekrar) → `DEFERRED_BACKLOG.d/T611.md`. D-1977 açık kalır.
+
+## Düzeltme 5 (2026-12-06; doğrulama tur 4 Bulgu 1 ve 2, K-notları K1 ve K2, tablo taraması)
+
+- **Bulgu 1 — saat bağımlı iki test (KK23, KK26):** `OrderDetailPageTests.T611.cs`'de `MarkShipped_ThenMarkDelivered_EachComesBackWithSaved_T611_P43_KK23` ve `TheCarrierAndDeliveryDateCorrections_OpenWithTheRecordedValues_T611_P46_KK26` teslim gününü `DateOnly.FromDateTime(DateTime.UtcNow)` yerine sınıfın öteki testleri gibi `TurkeyTime.DateOf(DateTimeOffset.UtcNow)` ile alır. Mantık: kargo günü Türkiye gününde kaydedilir; 21:00–24:00 UTC'de (Türkiye 00:00–03:00) UTC günü Türkiye gününden bir eksiktir, eski test teslimi kargodan bir gün önceye yazıyordu → `MarkDelivered` 422 ("Teslim tarihi siparişin kargoya verildiği günden önce olamaz"). Örnek: 21:30 UTC 5 Aralık = 6 Aralık 00:30 TST; kargo 6 Aralık, eski teslim 5 Aralık (red), yeni teslim 6 Aralık (kabul). Projede sayfa testlerine saat sağlayıcısı bağlanmadığından kanıt gerçek saatte alındı: **22:56 UTC (01:56 TST) düzeltme öncesi iki test kırmızı** ("Actual: Tuple (SeeOther, …, UnprocessableEntity, null)"), **23:01 UTC (02:01 TST) düzeltmeyle 5/5 yeşil**; `OrderDetailPageTests` tamamı 22:50 UTC'de 127/127. Tarama: dalın eklediği/değiştirdiği test satırlarında (`git diff -U0 origin/main...HEAD -- tests`) `UtcNow`'dan gün türeten başka yer yok — kalan iki yer (`AuditTrailPageTests` `OrderItem.Create(…, DateTimeOffset.UtcNow)`) yalnız zaman damgası, gün türetmez.
+- **Bulgu 2 — panel tablolarının yatay taşması (KK5, KK19 E-49, KK20 E-52; `04` 2.13.4):** geniş sınıf hücresindeki `overflow-wrap: break-word` kalktı; hücre main'deki gibi `anywhere` (uzun e-posta, ad, kod hücre içinde kırılır; K-1665 (4)). Tek satır (`panel-table__cell--one-line`) yalnız numara, tutar ve tarih sütunlarında kalır: sipariş numarası, toplam, asgari sepet tutarı, fiyatlar, gönderim tarihi ve son gün. Serbest kodlar (E-35 kupon kodu, E-33 stok kodu) artık tek satır değil — 36 karakterlik kupon kodu 320'de, 43 karakterlik stok kodu her sınıfta sayfayı taşırıyordu. Başlıklar bütün sözcükle kalır; yedi ve daha çok sütunlu tablolar (E-33 varyant tablosu formun sütununda 1024'te 377 px; E-36) geniş sınıfta sıkı hücreli ve başlıkları da sözcük içinden kırılabilir. E-49 menü başlığı "İşlemler"; e-posta/ad `u-visually-hidden` içinde (erişilebilir ad "İşlemler — <e-posta>" değişmedi).
+- **K2 (D-1997):** E-49 "Son gün: " ön eki `panel-table__cell-label` içinde; geniş sınıfta ekranda yok, yalnız ekran okuyucuya (sütun başlığı söyler; `ListSourceScanTests…KK9` hücre içeriğinin `display: none` ile silinmesini yasaklıyor), kartta ve orta sınıfın satırında görünür. D-1997 kapandı.
+- **K1 (D-1996):** `04` 9.13.4 "geniş sınıfta yayın durumu solda yan sütunda, alanlar yanında — 9.5'in düzeni; yan sütun işaretlemede formdan önce gelir, görsel sıra sekme sırasıdır (K-1665 (6))"; K-1665 (6)'ya "E-41 kaydın formu da bu düzendedir"; v0.68 dipnotu ve STATUS `04` satırı 9.13.4'ü anar. Başka ölçü cümlesi değişmedi. D-1996 kapandı.
+- **Tablo taraması:** `impl/T611/tablo-taramasi.md` — 13 yol (E-27, E-31, E-32, E-33 iki ürün, E-35, E-36, E-37 iki sipariş, E-38, E-40, E-49, E-51, E-52) × 320/390/768/1024/1280 + kaydırma çubuklu 1280; uzun veri (54–59 karakter e-postalar, 83 karakter ürün adı, 43 karakter stok kodu, 36 karakter kupon kodu). Önce taşan: E-49 1024/1280, E-52 1024, E-35 320 ve 1024, E-38 1024, E-33 varyant 320/390/1024/1280. Sonra hepsi 0 (sayfa scroll = client, hiçbir tablo kabını aşmıyor).
+- **Kalıcı test:** `Browser/WideTableTests.WithALongEmailAddress_TheInvitationAndTrailTables_DoNotScrollSideways_KK5_E49_E52` — ekrandan 52+ karakterlik davet gönderir, 1024 ve 1280'de E-49 ve E-52'de sayfa taşması 0 ve tablo kabını aşmıyor. Dal ucu 4c90578b'de chromium iki yol kırmızı ("1024 px /panel/yonetici-hesaplari: sayfa yatay taşma [520 px] … admin-invitation-list 552", "/panel/islem-izi [245 px]", "1280 px … [264 px]"); düzeltmeyle üç motor iki yol 6/6.
+- **Görüntüler:** `impl/T611/goruntu/F5/` — `once-e49-1024`, `e49-390`, `e49-1024`, `e49-1280-kaydirma-cubuklu`, `e52-1024`, `e33-varyant-1024`, `e35-320`.
+
+### Düzeltme 5 koşuları
+
+| Koşu | Sonuç |
+|---|---|
+| `OrderDetailPageTests` (22:50 UTC = 01:50 TST, kırmızı penceresinde) | 127/127 |
+| İki T611 testi düzeltme öncesi / sonrası (22:56 / 23:01 UTC) | 2 kırmızı / 5/5 |
+| `AdminAccountsPageTests` | 23/23 (son CSS'le yeniden: yeşil) |
+| `AuditTrail*` + `CouponsPageTests` + `ProductFormPageTests` | 99/99 |
+| Erişilebilirlik kümesi firefox, her yol ayrı, küme başına çağrı (`SHOPFOLIO_BROWSER_CLUSTER` audit / scan) | betikli denetim 1/1 + tarama/ölçütler 6/6; betiksiz 1/1 + 6/6 (tek çağrıda bütün `Accessibility*` 590 sn'yi aştı, iki kez kesildi) |
+| `NarrowClassTests` + `ConfirmWindowTests` chromium | 30/30; son CSS'le `NarrowClassTests` üç motor 36/36 (bir önceki koşuda firefox betiksiz `TheAccountScreen…_D1456` bir kez kırmızı, müşteri ekranı, bu düzeltmeye değmiyor; tekrarında yeşil) |
+| `FourthDemo*` + `EnterKeyTests` + `WideTableTests` üç motor iki yol tek çağrı | 60/60 |
+| `WideTableTests` önce (4c90578b) / sonra | chromium 2 kırmızı / üç motor 6/6 |
+| `EndToEndFlowTests` chromium betikli / betiksiz (ayrı) | 4/4 · 4/4 |
+| Unit TAM | 8508/8508 (ilk koşuda `ListSourceScanTests.ThePanelTable_IsNeverScrolledSidewaysAndNoCellIsHidden_KK9` "Son gün" etiketinin `display: none`'ı yüzünden kırmızı → yalnız ekran okuyucuya kaldı; yeniden 8508/8508) |
+| `dotnet format --verify-no-changes` (değişen 3 `.cs`) | temiz |
+| Build | 0 uyarı, 0 hata |
+| Integration TAM | CI |
+
+### Düzeltme 5 öz denetimi
+
+| Madde | Ölçü | Görülen | Sonuç |
+|---|---|---|---|
+| KK5 — tablolar | `04` 2.13.4 hiçbir sınıfta yatay kaydırma yok; uzun veri | 13 yol × 6 genişlik, taşma 0 (`tablo-taramasi.md`); `WideTableTests` 6/6 | ✓ `goruntu/F5/e49-1024.png`, `e52-1024.png`, `e33-varyant-1024.png`, `e35-320.png` |
+| KK19 — E-49 | 9.20.17 düzen + taşma yok; menü başlığı e-postayı tekrarlamaz; "Son gün" geniş sınıfta tekrar etmez | 1024: davetler 689 px kapta, e-posta hücrede kırılıyor, menü "İşlemler"; 1280 kaydırma çubuklu 1265/1265; 390 kart, "Son gün: 9 Aralık 2026" kartta | ✓ `e49-1024.png`, `e49-1280-kaydirma-cubuklu.png`, `e49-390.png` (önce: `once-e49-1024.png`, 1449/1009) |
+| KK20 — E-52 (ve E-41 belgesi) | taşma yok; 9.13.4 cümlesi E-41 düzeniyle aynı | E-52 1024 1009/1009, tablo kabın içinde; 9.13.4 ve K-1665 (6) hizalı | ✓ `e52-1024.png`; `04` 9.13.4 |
+| KK23 — P4-3 testi | günün her saatinde aynı sonuç | 01:56 TST eski hâli kırmızı, 02:01 TST yeni hâli yeşil | ✓ `OrderDetailPageTests.T611.cs` |
+| KK26 — P4-6 testi | aynı | aynı | ✓ `OrderDetailPageTests.T611.cs` |
+| Para, stok, durum kuralı | değişmez | yalnız CSS, işaretleme (menü başlığı, etiket, tek satır sınıfı), iki test satırı | ✓ |
+| Yeni adlar İngilizce | sınıf, test | `panel-table__cell-label`, `WideTableTests` | ✓ |

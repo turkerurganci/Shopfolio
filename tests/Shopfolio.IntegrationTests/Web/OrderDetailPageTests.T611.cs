@@ -36,7 +36,7 @@ public sealed partial class OrderDetailPageTests
         }
 
         (HttpStatusCode delivered, string? deliveredAt) = await PostForLocationAsync(
-            client, page + "?handler=MarkDelivered", [("Input.Version", version.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("Input.DeliveryDate", DateText(DateOnly.FromDateTime(DateTime.UtcNow)))], key);
+            client, page + "?handler=MarkDelivered", [("Input.Version", version.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("Input.DeliveryDate", DateText(TurkeyTime.DateOf(DateTimeOffset.UtcNow)))], key);
 
         string expected = NoticeParameter.Address(page, NoticeCode.Saved);
         Assert.Equal((HttpStatusCode.SeeOther, expected, HttpStatusCode.SeeOther, expected), (shipped, shippedAt, delivered, deliveredAt));
@@ -51,7 +51,7 @@ public sealed partial class OrderDetailPageTests
         await using WebApplicationFactory<Program> factory = Open();
         using HttpClient client = ForgeryTokenHandler.CreateClient(factory);
         string page = $"{OrdersPath}/{orderId:D}";
-        string today = DateText(DateOnly.FromDateTime(DateTime.UtcNow));
+        string today = DateText(TurkeyTime.DateOf(DateTimeOffset.UtcNow));
         await PostForLocationAsync(client, page + "?handler=MarkShipped", [("Input.Version", "1"), ("Input.Carrier", "ArasKargo"), ("Input.TrackingNumber", "AR-778"), ("Input.Confirmed", "true")], key);
         (_, string shipped) = await GetAsync(client, page, key);
         int version;

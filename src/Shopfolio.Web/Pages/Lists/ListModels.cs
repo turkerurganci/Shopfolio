@@ -175,13 +175,17 @@ public sealed record PanelTableColumn(string Title, bool IsPrimary, int CardOrde
 
 /// <summary>
 /// The text of a long-text cell (an e-mail address, a name, a free text; T611, K-1665 (4)). The cell breaks between words like any other and its column is at least as wide as its longest word, so an
-/// ordinary value - an e-mail address, an order number, a code of up to <see cref="LongestWholeWord"/> characters - is never cut. A word with a hyphen, a stop or a sign in it (a code, an order number,
-/// an address) stays on one line (<c>panel-table__whole-word</c>); only a longer word may break between any two letters (<c>panel-table__long-word</c>), so it never widens its column past the others.
+/// ordinary value - an e-mail address, an order number, a code of up to <see cref="LongestWholeWord"/> characters - is never cut between two letters. A code with a hyphen or a slash in it (a stock
+/// code, "SKU-ATÖLYE-DERSI"), after which a line could break, stays on one line (<c>panel-table__whole-word</c>); an e-mail address stays plain text and may break only at a hyphen of its own. Only a
+/// longer word may break between any two letters (<c>panel-table__long-word</c>), so it never widens its column past the others.
 /// </summary>
 public static class PanelCellText
 {
     /// <summary>The longest word that never breaks inside itself.</summary>
     public const int LongestWholeWord = 30;
+
+    // The marks after which a line may break inside a word.
+    private static readonly char[] LineBreakMarks = ['-', '‐', '–', '—', '/'];
 
     /// <summary>The cell's text with its words marked; the text itself is unchanged (the spaces stay, every character is encoded).</summary>
     public static IHtmlContent Of(string? text)
@@ -205,7 +209,7 @@ public static class PanelCellText
             string part = text[index..end];
             string? kind = isSpace ? null
                 : part.Length > LongestWholeWord ? "panel-table__long-word"
-                : part.Any(c => !char.IsLetterOrDigit(c)) ? "panel-table__whole-word"
+                : part.IndexOfAny(LineBreakMarks) >= 0 && !part.Contains('@', StringComparison.Ordinal) ? "panel-table__whole-word"
                 : null;
             if (kind is null)
             {

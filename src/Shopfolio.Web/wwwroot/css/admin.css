@@ -273,7 +273,8 @@
 }
 
 /* The wide class's table also asks for room: the panel's body measures every list (always wide enough on the wide class), and a list too wide for a narrow holder (panel-table--late-wide: the
-   order list's ten columns, the coupons' one-line codes, E-33's variants in the form's column) is measured by its own holder - below 52rem it keeps the medium class's layout on the wide class
+   order list's ten columns, the coupons' one-line codes, E-33's variants in the form's column, and the lists whose ordinary e-mail addresses and order numbers stay whole - E-38's requests,
+   E-49's invitations, E-52's trail) is measured by its own holder - below 52rem it keeps the medium class's layout on the wide class
    too, its secondary cells under the row (04 2.13.4; T611, K-1665). The threshold is written in the holder's em: a holder at the text's size measures 52rem. */
 .panel-body,
 :has(> .panel-table--late-wide),
@@ -338,7 +339,7 @@
 }
 
 /* A long-text cell (an e-mail address, a record's name, a free text) breaks between words like any other, so an ordinary value of up to 30 characters (an e-mail address, an order number, a code)
-   is never cut: a word with a hyphen or a stop in it stays on one line, and only a longer word may break between any two letters - its column gives way to the others and the table never scrolls
+   is never cut: a code with a hyphen or a slash in it stays on one line, and only a longer word may break between any two letters - its column gives way to the others and the table never scrolls
    sideways (04 2.13.4; K-1665 (4); PanelCellText marks the words, T611). */
 .panel-table__whole-word {
     white-space: nowrap;

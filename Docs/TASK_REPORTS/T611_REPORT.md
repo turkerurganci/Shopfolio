@@ -332,3 +332,39 @@ Yardımcının kararı (eskalasyon): ölçü belgesi `04` değişmedi; ekranlar 
 - **Testler:** restore, build `-warnaserror` 0/0, format (dalın 58 `.cs`) temiz; Unit 8508/8508; Integration CouponsPage+OrderListPage+AdminAccountsPage+AuditTrailPage+ProductFormPage+OrderDetailPage 255/255, CheckoutPage+LegalTextPage+ContentPanelPage+ProductSaves+AccountAddressAndOrderHistoryPage 171/171; WideTable+FourthDemoCheckout+FourthDemoAccount+EnterKey üç motor iki yol 66/66; erişilebilirlik firefox audit 1/1 · 1/1, scan 6/6 · 6/6; ana akış chromium 4/4 · 4/4.
 - **Yapım raporu karşılaştırması:** 1 uyuşmazlık — düzeltme 6 öz denetimi KK19'da "2026-8VQMMX bütün" diyor ve kanıt olarak `goruntu/F6/panel-talepler-1024.png`'yi gösteriyor; o görüntüde "Sipariş 2026-/8VQMMX" iki satıra bölünmüş. Tarama long-text hücrelerini saymadığı için E-36 1280, E-52 1024/1100 e-posta kırığını görmemiş. Öteki maddeler uyumlu.
 - **K-notları:** yok. D-1968, D-1969, D-1970, D-1977 açık kalır.
+
+## Düzeltme 7 (2026-12-06; doğrulama tur 6 Bulgu 1 — olağan değerler tabloda bütün kalır)
+
+- **Sorun:** düzeltme 6 e-posta, sipariş numarası ve kod sütunlarını harf arasından kırılabilen "uzun değer" sınıfına aldı; sütun dar kalınca olağan değerler de kırıldı (E-36 1280 "iban.iste@exam/ple.com", E-52 1024/1100 "sahip@example.c/om", E-38 1024 "Sipariş 2026-/8VQMMX"; demo §2 madde 4).
+- **Değişiklik:** (1) Uzun değer hücresi önce `overflow-wrap: break-word`; harf arası kırılma yalnız 30 karakterden uzun, sütundan uzun değerde; sipariş numarası ve kod tek satır (`nowrap`; tireli/eğik çizgili kodda), olağan e-posta düz metin ve bölünmez (tireli e-posta tiresinde bölünebilir, harf arasından bölünmez). (2) Bu kuralla sığmayan tablo orta düzende kalır: genel eşik `@container panel-list (min-width: 52rem)` (rem; E-33 varyant, E-35, E-38, E-52, E-49 davet — 1024/1100 orta, 1280 tablo); E-36 için tablo başına ayrı sınıf `panel-table--orders` (`PanelTable.OwnClass` + `TableClasses`, `ListModels.cs`; `Orders.cshtml.cs`; `_PanelTable.cshtml`) ve kendi `@container panel-list (max-width: 66rem)` kuralı (`admin.css`; `:has(th:nth-child(10))` ile genel on sütun kurallarının özgüllüğünü karşılar): 1024/1100/1280 (+çubuk) orta düzen, 1440'tan tablo. Yazı boyutu değişmez (`em` ile ölçen çerçeve ve `PanelTable.IsExtraWide` kaldırıldı — yazı boyutu/yakınlaştırmaya kırılgandı). %200 yakınlaştırmada alt sınıfın düzeni. (3) `StyledClassScanTests.Expressions`'a `@Model.TableClasses` değerleri (nöbetçi yakaladı, düzeldi). `04` cümleleri değişmedi.
+- **Karar kaydı:** K-1665 (4) (olağan e-posta bölünmez; > 30 kr. satır sonunda; tireli e-posta tiresinde) ve (7) (eşikler: genel 52rem; E-36 66rem; ⚠1–⚠2; elenen em hilesi) `PRODUCT_DISCOVERY_STATUS.md`.
+- **Kalıcı test:** `Browser/WideTableTests.WithOrdinaryData_NoWordOfUpTo30Characters_SplitsInAnyCell_LongTextCellsIncluded_KK5_KK19_KK20` — tohum + olağan değerli veriyle E-33, E-35, E-36 (1280 + çubuk), E-38, E-49, E-52 1024/1100/1280: long-text hücreleri dahil ≤ 30 karakterlik sözcük bölünmez, taşma 0. Önce (dal ucu 578386e9, chromium iki yol) 2/2 kırmızı (`goruntu/F7/olcum/red-head.txt`); sonra üç motor iki yol yeşil.
+- **Elle tarama (son kod a8e76cf1):** `impl/T611/tablo-taramasi.md` "düzeltme 7" — tohum: 10 panel yolu + E-27 + olağan davetli E-49 × 320/390/768/1024/1100/1280/1440 + 1280 çubuklu: taşma 0, ≤ 30 kr. kırık 0, olağan değer bölündü mü: hayır (`goruntu/F7/olcum-c/seed.txt`, `seed-e27.txt`, `seed-inv.txt`). Uzun veri (55–59 kr. e-posta, 83 kr. ürün adı, 43 kr. stok kodu, iki uzun davet): aynı yollar × sekiz genişlik taşma 0, kırık 0 (`long.txt`, `long-e27.txt`); > 30 kr. değer yalnız satır sonunda bölünür.
+- **⚠ kabul (yardımcı kararı):** (1) E-38, E-52, E-49 davet tablosu eşikleri genel 52rem ile aynı olduğundan ayrı sınıf yok (kuralsız sınıf nöbetçiye takılır). (2) E-36 geri alma kuralı genel on sütun kurallarının özgüllüğüne bağlı; genel geniş blok değişirse güncellenir. (3) E-25 firefox betiksiz klavye testi (`NarrowClassTests`) bir koşuda kırmızıydı, tekrarda geçti; bilinen, bu işle ilgisiz. (4) Gözlem, kusur sayılmadı: E-36 1440 tablo düzeninde "Tarih" sütunu dardır, "5 Aralık 2026, 05:29" sözcükler arasından dört satıra iner (sözcük bütün, `goruntu/F7/panel-siparisler-1440.png`); karar 1 sözcük ortasından kırılmayı yasaklar, boşlukta sarmayı değil. Sahip isterse tarih için `nowrap` ayrı iştir.
+
+### Düzeltme 7 koşuları (son kod — dal ucu a8e76cf1; devam turunda kod değişmedi)
+
+| Koşu | Sonuç |
+|---|---|
+| `WideTableTests` olağan veri ölçüsü önce (578386e9, chromium iki yol) | 2/2 kırmızı |
+| `WideTableTests` üç motor iki yol | 18/18 |
+| `NarrowClassTests` üç motor iki yol | 35/36 → firefox tekrar 12/12 (E-25 firefox betiksiz klavye, bilinen, ilgisiz) |
+| `FourthDemo*` + `EnterKeyTests` üç motor iki yol tek çağrı | 54/54 |
+| Erişilebilirlik firefox, her yol ve küme ayrı (`SHOPFOLIO_BROWSER_CLUSTER` audit / scan) | audit betikli 1/1, betiksiz 1/1; scan betikli 6/6, betiksiz 6/6 |
+| Sayfa Integration (OrderListPage*, RequestsPage*, RequestsDefectClaimTests, AuditTrail*, AdminAccountsPageTests, SalesSummary*, ProductListPage*, CouponsPage*) | 129/129 |
+| `EndToEndFlowTests` chromium betikli / betiksiz (ayrı) | 4/4 · 4/4 |
+| Unit TAM (nöbetçi `StyledClassScanTests` dahil) | 8508/8508 |
+| `dotnet format --verify-no-changes` (değişen `.cs`) | temiz |
+| Build | 0 uyarı, 0 hata |
+| Integration TAM | CI |
+
+### Düzeltme 7 öz denetimi
+
+| Madde | Ölçü | Görülen | Sonuç |
+|---|---|---|---|
+| KK5 — panel tabloları | hiçbir sınıfta yatay taşma yok; ≤ 30 kr. değer (e-posta, sipariş no, kod, tutar, tarih) hiçbir genişlikte bölünmez; uzun veri | 12 yol (10 panel + E-27 + olağan davet) × 8 genişlik, tohum ve uzun veri: taşma 0, kırık 0; `WideTableTests` 18/18 | ✓ `goruntu/F7/panel-siparisler-1280s.png`, `panel-siparisler-1440.png`, `panel-siparisler-1024.png`, `panel-siparisler-uzun-1024.png` |
+| KK17 — E-33 varyant tablosu | "Varyant", "Stok kodu", düğmeler bütün; taşma yok | Vazo ve Atölye Dersi 320–1440 + çubuklu: orta/kart düzen, 0/0; 43 kr. yapay stok kodu satır sonunda (kabul, > 30) | ✓ `goruntu/F7/olcum-c/seed.txt`, `long.txt` (görüntü: `goruntu/F7/panel-urunler-01a24406-e3c6-76b4-8beb-4e5b81c27ec3-1100.png`) |
+| KK19 — E-35, E-36, E-38, E-49 | olağan e-posta, "2026-8VQMMX", "Ödeme yöntemi" bütün; "▶ İşlemler" tek satır | E-36 1024/1100/1280/1280s orta, 1440 tablo; E-38 ve E-49 davet 1024/1100 orta, 1280 tablo; kırık 0; olağan davet ve uzun davet görüldü | ✓ `panel-talepler-1024.png`, `panel-siparisler-1280s.png`, `panel-yonetici-hesaplari-davet-1024.png`, `-davet-1280s.png`, `-uzun-1024.png`, `-uzun-1280.png` |
+| KK20 — E-52 (ve E-27 vitrin) | "sahip@example.com", SKU, "Yayın durumu" bütün; "Toplam" bütün | E-52 1024/1100 orta, 1280 tablo, 0/0 (önce kırık); E-27 ayşe 320–1440 + çubuklu 0/0, uzun ürün adı kendi sütununda | ✓ `panel-islem-izi-1100.png`, `hesap-siparisler-320.png`, `hesap-siparisler-1280s.png`, `hesap-siparisler-uzun-1024.png` |
+| Para, stok, durum kuralı | değişmez | yalnız CSS, tablo sınıfı işaretleri, test | ✓ |
+| Yeni adlar İngilizce | sınıf, özellik, test | `panel-table--orders`, `OwnClass`, `TableClasses`, `WithOrdinaryData_…` | ✓ |

@@ -121,7 +121,7 @@ public sealed class OrdersModel : PageModel
         }
 
         DateTimeOffset now = _time.GetUtcNow();
-        Table = new PanelTable("Siparişler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress, now))]) { IsLateWide = true };
+        Table = new PanelTable("Siparişler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress, now))]) { IsLateWide = true, IsExtraWide = true };
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }

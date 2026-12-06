@@ -1,6 +1,7 @@
 @page "/panel/yonetici-hesaplari"
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @using Shopfolio.Pages.Components
+@using Shopfolio.Pages.Lists
 @using Shopfolio.Pages.Panel
 @model AdminAccountsModel
 @*
@@ -56,11 +57,11 @@
             @foreach (AdminAccountRowView admin in Model.Admins)
             {
                 <tr class="panel-table__row">
-                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Ad">@admin.Name@if (admin.IsSelf)
+                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Ad">@PanelCellText.Of(admin.Name)@if (admin.IsSelf)
                     {
                         <text> (@AdminAccountsModel.YouText)</text>
                     }</td>
-                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="E-posta">@admin.Email</td>
+                    <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="E-posta">@PanelCellText.Of(admin.Email)</td>
                     <td class="panel-table__cell panel-table__cell--primary panel-table__cell--menu" data-label="İşlemler">
                         @if (admin.CanRemove)
                         {
@@ -97,8 +98,8 @@
                 @foreach (AdminInvitationRowView invitation in Model.Invitations)
                 {
                     <tr class="panel-table__row">
-                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Davet edilen adres">@invitation.Email</td>
-                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="Gönderen">@invitation.SenderName</td>
+                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--primary admin-accounts__name" data-label="Davet edilen adres">@PanelCellText.Of(invitation.Email)</td>
+                        <td class="panel-table__cell panel-table__cell--long-text panel-table__cell--secondary" data-label="Gönderen">@PanelCellText.Of(invitation.SenderName)</td>
                         <td class="panel-table__cell panel-table__cell--secondary panel-table__cell--one-line" data-label="Gönderim tarihi">@invitation.SentOn</td>
                         <td class="panel-table__cell panel-table__cell--primary panel-table__cell--one-line" data-label="Son gün"><span class="panel-table__cell-label">Son gün: </span>@invitation.LinkEndsOn</td>
                         <td class="panel-table__cell panel-table__cell--primary" data-label="İşaret">

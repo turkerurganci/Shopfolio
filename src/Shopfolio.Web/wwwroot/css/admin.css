@@ -274,10 +274,21 @@
 
 /* The wide class's table also asks for room: the panel's body measures every list (always wide enough on the wide class), and a list too wide for a narrow holder (panel-table--late-wide: the
    order list's ten columns, the coupons' one-line codes, E-33's variants in the form's column) is measured by its own holder - below 52rem it keeps the medium class's layout on the wide class
-   too, its secondary cells under the row (04 2.13.4; T611, K-1665). */
+   too, its secondary cells under the row (04 2.13.4; T611, K-1665). The threshold is written in the holder's em: a holder at the text's size measures 52rem. */
 .panel-body,
-:has(> .panel-table--late-wide) {
+:has(> .panel-table--late-wide),
+.panel-table-frame {
     container: panel-list / inline-size;
+}
+
+/* The order list's ten columns, whose ordinary values never break, need a holder of 66rem (T611, K-1665 (7)): their frame holds only the table and stands at 66/52 of the text's size, so the same
+   threshold of 52em measures 66rem there; the table takes the text's size back. */
+.panel-table-frame {
+    font-size: calc(var(--font-size-base) * 66 / 52);
+}
+
+.panel-table-frame > .panel-table {
+    font-size: var(--font-size-base);
 }
 
 /* A title stands over the start of its cells, not in the middle of the column - also in a table drawn without the list's row classes (T611; E-33's variant table). A title never breaks
@@ -326,9 +337,14 @@
     overflow-wrap: break-word;
 }
 
-/* A long free value (an e-mail address, an address of the site, a record's name, a free text) may break between any two letters: its column gives way to the others and the table never scrolls
-   sideways (04 2.13.4; K-1665 (4)). Only such a cell carries the class (T611). */
-.panel-table td.panel-table__cell--long-text {
+/* A long-text cell (an e-mail address, a record's name, a free text) breaks between words like any other, so an ordinary value of up to 30 characters (an e-mail address, an order number, a code)
+   is never cut: a word with a hyphen or a stop in it stays on one line, and only a longer word may break between any two letters - its column gives way to the others and the table never scrolls
+   sideways (04 2.13.4; K-1665 (4); PanelCellText marks the words, T611). */
+.panel-table__whole-word {
+    white-space: nowrap;
+}
+
+.panel-table__long-word {
     overflow-wrap: anywhere;
 }
 
@@ -414,7 +430,7 @@
 }
 
 @media (min-width: 1024px) {
-    @container panel-list (min-width: 52rem) {
+    @container panel-list (min-width: 52em) {
         .panel-table {
             display: table;
             border-collapse: collapse;
@@ -464,7 +480,7 @@
             white-space: nowrap;
         }
 
-        /* A long-text column keeps room for a short value (an address like sahip@example.com stays whole); only a longer one breaks (T611). */
+        /* A long-text column is at least as wide as its longest ordinary word, and keeps some room also when it holds only a word longer than 30 characters (T611, K-1665 (4)). */
         .panel-table td.panel-table__cell--long-text {
             min-width: 9rem;
         }

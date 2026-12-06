@@ -24,8 +24,9 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
 
     // Every table of the main region: how far it passes its holder, its display, and the words of its cells and titles laid over more than one line - a long-text cell (an e-mail address, a
     // name, a free text) may break, nothing else; a row menu's label standing under its marker counts too. A text the layout hides (the narrow class's head, a reader-only label) is skipped.
+    // With everyCell, long-text cells are measured too and only a word of more than 30 characters may break (T611 fix 7).
     private const string WordProbe = """
-        () => {
+        (everyCell) => {
           const d = document.documentElement;
           const lines = (range) => {
             const tops = [];
@@ -46,7 +47,7 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
             const over = Math.round(t.getBoundingClientRect().right - t.parentElement.getBoundingClientRect().right);
             const broken = [];
             for (const cell of t.querySelectorAll('th, td')) {
-              if (cell.matches('td.panel-table__cell--long-text') || cell.getClientRects().length === 0) continue;
+              if ((!everyCell && cell.matches('td.panel-table__cell--long-text')) || cell.getClientRects().length === 0) continue;
               const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
               for (let n = walker.nextNode(); n; n = walker.nextNode()) {
                 if (hidden(n.parentElement)) continue;
@@ -56,7 +57,7 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
                   const range = document.createRange();
                   range.setStart(n, m.index);
                   range.setEnd(n, m.index + m[0].length);
-                  if (lines(range) > 1) broken.push(m[0]);
+                  if (lines(range) > 1 && (!everyCell || m[0].length <= 30)) broken.push(m[0]);
                 }
               }
             }
@@ -88,6 +89,11 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
     private static readonly SemaphoreSlim LongDataGate = new(1, 1);
 
     private static readonly HashSet<string> LongDataReady = [];
+
+    // An ordinary contact address of 26 characters (the demo's "mehmet.misafir@example.com").
+    private const string OrdinaryEmail = "mehmet.misafir@example.com";
+
+    private static readonly Dictionary<string, SeededOrder> OrdinaryDataReady = [];
 
     private static int _unique;
 
@@ -151,6 +157,83 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
 
         await using IBrowserContext member = await Host.ContextAsync(engine, path, Actor.ListedCustomer);
         await MeasureAsync(await NewPageAsync(member), ["/hesap/siparisler"], wrong); // E-27
+
+        Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+    }
+
+    // T611 sixth validation round, finding 1 (demo §2 item 4, step 52): the long-text cells broke ordinary values between two letters ("iban.iste@exam/ple.com", "sahip@example.c/om",
+    // "Sipariş 2026-/8VQMMX") and the measure skipped those cells. With ordinary data - the seed and values of up to 30 characters - no word of up to 30 characters splits in ANY cell, long-text cells
+    // included, at the wide class's widths (E-36 at 1280 also with a scroll bar), and nothing scrolls sideways (K-1665 (4), (7)).
+    [Theory]
+    [MemberData(nameof(Ways))]
+    public async Task WithOrdinaryData_NoWordOfUpTo30Characters_SplitsInAnyCell_LongTextCellsIncluded_KK5_KK19_KK20(string engine, ScriptPath path)
+    {
+        SeededOrder order = await SeedOrdinaryDataAsync();
+        await using IBrowserContext context = await Host.ContextAsync(engine, path, Actor.Admin);
+        WatchedPage page = await NewPageAsync(context);
+        IPage p = page.Page;
+
+        // An operation of the admin's own, so the trail shows the admin's name and address (E-52's "Yönetici" column).
+        await GoAsync(page, "/panel/yonetici-hesaplari");
+        await p.Locator("input[name='Input.Email']:not([type=hidden])").FillAsync($"davet{Interlocked.Increment(ref _unique)}{engine[..2]}{(path == ScriptPath.Scripted ? "s" : "n")}@example.com");
+        await NavigateAsync(page, () => p.Locator("main form button[type=submit]").First.ClickAsync());
+
+        (string Screen, string Shown)[] screens =
+        [
+            ("/panel/urunler/" + Host.Seed.Product("variants").ProductId.ToString("D"), string.Empty), // E-33
+            ("/panel/kuponlar", string.Empty), // E-35
+            ("/panel/siparisler", OrdinaryEmail), // E-36
+            ("/panel/talepler", "Sipariş " + order.Number), // E-38
+            ("/panel/yonetici-hesaplari", string.Empty), // E-49
+            ("/panel/islem-izi", "@"), // E-52
+        ];
+        List<string> wrong = [];
+        foreach ((int width, bool scrollbar) in new[] { (1024, false), (1100, false), (1280, false), (1280, true) })
+        {
+            await p.SetViewportSizeAsync(width, 800);
+            foreach ((string screen, string shown) in screens)
+            {
+                await GoAsync(page, screen);
+                if (scrollbar)
+                {
+                    await p.EvaluateAsync(Scrollbar);
+                }
+
+                List<string> faults = [];
+                if (shown.Length > 0 && !(await p.Locator("main table").First.InnerTextAsync()).Contains(shown, StringComparison.Ordinal))
+                {
+                    faults.Add($"olağan değer listede yok [{shown}]");
+                }
+
+                using System.Text.Json.JsonDocument seen = System.Text.Json.JsonDocument.Parse(await p.EvaluateAsync<string>(WordProbe, true));
+                int scroll = seen.RootElement.GetProperty("scroll").GetInt32();
+                if (scroll > 0)
+                {
+                    faults.Add($"sayfa yatay taşma {scroll} px");
+                }
+
+                foreach (System.Text.Json.JsonElement table in seen.RootElement.GetProperty("tables").EnumerateArray())
+                {
+                    string name = table.GetProperty("name").GetString() ?? "table";
+                    int over = table.GetProperty("over").GetInt32();
+                    string[] broken = [.. table.GetProperty("broken").EnumerateArray().Select(b => b.GetString() ?? string.Empty)];
+                    if (over > 0)
+                    {
+                        faults.Add($"{name} kabını {over} px aşıyor");
+                    }
+
+                    if (broken.Length > 0)
+                    {
+                        faults.Add($"{name} iki satıra bölünen ≤ 30 karakterlik sözcük [{string.Join(" | ", broken.Take(8))}]");
+                    }
+                }
+
+                if (faults.Count > 0)
+                {
+                    wrong.Add($"{width} px{(scrollbar ? " (kaydırma çubuklu)" : string.Empty)} {screen}: {string.Join("; ", faults)}");
+                }
+            }
+        }
 
         Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
     }
@@ -243,6 +326,36 @@ public sealed class WideTableTests(BrowserHost host) : BrowserTestBase(host)
                 ("code", "YILBASIKAMPANYASIOZELINDIRIMKODU2026"),
                 ("contact", "iletisim.formu.uzun.eposta.adresi@ornek-alanadi.com.tr"),
                 ("id", order.Id));
+        }
+        finally
+        {
+            LongDataGate.Release();
+        }
+    }
+
+    // Ordinary values once per host, as the demo's data holds them: an order with a 26-character contact address and a defect claim on it (E-38's "Sipariş 2026-…"), and a contact request from
+    // an ordinary address (E-38's "E-posta / sipariş"). New records only.
+    private async Task<SeededOrder> SeedOrdinaryDataAsync()
+    {
+        await LongDataGate.WaitAsync();
+        try
+        {
+            if (OrdinaryDataReady.TryGetValue(Host.Dsn, out SeededOrder? ready))
+            {
+                return ready;
+            }
+
+            (SeededOrder order, Guid[] items) = await BrowserSeed.NewOrderWithItemsAsync(Host.Dsn, "ordinary-table", 1);
+            await DataRecord.ScalarAsync(
+                Host.Dsn,
+                "UPDATE orders SET contact_email = @email, normalized_contact_email = @email, shipping_recipient_name = 'Mehmet Misafir' WHERE id = @id; " +
+                "INSERT INTO defect_claims (id, created_at, order_item_id, quantity, description, defect_claim_status, status_history) VALUES (gen_random_uuid(), now(), @item, 1, 'Kusurlu', 'Open', '[]'::jsonb); " +
+                "INSERT INTO contact_requests (id, created_at, name, email, phone, contact_topic, message, contact_request_status) VALUES (gen_random_uuid(), now(), 'İban İste', 'iban.iste@example.com', NULL, 'GeneralQuestion', 'Olağan adresli talep', 'Open'); SELECT 1",
+                ("email", OrdinaryEmail),
+                ("item", items[0]),
+                ("id", order.Id));
+            OrdinaryDataReady[Host.Dsn] = order;
+            return order;
         }
         finally
         {

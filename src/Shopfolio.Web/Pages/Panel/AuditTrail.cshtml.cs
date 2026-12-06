@@ -152,7 +152,7 @@ public sealed class AuditTrailModel : PageModel
         Dictionary<string, string> items = itemIds.Count == 0
             ? []
             : (await _ordering.FindItemLabelsAsync(itemIds, ct)).ToDictionary(l => l.OrderItemId.ToString("D"), l => l.ItemName, StringComparer.OrdinalIgnoreCase);
-        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces, items))]);
+        Table = new PanelTable("İşlem izi", Columns, [.. page.Items.Select(r => RowOf(r, provinces, items))]) { IsLateWide = true };
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }

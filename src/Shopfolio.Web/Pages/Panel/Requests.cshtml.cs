@@ -99,7 +99,7 @@ public sealed class RequestsModel : PageModel
             return Page();
         }
 
-        Table = new PanelTable("Talepler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress))]);
+        Table = new PanelTable("Talepler", Columns, [.. page.Rows.Select(row => RowOf(row, listAddress))]) { IsLateWide = true };
         Pager = Pager.Of(ListRoot, query, page.PageNumber, page.PageCount);
         return Page();
     }

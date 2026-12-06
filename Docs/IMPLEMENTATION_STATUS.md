@@ -1,6 +1,6 @@
 # Shopfolio — Implementation Status
 
-**Son güncelleme:** 2026-12-05 — Dördüncü uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T611 ⬚ Bekliyor (K-1661, K-1662); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.
+**Son güncelleme:** 2026-12-06 — Beşinci uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T612 ⬚ Bekliyor (K-1669, K-1670, K-1671); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.
 
 > ⚠️ **Bu dosya task durumu için TEK OTORİTER KAYNAKTIR.** Hafıza snapshot'ı bilgilendiricidir, otoriter değildir.
 > ⚠️ **"Son güncelleme" bloğu prepend-only changelog'a DÖNÜŞTÜRÜLMEZ.** Yalnız en son giriş burada durur; tarihsel geçmiş [`STATUS_CHANGELOG.md`](STATUS_CHANGELOG.md)'de.
@@ -36,7 +36,7 @@
 | F3 | İş mantığı | `T301`–`T390` (90) | ✓ PASS | `phase/F3-pass` | [GATE_CHECK_F3](CHECKPOINT_REPORTS/GATE_CHECK_F3.md) |
 | F4 | Entegrasyonlar | `T401`–`T412` (12) | ✓ (E ölçütü OWNER_INPUT — T410) | `phase/F4-pass` | [GATE_CHECK_F4](CHECKPOINT_REPORTS/GATE_CHECK_F4.md) |
 | F5 | Kullanıcı arayüzü | `T501`–`T552` (52) | ✓ (DV-5 ve Kontrol Listesi A payı OWNER_INPUT — D-1466, D-1727) | `phase/F5-pass` | [GATE_CHECK_F5](CHECKPOINT_REPORTS/GATE_CHECK_F5.md) |
-| F6 | Uçtan uca doğrulama | `T601`–`T611`, `T601b` (12) | ⬚ | — | |
+| F6 | Uçtan uca doğrulama | `T601`–`T612`, `T601b` (13) | ⬚ | — | |
 
 ---
 
@@ -328,6 +328,7 @@
 | T609 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | ✓ | ✓ PASS (tur 3, 2026-12-04; tur 1, tur 2 ✗ FAIL) | — | #610 |
 | T610 | Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi | ✓ | ✓ PASS (tur 3, 2026-12-05; tur 1, tur 2 ✗ FAIL) | — | #612 |
 | T611 | Dördüncü demo bulguları: ekran yerleşimi, Enter, başarı mesajları, ödeme adımı, küçük düzeltmeler | ✓ | ✓ PASS (tur 7, 2026-12-06; tur 1–6 ✗ FAIL) | — | #614 |
+| T612 | Beşinci demo bulguları: müşteri formu metinleri, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler | ⬚ Bekliyor | — | — | — |
 
 ---
 

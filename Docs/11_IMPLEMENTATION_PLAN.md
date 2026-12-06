@@ -1,6 +1,6 @@
 # Shopfolio — Implementation Plan
 
-**Versiyon: v0.72** | **Bağımlılıklar:** `02`–`10` | **Son güncelleme:** 2026-12-05
+**Versiyon: v0.73** | **Bağımlılıklar:** `02`–`10` | **Son güncelleme:** 2026-12-06
 
 > **Aşama:** 9 — Implementation Planı · **Rol:** Delivery Lead
 > **Traceability zorunlu: EVET** — §7 tamamlanmadan §5'e (task listesi) geçilmez.
@@ -100,7 +100,7 @@ Sayımlar `scripts/doc-scans/11_matris_envanter.py` ve `11_matris_kapsama.py` ç
 
 > **Ne yazılır:** Fazlar ve task aralıkları. Faz sayısı projeye göre değişir; **şekil sabittir**: iskelet → veri → çekirdek servisler → iş mantığı → entegrasyonlar → arayüz → uçtan uca doğrulama.
 
-Yedi faz sabittir (K-1407 (1)); faz sayısı artırılmaz ya da azaltılmaz. Task aralıkları yüzlük bloklardır, arada `TXXa` girer (`00 §J`; K-1407 (2)). Task sayıları §7 aday task tablosundandır (229 task; sayım `scripts/doc-scans/11_task_blok_denetle.py` çıktısında).
+Yedi faz sabittir (K-1407 (1)); faz sayısı artırılmaz ya da azaltılmaz. Task aralıkları yüzlük bloklardır, arada `TXXa` girer (`00 §J`; K-1407 (2)). Task sayıları §7 aday task tablosundandır (230 task; sayım `scripts/doc-scans/11_task_blok_denetle.py` çıktısında).
 
 | Faz | Ad | Kapsam | Task aralığı |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Yedi faz sabittir (K-1407 (1)); faz sayısı artırılmaz ya da azaltılmaz. Tas
 | F3 | İş mantığı | Dokuz modülün iş mantığı: sipariş ve ödeme durum makinesi (`02 §5.4`, §5.5), stok, kupon, iptal–cayma–iade, zaman kuralları, bildirim kararları, yönetim komutları, sayfasız uçlar. **Çıkış ürünü:** ürün → sepet → sipariş → `FakePaymentGateway` sonucu → kargo → teslim akışı servis düzeyinde entegrasyon testiyle geçer (K-1410 (2)) | `T301`–`T390` (90) |
 | F4 | Entegrasyonlar | Gerçek bağlayıcılar: PayTR (başlatma, bildirim, sorgu, iade, 3D Secure), SES (gönderim, geri dönen adresler), Google girişi; dış olgu varsayımlarının doğrulama kanıtları. **Çıkış ürünü:** üç servisin sandbox kanıtı, imza doğrulaması, DV-1, DV-2, DV-9 | `T401`–`T412` (12) |
 | F5 | Kullanıcı arayüzü | Ortak bileşenler (`OB-01`…`OB-20`), ekranlar (`E-01`…`E-54`; E-48 ekran değildir — `04 §4.3`), sayfa işleyicileri, betiksiz yol, parçalı yükleme betiği. **Çıkış ürünü:** betiksiz yol çalışır, erişilebilirlik (A seviyesi) taraması geçer, referans kuruluma iniş | `T501`–`T552` (52) |
-| F6 | Uçtan uca doğrulama | F5 kapısından kalan kod kalemleri (T604); uçtan uca demo bulgularının düzeltmesi (T605–T607), uçtan uca tarayıcı testi (T608; K-1642) ikinci demonun bulgularının düzeltmesi (T609; K-1651) üçüncü demonun bulgularının düzeltmesi (T610; K-1656) ve dördüncü demonun bulgularının düzeltmesi (T611; K-1661); gerçek sunucuya ilk iniş (T603); `DEPLOY_RUNBOOK §I` provası ve güncelleme komutu; canlı kanıt ve dağıtım; `12` senaryolarına bağlanış (`12` henüz yazılmadı — bağlanış ileri işaret olarak `IP5-12`'de yazılır). **Çıkış ürünü:** gerçek yapılandırmayla açılış provası ve canlı ödeme kanıtı (K-1411) | `T601`–`T611`, `T601b` (12) |
+| F6 | Uçtan uca doğrulama | F5 kapısından kalan kod kalemleri (T604); uçtan uca demo bulgularının düzeltmesi (T605–T607), uçtan uca tarayıcı testi (T608; K-1642) ikinci demonun bulgularının düzeltmesi (T609; K-1651) üçüncü demonun bulgularının düzeltmesi (T610; K-1656), dördüncü demonun bulgularının düzeltmesi (T611; K-1661) ve beşinci demonun bulgularının düzeltmesi (T612; K-1669); gerçek sunucuya ilk iniş (T603); `DEPLOY_RUNBOOK §I` provası ve güncelleme komutu; canlı kanıt ve dağıtım; `12` senaryolarına bağlanış (`12` henüz yazılmadı — bağlanış ileri işaret olarak `IP5-12`'de yazılır). **Çıkış ürünü:** gerçek yapılandırmayla açılış provası ve canlı ödeme kanıtı (K-1411) | `T601`–`T612`, `T601b` (13) |
 
 Faz başına kapı ölçütleri §6.2'dedir (`IP6-01`, K-1411).
 
@@ -5657,7 +5657,7 @@ Her task bir `####` bloğudur; alanlar şu sırayla ve birer kez yazılır (K-14
 
 ### F6 — Uçtan uca doğrulama
 
-**Yürütme sırası:** T604 → T605 → T606 → T607 → T608 → T609 → T610 → T611 → T603 → T601 → T601b → T602
+**Yürütme sırası:** T604 → T605 → T606 → T607 → T608 → T609 → T610 → T611 → T612 → T603 → T601 → T601b → T602
 
 #### T601: `DEPLOY_RUNBOOK` provası, canlı kanıt, dış sistemde kayıtlı adresler ve yansıyan tablolar
 - **Bağımlılık:** T603
@@ -5977,6 +5977,39 @@ Her task bir `####` bloğudur; alanlar şu sırayla ve birer kez yazılır (K-14
   - KK33: K-1662.
   - `09 §25` ilgili satırlar; güvenlik taraması
 
+#### T612: Beşinci demo bulguları: müşteri formu metinleri, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler
+- **Bağımlılık:** —
+- **Dokümanlar:** çekirdek; `Docs/CHECKPOINT_REPORTS/DEMO_E2E_F6_5.md` (ölçü: demo adımı (`DEMO_E2E_F6_5.md` adım no); 390/768/1280 px görüntü; önce kırmızı test); `04` E-13, E-18, E-19, E-33, E-35, E-37, E-41, E-43, E-44, E-47; `07` §6.3; `09` §8, §16, §19
+- **Kabul kriterleri:**
+  1. P5-1 (adım 41): müşteri doğrulama metinlerinde model özelliği adı geçmez (bütün müşteri formlarını tarayan test); boş cayma seçiminde sade Türkçe metin.
+  2. P5-2, P5-3, P5-4 (adım 10–11, 18, 56): logo/simge yükleme, kurumsal içerik görseli, "Satışı yeniden aç" bildirim gösterir; üçü var olan başarı bildirimi testine eklenir.
+  3. P5-5, P5-6, P5-7 (adım 16, 31, 41–42): hata özeti formun başında, alan sırasında; bütün alan hataları birlikte.
+  4. P5-8 (17): E-35 tutar ile birim bölünmez. P5-9 (44): E-37 kupon satırı eksi işaretli. P5-10 (37): kargosuz siparişte teslim tarihi alanı dolu, kalemi belli. P5-11: E-47 önizlemede liste madde işaretli.
+  5. Değişen ekran 390/768/1280 px'te görüntüyle; nöbetçi sınıf ve geniş tablo testi yeşil; gözlemler kapsam dışı (K-1670); para, stok, durum kuralı değişmez.
+- **Test beklentisi:** Unit, Integration, E2E
+- **Doğrulama kontrol listesi:**
+  - KK1: P5-1 model özelliği adı yok (tarama testi).
+  - KK2: P5-1 boş cayma seçimi sade metin.
+  - KK3: P5-2 logo ve simge bildirimi.
+  - KK4: P5-3 kurumsal içerik görsel bildirimi.
+  - KK5: P5-4 "Satışı yeniden aç" bildirimi.
+  - KK6: P5-2…P5-4 var olan bildirim testinde.
+  - KK7: P5-5 E-33 hata özeti başta.
+  - KK8: P5-6 E-13 alan sırası.
+  - KK9: P5-7 cayma hataları birlikte.
+  - KK10: P5-7 ayıp talebi hataları birlikte.
+  - KK11: P5-5…P5-7 ortak test.
+  - KK12: P5-8 tutar ve birim.
+  - KK13: P5-9 kupon eksi işareti.
+  - KK14: P5-10 teslim tarihi alanı.
+  - KK15: P5-11 liste işareti.
+  - KK16: 390/768/1280 px görüntü.
+  - KK17: önce kırmızı test.
+  - KK18: nöbetçi ve geniş tablo testi yeşil.
+  - KK19: para, stok, durum değişmedi.
+  - KK20: K-1670, K-1671.
+  - `09 §25` ilgili satırlar; güvenlik taraması
+
 ## 6. Faz geçiş kapıları
 
 ### 6.1 Genel gate check (tüm fazlarda)
@@ -6067,9 +6100,9 @@ Kaynak (O5 2/2): `09` (25: `## n.` bölümü), `10` (143: KP satırı 77 · KD s
 | F3 | T390 | T391 |
 | F4 | T412 | T413 |
 | F5 | T552 | T553 |
-| F6 | T611 | T612 |
+| F6 | T612 | T613 |
 
-**Aday task tablosu (O1).** F1 eksiksiz ayrıldı (79 entity, en çok 8 entity/göç — K-1409; sıra yukarıdaki (5)); öteki fazlarda yalnız `06`, `07` ve `08` satırlarının gerek duyduğu task'lar vardır (O2 55 aday ekledi: F0 1, F2 12, F3 4, F5 38; toplam 102; O3 23 aday ekledi: F3 15 `T315`–`T329`, F5 8 `T540`–`T547`; toplam 125; O4a 37 aday ekledi: F3 `T330`–`T366`, `02 §3`'ün iş kuralı task'ları; toplam 162; O4b 1/2 12 aday ekledi: F3 `T367`–`T378`, `02 §4`–§8'in iş kuralı task'ları; toplam 174; O4b 2/2 8 aday ekledi: F3 `T379`–`T386`, `02 §9`–§12'nin iş kuralı task'ları; toplam 182; O5 1/2 23 aday ekledi: F0 `T02`–`T09`, F2 `T218`–`T229`, F3 `T387`–`T388`, F6 `T602`, `05`in mimari kararları; toplam 205; O5 2/2 3 aday ekledi: F2 `T230`, `T231`, F5 `T548`, `09`'un park bloğunun üç yapım işi; toplam 208; O6 1/2 1 aday ekledi: F5 `T549`, K-1409 ekran sınırını aşan T503'ün E-05 payı (K-1437); toplam 209; O6 2/2 5 aday ekledi: F0 `T10`, F2 `T232`, `T233`, F3 `T389`, `T390`, okuma derinliği örnekleminin genişlemesinden çıkan sahipsiz işler (K-1441); toplam 214; plan düzeltmesi (T09, 2026-11-03) 1 aday ekledi: F6 T603; toplam 215; F5 kapısı (K-1621) 1 aday ekledi: F6 T604, kapıdan kalan kod kalemleri; uçtan uca demo bulguları (K-1642…K-1646) 4 aday ekledi: F6 `T605`–`T609`, demo bulgularının dört düzeltme task'ı (T605–T607, T609) ve uçtan uca tarayıcı testi (T608). Sayaçlar: F0 T11 · F2 T234 · F3 T391 · F4 T411 · F5 T553 · F6 T610).
+**Aday task tablosu (O1).** F1 eksiksiz ayrıldı (79 entity, en çok 8 entity/göç — K-1409; sıra yukarıdaki (5)); öteki fazlarda yalnız `06`, `07` ve `08` satırlarının gerek duyduğu task'lar vardır (O2 55 aday ekledi: F0 1, F2 12, F3 4, F5 38; toplam 102; O3 23 aday ekledi: F3 15 `T315`–`T329`, F5 8 `T540`–`T547`; toplam 125; O4a 37 aday ekledi: F3 `T330`–`T366`, `02 §3`'ün iş kuralı task'ları; toplam 162; O4b 1/2 12 aday ekledi: F3 `T367`–`T378`, `02 §4`–§8'in iş kuralı task'ları; toplam 174; O4b 2/2 8 aday ekledi: F3 `T379`–`T386`, `02 §9`–§12'nin iş kuralı task'ları; toplam 182; O5 1/2 23 aday ekledi: F0 `T02`–`T09`, F2 `T218`–`T229`, F3 `T387`–`T388`, F6 `T602`, `05`in mimari kararları; toplam 205; O5 2/2 3 aday ekledi: F2 `T230`, `T231`, F5 `T548`, `09`'un park bloğunun üç yapım işi; toplam 208; O6 1/2 1 aday ekledi: F5 `T549`, K-1409 ekran sınırını aşan T503'ün E-05 payı (K-1437); toplam 209; O6 2/2 5 aday ekledi: F0 `T10`, F2 `T232`, `T233`, F3 `T389`, `T390`, okuma derinliği örnekleminin genişlemesinden çıkan sahipsiz işler (K-1441); toplam 214; plan düzeltmesi (T09, 2026-11-03) 1 aday ekledi: F6 T603; toplam 215; F5 kapısı (K-1621) 1 aday ekledi: F6 T604, kapıdan kalan kod kalemleri; uçtan uca demo bulguları (K-1642…K-1646) 4 aday ekledi: F6 `T605`–`T609`, demo bulgularının dört düzeltme task'ı (T605–T607, T609) ve uçtan uca tarayıcı testi (T608). Sayaçlar: F0 T11 · F2 T234 · F3 T391 · F4 T411 · F5 T553 · F6 T612).
 
 | Aday | Faz | Kısa ad | Modül | Kaynak birimi |
 |---|---|---|---|---|
@@ -6302,6 +6335,7 @@ Kaynak (O5 2/2): `09` (25: `## n.` bölümü), `10` (143: KP satırı 77 · KD s
 | T609 | F6 | İkinci demo bulguları: stok, görsel, ödeme önizlemesi, panel, işlem izi | Ortak altyapı | `02 §3.3`, §7.2.3, §7.4.1, §7.5; `04` E-13, E-16, E-33, E-37, E-41, E-44, E-46, E-52, E-53, E-54; `09` §8, §10, §16, §19 · K-1651, K-1652 |
 | T610 | F6 | Üçüncü demo bulguları: kaydedilmemiş görsel, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi | Ortak altyapı | `04` E-12, E-16, E-33, E-37, E-41, E-52; `09` §8, §16, §19 · K-1656, K-1657 |
 | T611 | F6 | Dördüncü demo bulguları: ekran yerleşimi, Enter, başarı mesajları, ödeme adımı, küçük düzeltmeler | Ortak altyapı | `07` §6.3; `04` E-03, E-04, E-06, E-10, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-25, E-26, E-27, E-30, E-31, E-33, E-35, E-36, E-37, E-41, E-42, E-43, E-44, E-45, E-46, E-47, E-49, E-51, E-52, §2.1; `02` §3.16.4, §3.16.5; `09` §16, §19 · K-1661, K-1662 |
+| T612 | F6 | Beşinci demo bulguları: müşteri formu metinleri, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler | Ortak altyapı | `07` §6.3; `04` E-13, E-18, E-19, E-33, E-35, E-37, E-41, E-43, E-44, E-47; `09` §8, §16, §19 · K-1669, K-1670, K-1671 |
 
 **Kapsama komutları (Git Bash; depo kökünden).** Sayımlar aşağıdaki sayılarla aynı çıkmalı, her iki betik de çıkış kodu 0 vermelidir (eksik, fazla, yinelenen 0).
 
@@ -6663,7 +6697,7 @@ python -I scripts/doc-scans/11_geri_yon.py . --denetle                       # 7
 | 07:§5.5 Çerçevenin modeli | T537 | ✓ F5 (T537) | T537 #532 |
 | 07:§6.1 Okunuş — kodun biçimi | T212 | ✓ T212 | T212 KK1: hata kodu gösterilmez — `UnexpectedErrorLayerTests` · T212 #407 |
 | 07:§6.2 Hata kodları | T213 | ✓ T213 | T213 KK2, KK4: tek kod kayıt defteri; kodun HTTP durumu — `ErrorCodeConsistencyTests` · T213 #408 |
-| 07:§6.3 Kısa süreli bildirim kodları | T214, T611 | ✓ T214; kalan T611 | T214 KK1–KK2: kapalı notice listesi; kod adreste taşınır — `NoticeParameterTests` · T214 #410 |
+| 07:§6.3 Kısa süreli bildirim kodları | T214, T611, T612 | ✓ T214; kalan T611, T612 | T214 KK1–KK2: kapalı notice listesi; kod adreste taşınır — `NoticeParameterTests` · T214 #410 |
 | 07:§6.4 Özel hâller | T212 | ✓ T212 | T212 KK8–KK9: belirsiz sonuç 303; silinmiş yükleme 422 — `UnexpectedErrorLayerTests` · T212 #407 |
 | 07:§8.1 Yapılabilir işlemler sunucuda | T217 | ✓ T217 | T217 KK1, KK3: düğmeler sunucu kararından; POST yeniden denetler — `OperationPatternTests`, `OperationGateTests` · T217 #412 |
 | 07:§8.2 JavaScript kapalıyken temel akışlar | T539, T551, T604, T608 | ✓ F5 (T539, T551); kalan T604, T608 | T539 #576 · T551 #583 |
@@ -6721,13 +6755,13 @@ Kaynak: `04` (102: ekran 53 `04:E-nn` · ortak bileşen 20 `04:OB-nn` · alt bö
 | 04:E-10 İletişim sayfası ve formu | T506, T607, T611 | ✓ F5 (T506); kalan T607, T611 | T506 #551 |
 | 04:E-11 Yasal metin sayfası | T507 | ✓ F5 (T507) | T507 #547 |
 | 04:E-12 Sepet | T508, T607, T610, T611 | ✓ F5 (T508); kalan T607, T610, T611 | T508 #544 |
-| 04:E-13 Ödeme adımı | T509, T607, T609, T611 | ✓ F5 (T509); kalan T607, T609, T611 | T509 #559 |
+| 04:E-13 Ödeme adımı | T509, T607, T609, T611, T612 | ✓ F5 (T509); kalan T607, T609, T611, T612 | T509 #559 |
 | 04:E-14 Sipariş teyit ve bekleme ekranı | T510, T611 | ✓ F5 (T510); kalan T611 | T510 #569 |
 | 04:E-15 Sipariş takibi girişi | T511, T611 | ✓ F5 (T511); kalan T611 | T511 #545 |
 | 04:E-16 Sipariş sayfası | T511, T512, T605, T607, T609, T610, T611 | ✓ F5 (T511, T512); kalan T605, T607, T609, T610, T611 | T511 #545 · T512 #553 |
 | 04:E-17 İptal ve gecikme feshi ekranı | T512, T605, T611 | ✓ F5 (T512); kalan T605, T611 | T512 #553 |
-| 04:E-18 Cayma beyanı ekranı | T513, T611 | ✓ F5 (T513); kalan T611 | T513 #558 |
-| 04:E-19 Ayıp talebi ekranı | T513, T605, T611 | ✓ F5 (T513); kalan T605, T611 | T513 #558 |
+| 04:E-18 Cayma beyanı ekranı | T513, T611, T612 | ✓ F5 (T513); kalan T611, T612 | T513 #558 |
+| 04:E-19 Ayıp talebi ekranı | T513, T605, T611, T612 | ✓ F5 (T513); kalan T605, T611, T612 | T513 #558 |
 | 04:E-20 Kayıt ekranı | T514, T611 | ✓ F5 (T514); kalan T611 | T514 #548 |
 | 04:E-21 Doğrulama bağlantısının iniş ekranı | T514 | ✓ F5 (T514) | T514 #548 |
 | 04:E-22 Müşteri girişi | T515 | ✓ F5 (T515) | T515 #560 |
@@ -6741,21 +6775,21 @@ Kaynak: `04` (102: ekran 53 `04:E-nn` · ortak bileşen 20 `04:OB-nn` · alt bö
 | 04:E-30 Yönetici daveti kabul ekranı | T520, T611 | ✓ F5 (T520); kalan T611 | T520 #549 |
 | 04:E-31 Panel ana sayfası | T521, T611 | ✓ F5 (T521); kalan T611 | T521 #554 |
 | 04:E-32 Ürün listesi | T525 | ✓ F5 (T525) | T525 #570 |
-| 04:E-33 Ürün formu | T525, T606, T609, T610, T611 | ✓ F5 (T525); kalan T606, T609, T610, T611 | T525 #570 |
+| 04:E-33 Ürün formu | T525, T606, T609, T610, T611, T612 | ✓ F5 (T525); kalan T606, T609, T610, T611, T612 | T525 #570 |
 | 04:E-34 Kategori ağacı | T526 | ✓ F5 (T526) | T526 #563 |
-| 04:E-35 Kuponlar | T526, T606, T611 | ✓ F5 (T526); kalan T606, T611 | T526 #563 |
+| 04:E-35 Kuponlar | T526, T606, T611, T612 | ✓ F5 (T526); kalan T606, T611, T612 | T526 #563 |
 | 04:E-36 Sipariş listesi | T527, T611 | ✓ F5 (T527); kalan T611 | T527 #565 |
-| 04:E-37 Sipariş ayrıntısı | T527, T528, T529, T530, T531, T609, T610, T611 | ✓ F5 (T527, T528, T529, T530, T531); kalan T609, T610, T611 | T527 #565 · T528 #578 · T529 #575 · T530 #573 · T531 #572 |
+| 04:E-37 Sipariş ayrıntısı | T527, T528, T529, T530, T531, T609, T610, T611, T612 | ✓ F5 (T527, T528, T529, T530, T531); kalan T609, T610, T611, T612 | T527 #565 · T528 #578 · T529 #575 · T530 #573 · T531 #572 |
 | 04:E-38 Talepler | T532 | ✓ F5 (T532) | T532 #552 |
 | 04:E-39 İletişim talebi ayrıntısı | T532 | ✓ F5 (T532) | T532 #552 |
 | 04:E-40 Üye kaydı görünümü | T533 | ✓ F5 (T533) | T533 #556 |
-| 04:E-41 Kurumsal içerik | T534, T609, T610, T611 | ✓ F5 (T534); kalan T609, T610, T611 | T534 #574 |
+| 04:E-41 Kurumsal içerik | T534, T609, T610, T611, T612 | ✓ F5 (T534); kalan T609, T610, T611, T612 | T534 #574 |
 | 04:E-42 Ana sayfa ve menü | T535, T611 | ✓ F5 (T535); kalan T611 | T535 #555 |
-| 04:E-43 Marka | T534, T611 | ✓ F5 (T534); kalan T611 | T534 #574 |
-| 04:E-44 Firma kimliği ve satış | T535, T609, T611 | ✓ F5 (T535); kalan T609, T611 | T535 #555 |
+| 04:E-43 Marka | T534, T611, T612 | ✓ F5 (T534); kalan T611, T612 | T534 #574 |
+| 04:E-44 Firma kimliği ve satış | T535, T609, T611, T612 | ✓ F5 (T535); kalan T609, T611, T612 | T535 #555 |
 | 04:E-45 Ödeme yöntemleri | T536, T611 | ✓ F5 (T536); kalan T611 | T536 #568 |
 | 04:E-46 Kargo, süreler ve varsayılanlar | T536, T609, T611 | ✓ F5 (T536); kalan T609, T611 | T536 #568 |
-| 04:E-47 Yasal metinler | T507, T611 | ✓ F5 (T507); kalan T611 | T507 #547 |
+| 04:E-47 Yasal metinler | T507, T611, T612 | ✓ F5 (T507); kalan T611, T612 | T507 #547 |
 | 04:E-49 Yönetici hesapları | T522, T611 | ✓ F5 (T522); kalan T611 | T522 #557 |
 | 04:E-50 Yöneticinin kendi hesabı | T523 | ✓ F5 (T523) | T523 #561 |
 | 04:E-51 Satış özeti | T524, T611 | ✓ F5 (T524); kalan T611 | T524 #562 |
@@ -7698,7 +7732,7 @@ Kaynak (O4b 1/2): `02 §4`–§8 (193: iş kuralı 101 `02:§n.m.k` · kimlikli 
 | 09:§5 Adlandırma konvansiyonları | T101, T120, T206, T213, T224 | ✓ F1 payı (T101, T120); F2 payı (T206, T213, T224) | T101 KK3 (adlandırma kuralı); T120 KK1–KK5 eşitlik denetimleri · T101 #358, T120 #378 · T206 KK6: adlandırılmış POST işleyicisi; T213 KK1: kod adı biçimi, kilit dosyası; T224 KK3: kapalı çerez envanteri — `PageFormPatternTests`, `ErrorCodeConsistencyTests`, `CookieNamesConsistencyTests` · T206 #401, T213 #408, T224 #400 |
 | 09:§6 Mimari sınırlar | T03, T218, T223 | ✓ F0 payı (T03); F2 payı (T218, T223) | T03 KK7 — `ModuleBoundaryTests` · T03 #337 · T218 KK3–KK4, KK7: yalnız Contracts açık; başka modül tablosuna erişim yok; ihlalde mimari test kırılır; T223 KK1: dosya deposu arayüzü — `ModuleBoundaryTests`, `DiskFileStoreTests` · T218 #380, T223 #399 |
 | 09:§7 Zaman ve biçim standartları | T211, T216, T227, T378 | ✓ T211, T216, T227, T378 | T211 KK6: alan adı 06 §4 adı; T216 KK2, KK4: tarih Türkiye günü; tutar virgüllü, tr-TR; T227 KK1, KK6: UTC damga, Türkiye saati; kuruşa yuvarlama — `ModelBindingRuleTests`, `RequestFormatTests`, `TurkeyTimeTests`, `MoneyTests` · T211 #402, T216 #411, T227 #382; T378 KK9 — `SingleTimeZoneTests`, `TimeAndMoneyRulesTests` · T378 #416 |
-| 09:§8 Hata yönetimi | T205, T212, T213, T214, T606, T609, T610 | ✓ T205, T212, T213, T214; kalan T606, T609, T610 | T205 KK4: eksik kayıt adıyla yazılır; T212 KK7: tek yakalama katmanı; T213 KK1: kod adı biçimi, kilit dosyası; T214 KK1: kapalı notice listesi — `StartupDatabaseCheckTests`, `UnexpectedErrorLayerTests`, `ErrorCodeConsistencyTests`, `NoticeParameterTests` · T205 #385, T212 #407, T213 #408, T214 #410 |
+| 09:§8 Hata yönetimi | T205, T212, T213, T214, T606, T609, T610, T612 | ✓ T205, T212, T213, T214; kalan T606, T609, T610, T612 | T205 KK4: eksik kayıt adıyla yazılır; T212 KK7: tek yakalama katmanı; T213 KK1: kod adı biçimi, kilit dosyası; T214 KK1: kapalı notice listesi — `StartupDatabaseCheckTests`, `UnexpectedErrorLayerTests`, `ErrorCodeConsistencyTests`, `NoticeParameterTests` · T205 #385, T212 #407, T213 #408, T214 #410 |
 | 09:§9 Domain kuralları | T106, T201, T218, T219, T228, T301, T315, T333, T348, T355, T356, T363, T380 | ✓ T106, T201, T218, T219, T228, T301, T315, T333, T348, T355, T356, T363, T380 | T106 KK4 (§9.2 madde 6–8: imha fonksiyonu) — `AdminAndAuditTablesTests` · T106 #363 · T201 KK3: süre değerleri tek evde; T218 KK4: başka modül tablosuna erişim yok; T219 KK1: adres addan sunucuda üretilir; T228 KK1, KK5: tek koşullu güncelleme; ayırma koşullu güncelleme — `DisposalTimingsConsistencyTests`, `ModuleBoundaryTests`, `SlugTests`, `ConcurrencyTests` · T201 #395, T218 #380, T219 #413, T228 #391; T301 (Dokümanlar satırı; kriterlerin bütünü) — `OrderDisposalTests`, `OrderRetentionTests` · T301 #431; T315 (raporda kaynağa adıyla bağlı satır) — `OrderTransitionsTests` · T315 #434; T333 (raporda kaynağa adıyla bağlı satır) — `CategoryLevelWriterTests` · T333 #442; T348 (Dokümanlar satırı; kriterlerin bütünü) — `PaymentWindowTests`, `SummaryComparisonTests` · T348 #489; T355 (Dokümanlar satırı; kriterlerin bütünü) — `FrozenValuesTests`, `OrderFreezeTests` · T355 #484; T356 (Dokümanlar satırı; kriterlerin bütünü) — `ConfirmationStepTests`, `EmailRenderingSourceScanTests` · T356 #486; T363 (Dokümanlar satırı; kriterlerin bütünü) — `PageAddressTests`, `AddressSourceScanTests` · T363 #482; T380 (raporda kaynağa adıyla bağlı satır) — `AuditEntryRulesTests`, `AuditTrailTests` · T380 #419 |
 | 09:§10 Veri erişimi | T01, T04, T10, T101, T118, T119, T208, T210, T228, T229, T233, T333, T384, T386, T412, T609 | ✓ T01, T04, T10, T101, T118, T119, T208, T210, T228, T229, T233, T333, T384, T386, T412; kalan T609 | T01 KK5 (§10.7), T04 KK5 (§10.6), T10 KK1–KK8 (§10.8) — `DatabaseUsersTests` · T01 #338, T04 #339, T10 #350; F1: T101 KK1, KK8; T118 KK7; T119 KK1, KK5 · T101 #358, T118 #376, T119 #377 · T208 KK4; T210 KK4; T228 KK1; T229 KK1; T233 KK1–KK2 — `VersionedFormPageTests`, `ListPagingTests`, `ConcurrencyTests`, `AppCacheTests`, `DatabaseTimeoutsConsistencyTests`, `DatabaseConnectionTests` · T208 #404, T210 #406, T228 #391, T229 #414, T233 #384; T333 (raporda kaynağa adıyla bağlı satır) — `CategoryTreeAndListsTests`, `ListPagingTests` · T333 #442; T384 (raporda kaynağa adıyla bağlı satır) — `CsvExportWriterTests`, `ExportSurfaceTests`, `DataExportTests` · T384 #502; T386 (raporda kaynağa adıyla bağlı satır) — `OrderCorrectionTests`, `DataExportTests`, `LateDeliveryAndFirmCancellationTests` · T386 #509; T412 KK1–KK9 — `ConcurrencyTests`, `AutomaticMomentsTests`, `ItemRecordsTests` · T412 #517 |
 | 09:§11 Entegrasyon kuralları | T202, T203, T305, T366, T401, T407, T409, T501 | ✓ F2 payı (T202, T203); F3 payı (T305, T366); F4 payı (T401, T407, T409); F5 payı (T501) | T202 KK1–KK2: tek bağlantı katmanı; adlarda sağlayıcı yok; T203 KK1–KK2: imza işleyiciden önce; sabit zamanlı karşılaştırma — `IntegrationSourceScanTests`, `PaymentGatewayImplementationTests`, `SignedEndpointHandlerTests`, `SignatureComparisonTests` · T202 #396, T203 #397; T305 (Dokümanlar satırı; kriterlerin bütünü) — `EmailRenderingSourceScanTests`, `EmailCompositionTests` · T305 #422; T366 (matris eşlemesi; kriterlerin bütünü) — `LegalTextTests`, `LegalTextTemplateTests` · T366 #428; T401 KK1–KK8 — `PayTrPaymentGatewayTests`, `PaymentStartTests`, `PaymentMethodTests` (KK9 gözlemi OWNER_INPUT, D-1034) · T401 #516; T407 KK1–KK9 — `SesEmailGatewayTests`, `SesClientAndMappingTests`, `EmailCredentialTests` (KK9 gerçek hesap payı OWNER_INPUT, D-1015) · T407 #515; T409 KK1–KK8 — `GoogleIdentityGatewayTests`, `GoogleIdentityMappingTests`, `GoogleRegistrationTests` (KK8 gerçek uygulama payı OWNER_INPUT, D-1029) · T409 #519 · T501 #535 |
@@ -7706,10 +7740,10 @@ Kaynak (O4b 1/2): `02 §4`–§8 (193: iş kuralı 101 `02:§n.m.k` · kimlikli 
 | 09:§13 Arka plan iş kuralları | T220, T221, T303, T387, T388, T389 | ✓ T220, T221, T303, T387, T388, T389 | T220 KK1, KK3, KK5: tek arka plan döngüsü; en az bir kere teslim; yeniden deneme kuralı; T221 KK4: oturum kapsamlı kilit — `JobRunnerTests`, `JobRetryPolicyTests`, `SchedulerNightlyTests` · T220 #393, T221 #394; T303 KK1–KK4, KK6, KK7 — `CommandStructureTests`, `CommandDispatcherTests`, `CreateAdminCommandTests` · T303 #469; T387 KK2, KK3, KK8, KK9 — `AccountAndStatusCommandTests`, `RestoreCommandsTests` · T387 #487; T388 KK2 — `RestoreCommandsTests`, `SessionLinkAttemptLoginTablesTests` · T388 #483; T389 KK3, KK4, KK8 — `AccountAndStatusCommandTests`, `AccountCommandsTests` · T389 #472 |
 | 09:§14 Hassas hesaplama kuralları | T227, T336, T337, T338, T349, T369, T370, T401, T402, T403, T405 | ✓ F2 payı (T227); F3 payı (T336, T337, T338, T349, T369, T370); F4 payı (T401, T402, T403, T405) | T227 KK5–KK7: para ondalıklı, kayan nokta yok; kuruşa yuvarlama; orantılı bölme — `TimeAndMoneyRulesTests`, `MoneyTests` · T227 #382; T336 (Dokümanlar satırı; kriterlerin bütünü) — `PriceAndVatTests`, `ItemPricingTests` · T336 #444; T337 (Dokümanlar satırı; kriterlerin bütünü) — `DiscountRulesTests`, `ReferencePriceRulesTests` · T337 #457; T338 (Dokümanlar satırı; kriterlerin bütünü) — `CouponTests`, `CouponRulesTests` · T338 #458; T349 (raporda kaynağa adıyla bağlı satır) — `ShippingFeeVatSharePayloadTests` · T349 #476; T369 (Dokümanlar satırı; kriterlerin bütünü) — `RefundAmountTests`, `RefundAmountRulesTests` · T369 #501; T370 (Dokümanlar satırı; kriterlerin bütünü) — `StatusCorrectionTests`, `ItemRecordsTests` · T370 #506; T401 KK1–KK8 — `PayTrPaymentGatewayTests`, `PaymentStartTests`, `PaymentMethodTests` (KK9 gözlemi OWNER_INPUT, D-1034) · T401 #516; T402 KK1–KK8 — `PayTrNotificationTests`, `PaymentAmountsNotificationTests`, `SignatureFailureLogTests` (`VAL-E045`…`E047` PASS) · T402 #520; T403 KK1–KK9 — `FinalPaymentQueryRuleTests`, `PaymentAmountsQueryTests`, `PaymentWindowTests` · T403 #526; T405 KK1–KK10 — `CardRefundJobTests`, `RefundOutcomeQueryRuleTests` · T405 #529 |
 | 09:§15 Güvenlik kuralları | T207, T209, T09, T215, T219, T222, T223, T224, T232, T312, T339, T342, T354, T376, T603 | ✓ F0 payı (T09); F2 payı (T207, T209, T215, T219, T222, T223, T224, T232); F3 payı (T312, T339, T342, T354, T376); kalan T603 | T09 KK7: istemci adresi (§15.1 m8); T05 KK8 (§15.2) · T09 #354 · T207 KK3; T209 KK4, KK9; T215 KK3; T219 KK1; T222 KK1–KK2; T223 KK3; T224 KK1–KK2; T232 KK2, KK4 — `SessionAccessTests`, `ForgeryProtectionTests`, `SecurityHeadersTests`, `TimeDrivenSlidingWindowLimiterTests`, `SlugTests`, `SecretKeyTests`, `LinkKeysTests`, `ImageProcessorTests`, `CookieRulesTests`, `ProtectedValuesTests` · T207 #403, T209 #405, T215 #409, T219 #413, T222 #392, T223 #399, T224 #400, T232 #388; T312 (Dokümanlar satırı; kriterlerin bütünü) — `UploadEndpointsTests`, `FormVersionSourceScanTests` · T312 #426; T339 (Dokümanlar satırı; kriterlerin bütünü) — `ProductGalleryTests`, `VersionedFormPageTests` · T339 #445; T342 (raporda kaynağa adıyla bağlı satır) — `MembershipPasswordLockOrderTests` · T342 #453; T354 KK1 — `AddressTests`, `MembershipTests` · T354 #470; T376 (Dokümanlar satırı; kriterlerin bütünü) — `AttemptLimitInventoryTests`, `MembershipSessionTests` · T376 #493 |
-| 09:§16 İstemci tarafı kurallar | T525, T539, T540, T543, T544, T548, T609, T610, T611 | ✓ F5 (T525, T539, T540, T543, T544, T548); kalan T609, T610, T611 | T525 #570 · T539 #576 · T540 #534 · T543 #539 · T544 #546 · T548 #577 |
+| 09:§16 İstemci tarafı kurallar | T525, T539, T540, T543, T544, T548, T609, T610, T611, T612 | ✓ F5 (T525, T539, T540, T543, T544, T548); kalan T609, T610, T611, T612 | T525 #570 · T539 #576 · T540 #534 · T543 #539 · T544 #546 · T548 #577 |
 | 09:§17 Yardımcı servis / sidecar standartları (varsa) | T06, T07, T08, T10, T550, T604 | ✓ T06, T07, T08, T10; F5 payı (T550); kalan T604 | T06 KK2–KK6, T07 KK2–KK5, T08, T10 KK1 — betik testleri, `BackupLayoutConsistencyTests` · T06 #347, T07 #351, T08 #349, T10 #350 · T550 #533 |
 | 09:§18 Loglama ve gözlemlenebilirlik | T225, T230, T231, T314, T203, T213, T411 | ✓ T225, T230, T231, T314, T203, T213, T411 | T225 KK3: yasaklı değerler yazılmaz; T230 KK1, KK6: Serilog, LoggingSetup; tek JSON satırı, biçimleyici; T231 KK3: PathMasker; T203 KK1: imza işleyiciden önce; T213 KK1: kod adı biçimi, kilit dosyası — `SystemLogsTests`, `LoggingSourceScanTests`, `ApplicationLogFormatterTests`, `PathMaskerTests`, `SignedEndpointHandlerTests`, `ErrorCodeConsistencyTests` · T225 #389, T230 #386, T231 #387, T203 #397, T213 #408; T314 (Dokümanlar satırı; kriterlerin bütünü) — `StatusEndpointTests`, `UnexpectedErrorLayerTests` · T314 #418; T411 KK1–KK7 — `LogTemplateSourceScanTests`, `RejectionLineSourceScanTests` · T411 #514 |
-| 09:§19 Test kuralları | T03, T04, T120, T202, T329, T538, T546, T547, T608, T609, T610, T611 | ✓ F0 payı (T03, T04); F1 payı (T120); F2 payı (T202); F3 payı (T329); F5 payı (T538, T546, T547); kalan T608, T609, T610, T611 | T03 KK1–KK9, T04 KK2 — Unit 68, Integration 62, `ForbiddenTestPatternScanTests` · T03 #337, T04 #339; F1: T120 KK8: `Consistency` özellikli, yalnız Lint'te — `TestIsolationScanTests` · T120 #378 · T202 KK9: sahteler UnitTests/Fakes — `GatewayFakesTests` · T202 #396; T329 (Dokümanlar satırı; kriterlerin bütünü) — `MainFlowTests`, `LivenessEndpointTests` · T329 #499 · T538 #579 · T546 #580 · T547 #581 |
+| 09:§19 Test kuralları | T03, T04, T120, T202, T329, T538, T546, T547, T608, T609, T610, T611, T612 | ✓ F0 payı (T03, T04); F1 payı (T120); F2 payı (T202); F3 payı (T329); F5 payı (T538, T546, T547); kalan T608, T609, T610, T611, T612 | T03 KK1–KK9, T04 KK2 — Unit 68, Integration 62, `ForbiddenTestPatternScanTests` · T03 #337, T04 #339; F1: T120 KK8: `Consistency` özellikli, yalnız Lint'te — `TestIsolationScanTests` · T120 #378 · T202 KK9: sahteler UnitTests/Fakes — `GatewayFakesTests` · T202 #396; T329 (Dokümanlar satırı; kriterlerin bütünü) — `MainFlowTests`, `LivenessEndpointTests` · T329 #499 · T538 #579 · T546 #580 · T547 #581 |
 | 09:§20 Performans kuralları | T210, T220, T223, T229 | ✓ T210, T220, T223, T229 | T210 KK2: page birden başlar; T220 KK9: dış çağrı kilit dışında; T223 KK4: yeniden kodlama, 2560 px; T229 KK1: bellek içi önbellek — `ListPatternPageTests`, `JobRunnerTests`, `ImageProcessorTests`, `AppCacheTests` · T210 #406, T220 #393, T223 #399, T229 #414 |
 | 09:§21 Git ve CI/CD kuralları | T03, T04, T06, T09, T603 | ✓ F0 payı (T03, T04, T06, T09); kalan T603 | T03, T04, T06, T09 KK3, KK5: CI ve Publish yeşil, `SETUP_COMPLETE=true` · T03 #337, T04 #339, T06 #347, T09 #354 |
 | 09:§22 Refactor kuralları | — | | |
@@ -8125,6 +8159,7 @@ Her task → hangi kaynak öğeden besleniyor?
 | T609 | `04` E-13, E-16, E-33, E-37, E-41, E-44, E-46, E-52, E-53, E-54; `02` §3.3, §7.2.3, §7.4.1, §7.5; `09` §8, §10, §16, §19 | ✓ 18 kaynak (özgün 12, alt bölüm 6, devir 0) |
 | T610 | `04` E-12, E-16, E-33, E-37, E-41, E-52; `09` §8, §16, §19 | ✓ 9 kaynak (özgün 6, alt bölüm 3, devir 0) |
 | T611 | `07` §6.3; `04` E-03, E-04, E-06, E-10, E-12, E-13, E-14, E-15, E-16, E-17, E-18, E-19, E-20, E-25, E-26, E-27, E-30, E-31, E-33, E-35, E-36, E-37, E-41, E-42, E-43, E-44, E-45, E-46, E-47, E-49, E-51, E-52, §2.1; `02` §3.16.4, §3.16.5; `09` §16, §19 | ✓ 38 kaynak (özgün 34, alt bölüm 4, devir 0) |
+| T612 | `07` §6.3; `04` E-13, E-18, E-19, E-33, E-35, E-37, E-41, E-43, E-44, E-47; `09` §8, §16, §19 | ✓ 14 kaynak (özgün 10, alt bölüm 4, devir 0) |
 
 > **Neden geri yön de gerekli:** İleri yön yalnız **eksik** task'ı yakalar (S3). Planın kendisine sızmış, hiçbir gereksinime dayanmayan işi ise yalnız geri yön yakalar — ve o iş bir kez plana girdiğinde faz boyunca "planda var" gerekçesiyle sorgulanmadan yapılır.
 
@@ -8167,4 +8202,4 @@ Her task → hangi kaynak öğeden besleniyor?
 
 ---
 
-*Shopfolio — Implementation Plan v0.72 — ✓ Tamamlandı (v0.72 dördüncü uçtan uca demo bulguları planı: yeni F6 task'ı T611 (ekranların yerleşim biçimi ve CSS sınıf nöbetçi testi, Enter, başarı mesajları, ödeme adımı adresi ve özet satırı, küçük düzeltmeler), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_4.md`'dedir — K-1661, K-1662; ✓ korunur · v0.71 üçüncü uçtan uca demo bulguları planı: yeni F6 task'ı T610 (kaydedilmemiş görselin öteki yayın düğmelerinde kaybolması, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi biçimi; T608'in tarayıcı testine iki senaryo), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_3.md`'dedir — K-1656, K-1657; ✓ korunur · v0.70 ikinci uçtan uca demo bulguları planı: yeni F6 task'ı T609 (fesih sonrası stok, görsel kaybı, ödeme önizlemesi, panel ve işlem izi), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları, §9 parkına cayma, ayıp ve fesih iadelerinin dışa aktarımı; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_2.md`'dedir — K-1651, K-1652; ✓ korunur · v0.69 uçtan uca demo bulguları planı: yeni F6 task'ları T605 (sipariş ve para), T606 (panel ve formlar), T607 (vitrin ve müşteri), T608 (uçtan uca tarayıcı testi), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları, §9 parkına ürün listelerinde sıralama; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6.md`'dedir — K-1642…K-1646; ✓ korunur · v0.68 T604 A6: §7.1 KP-50 satırına T527 payı (D-1348) — K-1632; ✓ korunur · v0.67 F5 faz kapısı tur 2 PASS: yeni F6 task'ı T604 (F5 kapısından kalan kod kalemleri; D-1678 dahil), T514 ve T515 bloklarının sınıra indirilmesi, §3 faz tablosunun task sayıları, §7.1 F5 hücreleri — K-1621; ✓ korunur · v0.66 F5 faz kapısı tur 1 FAIL: yeni F5 task'ları T551 (tarayıcı aracı ve betiksiz yol gözlemi) ve T552 (A seviyesi erişilebilirlik taraması), §3 faz tablosunun task sayıları, §7.1 F5 hücreleri — K-1620; ✓ korunur · v0.65 F4 faz kapısı: yeni F5 task'ı T550 (D-778, D-1036), §3 faz tablosunun task sayıları, §7.1 F4 hücreleri — K-1613; ✓ korunur · v0.64 F3 faz kapısı: yeni F4 task'ları T411 ve T412, T601'in bölünmesi (T601b), T330 ve T525 bloklarının sınıra indirilmesi, §7.1 F3 hücreleri — K-1579; ✓ korunur · v0.59 Implementation Planı aşamasının kapanışının arşiv işaretidir — kapanış sürümü; yalnız başlık notunun yazım durumu paragrafı ve bu dipnot değişti, gövdeye dokunulmadı; uyarılı üç karar gözden geçirildi, itiraz yok — K-1503; K-437'nin altı adımı tamam)*
+*Shopfolio — Implementation Plan v0.73 — ✓ Tamamlandı (v0.73 beşinci uçtan uca demo bulguları planı: yeni F6 task'ı T612 (müşteri formu doğrulama metinlerinde model özelliği adı, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_5.md`'dedir — K-1669, K-1670, K-1671; ✓ korunur · v0.72 dördüncü uçtan uca demo bulguları planı: yeni F6 task'ı T611 (ekranların yerleşim biçimi ve CSS sınıf nöbetçi testi, Enter, başarı mesajları, ödeme adımı adresi ve özet satırı, küçük düzeltmeler), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_4.md`'dedir — K-1661, K-1662; ✓ korunur · v0.71 üçüncü uçtan uca demo bulguları planı: yeni F6 task'ı T610 (kaydedilmemiş görselin öteki yayın düğmelerinde kaybolması, başarı mesajları, sipariş sayfası dili, e-posta metni, işlem izi biçimi; T608'in tarayıcı testine iki senaryo), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_3.md`'dedir — K-1656, K-1657; ✓ korunur · v0.70 ikinci uçtan uca demo bulguları planı: yeni F6 task'ı T609 (fesih sonrası stok, görsel kaybı, ödeme önizlemesi, panel ve işlem izi), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları, §9 parkına cayma, ayıp ve fesih iadelerinin dışa aktarımı; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6_2.md`'dedir — K-1651, K-1652; ✓ korunur · v0.69 uçtan uca demo bulguları planı: yeni F6 task'ları T605 (sipariş ve para), T606 (panel ve formlar), T607 (vitrin ve müşteri), T608 (uçtan uca tarayıcı testi), §3 faz tablosunun task sayıları, yürütme sırası, numara sayacı, §7 izlenebilirlik satırları, §9 parkına ürün listelerinde sıralama; bulgular `CHECKPOINT_REPORTS/DEMO_E2E_F6.md`'dedir — K-1642…K-1646; ✓ korunur · v0.68 T604 A6: §7.1 KP-50 satırına T527 payı (D-1348) — K-1632; ✓ korunur · v0.67 F5 faz kapısı tur 2 PASS: yeni F6 task'ı T604 (F5 kapısından kalan kod kalemleri; D-1678 dahil), T514 ve T515 bloklarının sınıra indirilmesi, §3 faz tablosunun task sayıları, §7.1 F5 hücreleri — K-1621; ✓ korunur · v0.66 F5 faz kapısı tur 1 FAIL: yeni F5 task'ları T551 (tarayıcı aracı ve betiksiz yol gözlemi) ve T552 (A seviyesi erişilebilirlik taraması), §3 faz tablosunun task sayıları, §7.1 F5 hücreleri — K-1620; ✓ korunur · v0.65 F4 faz kapısı: yeni F5 task'ı T550 (D-778, D-1036), §3 faz tablosunun task sayıları, §7.1 F4 hücreleri — K-1613; ✓ korunur · v0.64 F3 faz kapısı: yeni F4 task'ları T411 ve T412, T601'in bölünmesi (T601b), T330 ve T525 bloklarının sınıra indirilmesi, §7.1 F3 hücreleri — K-1579; ✓ korunur · v0.59 Implementation Planı aşamasının kapanışının arşiv işaretidir — kapanış sürümü; yalnız başlık notunun yazım durumu paragrafı ve bu dipnot değişti, gövdeye dokunulmadı; uyarılı üç karar gözden geçirildi, itiraz yok — K-1503; K-437'nin altı adımı tamam)*

@@ -9,6 +9,12 @@
 
 ---
 
+## 2026-12-12 — Görsel giydirme: F6'ya T613
+
+Sahibin kararıyla (2026-12-12) bütün arayüzün — vitrin, müşteri formları ve akışları, panel — görsel giydirmesi F6'ya tek task olarak eklendi: T613 (var olan teknoloji; yalnız görünüm değişir; ⬚ Bekliyor). Kararlar K-1673 (tek task, sahip kararı), K-1674 (yalnız görünüm), K-1675 (yeni yazı tipi, stil dosyası, görsel dosyası ve dış istek yok), K-1676 (marka rengi kuralı değişmez) ve K-1677 (kapsam dışı; e-posta görünümü için D-2029). `11` v0.74. Önceki "Son güncelleme" (2026-12-06, T612 planı): "Beşinci uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T612 ⬚ Bekliyor (K-1669, K-1670, K-1671); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır."
+
+---
+
 ## 2026-12-06 — Beşinci uçtan uca demo bulguları: F6'ya T612
 
 Boş kurulumdan yapılan beşinci tarayıcı demosunun bulguları (P5-1…P5-11) F6'ya tek task olarak eklendi: T612 (müşteri formu doğrulama metinlerinde model özelliği adı, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler; ⬚ Bekliyor). Bulgu kaydı `CHECKPOINT_REPORTS/DEMO_E2E_F6_5.md`; kararlar K-1669 (tek task), K-1670 (gözlemler kapsam dışı) ve K-1671 (altıncı tam demo yok, hedefli deneme). `11` v0.73. Önceki "Son güncelleme" (2026-12-05, T611 planı): "Dördüncü uçtan uca demonun bulguları F6'ya tek task olarak eklendi: T611 ⬚ Bekliyor (K-1661, K-1662); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır."

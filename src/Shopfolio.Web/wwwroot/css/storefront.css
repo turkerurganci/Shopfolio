@@ -2348,6 +2348,7 @@ section.operation-screen__refund {
 }
 
 .site-header__brand {
+    font-size: var(--font-size-medium);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-tight);
 }
@@ -2361,7 +2362,35 @@ section.operation-screen__refund {
 /* The narrow bar: the cart and the menu toggle stay compact so the brand name keeps its room. */
 .site-header .menu-toggle,
 .site-header__cart {
-    padding-inline: var(--space-3);
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+}
+
+.site-header__grid {
+    column-gap: var(--space-2);
+}
+
+/* The narrow class: the bar's two icons step aside (they are decorative, the words stay) so the brand name keeps its room. */
+.site-header__cart > .icon,
+.site-header .menu-toggle > .icon {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .site-header__cart > .icon,
+    .site-header .menu-toggle > .icon {
+        display: block;
+    }
+
+    .site-header .menu-toggle,
+    .site-header__cart {
+        gap: var(--space-2);
+        padding-inline: var(--space-3);
+    }
+
+    .site-header__grid {
+        column-gap: var(--space-3);
+    }
 }
 
 /* The product page: a soft gallery, a clear price, a short quantity field. */
@@ -2611,6 +2640,31 @@ section.operation-screen__refund {
         padding-block: var(--space-3) var(--space-2);
     }
 
+    /* Medium class: the account links and the cart need the bar's width, so the search takes a whole row under it - never squeezed. */
+    .site-header:not(.site-header--checkout) .site-header__grid {
+        grid-template-areas:
+            "social social social social"
+            "brand brand account cart"
+            "search search search search"
+            "menu menu menu menu";
+    }
+
+    .site-header__search {
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-header:not(.site-header--checkout) .site-header__grid {
+        grid-template-areas:
+            "social social social social"
+            "brand search account cart"
+            "menu menu menu menu";
+    }
+}
+
+@media (min-width: 768px) {
+
     .site-menu__item--group[data-js-ready="true"] > .site-menu__panel,
     .site-menu__item--overflow > .site-menu__panel {
         margin-block-start: var(--space-1);
@@ -2623,6 +2677,23 @@ section.operation-screen__refund {
         margin-block-start: 0;
         box-shadow: none;
     }
+}
+
+/* One even space between the header and the first thing of every page, whatever that first thing is (heading, breadcrumb, section). */
+.storefront .page__main > .container {
+    padding-block-start: var(--space-6);
+}
+
+.storefront .page__main > .container > :first-child,
+.storefront .page__main > .container > :first-child > :first-child,
+.storefront .page__main > .container > :first-child > :first-child > :first-child {
+    margin-block-start: 0;
+}
+
+.storefront .page__main .order-page,
+.storefront .page__main .order-confirmation,
+.storefront .page__main .operation-screen {
+    padding-block-start: 0;
 }
 
 /* Page headings and the breadcrumb. */
@@ -2794,4 +2865,36 @@ section.operation-screen__refund {
 .site-footer__signature {
     padding-block-start: var(--space-4);
     border-top: var(--border-width) solid var(--color-border-subtle);
+}
+
+/* The cart line in the narrow class: the unit price and the line total share one row, the quantity form gets a whole row under them so
+   its button never wraps away from the field, and "Çıkar" closes the line. Only the order of the boxes changes; the medium class goes back. */
+.cart-line > .cart-line__price {
+    order: 1;
+}
+
+.cart-line > .cart-line__total {
+    order: 2;
+}
+
+.cart-line > .cart-line__quantity {
+    order: 3;
+    grid-column: 1 / -1;
+}
+
+.cart-line > .cart-line__remove {
+    order: 4;
+}
+
+@media (min-width: 768px) {
+    .cart-line > .cart-line__price,
+    .cart-line > .cart-line__total,
+    .cart-line > .cart-line__remove {
+        order: 0;
+    }
+
+    .cart-line > .cart-line__quantity {
+        order: 0;
+        grid-column: 2;
+    }
 }

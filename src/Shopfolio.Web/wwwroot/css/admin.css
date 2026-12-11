@@ -2122,6 +2122,7 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 .pending-counters__link,
 .panel-content .form-section,
 .admin-accounts:has(> .form),
+.export-section,
 .category-new,
 .category-tree {
     border: var(--border-width) solid var(--color-border-subtle);
@@ -2133,6 +2134,7 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 /* The setting screens' sections, the new-category form and the category tree: the same white card, with room inside. */
 .panel-content .form-section,
 .admin-accounts:has(> .form),
+.export-section,
 .category-new {
     max-width: 48rem;
     margin-block: 0 var(--space-4);
@@ -2143,8 +2145,22 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     max-width: none;
 }
 
-.panel-content .form-section > h2:first-child {
+.panel-content .form-section > h2:first-child,
+.export-section > h2:first-child {
     margin-block-start: 0;
+}
+
+/* Touch targets of the panel (KK8): the record links of the lists, "Listeye dön" and a linked-product row are at least the touch target tall. */
+.panel-table__cell > a:first-child,
+.order-detail__back,
+.request-detail__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.content-form__linked-item {
+    min-height: var(--touch-target);
 }
 
 .category-tree {

@@ -49,12 +49,12 @@
             </dl>
             @if (Model.IsMember)
             {
-                <p><a href="@Model.MemberOrderPath">@ConfirmationPageModel.MemberOrderLinkText</a></p>
+                <p class="standalone-link"><a href="@Model.MemberOrderPath">@ConfirmationPageModel.MemberOrderLinkText</a></p>
             }
             else
             {
                 <p>@ConfirmationPageModel.GuestOrderWayText</p>
-                <p><a href="@ConfirmationPageModel.OrderTrackingPath">@ConfirmationPageModel.OrderTrackingLinkText</a></p>
+                <p class="standalone-link"><a href="@ConfirmationPageModel.OrderTrackingPath">@ConfirmationPageModel.OrderTrackingLinkText</a></p>
             }
         </section>
     }

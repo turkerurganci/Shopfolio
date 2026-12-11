@@ -2867,6 +2867,29 @@ section.operation-screen__refund {
     border-top: var(--border-width) solid var(--color-border-subtle);
 }
 
+/* Touch targets of the storefront (KK8): the links that stand alone - the announcement, a heading link, a cart line's product, the
+   number of an order, a 404 suggestion, the privacy link under an IBAN field - and a filter's check row are at least the touch target tall. */
+.announcement a,
+.site-footer__heading a,
+.home-block__title a,
+.cart-line__name > a,
+.order-history__link,
+.not-found__list a,
+.iban-field__notice > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.announcement {
+    padding-block: 0;
+}
+
+.filters__field--check {
+    min-height: var(--touch-target);
+    align-items: center;
+}
+
 /* The cart line in the narrow class: the unit price and the line total share one row, the quantity form gets a whole row under them so
    its button never wraps away from the field, and "Çıkar" closes the line. Only the order of the boxes changes; the medium class goes back. */
 .cart-line > .cart-line__price {

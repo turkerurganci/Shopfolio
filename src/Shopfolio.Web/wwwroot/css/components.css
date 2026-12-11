@@ -1517,3 +1517,23 @@ button[type="submit"]:not([class])[aria-busy="true"] {
 .pager__item--gap {
     border-color: transparent;
 }
+
+/* Touch targets (T613; K-1673 KK8): a link that stands alone on its line and every disclosure toggle are at least the touch target tall,
+   so a finger hits them on a phone. A link inside a sentence stays a word of the sentence. */
+.skip-link,
+.standalone-link > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+details > summary {
+    min-height: var(--touch-target);
+    padding-block: var(--space-3);
+}
+
+/* A link of a hint or a notice runs over two lines; a little room above and below makes its hit area the touch target without moving a word. */
+.field__hint > a,
+.registration__privacy > a {
+    padding-block: var(--space-1);
+}

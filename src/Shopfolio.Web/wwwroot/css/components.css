@@ -499,9 +499,10 @@ button[type="submit"]:not([class]) {
         height: auto;
         max-height: 90vh;
         transform: translate(-50%, -50%);
-        border: 2px solid var(--color-border);
-        border-radius: var(--radius-2);
-        box-shadow: var(--shadow-1);
+        padding: var(--space-6);
+        border: var(--border-width) solid var(--color-border-subtle);
+        border-radius: var(--radius-4);
+        box-shadow: var(--shadow-3);
     }
 }
 
@@ -1466,16 +1467,6 @@ button[type="submit"]:not([class])[aria-busy="true"] {
 
 .confirm__title {
     font-weight: var(--font-weight-semibold);
-}
-
-@media (min-width: 768px) {
-    .confirm--window {
-        padding: var(--space-6);
-        border-width: var(--border-width);
-        border-color: var(--color-border-subtle);
-        border-radius: var(--radius-4);
-        box-shadow: var(--shadow-3);
-    }
 }
 
 /* Empty, loading and not-found states: calm, roomy, never an error colour. */

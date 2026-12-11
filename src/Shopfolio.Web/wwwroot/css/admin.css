@@ -2119,11 +2119,40 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
 .order-detail__section,
 .order-detail__question,
 .request-detail__section,
-.pending-counters__link {
+.pending-counters__link,
+.panel-content .form-section,
+.admin-accounts:has(> .form),
+.category-new,
+.category-tree {
     border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--radius-3);
     background: var(--color-surface);
     box-shadow: var(--shadow-1);
+}
+
+/* The setting screens' sections, the new-category form and the category tree: the same white card, with room inside. */
+.panel-content .form-section,
+.admin-accounts:has(> .form),
+.category-new {
+    max-width: 48rem;
+    margin-block: 0 var(--space-4);
+    padding: var(--space-5);
+}
+
+.panel-content .form-section:has(> .brand-form__sample) {
+    max-width: none;
+}
+
+.panel-content .form-section > h2:first-child {
+    margin-block-start: 0;
+}
+
+.category-tree {
+    padding: 0 var(--space-5);
+}
+
+.category-tree__node:last-child {
+    border-bottom: 0;
 }
 
 /* The groups of the product and content forms: white cards whose title sits inside the top edge. */

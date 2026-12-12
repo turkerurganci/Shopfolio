@@ -622,7 +622,7 @@
 /* A legal text page (T507; 04 5.11.3): the heading and the whole text on one page; a long line breaks and nothing scrolls sideways. */
 .legal-text {
     max-width: 48rem;
-    margin: var(--space-5) auto;
+    margin: var(--space-5) 0;
     overflow-wrap: anywhere;
 }
 
@@ -2434,6 +2434,16 @@ section.operation-screen__refund {
     .product {
         gap: var(--space-6);
     }
+
+    /* A product with no picture keeps the gallery's place as an empty frame, like the product card; the narrow class stacks and shows nothing. */
+    .product__gallery:not(:has(.product__image))::before {
+        content: "";
+        display: block;
+        aspect-ratio: 1 / 1;
+        border: var(--border-width) dashed var(--color-border);
+        border-radius: var(--radius-3);
+        background: var(--color-surface-alt);
+    }
 }
 
 /* The payment step: the summary is a raised white card; the groups of the form are soft cards; the legal boxes and the bar at the foot are rounded. */
@@ -2460,6 +2470,14 @@ section.operation-screen__refund {
 
 .checkout__legal-box {
     border-color: var(--color-border-subtle);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+/* The order summary of the confirmation reads as one soft card, like the legal boxes below it. */
+.checkout__summary-text {
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border-subtle);
     border-radius: var(--radius-2);
     background: var(--color-surface);
 }

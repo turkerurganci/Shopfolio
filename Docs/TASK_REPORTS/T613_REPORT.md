@@ -264,3 +264,13 @@ Erişilebilirlik firefox (head `04889b8a`, CSS aynı): audit Scripted 1/1, Scrip
 | 15 ölçü | ✓ | sepet/ödeme 320/390/768/1280 betikli + betiksiz; metin 24/24 + 24/24; taşma 0; `small=0`; sepet sınıfları chromium iki yol 156/157 (VALB112 bilinen) |
 
 Sık FAIL nedenleri (`impl/sik-fail-nedenleri.md`) bu turda: izinsiz `@media` sınırı yok; kabul kriteri kısmi değil; görüntülere bakıldı (formlar 24, sepet/ödeme/ret 4 montaj); taşma dört genişlikte; aynı listeyi anan öteki yer: yeni değişken ya da genişlik sınırı eklenmedi, `09` §16.1 m.6–7 değişmez; yeni sınıflar (`access-card`, `cart-line__controls`) BEM, stilleri `storefront.css`te, `StyledClassScanTests` yeşil.
+
+## Doğrulama tur 2
+
+**Tur 2 — ✗ FAIL (2026-12-13, head `9d83f876`, bağımsız doğrulayıcı; tam rapor `impl/T613/dogrulama-raporu-r2.md`).** Bulgu sayısı 1, düzeltme gerekli.
+
+| # | Bulgu | Seviye / sınıf | Kanıt |
+|---|---|---|---|
+| 1 | `FourthDemoAccountTests.AfterTheReauthentication_TheDeletionStepIsOnTheScreen_P47` firefox Scripted kırmızı: "390 px: silme adımı [ekran dışında], beklenen [ekranda]". Dalda 4/4 kırmızı (sınıf koşusu + üç yalıtık koşu), origin/main `de4fda44`'te aynı komutla 2/2 yeşil; zaman aşımı değil, assert. Hesabım ekranı (giydirilen ekran) yeniden kimlik doğrulamadan sonra silme adımını 390×844'te görünür alanın dışında bırakıyor; chromium, webkit ve firefox Scriptless yeşil. KK10 (tarayıcı testleri üç motor yeşil) karşılanmıyor. | ORTA, S2 (T611 P4-7 kazanımını bozuyor) | `impl/T613/dogrulama-r2/testler/sayfa-firefox.txt`, `p47-ff-s-1.txt`, `p47-ff-s-2.txt`, `p47-ff-3.txt`; main: `p47-main-ff-s-1.txt`, `-2.txt` |
+
+Tur 1'in maddeleri: 380 px koşulu yok (öteki stil dosyalarında `@media` yalnız 768/1024), Unit TAM 8520/8520 (3354 + 2348 + 2818); D-2031 erişim formları (vitrin giriş, kayıt, şifre sıfırlama, sipariş takibi; panel giriş, şifre sıfırlama, davet) ortalanmış kart, D-2032 görselsiz sepet satırı yer tutucuyla ad sütununda — görüntüyle doğrulandı. Kendi çekimi (origin/main ↔ head, 71 ekran 320/390/768/1280, sepet/ödeme ve reddedilen adet): metin 296/296 eşit, taşma 0/284, yönlendirme 0, dar sınıf hedef `small=0` (158 ölçüm); üç marka rengi okunur; JS kapalı yerleşim çalışır; kontrast tablosu bağımsız hesapla aynı. Testler: Narrow+WideTable üç motor iki yol 66/66; erişilebilirlik firefox audit 1/1 ×2, scan+criteria 6/6 ×2; `FourthDemoCheckout`, `ScriptlessPath`, `ProductPageObservation`, `BrandColourObservation`, `FourthDemoAccount`, `ValidationState` chromium 145/145, webkit 145/145, firefox 144/145 (bulgu 1). Kabul kriterleri: KK1–KK9 ✓, KK10 ✗ (metin ve JS kapalı ✓, firefox testi kırmızı), KK11–KK13 ✓, kullanıcı gözü 1–15 ✓.

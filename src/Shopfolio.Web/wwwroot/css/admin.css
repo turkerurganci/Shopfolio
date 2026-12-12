@@ -2163,6 +2163,17 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     min-height: var(--touch-target);
 }
 
+/* From the medium class on, while the list is still a card, a row's menu ("İşlemler") closes the card's first line at its end instead of taking an equal share of it
+   (it stood in the middle of the card, between the name and the e-mail address). In the table it is an ordinary cell again. */
+@media (min-width: 768px) {
+    .panel-table td.panel-table__cell--primary.panel-table__cell--menu {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        /* Its label lines up with the name; the touch target's extra height reaches into the card's padding. */
+        margin-block: calc((1lh - var(--touch-target)) / 2);
+    }
+}
+
 .category-tree {
     padding: 0 var(--space-5);
 }

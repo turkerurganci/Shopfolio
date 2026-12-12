@@ -183,6 +183,19 @@ Değişen 9 görüntü (misafir sepet ×3, urun-vazo/desen-paketi/atolye-dersi �
 
 **Panel 320:** koşu 4'te ölçüldü, 31/31 ekran taşmasız (KK8). Misafir+üye 40 ekran 320'de 0 taşma.
 
+## Kullanıcı gözü 2 (devam-8, madde 12–15)
+
+Ana oturumun ikinci bakışı: sepet satırları "önce" ile neredeyse aynıydı. Yalnız `storefront.css` dosya sonu bloğu değişti (cshtml, JS, C#, görünür metin, DOM sırası, form ve işleyici değişmedi; ham renk/piksel yok, hepsi `base.css :root` değişkeni; yeni geçiş/animasyon yok).
+
+| # | Kanıt (CSS) | Durum |
+|---|---|---|
+| 12 | `.cart__lines` kartlar arası boşluk; `.cart-line` yüzey + ince çizgi + `--radius-3` + `--shadow-1` + iç boşluk; `.cart-line__image` ilk sütunda 64 px (`--space-8`), `--radius-2`; ad orta kalınlık, alt çizgisiz, hover/odakta çizgi; birim fiyat soluk küçük; satır toplamı ilk satırın sonunda, kalın | bekliyor (Docker ölçümü) |
+| 13 | `.cart-line__quantity` ve `.cart-line__remove` aynı ızgara satırında (`order` ile; DOM sırası aynı); sayı alanı `--space-8`; "Çıkar" çerçevesiz metin düğmesi, `min-height: var(--touch-target)` | bekliyor (Docker ölçümü) |
+| 14 | `.cart-line__quantity > .change-notice` `--font-size-xsmall`, soluk, denetim satırının altında (`order`; DOM yeri aynı) | bekliyor (Docker ölçümü) |
+| 15 | Sepet + ödeme 390/768/1280 önce/sonra, metin eşitliği, taşma/hedef, değişen sınıfların tarayıcı testleri | bekliyor (Docker ölçümü) |
+
+Ödeme özeti aynı dile çekildi: `.checkout__line` ince ayırıcı, ad orta kalınlık, adet küçük soluk, tutar yarı kalın. Docker'sız koşu: Release build 0 uyarı, Unit TAM 8520/8520, `StyledClassScanTests` 19/19 (`impl/T613/devam-8/`).
+
 ## Koşular
 
 Devam-7 (kod head `58dd0e34`; bu tur yalnız rapor değişti): `dotnet restore --locked-mode` temiz, `dotnet build -c Release` 0 uyarı 0 hata, Unit TAM (`StyledClassScanTests` dahil) **8520/8520 yeşil, 0 hata, 9 dk 38 sn** (`impl/T613/kosu-devam7/unit.txt`). Docker motoru yanıt vermediği için Integration ve tarayıcı koşuları yapılmadı.

@@ -3108,3 +3108,163 @@ section.operation-screen__refund {
             linear-gradient(to bottom right, transparent calc(50% - var(--border-width)), var(--color-border) calc(50% - var(--border-width)) calc(50% + var(--border-width)), transparent calc(50% + var(--border-width))) right bottom / 70% 60% no-repeat;
     }
 }
+
+/* ---- User's eye 2 (T613, items 12-14): the cart line is one card ------------------------------------------------------------------------------------------------------------------
+   Look only: the markup, its order, its text and the forms stay as they are. A line is a raised card: the picture (a thumbnail) on the left, the name and the
+   unit price beside it, the line amount at the end of the name's row; "Adet", the field, "Güncelle" and "Çıkar" on one row under them (wrapping only if the
+   class is too narrow). The picture stands in the line's first column although it is inside the name's link: it is placed there, the link keeps it. */
+.cart__lines {
+    display: grid;
+    gap: var(--space-3);
+    border-block-start: 0;
+}
+
+.cart-line {
+    position: relative;
+    grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+/* Item 12: the thumbnail - a rounded square in the first column, at the card's top. */
+.cart-line__image {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    margin: 0;
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+/* The name, the option values and the unit price stand beside the picture; a line with no picture gives them the first column too. */
+.cart-line > .cart-line__name,
+.cart-line > .cart-line__options,
+.cart-line > .cart-line__price {
+    grid-column: 2;
+    order: 1;
+}
+
+.cart-line:not(:has(.cart-line__image)) > .cart-line__name,
+.cart-line:not(:has(.cart-line__image)) > .cart-line__options,
+.cart-line:not(:has(.cart-line__image)) > .cart-line__price {
+    grid-column: 1 / span 2;
+}
+
+/* Item 12: the name is a calm title - medium weight, no underline; it is marked under the pointer and with the keyboard's focus. */
+.cart-line__name {
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+}
+
+.cart-line__name > a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.cart-line__name > a:hover,
+.cart-line__name > a:focus-visible {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-strong);
+}
+
+.cart-line__options {
+    font-size: var(--font-size-small);
+}
+
+/* Item 12: the unit price is quiet under the name; the line amount is strong at the end of the name's row. */
+.cart-line > .cart-line__price {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.cart-line > .cart-line__total {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+    text-align: end;
+}
+
+/* Item 13: the quantity form and "Çıkar" share one row under the text; the line's messages come after that row. */
+.cart-line > .cart-line__quantity {
+    grid-column: 1 / span 2;
+    order: 2;
+    margin-block-start: var(--space-2);
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+}
+
+.cart-line > .cart-line__remove {
+    grid-column: 3;
+    order: 3;
+    align-self: start;
+    justify-self: end;
+    margin-block-start: var(--space-2);
+}
+
+.cart-line > .message {
+    order: 4;
+}
+
+/* Item 13: the field is just wide enough for a quantity. */
+.cart-line__quantity > input {
+    inline-size: var(--space-8);
+}
+
+/* Item 14: the notice of the quantity forms is a small, faint help line under the controls' row, not a sentence above them (its place in the markup stays). */
+.cart-line__quantity > .change-notice {
+    order: 1;
+    font-size: var(--font-size-xsmall);
+    line-height: var(--line-height-snug);
+}
+
+.cart-line__quantity > .message {
+    order: 1;
+}
+
+/* Item 13: "Çıkar" is a quiet text button - no frame, no shadow - and still a whole touch target. */
+.cart-line__remove > .button {
+    min-height: var(--touch-target);
+    padding-inline: var(--space-3);
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.cart-line__remove > .button:hover {
+    border-color: transparent;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+/* The payment step's summary speaks the same language as the cart line: medium names, quiet quantities, strong amounts, thin lines between the items. */
+.checkout__lines {
+    gap: 0;
+}
+
+.checkout__line {
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
+}
+
+.checkout__line-name {
+    font-weight: var(--font-weight-medium);
+}
+
+.checkout__line-quantity {
+    font-size: var(--font-size-small);
+}
+
+.checkout__line-amount {
+    font-weight: var(--font-weight-semibold);
+}

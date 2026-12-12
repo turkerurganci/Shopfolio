@@ -25,7 +25,7 @@
     <partial name="_Message" model="Model.Notice" />
 }
 <partial name="_FormErrorSummary" model="summary" />
-<section aria-labelledby="my-account-name-heading">
+<section class="form-section" aria-labelledby="my-account-name-heading">
     <h2 id="my-account-name-heading">@MyAccountTexts.NameHeading</h2>
     <p id="name-note">@MyAccountTexts.NameNote</p>
     <form method="post" asp-antiforgery="true" action="@(PanelFramePaths.MyAccount)?handler=ChangeName" class="form" data-js="submit-once" id="change-name-form">
@@ -35,7 +35,7 @@
         <button type="submit" class="button button--primary" data-busy-label="@LoadingViews.BusyLabelOf(MyAccountTexts.NameButton)">@MyAccountTexts.NameButton</button>
     </form>
 </section>
-<section aria-labelledby="my-account-email-heading">
+<section class="form-section" aria-labelledby="my-account-email-heading">
     <h2 id="my-account-email-heading">@MyAccountTexts.EmailHeading</h2>
     <partial name="_Field" model="currentEmail" />
     <p id="email-note">@MyAccountTexts.EmailNote</p>
@@ -76,7 +76,7 @@
         <p><a class="button" id="change-email-link" href="@reauthForEmail">@MyAccountTexts.EmailButton</a></p>
     }
 </section>
-<section aria-labelledby="my-account-password-heading">
+<section class="form-section" aria-labelledby="my-account-password-heading">
     <h2 id="my-account-password-heading">@MyAccountTexts.PasswordHeading</h2>
     @if (Model.Result is not null && Model.Result.Id == "password-changed")
     {

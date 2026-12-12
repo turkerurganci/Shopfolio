@@ -1982,3 +1982,392 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     font-weight: 600;
     cursor: pointer;
 }
+
+/* ---- Visual finish of the panel (T613; K-1673 KK7) -------------------------------------------------------------------------------------------------------------------------------
+   One layer over the rules above, look only: a modern administration panel - a light working surface, a white side menu with soft pills and the product's accent on the active item
+   (never the brand colour, 04 2.1.3), white cards with a soft line and a light shadow, quiet table heads. */
+
+.panel,
+.panel-bare {
+    background: var(--color-surface-page);
+}
+
+/* The top row: the dark strip stays; its links are navigation - no underline, a line under the pointer. */
+.panel-top {
+    padding-block: var(--space-2);
+    box-shadow: var(--shadow-1);
+}
+
+.panel-top__links a,
+.panel-top__site,
+.panel-top__sign-out {
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+}
+
+.panel-top__links a:hover,
+.panel-top__site:hover,
+.panel-top__sign-out:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.panel-top__sales {
+    border-radius: var(--radius-full);
+    padding-inline: var(--space-4);
+}
+
+.panel-top .menu-toggle {
+    border-width: var(--border-width);
+}
+
+.panel-top .menu-toggle:hover,
+.panel-top .menu-toggle:active {
+    background: transparent;
+    text-decoration: underline;
+}
+
+.panel-bare__title {
+    padding-block: var(--space-4);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.panel-bare__content {
+    padding-block: var(--space-7);
+}
+
+/* The side menu. */
+.panel-menu {
+    border-color: var(--color-border-subtle);
+}
+
+.panel-menu__list {
+    gap: calc(var(--space-1) / 2);
+    padding: var(--space-3);
+}
+
+.panel-menu__link {
+    border-inline-start-width: 0.1875rem;
+    border-radius: var(--radius-2);
+    font-weight: var(--font-weight-medium);
+    transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+}
+
+.panel-menu__link:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.panel-menu__link:active {
+    background: var(--color-surface-pressed);
+}
+
+.panel-menu__link[aria-current="page"] {
+    border-inline-start-color: var(--color-accent);
+    background: var(--color-accent-surface);
+    color: var(--color-accent-hover);
+    font-weight: var(--font-weight-semibold);
+}
+
+.panel-menu__group-title,
+.panel-menu__group-toggle {
+    margin-block-start: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xsmall);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-caps);
+}
+
+.panel-menu__group-toggle:hover {
+    color: var(--color-text);
+}
+
+.panel-menu__sub {
+    padding-inline-start: 0;
+}
+
+@media (min-width: 768px) {
+    .panel-menu,
+    .panel-menu[data-collapsed="true"] {
+        border-inline-end-color: var(--color-border-subtle);
+    }
+}
+
+/* The page head of the content. */
+.panel-content > h1,
+.panel-content h1:first-of-type {
+    margin-block: 0 var(--space-5);
+    font-size: var(--font-size-title);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.panel-content h2 {
+    font-size: var(--font-size-large);
+}
+
+/* Cards: every boxed section of the panel is one white card with a soft line and a light shadow. */
+.panel-table__row,
+.setup-checklist__item,
+.legal-section,
+.sales-status,
+.request-filter__group,
+.member-record__section,
+.summary-card,
+.content-group,
+.content-form__side,
+.order-detail__section,
+.order-detail__question,
+.request-detail__section,
+.pending-counters__link,
+.panel-content .form-section,
+.admin-accounts:has(> .form),
+.export-section,
+.category-new,
+.category-tree {
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+/* The setting screens' sections, the new-category form and the category tree: the same white card, with room inside. */
+.panel-content .form-section,
+.admin-accounts:has(> .form),
+.export-section,
+.category-new {
+    max-width: 48rem;
+    margin-block: 0 var(--space-4);
+    padding: var(--space-5);
+}
+
+.panel-content .form-section:has(> .brand-form__sample) {
+    max-width: none;
+}
+
+.panel-content .form-section > h2:first-child,
+.export-section > h2:first-child {
+    margin-block-start: 0;
+}
+
+/* Touch targets of the panel (KK8): the record links of the lists, "Listeye dön" and a linked-product row are at least the touch target tall. */
+.panel-table__cell > a:first-child,
+.order-detail__back,
+.request-detail__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.content-form__linked-item {
+    min-height: var(--touch-target);
+}
+
+/* From the medium class on, while the list is still a card, a row's menu ("İşlemler") closes the card's first line at its end instead of taking an equal share of it
+   (it stood in the middle of the card, between the name and the e-mail address). In the table it is an ordinary cell again. */
+@media (min-width: 768px) {
+    .panel-table td.panel-table__cell--primary.panel-table__cell--menu {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        /* Its label lines up with the name; the touch target's extra height reaches into the card's padding. */
+        margin-block: calc((1lh - var(--touch-target)) / 2);
+    }
+}
+
+.category-tree {
+    padding: 0 var(--space-5);
+}
+
+.category-tree__node:last-child {
+    border-bottom: 0;
+}
+
+/* The groups of the product and content forms: white cards whose title sits inside the top edge. */
+.product-form__categories,
+.product-form__options,
+.product-form__gallery,
+.product-form__variant-entries,
+.product-form__file,
+.product-form__discount,
+.content-form__entries > fieldset {
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+.product-form__categories > legend,
+.product-form__options > legend,
+.product-form__gallery > legend,
+.product-form__variant-entries > legend,
+.product-form__file > legend,
+.product-form__discount > legend,
+.content-form__entries > fieldset > legend {
+    float: inline-start;
+    width: 100%;
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-semibold);
+}
+
+.product-form__option,
+.product-form__variant-entry {
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-page);
+}
+
+.legal-section__preview,
+.request-filter__chip {
+    border-color: var(--color-border);
+    border-radius: var(--radius-2);
+}
+
+/* The counters of the home page: a large number over its name; the card rises under the pointer. */
+.pending-counters__link {
+    gap: var(--space-1);
+    padding: var(--space-4);
+    transition: transform var(--duration-base) var(--easing-standard), box-shadow var(--duration-base) var(--easing-standard), border-color var(--duration-base) var(--easing-standard);
+}
+
+.pending-counters__link:hover,
+.pending-counters__link:focus-visible {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-2);
+    color: var(--color-text);
+    transform: translateY(var(--lift));
+}
+
+.pending-counters__link:active {
+    box-shadow: var(--shadow-1);
+    transform: none;
+}
+
+.pending-counters__count {
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.pending-counters__name {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.summary-card__value {
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+/* The table of the wide class: a white sheet with quiet heads and a soft hover on its rows. */
+@media (min-width: 1024px) {
+    @container panel-list (min-width: 52rem) {
+        .panel-table {
+            border-radius: var(--radius-3);
+            box-shadow: var(--shadow-1);
+        }
+
+        .panel-table__row {
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .panel-table__head th {
+            background: var(--color-surface-alt);
+            color: var(--color-text-muted);
+            font-size: var(--font-size-small);
+            font-weight: var(--font-weight-semibold);
+        }
+
+        .panel-table__row > td,
+        .panel-table__head th {
+            border-bottom-color: var(--color-border-subtle);
+        }
+
+        .panel-table__row:hover > td {
+            background: var(--color-surface-page);
+        }
+    }
+
+    /* The order list in a holder below 66rem keeps its cards (above): the cards get the panel's card look back. */
+    @container panel-list (max-width: 66rem) {
+        .panel-table--orders:has(th:nth-child(10)) {
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__row {
+            border: var(--border-width) solid var(--color-border-subtle);
+            border-radius: var(--radius-3);
+            background: var(--color-surface);
+            box-shadow: var(--shadow-1);
+        }
+
+        .panel-table--orders:has(th:nth-child(10)) .panel-table__row:hover > td {
+            background: transparent;
+        }
+    }
+}
+
+/* ---- User's-eye finish (T613, owner's review: A2, A3, A7) ---- */
+
+/* A3: every cell of a table row stands on one middle line - the image, the name, the type, the badge and the amounts. */
+.panel-table .panel-table__row > td,
+.panel-table .panel-table__head th {
+    vertical-align: middle;
+}
+
+/* A3: the record link of a list is navigation in a table, not running text: medium weight, no line until the pointer is on it. */
+.panel-table__cell > a:first-child {
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.panel-table__cell > a:first-child:hover {
+    text-decoration: underline;
+}
+
+/* A2: a product without a picture shows the same calm placeholder as the storefront card, at the image's size, instead of an empty cell. */
+.panel-table td[data-label="Görsel"]:not(:has(.panel-table__image))::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-1);
+    /* A faint sun and hill drawn from the scale's line colour on the soft surface - the picture symbol of the storefront's placeholder, without a file. */
+    background:
+        radial-gradient(circle at 36% 36%, var(--color-border) 0 0.2rem, transparent 0.22rem),
+        conic-gradient(from 135deg at 62% 52%, var(--color-border) 0 90deg, transparent 0) 0 0 / 100% 78% no-repeat,
+        var(--color-surface-alt);
+}
+
+.panel-table__image {
+    border-radius: var(--radius-1);
+}
+
+/* A7: on the wide class a list's search and filter stand in one row - each label over its field, the button at the row's end. */
+@media (min-width: 1024px) {
+    .list-search:not(:has(.message)) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        column-gap: var(--space-3);
+        row-gap: var(--space-1);
+    }
+
+    .list-search:not(:has(.message)):has(> select) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    }
+
+    .list-search:not(:has(.message)) > .button {
+        grid-row: 2;
+    }
+}

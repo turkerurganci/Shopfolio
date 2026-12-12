@@ -622,7 +622,7 @@
 /* A legal text page (T507; 04 5.11.3): the heading and the whole text on one page; a long line breaks and nothing scrolls sideways. */
 .legal-text {
     max-width: 48rem;
-    margin: var(--space-5) auto;
+    margin: var(--space-5) 0;
     overflow-wrap: anywhere;
 }
 
@@ -2313,4 +2313,984 @@ section.operation-screen__refund {
 .operation-screen__description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+/* ---- Visual finish of the storefront (T613; K-1673 KK2-KK5) ----------------------------------------------------------------------------------------------------------------
+   One layer over the rules above, look only: a light page under white surfaces, a calm header with an integrated search, navigation without underlines (a link in running text
+   keeps its line), soft cards and a footer in columns. The brand colour stays a fill in its five places (04 2.1.3). */
+
+.storefront {
+    background: var(--color-surface-page);
+}
+
+.storefront .page__main {
+    padding-block-end: var(--space-6);
+}
+
+/* The decorative icons beside the words of the header (aria-hidden; the words stay). */
+.icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.announcement {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.01em;
+}
+
+.site-header {
+    position: relative;
+    z-index: 5;
+    border-bottom-color: var(--color-border-subtle);
+    box-shadow: var(--shadow-1);
+}
+
+.site-header__brand {
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+@media (min-width: 768px) {
+    .site-header__brand {
+        font-size: var(--font-size-xlarge);
+    }
+}
+
+/* The narrow bar: the cart and the menu toggle stay compact so the brand name keeps its room. */
+.site-header .menu-toggle,
+.site-header__cart {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+}
+
+.site-header__grid {
+    column-gap: var(--space-2);
+}
+
+/* The narrow class: the bar's two icons step aside (they are decorative, the words stay) so the brand name keeps its room. */
+.site-header__cart > .icon,
+.site-header .menu-toggle > .icon {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    .site-header__cart > .icon,
+    .site-header .menu-toggle > .icon {
+        display: block;
+    }
+
+    .site-header .menu-toggle,
+    .site-header__cart {
+        gap: var(--space-2);
+        padding-inline: var(--space-3);
+    }
+
+    .site-header__grid {
+        column-gap: var(--space-3);
+    }
+}
+
+/* The product page: a soft gallery, a clear price, a short quantity field. */
+.product__image {
+    border-radius: var(--radius-3);
+    box-shadow: var(--shadow-1);
+}
+
+.product__thumb img {
+    border-radius: var(--radius-2);
+}
+
+.product__name {
+    font-size: var(--font-size-title);
+}
+
+.price-block__price {
+    font-size: var(--font-size-xlarge);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.price-block__mark {
+    padding: calc(var(--space-1) / 2) var(--space-2);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-tone-danger-bg);
+    color: var(--color-tone-danger-text);
+    font-size: var(--font-size-xsmall);
+}
+
+.buy-form input,
+.variant-form select {
+    border-radius: var(--radius-2);
+}
+
+.buy-form input {
+    max-width: 8rem;
+}
+
+@media (min-width: 768px) {
+    .product {
+        gap: var(--space-6);
+    }
+
+    /* A product with no picture keeps the gallery's place as an empty frame, like the product card; the narrow class stacks and shows nothing. */
+    .product__gallery:not(:has(.product__image))::before {
+        content: "";
+        display: block;
+        aspect-ratio: 1 / 1;
+        border: var(--border-width) dashed var(--color-border);
+        border-radius: var(--radius-3);
+        background: var(--color-surface-alt);
+    }
+}
+
+/* The payment step: the summary is a raised white card; the groups of the form are soft cards; the legal boxes and the bar at the foot are rounded. */
+.checkout__summary {
+    padding: var(--space-5);
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.checkout__section fieldset {
+    margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+}
+
+.checkout__section legend {
+    padding-inline: var(--space-2);
+    font-weight: var(--font-weight-semibold);
+}
+
+.checkout__legal-box {
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+/* The order summary of the confirmation reads as one soft card, like the legal boxes below it. */
+.checkout__summary-text {
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-2);
+    background: var(--color-surface);
+}
+
+.checkout__total {
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.checkout__bar {
+    box-shadow: var(--shadow-3);
+}
+
+.site-header__brand a:hover {
+    color: var(--color-text);
+}
+
+/* Header controls: navigation, not running text - no underline; a soft surface under the pointer, a darker one when pressed. */
+.cart-link,
+.account-area a,
+.account-area__sign-out,
+.site-header__back {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard);
+}
+
+.site-header__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.cart-link {
+    border: var(--border-width) solid var(--color-border-subtle);
+    background: var(--color-surface);
+}
+
+.cart-link:hover,
+.account-area a:hover,
+.account-area__sign-out:hover,
+.site-header__back:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.cart-link:active,
+.account-area a:active,
+.account-area__sign-out:active,
+.site-header__back:active {
+    background: var(--color-surface-pressed);
+}
+
+.cart-link__count {
+    min-width: 1.375rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xsmall);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-snug);
+}
+
+.account-area__name {
+    display: inline-flex;
+    align-items: center;
+}
+
+.account-area > .icon {
+    color: var(--color-text-muted);
+}
+
+.account-area__links {
+    gap: var(--space-1) var(--space-1);
+}
+
+.social-list a {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.social-list a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+/* The search: the field and its button are one control - a pill whose end is the button. */
+.site-search {
+    gap: 0;
+}
+
+.site-search__input {
+    padding-inline: var(--space-4);
+    border-color: var(--color-border-strong);
+    border-start-start-radius: var(--radius-full);
+    border-end-start-radius: var(--radius-full);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--color-surface-alt);
+    transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.site-search__input:hover {
+    background: var(--color-surface);
+}
+
+.site-search__input:focus-visible {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 var(--space-1) var(--color-accent-surface);
+}
+
+.site-search > .button {
+    margin-inline-start: calc(var(--border-width) * -1);
+    padding-inline: var(--space-4);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--radius-full);
+    border-end-end-radius: var(--radius-full);
+    box-shadow: none;
+}
+
+/* The menu: words without underlines, a soft pill under the pointer; the active item keeps its brand bar. */
+.site-menu__link,
+.site-menu__group-title,
+.site-menu__group-toggle {
+    border-radius: var(--radius-2);
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.site-menu__link:hover,
+.site-menu__group-toggle:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.site-menu__link:active,
+.site-menu__group-toggle:active {
+    background: var(--color-surface-pressed);
+}
+
+.site-menu__link[aria-current="page"] {
+    font-weight: var(--font-weight-semibold);
+}
+
+.site-menu__link[aria-current="page"]::after {
+    height: 0.1875rem;
+    border-radius: var(--radius-full);
+}
+
+.site-menu__tree a {
+    min-height: var(--touch-target);
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-1);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+.site-menu__tree a:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.site-menu__tree a:active {
+    background: var(--color-surface-pressed);
+}
+
+@media (min-width: 768px) {
+    .site-header__grid {
+        padding-block: var(--space-3) var(--space-2);
+    }
+
+    /* Medium class: the account links and the cart need the bar's width, so the search takes a whole row under it - never squeezed. */
+    .site-header:not(.site-header--checkout) .site-header__grid {
+        grid-template-areas:
+            "social social social social"
+            "brand brand account cart"
+            "search search search search"
+            "menu menu menu menu";
+    }
+
+    .site-header__search {
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-header:not(.site-header--checkout) .site-header__grid {
+        grid-template-areas:
+            "social social social social"
+            "brand search account cart"
+            "menu menu menu menu";
+    }
+}
+
+@media (min-width: 768px) {
+
+    .site-menu__item--group[data-js-ready="true"] > .site-menu__panel,
+    .site-menu__item--overflow > .site-menu__panel {
+        margin-block-start: var(--space-1);
+        border-color: var(--color-border-subtle);
+        border-radius: var(--radius-3);
+        box-shadow: var(--shadow-3);
+    }
+
+    .site-menu__overflow-list .site-menu__item--group[data-js-ready="true"] > .site-menu__panel {
+        margin-block-start: 0;
+        box-shadow: none;
+    }
+}
+
+/* One even space between the header and the first thing of every page, whatever that first thing is (heading, breadcrumb, section). */
+.storefront .page__main > .container {
+    padding-block-start: var(--space-6);
+}
+
+.storefront .page__main > .container > :first-child,
+.storefront .page__main > .container > :first-child > :first-child,
+.storefront .page__main > .container > :first-child > :first-child > :first-child {
+    margin-block-start: 0;
+}
+
+.storefront .page__main .order-page,
+.storefront .page__main .order-confirmation,
+.storefront .page__main .operation-screen {
+    padding-block-start: 0;
+}
+
+/* Page headings and the breadcrumb. */
+.storefront .page__main h1 {
+    font-size: var(--font-size-title);
+}
+
+.category-title {
+    font-size: var(--font-size-title);
+}
+
+.breadcrumb__item a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.breadcrumb__item a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+/* Home page blocks: a clear title, roomy rhythm; the corporate block is one soft panel. */
+.home-block {
+    margin-block: var(--space-7);
+}
+
+.home-block:first-child {
+    margin-block-start: var(--space-6);
+}
+
+.home-block__title {
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.home-block__title a {
+    text-decoration: none;
+}
+
+.home-block__title a:hover {
+    text-decoration: underline;
+}
+
+.home-block__more {
+    font-weight: var(--font-weight-semibold);
+}
+
+.home-intro {
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-4);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+    gap: 0;
+}
+
+.home-intro__image {
+    width: 100%;
+    object-fit: cover;
+}
+
+.home-intro__text,
+.home-intro__brand {
+    padding: var(--space-5);
+}
+
+.home-intro__summary {
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.home-intro__link {
+    font-weight: var(--font-weight-semibold);
+}
+
+@media (min-width: 768px) {
+    .home-intro__text,
+    .home-intro__brand {
+        padding: var(--space-6);
+    }
+}
+
+.home-showcase__categories a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding-inline: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--easing-standard), border-color var(--duration-fast) var(--easing-standard);
+}
+
+.home-showcase__categories a:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.home-showcase__categories a:active {
+    background: var(--color-surface-pressed);
+}
+
+/* Filters: a soft panel. */
+.filters {
+    padding: var(--space-3) var(--space-4);
+    border-color: var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+.filters__input {
+    border-width: var(--border-width);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-2);
+}
+
+/* The footer: a white band under a soft line; columns, a quiet identity block that stays whole, navigation links without underlines. */
+.site-footer {
+    padding-block: var(--space-7) var(--space-6);
+    border-top-color: var(--color-border-subtle);
+    background: var(--color-surface);
+}
+
+.site-footer__heading {
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+}
+
+.site-footer__heading a,
+.footer-links a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.footer-links a {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.site-footer__heading a:hover,
+.footer-links a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.identity-block dt {
+    font-size: var(--font-size-xsmall);
+    font-weight: var(--font-weight-medium);
+}
+
+.identity-block dd {
+    font-size: var(--font-size-small);
+}
+
+.etbis-band {
+    border-width: var(--border-width);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-2);
+}
+
+.site-footer__signature {
+    padding-block-start: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border-subtle);
+}
+
+/* Touch targets of the storefront (KK8): the links that stand alone - the announcement, a heading link, a cart line's product, the
+   number of an order, a 404 suggestion, the privacy link under an IBAN field - and a filter's check row are at least the touch target tall. */
+.announcement a,
+.site-footer__heading a,
+.home-block__title a,
+.cart-line__name > a,
+.order-history__link,
+.not-found__list a,
+.iban-field__notice > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+.announcement {
+    padding-block: 0;
+}
+
+.filters__field--check {
+    min-height: var(--touch-target);
+    align-items: center;
+}
+
+/* The cart line in the narrow class: the unit price and the line total share one row, the quantity form gets a whole row under them so
+   its button never wraps away from the field, and "Çıkar" closes the line. Only the order of the boxes changes; the medium class goes back. */
+.cart-line > .cart-line__price {
+    order: 1;
+}
+
+.cart-line > .cart-line__total {
+    order: 2;
+}
+
+.cart-line > .cart-line__quantity {
+    order: 3;
+    grid-column: 1 / -1;
+}
+
+.cart-line > .cart-line__remove {
+    order: 4;
+}
+
+@media (min-width: 768px) {
+    .cart-line > .cart-line__price,
+    .cart-line > .cart-line__total,
+    .cart-line > .cart-line__remove {
+        order: 0;
+    }
+
+    .cart-line > .cart-line__quantity {
+        order: 0;
+        grid-column: 2;
+    }
+}
+
+/* ---- User's-eye finish (T613, owner's review of the first finish: A1-A7, B8-B11) ---------------------------------------------------------------------------------------------------
+   Look only; no text, order or behaviour changes. The header stays in the flow (no sticky or fixed header). */
+
+/* A1, B8: a short, even space under the header; the home page's first block starts right there (its page title is for readers only). */
+.storefront .page__main > .container {
+    padding-block-start: var(--space-5);
+}
+
+.storefront .page__main > .container > .u-visually-hidden + .home-block {
+    margin-block-start: 0;
+}
+
+/* B8: a strong page title and strong section titles; one generous rhythm between the home page's sections. */
+.storefront .page__main h1,
+.category-title {
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.home-block {
+    margin-block: var(--space-7);
+}
+
+.home-block__title {
+    margin-block-end: var(--space-5);
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 768px) {
+    .storefront .page__main h1,
+    .category-title {
+        font-size: var(--font-size-title);
+    }
+
+    .home-block__title {
+        font-size: var(--font-size-title);
+    }
+}
+
+@media (min-width: 1024px) {
+    .storefront .page__main h1,
+    .category-title {
+        font-size: var(--font-size-display);
+    }
+
+    .home-block {
+        margin-block: var(--space-8);
+    }
+}
+
+/* B10: the social links are a quiet utility line, close to the bar under it; a menu item is a soft pill under the pointer, the active one keeps its mark. */
+.site-header__social a {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xsmall);
+    font-weight: var(--font-weight-medium);
+}
+
+@media (min-width: 768px) {
+    .site-header__grid {
+        padding-block-start: 0;
+        row-gap: 0;
+    }
+
+    .site-header__social {
+        gap: 0 var(--space-4);
+    }
+
+    .site-header__menu {
+        margin-block-start: var(--space-2);
+    }
+}
+
+.site-menu__link,
+.site-menu__group-toggle {
+    border-radius: var(--radius-2);
+}
+
+/* A menu item is a whole touch target on every class (KK8): the soft pill is at least as tall as a finger. */
+.site-menu__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+/* B11: the product's information, the cart's summary and the payment step's summary are one family of raised cards. */
+.product__info,
+.cart__summary {
+    padding: var(--space-5);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.product__info > :first-child {
+    margin-block-start: 0;
+}
+
+/* A4: the "how the order is placed" items carry their own numbers; the list draws no bullet of its own. */
+.checkout__guide {
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+/* A6: a balanced footer - the identity block compact (label and value on one even grid, tight lines), the two link columns set apart by a soft line,
+   their first link on the heading's line. The reading order is the visual order. */
+.identity-block__row {
+    gap: 0 var(--space-3);
+    margin-block-end: var(--space-2);
+    line-height: var(--line-height-snug);
+}
+
+.footer-links {
+    gap: 0;
+}
+
+.site-footer {
+    margin-block-start: var(--space-6);
+}
+
+@media (min-width: 768px) {
+    .identity-block__row {
+        grid-template-columns: 9rem minmax(0, 1fr);
+        margin-block-end: var(--space-1);
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-footer__grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--space-7);
+    }
+
+    .site-footer__grid > .footer-links {
+        padding-inline-start: var(--space-5);
+        border-inline-start: var(--border-width) solid var(--color-border-subtle);
+    }
+}
+
+/* A product with no picture on its own page: the same calm surface and faint picture symbol as the product card, no dashed frame
+   (T613 user's-eye A2, devam-6). The symbol is drawn with CSS borders and gradients (decorative, not in the text; the CSP blocks data: images); the narrow class still shows nothing. */
+@media (min-width: 768px) {
+    .product__gallery:not(:has(.product__image)) {
+        position: relative;
+    }
+
+    .product__gallery:not(:has(.product__image))::before {
+        border-color: transparent;
+        box-shadow: var(--shadow-1);
+    }
+
+    .product__gallery:not(:has(.product__image))::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        transform: translate(-50%, -50%);
+        width: 22%;
+        aspect-ratio: 17 / 15;
+        border: calc(var(--border-width) * 2) solid var(--color-border);
+        border-radius: var(--radius-2);
+        background:
+            radial-gradient(circle at 32% 36%, var(--color-border) 0 7%, transparent 8%),
+            linear-gradient(to bottom right, transparent calc(50% - var(--border-width)), var(--color-border) calc(50% - var(--border-width)) calc(50% + var(--border-width)), transparent calc(50% + var(--border-width))) right bottom / 70% 60% no-repeat;
+    }
+}
+
+/* ---- User's eye 2 (T613, items 12-14): the cart line is one card ------------------------------------------------------------------------------------------------------------------
+   Look only: the markup, its order, its text and the forms stay as they are. A line is a raised card: the picture (a thumbnail) on the left, the name and the
+   unit price beside it, the line amount at the end of the name's row; "Adet", the field, "Güncelle" and "Çıkar" on one row under them (wrapping only if the
+   class is too narrow). The picture stands in the line's first column although it is inside the name's link: it is placed there, the link keeps it. */
+.cart__lines {
+    display: grid;
+    gap: var(--space-3);
+    border-block-start: 0;
+}
+
+.cart-line {
+    position: relative;
+    grid-template-columns: var(--space-8) minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-1);
+}
+
+/* Item 12: the thumbnail - a rounded square in the first column, at the card's top. */
+.cart-line__image {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    margin: 0;
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+/* The name, the option values and the unit price stand beside the picture; a line with no picture gives them the first column too. */
+.cart-line > .cart-line__name,
+.cart-line > .cart-line__options,
+.cart-line > .cart-line__price {
+    grid-column: 2;
+    order: 1;
+}
+
+.cart-line:not(:has(.cart-line__image)) > .cart-line__name,
+.cart-line:not(:has(.cart-line__image)) > .cart-line__options,
+.cart-line:not(:has(.cart-line__image)) > .cart-line__price {
+    grid-column: 1 / span 2;
+}
+
+/* Item 12: the name is a calm title - medium weight, no underline; it is marked under the pointer and with the keyboard's focus. */
+.cart-line__name {
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+}
+
+.cart-line__name > a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.cart-line__name > a:hover,
+.cart-line__name > a:focus-visible {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width-strong);
+}
+
+.cart-line__options {
+    font-size: var(--font-size-small);
+}
+
+/* Item 12: the unit price is quiet under the name; the line amount is strong at the end of the name's row. */
+.cart-line > .cart-line__price {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.cart-line > .cart-line__total {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+    text-align: end;
+}
+
+/* Item 13: the quantity form and "Çıkar" share one row under the text; the line's messages come after that row. */
+.cart-line > .cart-line__quantity {
+    grid-column: 1 / span 2;
+    order: 2;
+    margin-block-start: var(--space-2);
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+}
+
+.cart-line > .cart-line__remove {
+    grid-column: 3;
+    order: 3;
+    align-self: start;
+    justify-self: end;
+    margin-block-start: var(--space-2);
+}
+
+.cart-line > .message {
+    order: 4;
+}
+
+/* Item 13: the field is just wide enough for a quantity - three digits beside the number field's own arrows (at 4rem a sent "999" was cut). */
+.cart-line__quantity > input {
+    inline-size: calc(var(--space-8) + var(--space-4));
+}
+
+/* Item 13, a refused quantity: the error summary opens the form, so the form lends its rows to the card (subgrid) - summary, controls, notice, message - and
+   "Çıkar" spans the first two of them, standing at the foot of the controls' row instead of beside the summary. Where the controls would not fit on one row
+   (the narrowest screens) the form keeps wrapping as before. */
+@media (min-width: 380px) {
+    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__quantity {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        justify-items: start;
+        align-items: center;
+    }
+
+    .cart-line__quantity > .error-summary,
+    .cart-line__quantity > .change-notice,
+    .cart-line__quantity > .message {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+    }
+
+    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__remove {
+        grid-row: span 2;
+        align-self: end;
+    }
+}
+
+/* Item 14: the notice of the quantity forms is a small, faint help line under the controls' row, not a sentence above them (its place in the markup stays). */
+.cart-line__quantity > .change-notice {
+    order: 1;
+    font-size: var(--font-size-xsmall);
+    line-height: var(--line-height-snug);
+}
+
+.cart-line__quantity > .message {
+    order: 1;
+}
+
+/* Item 13: "Çıkar" is a quiet text button - no frame, no shadow - and still a whole touch target. */
+.cart-line__remove > .button {
+    min-height: var(--touch-target);
+    padding-inline: var(--space-3);
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+}
+
+.cart-line__remove > .button:hover {
+    border-color: transparent;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+/* The payment step's summary speaks the same language as the cart line: medium names, quiet quantities, strong amounts, thin lines between the items. */
+.checkout__lines {
+    gap: 0;
+}
+
+.checkout__line {
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-border-subtle);
+}
+
+.checkout__line-name {
+    font-weight: var(--font-weight-medium);
+}
+
+.checkout__line-quantity {
+    font-size: var(--font-size-small);
+}
+
+.checkout__line-amount {
+    font-weight: var(--font-weight-semibold);
 }

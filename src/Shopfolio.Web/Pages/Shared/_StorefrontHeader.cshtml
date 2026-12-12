@@ -31,10 +31,11 @@
         else
         {
             <a class="cart-link site-header__cart" href="@Model.Cart.Path">
+                <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg>
                 <span>Sepet</span>
                 <span class="cart-link__count" aria-label="@Model.Cart.ItemCount kalem">@Model.Cart.ItemCount</span>
             </a>
-            <button type="button" class="menu-toggle" data-js="menu-toggle" aria-controls="site-header-panel" aria-expanded="false" hidden>Menü</button>
+            <button type="button" class="menu-toggle" data-js="menu-toggle" aria-controls="site-header-panel" aria-expanded="false" hidden><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</button>
             <div class="site-header__panel" id="site-header-panel">
                 @if (Model.Contact.SocialLinks.Count > 0 || Model.Contact.WhatsAppNumber is not null)
                 {
@@ -54,12 +55,13 @@
                     <form class="site-search site-header__search" method="get" action="@search.Path" role="search">
                         <label class="u-visually-hidden" for="site-search-input">Ürün ara</label>
                         <input class="site-search__input" id="site-search-input" type="search" name="@search.ParameterName" autocomplete="off">
-                        <button type="submit" class="button button--secondary">Ara</button>
+                        <button type="submit" class="button button--secondary"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Ara</button>
                     </form>
                 }
                 <div class="account-area site-header__account">
                     @if (Model.Account.IsMember)
                     {
+                        <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
                         <span class="account-area__name">@Model.Account.MemberName</span>
                         <span class="account-area__links">
                             <a href="@Model.Account.AccountPath">Hesabım</a>
@@ -76,8 +78,8 @@
                     else
                     {
                         <span class="account-area__links">
-                            <a href="@Model.Account.SignInPath">Giriş yap</a>
-                            <a href="@Model.Account.OrderTrackingPath">Sipariş takibi</a>
+                            <a href="@Model.Account.SignInPath"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>Giriş yap</a>
+                            <a href="@Model.Account.OrderTrackingPath"><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h11v9H3z"/><path d="M14 10.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Sipariş takibi</a>
                         </span>
                     }
                 </div>

@@ -1,0 +1,226 @@
+# T613 — Görsel giydirme: bütün arayüzün modern, tutarlı görünümü
+
+**Dal:** `task/T613-gorsel-giydirme` · **Karar kayıtları:** K-1673 (KK1…KK12 tam ölçüleri), K-1674…K-1677 · **Görüntü klasörü (depoya girmez):** `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T613/goruntu/` (aşağıda `goruntu/`) · **Araçlar:** `impl/T613/arac/`
+
+## Yapılan İşler
+
+- **Tasarım tabanı (KK1):** `base.css` `:root`'ta ölçekler — boşluk `--space-1…8` (4/8 tabanlı), yazı `--font-size-xsmall…display`, `--font-weight-regular…bold`, `--line-height-tight/snug`, köşe `--radius-1…4/full`, katmanlı hafif gölge `--shadow-1…3`, geçiş `--duration-fast/base`, `--easing-standard`; nötr yüzey basamakları `--color-surface-page/alt/hover/pressed`, kenar `--color-border-subtle/strong`, vurgu `--color-accent/-hover/-surface`. `09` 16.1 madde 6'nın değişken listesi güncellendi.
+- **Ortak bileşenler, vitrin, müşteri formları, panel (KK2–KK7):** yalnız `base.css`, `components.css`, `storefront.css`, `admin.css`; işaretlemede yalnız sınıf, yapısal sarmalayıcı ve `aria-hidden="true"` dekoratif satır içi SVG (üst bölüm simgeleri).
+- **Son tur düzeltmeleri (görüntüye bakılarak):** görselsiz üründe galeri yeri boş çerçeve; yasal metin sayfaları sola hizalı; ödeme onayındaki sipariş özeti kart; yönetici hesaplarında orta sınıfta "İşlemler" menüsü kartın ilk satırının sonunda (önce kartın ortasında duruyordu).
+
+## Etkilenen Dosyalar
+
+`src/Shopfolio.Web/wwwroot/css/{base,components,storefront,admin}.css`; `Pages/Shared/_StorefrontHeader.cshtml`, `Pages/Orders/_ConfirmationScreen.cshtml`, `Pages/Storefront/{Checkout,SignIn,PasswordReset}.cshtml`, `Pages/Panel/{Invite,MyAccount,Reset,SignIn}.cshtml` (yalnız sınıf/sarmalayıcı/SVG); `Docs/09_CODING_GUIDELINES.md` 16.1 madde 6; `Docs/DEFERRED_BACKLOG.d/T613.md`; `Docs/TASK_REPORTS/T613/`.
+
+## Yalnız görünüm (K-1674)
+
+Görünür metin, akış, yönlendirme, işleyici, doğrulama, JavaScript davranışı, veri, para/stok/durum kuralı değişmedi: `.cs` dosyası değişmedi; `.cshtml` farkları yalnız sınıf/sarmalayıcı/SVG; KK10 metin eşitliği 213/213.
+
+## Kabul Kriterleri Kontrolü (öz denetim)
+
+| KK | Durum | Kanıt |
+|---|---|---|
+| KK1 Tasarım tabanı | ✓ | `base.css` `:root` ölçekleri (yukarıdaki adlar); bileşen dosyalarına eklenen satırlarda ham renk yok (`git diff origin/main -- components.css storefront.css admin.css` eklenen satırlarda `#rrggbb` 0); `09` 16.1 madde 6 listesi `--space-*`, `--font-size-*`, `--font-weight-*`, `--radius-*`, `--shadow-*`, `--duration-*`, `--easing-*` dahil; kaynak taraması ve `StyledClassScanTests`: Unit TAM 8520/8520 yeşil (devam-7, Koşular) |
+| KK2 Vitrin çerçevesi | ✓ | `_StorefrontHeader.cshtml` simgeli hesap/sepet/sipariş takibi (metin korunur), bütünleşik arama; gezinme ve düğmede alt çizgi yok, gövde bağlantısında var; hover/odak/basılı hâl `--color-surface-hover/pressed`, `--color-focus`; altbilgi sütunlu, yasal kimlik satırları okunur — `goruntu/sonra/misafir/home-{390,768,1280}.png` |
+| KK3 Ürün kartı ve ızgara | ✓ | `components.css` 153–154, 209–210 ve `storefront.css` 1125–1126 `aspect-ratio` + `object-fit: cover`; yarıçap, `--shadow-1/2`, hover kalkışı `--lift`; ızgara 4/3/2 — `home-1280` (4), `home-768` (3), `home-390` (2); görselsiz kart yumuşak nötr yüzey + soluk dekoratif simge (`aria-hidden` SVG, `_ProductCard.cshtml`), kart kenarlıksız yüzey + hafif gölge, hover'da gölge derinleşir ve görsel kutusu (`product-card__media`, taşma gizli) hafif yakınlaşır — `prefers-reduced-motion`'da yok (devam-5) |
+| KK4 Vitrin sayfaları | ✓ | ana sayfa, kategori, arama, ürün (galeri, seçenek, adet, sepete ekle), hizmet, referans, Hakkımızda, SSS, İletişim, 404 — `goruntu/sonra/misafir/*`, 29 ekran × 3 genişlik, bakıldı |
+| KK5 Müşteri formları ve akışları | ✓ | giriş, kayıt, şifre, sepet, ödeme, teyit, sipariş takibi, sipariş sayfası, iptal, cayma, ayıp, gecikme feshi, hesap, adresler — `goruntu/sonra/{misafir,uye}/*`; alan/etiket/yardım/hata, birincil/ikincil/tehlikeli düğme, özet kutuları |
+| KK6 Ortak bileşenler | ✓ | mesaj (bilgi kutusu `sepet`, `odeme`), rozetler (sipariş durumları), boş durum (`sepet` misafir), sayaçlar (panel ana sayfa), tablolar (panel listeleri 1280), sayfalama (`panel-islem-izi-1280`), onay penceresi kuralı `components.css`; `goruntu/sonra/*` |
+| KK7 Panel | ✓ | üst satır, sol menü grup başlıkları ve etkin öğe (vurgu yüzeyi), sayfa başlığı, sayaç kartları, liste/tablo, filtreler, form bölümleri kart yüzeyinde, ayrıntı ve ayar ekranları; marka rengi yok (K-1676) — `goruntu/sonra/panel/*` 31 ekran × 3 genişlik, bakıldı |
+| KK8 Duyarlı yerleşim | ✓ | devam-6 son CSS: taşma 390/768/1280 213 satır 0 taşma (`goruntu/m6/cek-sonra.txt`), 320 misafir+üye 40 ekran 0 taşma (`goruntu/olcum-320-devam6.txt`), hedef 284 satır `small=4` hepsi cümle içi bağlantı (`goruntu/hedef-devam6.txt`; WCAG 2.5.8 gerekçesi aşağıda); **panel 31 ekran 320 ölçümü (koşu 4, head 77fa9fdb; her 5 ekranda yeniden giriş, oturum kaybı yok): 31/31 ekranda scroll = client = 320, yönlendirme yok (`kosu-4/panel320.txt`, `kosu-4/panel320.sh`)**; hizmet kaydı ekranı devam-6'da 980 çıkmıştı, şimdi 320/320. devam-5 (kullanıcı gözü düzeltmelerinden sonra): taşma 390/768/1280 213 ölçüm + 320 71 ölçüm, scroll > client 0; dokunma hedefi 320/390/768/1280 bütün liste 284 satır — ilk ölçümde 768/1280'de menü bağlantıları 41 px çıktı, `.site-menu__link` en az dokunma hedefi yapıldı, yeniden ölçüm `small=0` (kalan tek satır: 768/1280 kayıt formunda cümle içi "Kişisel verilerini" bağlantısı 27 px, metin içi bağlantı — dar sınıfta 44 px; bu turda değişmedi) — `goruntu/hedef-devam5.txt`, `goruntu/olcum-320-devam5.txt`. Önceki tur: taşma 320/390/768/1280 bütün liste: 284 ölçüm, OVERFLOW 0 (`goruntu/olcum-son.txt`, head `8e713304`); dar sınıf dokunma hedefi 320+390 bütün liste: 142 satır, `small=0` (`goruntu/hedef-devam3.txt`, `arac/hedef.js`); yönetici hesapları 768/1024 düzeltme sonrası `small=0`. Uzun marka adı: dar sınıfın tek satır kısaltması `04` 2.2.4 / 8.3.2.1 (K-746) ve `NarrowClassTests` kuralıdır, satır bozulmaz ve taşmaz (yardımcı kararı, devam-2); olağan uzunlukta ad ("Demo Atölye") 320/390'da tam görünür (`arac/marka.js`) |
+| KK9 Erişilebilirlik | ✓ (firefox: betikli audit 1/1 + scan 6/6, betiksiz audit 1/1 + scan 6/6, head 77fa9fdb; `kosu-4/a11y-ff-*.txt`) | kontrast tablosu 26 çift, eşik altı 0 (`T613/kontrast.md`, betik `arac/kontrast.js`); odak göstergesi `--color-focus` 7.35:1 ve üstü; `prefers-reduced-motion` `base.css` 120–132 (geçiş 0, `--lift` 0) ve `components.css` 556 (zamanlayıcı animasyonları hareketsiz anahtar karelerle, olaylar tetiklenir — yardımcı kararı 1); üç marka rengi (`#1A56DB` varsayılan, `#F5D90A`, `#1B1F24`) ana sayfa + ürün + sepet 390/1280 — `goruntu/marka/*`, bakıldı, yazı okunur; erişilebilirlik taraması firefox iki yol: Koşular |
+| KK10 Davranış değişmez | ✓ (koşu 4, altı sınıf: aşağıda) | metin eşitliği 213/213, devam-6 son CSS ile yeniden (`goruntu/metin-devam6.txt`; önceki `T613/metin-karsilastirmasi.md`); Unit TAM 8520/8520; head 11526ea4'te: `*WideTableTests` + `*NarrowClassTests` 66/66 (`kosu-3/wide-narrow.txt`), kart sayfa sınıfları 238/238 (`kosu-3/cardpages.txt`), EndToEndFlow chromium Scriptless 4/4 (`kosu-3/e2e-scriptless.txt`); EndToEndFlow chromium Scripted 3/4 — kırmızı `DigitalDownloadAsync` (EndToEndFlowTests.Digital.cs:144, dosya yükleme sonrası `#product-file-id` 25 sn zaman aşımı) origin/main'de (de4fda44) aynı satırda aynı kırmızı (`kosu-3/e2e-scripted.txt`, `kosu-3/e2e-scripted-main.txt`) → T613'ten gelmiyor; **koşu 4 (head 77fa9fdb; `kosu-4/six-*.txt`): FourthDemoAccountTests, FourthDemoCheckoutTests, ScriptlessFlowTests, ScriptlessPathTests, EnterKeyTests, ConfirmWindowTests iki yol:** chromium 73/74, firefox 72/74, webkit 73/74. Kırmızılar: (1) `ScriptlessFlowTests.TheChunkedUpload_…_VALB112` Scripted, üç motorda; origin/main'de (de4fda44) aynı kırmızı (`kosu-4/main-b112-chromium.txt`, 13/14) → T613'ten gelmiyor, E2E Scripted `DigitalDownloadAsync` kırmızısıyla aynı kök (parçalı yükleme, `#product-file-id` boş), kök neden araştırılmadı; (2) `EnterKeyTests.TheDefaultButton_…_K1660` firefox Scripted: gizli varsayılan Kaydet düğmesi 360 px'te `1 x 0,99998` (beklenen `1 x 1`); main'de yeşil (`kosu-4/main-enterkey-ff.txt` 5/5) → T613 yazı boyutlarının kesirli satır konumu. Düzeltme `2c011d9e` (`base.css`: düğme görünüm penceresi köşesine `position: fixed; top/left: 0`; görünür değişiklik yok): `EnterKeyTests` firefox 10/10, chromium+webkit 20/20, `StyledClassScanTests` 19/19 (`kosu-4/enterkey-*-fixed.txt`, `styled-scan.txt`). Öteki beş sınıf ve erişilebilirlik firefox düzeltmeden önceki head'de (77fa9fdb) koşuldu, düzeltmeden sonra yeniden koşulmadı |
+| KK11 Önce/sonra kanıtı | ✓ | `T613/ekranlar.txt` 71 ekran; "önce" `goruntu/once/`, "sonra" `goruntu/sonra/` 390/768/1280; her "sonra" görüntüsüne bakıldı (aşağıdaki tablo) |
+| KK12 Kullanıcı gözü | ✓ | aşağıdaki liste, ekran grubu başına |
+| KK13 Kapsam (K-1674, K-1675, K-1677) | ✓ | yeni yazı tipi, stil dosyası, görsel dosyası, dış istek yok (değişen dosya listesi); dört stil dosyası düzeni korunur; e-posta görünümü (D-2029) ve koyu tema (K-1677) kapsam dışı; D-2030 `DEFERRED_BACKLOG.d/T613.md`'de |
+
+## KK11 — ekran başına "sonra" görüntüsü
+
+| Grup | Ekran | Önce/sonra çekildi | Bakıldı | Görüntü |
+|---|---|---|---|---|
+| misafir | `/` | ✓ | ✓ | `goruntu/sonra/misafir/home-{390,768,1280}.png` |
+| misafir | `/kategori/seramik` | ✓ | ✓ | `goruntu/sonra/misafir/kategori-seramik-{390,768,1280}.png` |
+| misafir | `/arama?q=kupa` | ✓ | ✓ | `goruntu/sonra/misafir/arama-q-kupa-{390,768,1280}.png` |
+| misafir | `/urun/kupa` | ✓ | ✓ | `goruntu/sonra/misafir/urun-kupa-{390,768,1280}.png` |
+| misafir | `/urun/vazo` | ✓ | ✓ | `goruntu/sonra/misafir/urun-vazo-{390,768,1280}.png` |
+| misafir | `/urun/desen-paketi` | ✓ | ✓ | `goruntu/sonra/misafir/urun-desen-paketi-{390,768,1280}.png` |
+| misafir | `/urun/atolye-dersi` | ✓ | ✓ | `goruntu/sonra/misafir/urun-atolye-dersi-{390,768,1280}.png` |
+| misafir | `/hizmetler` | ✓ | ✓ | `goruntu/sonra/misafir/hizmetler-{390,768,1280}.png` |
+| misafir | `/hizmet/ozel-siparis-atolyesi` | ✓ | ✓ | `goruntu/sonra/misafir/hizmet-ozel-siparis-atolyesi-{390,768,1280}.png` |
+| misafir | `/referanslar` | ✓ | ✓ | `goruntu/sonra/misafir/referanslar-{390,768,1280}.png` |
+| misafir | `/referans/otel-seti-projesi` | ✓ | ✓ | `goruntu/sonra/misafir/referans-otel-seti-projesi-{390,768,1280}.png` |
+| misafir | `/hakkimizda` | ✓ | ✓ | `goruntu/sonra/misafir/hakkimizda-{390,768,1280}.png` |
+| misafir | `/sss` | ✓ | ✓ | `goruntu/sonra/misafir/sss-{390,768,1280}.png` |
+| misafir | `/iletisim` | ✓ | ✓ | `goruntu/sonra/misafir/iletisim-{390,768,1280}.png` |
+| misafir | `/sayfa/bakim-rehberi` | ✓ | ✓ | `goruntu/sonra/misafir/sayfa-bakim-rehberi-{390,768,1280}.png` |
+| misafir | `/aydinlatma-metni` | ✓ | ✓ | `goruntu/sonra/misafir/aydinlatma-metni-{390,768,1280}.png` |
+| misafir | `/cerez-politikasi` | ✓ | ✓ | `goruntu/sonra/misafir/cerez-politikasi-{390,768,1280}.png` |
+| misafir | `/islem-rehberi` | ✓ | ✓ | `goruntu/sonra/misafir/islem-rehberi-{390,768,1280}.png` |
+| misafir | `/yok-boyle-bir-sayfa` | ✓ | ✓ | `goruntu/sonra/misafir/yok-boyle-bir-sayfa-{390,768,1280}.png` |
+| misafir | `/giris` | ✓ | ✓ | `goruntu/sonra/misafir/giris-{390,768,1280}.png` |
+| misafir | `/kayit` | ✓ | ✓ | `goruntu/sonra/misafir/kayit-{390,768,1280}.png` |
+| misafir | `/sifre-sifirlama` | ✓ | ✓ | `goruntu/sonra/misafir/sifre-sifirlama-{390,768,1280}.png` |
+| misafir | `/siparis-takibi` | ✓ | ✓ | `goruntu/sonra/misafir/siparis-takibi-{390,768,1280}.png` |
+| misafir | `/sepet` | ✓ | ✓ | `goruntu/sonra/misafir/sepet-{390,768,1280}.png` |
+| misafir | `/siparis/erisim/NhfB6aLt3_wOg4yBXKo8r44bGWDsJN8gIyMYvu9K_kk` | ✓ | ✓ | `goruntu/sonra/misafir/siparis-erisim-NhfB6aLt3-wOg4yBXKo8r44bGWDsJN8gIyMYvu9K-kk-{390,768,1280}.png` |
+| misafir | `/siparis/erisim/NhfB6aLt3_wOg4yBXKo8r44bGWDsJN8gIyMYvu9K_kk/cayma` | ✓ | ✓ | `goruntu/sonra/misafir/siparis-erisim-NhfB6aLt3-wOg4yBXKo8r44bGWDsJN8gIyMYvu9K-kk-cayma-{390,768,1280}.png` |
+| misafir | `/siparis/erisim/zB5CNw2WejHigR7lo7PJ6DZISeJr--nUdfwmYNs3hvE/gecikme-feshi` | ✓ | ✓ | `goruntu/sonra/misafir/siparis-erisim-zB5CNw2WejHigR7lo7PJ6DZISeJr-nUdfwmYNs3hvE-gecikme-feshi-{390,768,1280}.png` |
+| misafir | `/panel/giris` | ✓ | ✓ | `goruntu/sonra/misafir/panel-giris-{390,768,1280}.png` |
+| misafir | `/panel/sifre-sifirlama` | ✓ | ✓ | `goruntu/sonra/misafir/panel-sifre-sifirlama-{390,768,1280}.png` |
+| uye | `/sepet` | ✓ | ✓ | `goruntu/sonra/uye/sepet-{390,768,1280}.png` |
+| uye | `/odeme` | ✓ | ✓ | `goruntu/sonra/uye/odeme-{390,768,1280}.png` |
+| uye | `/hesap` | ✓ | ✓ | `goruntu/sonra/uye/hesap-{390,768,1280}.png` |
+| uye | `/hesap/siparisler` | ✓ | ✓ | `goruntu/sonra/uye/hesap-siparisler-{390,768,1280}.png` |
+| uye | `/hesap/adresler` | ✓ | ✓ | `goruntu/sonra/uye/hesap-adresler-{390,768,1280}.png` |
+| uye | `/siparis/2026-747UYW` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-747UYW-{390,768,1280}.png` |
+| uye | `/siparis/2026-747UYW/teyit` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-747UYW-teyit-{390,768,1280}.png` |
+| uye | `/siparis/2026-747UYW/iptal` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-747UYW-iptal-{390,768,1280}.png` |
+| uye | `/siparis/2026-LPQA8C` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-LPQA8C-{390,768,1280}.png` |
+| uye | `/siparis/2026-LPQA8C/ayip-talebi` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-LPQA8C-ayip-talebi-{390,768,1280}.png` |
+| uye | `/siparis/2026-95JHKE` | ✓ | ✓ | `goruntu/sonra/uye/siparis-2026-95JHKE-{390,768,1280}.png` |
+| panel | `/panel` | ✓ | ✓ | `goruntu/sonra/panel/panel-{390,768,1280}.png` |
+| panel | `/panel/hesabim` | ✓ | ✓ | `goruntu/sonra/panel/panel-hesabim-{390,768,1280}.png` |
+| panel | `/panel/siparisler` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-{390,768,1280}.png` |
+| panel | `/panel/siparisler/01a24408-433e-7a8a-8091-42b8d7ca3146` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-01a24408-433e-7a8a-8091-42b8d7ca3146-{390,768,1280}.png` |
+| panel | `/panel/siparisler/01a24408-7d21-7ee3-be9c-a1a30e890d2a` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-01a24408-7d21-7ee3-be9c-a1a30e890d2a-{390,768,1280}.png` |
+| panel | `/panel/siparisler/01a24406-843a-71a6-8020-c62e9a82784b` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-01a24406-843a-71a6-8020-c62e9a82784b-{390,768,1280}.png` |
+| panel | `/panel/siparisler/01a24408-ac2f-7d68-96d3-7bac2702bb09` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-01a24408-ac2f-7d68-96d3-7bac2702bb09-{390,768,1280}.png` |
+| panel | `/panel/siparisler/01a24408-8a3e-75f2-aede-d9b4e1973ed4` | ✓ | ✓ | `goruntu/sonra/panel/panel-siparisler-01a24408-8a3e-75f2-aede-d9b4e1973ed4-{390,768,1280}.png` |
+| panel | `/panel/talepler` | ✓ | ✓ | `goruntu/sonra/panel/panel-talepler-{390,768,1280}.png` |
+| panel | `/panel/talepler/01a24407-e4b4-75f6-a26e-8a884b1df0a8` | ✓ | ✓ | `goruntu/sonra/panel/panel-talepler-01a24407-e4b4-75f6-a26e-8a884b1df0a8-{390,768,1280}.png` |
+| panel | `/panel/urunler` | ✓ | ✓ | `goruntu/sonra/panel/panel-urunler-{390,768,1280}.png` |
+| panel | `/panel/urunler/yeni` | ✓ | ✓ | `goruntu/sonra/panel/panel-urunler-yeni-{390,768,1280}.png` |
+| panel | `/panel/urunler/01a24406-e3c6-76b4-8beb-4e5b81c27ec3` | ✓ | ✓ | `goruntu/sonra/panel/panel-urunler-01a24406-e3c6-76b4-8beb-4e5b81c27ec3-{390,768,1280}.png` |
+| panel | `/panel/urunler/01a24406-ebce-7a47-8951-e0611e6ce6ff` | ✓ | ✓ | `goruntu/sonra/panel/panel-urunler-01a24406-ebce-7a47-8951-e0611e6ce6ff-{390,768,1280}.png` |
+| panel | `/panel/urunler/01a24407-41b3-7eb6-a28a-18921f551a0a` | ✓ | ✓ | `goruntu/sonra/panel/panel-urunler-01a24407-41b3-7eb6-a28a-18921f551a0a-{390,768,1280}.png` |
+| panel | `/panel/kategoriler` | ✓ | ✓ | `goruntu/sonra/panel/panel-kategoriler-{390,768,1280}.png` |
+| panel | `/panel/kuponlar` | ✓ | ✓ | `goruntu/sonra/panel/panel-kuponlar-{390,768,1280}.png` |
+| panel | `/panel/kurumsal-icerik` | ✓ | ✓ | `goruntu/sonra/panel/panel-kurumsal-icerik-{390,768,1280}.png` |
+| panel | `/panel/kurumsal-icerik/hizmet/01a24407-7c57-78a7-9ecf-5f62e1e596a7` | ✓ | ✓ | `goruntu/sonra/panel/panel-kurumsal-icerik-hizmet-01a24407-7c57-78a7-9ecf-5f62e1e596a7-{390,768,1280}.png` |
+| panel | `/panel/kurumsal-icerik/sss/yeni` | ✓ | ✓ | `goruntu/sonra/panel/panel-kurumsal-icerik-sss-yeni-{390,768,1280}.png` |
+| panel | `/panel/ana-sayfa-ve-menu` | ✓ | ✓ | `goruntu/sonra/panel/panel-ana-sayfa-ve-menu-{390,768,1280}.png` |
+| panel | `/panel/marka` | ✓ | ✓ | `goruntu/sonra/panel/panel-marka-{390,768,1280}.png` |
+| panel | `/panel/uyeler` | ✓ | ✓ | `goruntu/sonra/panel/panel-uyeler-{390,768,1280}.png` |
+| panel | `/panel/satis-ozeti` | ✓ | ✓ | `goruntu/sonra/panel/panel-satis-ozeti-{390,768,1280}.png` |
+| panel | `/panel/islem-izi` | ✓ | ✓ | `goruntu/sonra/panel/panel-islem-izi-{390,768,1280}.png` |
+| panel | `/panel/disa-aktarma` | ✓ | ✓ | `goruntu/sonra/panel/panel-disa-aktarma-{390,768,1280}.png` |
+| panel | `/panel/firma-kimligi-ve-satis` | ✓ | ✓ | `goruntu/sonra/panel/panel-firma-kimligi-ve-satis-{390,768,1280}.png` |
+| panel | `/panel/odeme-yontemleri` | ✓ | ✓ | `goruntu/sonra/panel/panel-odeme-yontemleri-{390,768,1280}.png` |
+| panel | `/panel/kargo-sureler-ve-varsayilanlar` | ✓ | ✓ | `goruntu/sonra/panel/panel-kargo-sureler-ve-varsayilanlar-{390,768,1280}.png` |
+| panel | `/panel/yasal-metinler` | ✓ | ✓ | `goruntu/sonra/panel/panel-yasal-metinler-{390,768,1280}.png` |
+| panel | `/panel/yonetici-hesaplari` | ✓ | ✓ | `goruntu/sonra/panel/panel-yonetici-hesaplari-{390,768,1280}.png` |
+
+Bakış yolu: montajlar (`goruntu/m2/` misafir/üye/panel 768 ve misafir/üye 1280; `goruntu/m3/` bütün 390'lar ve panel 1280) ve tek görüntüler (yönetici hesapları 768/1024, ödeme 768/1280, görselsiz ürünler ve yasal metinler 768). Ödeme 390/768 tam sayfa çekiminde yapışkan "Ödenecek toplam" çubuğu sipariş özeti başlığını örter — "önce"de de aynı, tam sayfa çekiminin yapaylığı (gerçek ekranda çubuk görüş alanının altındadır).
+
+## KK12 — kullanıcı gözü
+
+| Ölçüt | Vitrin (misafir) | Müşteri akışları (üye, misafir sipariş) | Panel |
+|---|---|---|---|
+| Hiyerarşi net (başlık > alt başlık > gövde) | ✓ | ✓ | ✓ |
+| Hizalar tutarlı | ✓ (yasal metin sayfaları sola hizalandı) | ✓ | ✓ (İşlemler menüsü kart sonunda) |
+| Boşluk ritmi tek ölçekten | ✓ | ✓ | ✓ |
+| Birincil eylem tek ve belirgin | ✓ (marka renginde dolu düğme) | ✓ | ✓ (koyu dolu düğme) |
+| Kartlar ve tablolar düzenli | ✓ | ✓ | ✓ |
+| Boş alanlar dengeli | ✓ (görselsiz ürün çerçevesi) | ✓ | ✓ |
+| Çerçeveler arası tutarlılık | ✓ | ✓ | ✓ |
+| "Giydirilmemiş" ekran kalmadı | ✓ | ✓ (ödeme özeti kart) | ✓ |
+
+## Kullanıcı gözü düzeltmeleri (devam-5)
+
+Ana oturumun "sonra" görüntülerine bakışı (11 madde). Yalnız görünüm: metin, akış, DOM sırası değişmedi; yapışkan üst bölüm eklenmedi; yeni değerler `:root` ölçeklerinden. Görüntüler `goruntu/sonra/` (71 ekran × 390/768/1280, yeniden çekildi), önce/sonra montajları `goruntu/m5/` (ana sayfa, kategori, ürün, sepet, ödeme, panel ürünler, panel sipariş ayrıntısı). Metin eşitliği 213/213.
+
+| # | Madde | Durum | Değişiklik / görüntü |
+|---|---|---|---|
+| A1 | Üst boşluk | ✓ | sayfa üstü `--space-5`; ana sayfada okuyucuya özel başlıktan sonraki ilk blok üst boşluksuz (1280'de ~90 → ~30 px) — `m5/home.png`, `sonra/misafir/home-{390,1280}.png` |
+| A2 | Görselsiz ürün yer tutucusu | ✓ | kartta nötr yüzey + soluk `aria-hidden` SVG simge, kesik çizgi yok; panel ürün listesinde görselsiz hücrede aynı küçük yer tutucu (CSS, ölçek renkleri) — `m5/kategori-seramik.png`, `m5/panel-urunler.png` |
+| A3 | Panel tablo dikey hiza | ✓ | bütün hücreler `vertical-align: middle`; tablo içi kayıt bağlantısı alt çizgisiz, orta kalınlık, hover'da çizgi — `m5/panel-urunler.png` |
+| A4 | Ödeme yasal listesi | ✓ | `.checkout__guide` madde imi yok (metnin kendi numarası kalır) — `m5/odeme.png` |
+| A5 | Fieldset başlıkları | ✓ | `fieldset > legend` kutunun içinde, bölüm başlığı gibi (bütün formlar) — `m5/odeme.png` ("Adres defteriniz", "Ödeme yöntemi", "Onaylar") |
+| A6 | Altbilgi dengesi | ✓ | kimlik bloğu sıkı ızgara (etiket 9rem / değer), iki bağlantı sütunu ince ayraçla ve başlık hizasında; DOM sırası aynı — `m5/home.png` |
+| A7 | Panel liste süzgeçleri | ✓ | geniş sınıfta etiketler alanların üstünde, alanlar ve "Ara" tek satırda (`.list-search` ızgara) — `m5/panel-urunler.png` |
+| B8 | Tipografi ve ritim | ✓ | sayfa başlığı 1.5/1.875/2.25 rem (dar/orta/geniş), bölüm başlığı 1.5/1.875 rem kalın, negatif harf aralığı; ana sayfa bölümleri arası `--space-7`/`--space-8` — `m5/home.png` |
+| B9 | Ürün kartı | ✓ | kenarlıksız yüzey + `--shadow-1`, hover `--shadow-3` + görselde 1.04 yakınlaşma (taşma gizli, azaltılmış harekette yok); ad orta kalınlık, fiyat kalın; hizmet/referans kartları aynı aile — `m5/kategori-seramik.png`, `sonra/misafir/hizmetler-*.png` |
+| B10 | Üst bölüm | ✓ | sosyal bağlantılar ince, soluk, küçük satır (üst iç boşluk 0); menü öğesi yumuşak hover zemini, yarıçaplı, etkin öğe işareti korunur; yapışkan yok — `m5/home.png` |
+| B11 | Özet kutuları | ✓ | ürün bilgi alanı, sepet özeti ve ödeme özeti aynı kart dili (yüzey, `--radius-3`, `--shadow-2`, `--space-5`) — `m5/urun-kupa.png`, `m5/sepet.png`, `m5/odeme.png` |
+
+Kontrast: yeni metin renk çifti yok (sosyal bağlantılar `--color-text-muted` beyaz üstünde — tablodaki mevcut çift; yer tutucu simgesi dekoratif).
+
+## Kullanıcı gözü düzeltmeleri (devam-6)
+
+Devam-5 sonrası `goruntu/sonra/` 71 ekran × 390/768/1280 son CSS ile yeniden çekildi; **213 görüntünün hepsine bakıldı**. Montajlar (300 px / 220 px sütun, uzun sayfalar 1600 px'te kırpık, alt kısım ortak altbilgi): `goruntu/m6/w1280-1…12.png`, `goruntu/m6/w768-1…12.png`, `goruntu/m6/w390-1…9.png`; önce/sonra montajları `goruntu/m5/` (`home`, `urun-kupa`, `odeme`, `panel-urunler`, `sepet`, `kategori-seramik`, `panel-siparisler-…`) yeniden üretildi. Bulunan ve düzeltilen iki kusur (yalnız CSS, metin/akış/DOM değişmedi):
+
+1. Görselsiz ürün sayfası (vazo, desen paketi, atölye dersi; 768/1280): galeri yeri kesik çizgili boş kutu idi; şimdi yüzey + `--shadow-1` + ortada soluk görsel simgesi (CSS kenarlık ve gradyan; `data:` SVG CSP `img-src 'self'` yüzünden engelli, bu yüzden görsel dosyası/maske yok) — `storefront.css` `.product__gallery:not(:has(.product__image))` bloğu (dosya sonu).
+2. Boş durum kutusu (`.empty-state`, ör. misafir boş sepet): kesik çizgi yerine düz yumuşak çizgi (`--color-border-subtle`) + `--shadow-1` — `components.css` dosya sonu.
+
+Değişen 9 görüntü (misafir sepet ×3, urun-vazo/desen-paketi/atolye-dersi ×768/1280; md5 ile tespit) yeniden çekilip bakıldı: `goruntu/m6/degisen-d6.png`, `degisen-d6b.png`, `k/vazo-g.png`; öteki 204 görüntü bayt bayt aynı. Kusur sayılmayanlar: ödeme 768/390 tam sayfa çekiminde yapışkan alt "Ödenecek toplam" çubuğunun özet başlığını örtmesi (önceden var olan çubuk, çekim yapaylığı); panel ürünler 390'da Tabak/Kupa görselinin boş görünmesi (`loading="lazy"`, tam sayfa çekimde yüklenmiyor; 768/1280'de görünür — `goruntu/m6/pu/`).
+
+**11 maddenin öz denetimi** (her satır `grep -n` ile kaynakta yeniden bulundu, satır `src/Shopfolio.Web/wwwroot/css/` altında; görüntü yolu devam-5 tablosunda ve m6 montajlarında):
+
+| # | Kanıt (grep) | Görüntü |
+|---|---|---|
+| A1 | `storefront.css` 2947–2949 (`padding-block-start: var(--space-5)`), 2951–2953 (ana sayfa ilk blok üst boşluksuz) | ✓ `m5/home.png`, `m6/w1280-1.png`, `m6/w390-1.png` |
+| A2 | `components.css` 1575–1583 (`.product-card__image--empty`, kesik çizgi yok), `admin.css` 2339–2345 (panel hücre yer tutucusu), `storefront.css` ürün sayfası simgesi (devam-6) | ✓ `m5/kategori-seramik.png`, `m5/panel-urunler.png`, `m6/k/vazo-g.png` |
+| A3 | `admin.css` 2321–2324 (`vertical-align: middle`), 2327–2335 (`.panel-table__cell > a:first-child` alt çizgisiz, hover'da çizgi) | ✓ `m5/panel-urunler.png` |
+| A4 | `storefront.css` 3044–3047 (`.checkout__guide` `list-style: none`) | ✓ `m5/odeme.png` |
+| A5 | `components.css` 1543–1553 (`fieldset > legend` kutu içinde, `legend + *` `clear`) | ✓ `m5/odeme.png` |
+| A6 | `storefront.css` 3051–3082 (`.identity-block__row` 3051 ve 3066, `.site-footer__grid` 3073, bağlantı sütunu ayracı 3078) | ✓ `m5/home.png`, `m6/w1280-1.png` |
+| A7 | `admin.css` 2354–2372 (`.list-search` ızgara, geniş sınıf) | ✓ `m5/panel-urunler.png` |
+| B8 | `base.css` 91 (`--letter-spacing-tight`); `storefront.css` 2955–2984 (`.storefront .page__main h1`, `.category-title`, `.home-block__title`, `--font-size-title`), `admin.css` 2032/2102/2254 (panel başlıkları) | ✓ `m5/home.png` |
+| B9 | `components.css` 1556–1572 (`.product-card__media`, `--card-zoom: 1.04`), 1613–1616 (azaltılmış hareket) | ✓ `m5/kategori-seramik.png` |
+| B10 | `storefront.css` 2995–3027 (sosyal bağlantı satırı), 2607–2625 (`.site-menu__link` yumuşak hover, alt çizgisiz); `position: sticky/fixed` eklenmedi | ✓ `m5/home.png` |
+| B11 | `storefront.css` 3029–3036 (`.product__info`, `.cart__summary`: `--radius-3`, `--shadow-2`, `--space-5`), 2450–2456 (`.checkout__summary` aynı değerler) | ✓ `m5/urun-kupa.png`, `m5/sepet.png`, `m5/odeme.png` |
+
+**Ölçek dışı değerler (gerekçe):**
+
+| Değer | Yer | Gerekçe |
+|---|---|---|
+| Yer tutucu `3rem` × `3rem` | `admin.css` 1067–1068, 2340–2341 (panel ürün tablosu görsel hücresi) | `--space-7` de `3rem`'dir (`base.css` 71); boyut görselin tablo hücresindeki gerçek boyutuyla eşleşir, yeni bir ölçek adı gerekmez; yalnız boyut, renk ölçekten |
+| Etiket sütunu `9rem` | `storefront.css` 3067 (`.identity-block__row`) | altbilgi kimlik bloğunda en uzun etiketi tek satırda tutan genişlik; ölçekte (`--space-*`) karşılığı yok (ızgara sütun genişliği, aralık değil) |
+| Yakınlaşma `1.04` | `components.css` 1570 (`--card-zoom`) | kart görselinin üzerine gelince hafif yakınlaşma; ölçekte karşılığı yok (ölçek değil dönüşüm çarpanı), `prefers-reduced-motion`'da yok (1613) |
+| Simge `22%` genişlik, `17 / 15` oran | `storefront.css` 3102–3103 | görselsiz ürün sayfası simgesi, galeri kutusuna oranlı; dekoratif, yalnız CSS çizimi |
+
+**Cümle içi 27 px bağlantılar:** kayıt formunda "Kişisel verilerini" ve panel ödeme yöntemleri ipucundaki "Havale ödeme süresi…" bağlantıları 768/1280'de 27 px yüksekliktedir (`goruntu/hedef-devam6.txt`, `small=4`, hepsi bu ikisi). Bunlar cümle içindeki (satır içi) bağlantılardır; WCAG 2.5.8 "Target Size (Minimum)" ölçütü satır içi hedefleri istisna tutar (hedef bir metin bloğu içinde ve satır yüksekliğiyle sınırlıdır). Değiştirilmedi; dar sınıfta (320/390) hedef 44 px.
+
+**Panel 320:** koşu 4'te ölçüldü, 31/31 ekran taşmasız (KK8). Misafir+üye 40 ekran 320'de 0 taşma.
+
+## Kullanıcı gözü 2 (devam-8, madde 12–15)
+
+Ana oturumun ikinci bakışı: sepet satırları "önce" ile neredeyse aynıydı. Yalnız `storefront.css` dosya sonu bloğu değişti (cshtml, JS, C#, görünür metin, DOM sırası, form ve işleyici değişmedi; ham renk/piksel yok, hepsi `base.css :root` değişkeni; yeni geçiş/animasyon yok).
+
+| # | Kanıt (CSS) | Durum |
+|---|---|---|
+| 12 | `.cart__lines` kartlar arası boşluk; `.cart-line` yüzey + ince çizgi + `--radius-3` + `--shadow-1` + iç boşluk; `.cart-line__image` ilk sütunda 64 px (`--space-8`), `--radius-2`; ad orta kalınlık, alt çizgisiz, hover/odakta çizgi; birim fiyat soluk küçük; satır toplamı ilk satırın sonunda, kalın | ✓ görüntüde (koşu 5): üye sepeti görselli (Kupa, Sürahi, Tabak), görselsiz + dijital (Desen Paketi), seçenekli görselsiz (Vazo "Kırmızı"), misafir (Vazo + Kupa) — `impl/T613/kosu-5/montaj/sepet-once-sonra.png`, `durumlar-a.png`, `durumlar-b.png` |
+| 13 | `.cart-line__quantity` ve `.cart-line__remove` aynı ızgara satırında (`order` ile; DOM sırası aynı); sayı alanı 5rem (`calc(var(--space-8) + var(--space-4))`); "Çıkar" çerçevesiz metin düğmesi, `min-height: var(--touch-target)`; hata özetli reddedilen adette form satırlarını karta verir (subgrid, ≥380 px), "Çıkar" denetim satırında | ✓ (koşu 5, düzeltme `7a4a12af`): iki kusur bulundu ve düzeltildi — (1) 4rem alanda gönderilen "999" kesik görünüyordu; (2) adet 0 ile reddedilende (hata özeti formun başında) "Çıkar" özetin hizasındaydı. Sonra: `durumlar-a.png` (`sepet-red-*`, `sepet-red0-*`), `durumlar-b.png`. 320 px'te denetimler sarıldığı için "Çıkar" özet hizasında kalır (dar sınıfta sarılma serbest; `durumlar-c.png`). Dijital satırda "Çıkar" birim fiyat satırının sağında — kusur sayılmadı |
+| 14 | `.cart-line__quantity > .change-notice` `--font-size-xsmall`, soluk, denetim satırının altında (`order`; DOM yeri aynı) | ✓ görüntüde (betikli yol, ilk adet formunda): `sepet-once-sonra.png`, `durumlar-a.png` |
+| 15 | Sepet + ödeme 390/768/1280 önce/sonra, metin eşitliği, taşma/hedef, değişen sınıfların tarayıcı testleri | Görüntü ✓: 28 "sonra" görüntüsünün (7 durum × 320/390/768/1280) hepsine bakıldı (`kosu-5/montaj/`). Metin ✓: origin/main ile aynı veri, aynı durum, betikli + betiksiz **60/60 eşit**, üye sepet/ödeme `goruntu/once` ile **6/6 eşit** (`kosu-5/metin.txt`). Taşma ✓: 60 ölçüm satırı 320/390/768/1280, **0 taşma** (`kosu-5/olcum-t613.txt`). Hedef ✓: Çıkar, Güncelle, sayı alanı, ad bağlantısı her satırda 44 px (152/120/120/152 ölçüm). Tarayıcı test sınıfları: **bekliyor** (koşu 5 bütçesi; Unit `StyledClassScanTests` 19/19) |
+
+Ödeme özeti aynı dile çekildi: `.checkout__line` ince ayırıcı, ad orta kalınlık, adet küçük soluk, tutar yarı kalın. Docker'sız koşu: Release build 0 uyarı, Unit TAM 8520/8520, `StyledClassScanTests` 19/19 (`impl/T613/devam-8/`).
+
+## Koşular
+
+Koşu 7 (head `a187d5c1`, kod 1e75171e ile aynı; `impl/T613/kosu-sonuc-7.md`, çıktılar `impl/T613/kosu-7/`): restore --locked-mode, build 0 uyarı 0 hata, bundle rc=0. Koşu 6'daki 10 zaman aşımlı test chromium'da yeniden koşuldu, **hepsi yeşil** (ScriptlessPath VALB096/098 Scripted 2/2, VALB100/104 Scriptless 2/2, FourthDemoAccount P47 iki yol 2/2, ValidationState KK2 Scripted 111/111 — E-17/E-25/E-34/E-37 dahil; işlemci yükü koşu öncesi %26–%74); zaman aşımları T613'ten değil makine yükünden (koşu 6'da ~%94) geldi, main'de koşuya gerek kalmadı. `*NarrowClassTests` + `*WideTableTests` üç motor iki yol **65/66**, kırmızı 1: WideTable webkit Scripted `GotoAsync` "load" 30 sn zaman aşımı (assert değil; `k4-all.txt`, CPU %27→%56); aynı test tekrar koşuldu yeşil (`k4-rerun.txt`, 2/2). Erişilebilirlik firefox dört ayrı çağrı: Scripted audit 1/1, Scripted scan+criteria 6/6, Scriptless audit 1/1, Scriptless scan+criteria 6/6 (`a11y-ff-*.txt`). Kırmızı kalan yok; beklenti gevşetilmedi, kod değişmedi. CPU kayıtları `*.cpu.txt`.
+
+Koşu 6 (head `1e75171e`, `impl/T613/kosu-sonuc-6.md`, BÖLÜNDÜ): restore --locked-mode, build 0 uyarı 0 hata; 11 tarayıcı sınıfı chromium iki yol **248/260** (`impl/T613/kosu-6/k2-chromium.txt`, 46 dk, makine ~%94 CPU). Kırmızı 12: iki bilinen (EndToEndFlow Scripted Digital.cs:144, ScriptlessFlow VALB112 Scripted; T613 dışı, main'de de) + 10 Playwright 30 sn zaman aşımı (ScriptlessPath VALB096/098/100/104, FourthDemoAccount P47 iki yol, ValidationState KK2 E-17/E-25/E-34/E-37 Scripted); kök neden kanıtlanmadı, yeniden koşulmadı. firefox/webkit, Narrow+WideTable, erişilebilirlik firefox KOŞULMADI.
+
+Koşu 5 (head `7a4a12af`, `impl/T613/kosu-sonuc-5.md`; görüntü ortamı parça C): restore --locked-mode, build 0 uyarı 0 hata; madde 15 ölçümleri (yukarıda); Unit `StyledClassScanTests` **19/19**. Not: görüntü ortamı ek verisinde iki sepet satırı aynı `created_at` ve rastgele kimlikle kuruluyor, satır sırası kurulumdan kuruluma değişiyor (ürün kuralı: `CreatedAt`, sonra `Id`); karşılaştırmada iki kurulumda da sıra aynı tutuldu. **Bekliyor:** sepet/ödeme tarayıcı sınıfları (`AccessibilityCriteriaTests`, `AccessibilityScanTests` firefox iki yol, `ConfirmWindowTests`, `EmptyStateTests`, `EndToEndFlowTests`, `FourthDemoCheckoutTests`, `ProductPageObservationTests`, `ScreenInventoryTests`, `ScriptlessFlowTests`, `ScriptlessPathTests`, `ValidationStateTests`) üç motor, `NarrowClassTests`, `WideTableTests`.
+
+Devam-7 (kod head `58dd0e34`; bu tur yalnız rapor değişti): `dotnet restore --locked-mode` temiz, `dotnet build -c Release` 0 uyarı 0 hata, Unit TAM (`StyledClassScanTests` dahil) **8520/8520 yeşil, 0 hata, 9 dk 38 sn** (`impl/T613/kosu-devam7/unit.txt`). Docker motoru yanıt vermediği için Integration ve tarayıcı koşuları yapılmadı.
+
+Koşu 2 (head `514dbf36`, `impl/T613/kosu-sonuc-2.md`): `*WideTableTests` + `*NarrowClassTests` üç motor iki yol **66/66**, kart sayfa testleri (`ListComponentPageTests`, `ProductPageObservationTests`, `EmptyStateTests`, `FrameLayoutTests`, `FrameSourceScanTests`, `ListSourceScanTests`, `MemberRecordPageTests`, `StorefrontHomeAndCategoryTests`) **238/238**; EndToEndFlow chromium Scripted 3/4 (1 zaman aşımı: `ProductFormRowsAsync` `GotoAsync /panel/urunler/yeni` 30 sn; kök neden kanıtlanmadı); Scriptless 0/4 ortam (Docker çöktü, Npgsql bağlantı zaman aşımı, ürün hatası değil). Devam-4 karşılaştırması (aşağıda): origin/main'de de aynı koşu 3/4 ve başka yerde zaman aşımı.
+
+**Bekliyor (Docker):** EndToEndFlow chromium Scripted ve Scriptless (yeni head), erişilebilirlik firefox iki yol, FourthDemoAccount/Checkout, Scriptless*, EnterKey, ConfirmWindow üç motor, Wide+Narrow ve kart sayfa testlerinin devam-6 CSS ile yeniden koşusu (koşu 2'den sonra `58dd0e34` CSS'i değişti), değişen sayfa sınıfları; panel 320 taşma ölçümü.
+
+Devam-5 (head bu turun commit'i): Unit TAM 8520/8520 yeşil (`StyledClassScanTests` dahil; `impl/T613/kosu-devam5/unit.txt`). Integration `*WideTableTests` + `*NarrowClassTests` üç motor iki yol, EndToEndFlow chromium iki yol, erişilebilirlik firefox iki yol, değişen sayfa sınıfları: **bekliyor** (bütçe; ayrı koşu işçisine).
+
+EndToEndFlow kök neden (devam-4, tek motor chromium + Scripted):
+
+| Kod | Sonuç | Kırmızı yeri |
+|---|---|---|
+| dal e35b93d3 | 3/4, 1 kırmızı | `CouponsAsync` (Catalog.cs:291) `GotoAsync` "load" 30 sn zaman aşımı |
+| origin/main de4fda44 | 3/4, 1 kırmızı (aynı test) | `DigitalDownloadAsync` (Digital.cs:144) `WaitForFunctionAsync` 25 sn zaman aşımı |
+
+Sonuç: T613 kodu olmayan main de yerelde aynı testte zaman aşımıyla kırmızı, kırmızı yeri koşudan koşuya değişiyor — yerel zaman aşımı kararsızlığı, T613 dışı; CI e35b93d3 blocking chromium yeşil. Beklenti gevşetilmedi.
+
+Önceki turlar: test koşuları ayrı bir koşu işçisinde aynı head'de yürür — koşu işçisi, `impl/T613/kosu-sonuc.md`: **bekliyor** (Unit TAM, `StyledClassScanTests`, `WideTableTests`, `NarrowClassTests`, değişen sayfaların tarayıcı testleri üç motor, erişilebilirlik firefox iki yol, ilgili Integration sınıfları, `dotnet format` — değişen `.cs` yok).
+
+Görüntü ortamı ölçümleri (bu rapor): taşma 284/284 temiz, dokunma hedefi 142/142 temiz, metin 213/213 eşit, kontrast 26/26.

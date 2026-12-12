@@ -232,6 +232,14 @@ textarea {
     border: 0;
 }
 
+/* The default "Kaydet" of a form (K-1660) is for the Enter key only. It is pinned to the viewport corner: left where the text above it ends it would sit on a fractional line (the page's text sizes
+   are rem fractions), and Firefox reports a 1px box on such a line as 0.99998 tall. */
+button.u-visually-hidden[form][aria-hidden="true"] {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
 /* One text line that is cut: only the three exceptions of 04 8.3.2 use it (the long brand name on a narrow storefront header, the administrator's name in the panel's top row). */
 .u-single-line {
     display: block;

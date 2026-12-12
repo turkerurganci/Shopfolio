@@ -1908,7 +1908,7 @@
     flex: 1 0 100%;
 }
 
-.cart-line__quantity > input {
+.cart-line__controls > input {
     inline-size: 5rem;
     min-height: var(--touch-target);
 }
@@ -3142,7 +3142,7 @@ section.operation-screen__refund {
     background: var(--color-surface-alt);
 }
 
-/* The name, the option values and the unit price stand beside the picture; a line with no picture gives them the first column too. */
+/* The name, the option values and the unit price stand beside the picture - on every line, so the names of the lines share one column. */
 .cart-line > .cart-line__name,
 .cart-line > .cart-line__options,
 .cart-line > .cart-line__price {
@@ -3150,10 +3150,36 @@ section.operation-screen__refund {
     order: 1;
 }
 
-.cart-line:not(:has(.cart-line__image)) > .cart-line__name,
-.cart-line:not(:has(.cart-line__image)) > .cart-line__options,
-.cart-line:not(:has(.cart-line__image)) > .cart-line__price {
-    grid-column: 1 / span 2;
+/* A line with no picture keeps the picture's place: the same rounded square, a calm surface with a faint picture symbol (decorative, not in the
+   text; drawn with borders and gradients as on the product page), so its name stands in the names' column (T613 devam 9, D-2032). */
+.cart-line {
+    min-block-size: calc(var(--space-8) + var(--space-4) * 2);
+}
+
+.cart-line:not(:has(.cart-line__image))::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+.cart-line:not(:has(.cart-line__image))::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--space-4) + var(--space-8) / 2);
+    inset-inline-start: calc(var(--space-4) + var(--space-8) / 2);
+    transform: translate(-50%, -50%);
+    inline-size: calc(var(--space-8) * 0.4);
+    aspect-ratio: 17 / 15;
+    border: calc(var(--border-width) * 2) solid var(--color-border);
+    border-radius: var(--radius-1);
+    background:
+        radial-gradient(circle at 32% 36%, var(--color-border) 0 9%, transparent 10%),
+        linear-gradient(to bottom right, transparent calc(50% - var(--border-width)), var(--color-border) calc(50% - var(--border-width)) calc(50% + var(--border-width)), transparent calc(50% + var(--border-width))) right bottom / 70% 60% no-repeat;
 }
 
 /* Item 12: the name is a calm title - medium weight, no underline; it is marked under the pointer and with the keyboard's focus. */
@@ -3215,34 +3241,33 @@ section.operation-screen__refund {
 }
 
 /* Item 13: the field is just wide enough for a quantity - three digits beside the number field's own arrows (at 4rem a sent "999" was cut). */
-.cart-line__quantity > input {
+.cart-line__controls > input {
     inline-size: calc(var(--space-8) + var(--space-4));
 }
 
+/* Item 13: "Adet", the field and "Güncelle" are one group (a structural wrapper, T613 devam 9) that wraps by itself where the class is too narrow for one row. */
+.cart-line__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+}
+
 /* Item 13, a refused quantity: the error summary opens the form, so the form lends its rows to the card (subgrid) - summary, controls, notice, message - and
-   "Çıkar" spans the first two of them, standing at the foot of the controls' row instead of beside the summary. Where the controls would not fit on one row
-   (the narrowest screens) the form keeps wrapping as before. */
-@media (min-width: 380px) {
-    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__quantity {
-        display: grid;
-        grid-row: span 4;
-        grid-template-rows: subgrid;
-        grid-template-columns: auto auto minmax(0, 1fr);
-        justify-items: start;
-        align-items: center;
-    }
+   "Çıkar" spans the first two of them, standing at the foot of the controls' row instead of beside the summary. The controls are one grid item that wraps
+   inside itself, so no width condition is needed: on the narrowest screens "Güncelle" goes under the field and "Çıkar" stays at the foot of that row
+   (09 §16.1 item 7 - the only width conditions are the two limits; the 380px condition of 7a4a12af is gone). */
+.cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__quantity {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+}
 
-    .cart-line__quantity > .error-summary,
-    .cart-line__quantity > .change-notice,
-    .cart-line__quantity > .message {
-        grid-column: 1 / -1;
-        justify-self: stretch;
-    }
-
-    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__remove {
-        grid-row: span 2;
-        align-self: end;
-    }
+.cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__remove {
+    grid-row: span 2;
+    align-self: end;
 }
 
 /* Item 14: the notice of the quantity forms is a small, faint help line under the controls' row, not a sentence above them (its place in the markup stays). */
@@ -3293,4 +3318,33 @@ section.operation-screen__refund {
 
 .checkout__line-amount {
     font-weight: var(--font-weight-semibold);
+}
+
+/* ---- T613 devam 9 (D-2031): the access screens speak one language ---------------------------------------------------------------------------------------------------------------
+   Sign-in, registration, password reset and order tracking stand in one centred card of a bounded width - the panel's sign-in and reset do the same
+   (admin.css). Look only: the card is a structural wrapper (or a class on the screen's own section); the content, its order and its text stay. */
+.access-card {
+    display: grid;
+    gap: var(--space-4);
+    max-inline-size: 32rem;
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.access-card > * {
+    margin-block: 0;
+}
+
+.access-card > .standalone-link + .standalone-link {
+    margin-block-start: calc(var(--space-2) * -1);
+}
+
+@media (min-width: 768px) {
+    .access-card {
+        padding: var(--space-6);
+    }
 }

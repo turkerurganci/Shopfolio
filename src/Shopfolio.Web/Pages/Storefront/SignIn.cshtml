@@ -21,6 +21,8 @@
 @section Head {
     @Search.Head(ViewContext.HttpContext, RecordPages.ClosedScreen(SignInTexts.ScreenName, ViewContext.HttpContext.GetStorefrontFrame()?.Brand.BrandName, FramePaths.SignIn))
 }
+@* T613 devam 9 (D-2031): the screen stands in one centred card - a structural wrapper only, the content and its order stay. *@
+<div class="access-card">
 <h1>@SignInTexts.ScreenName</h1>
 @* The forgery check's 400 (07 2.5.4; D-1843): the action-level message in place at the page's head (04 2.7.3.1, 2.3.1.2), as on the category tree (D-1844). *@
 @if (Model.ForgeryRefused)
@@ -90,3 +92,4 @@ else
 }
 <p class="standalone-link"><a href="@FramePaths.PasswordReset">@SignInTexts.ForgotLink</a></p>
 <p class="standalone-link"><a href="@FramePaths.Register">@SignInTexts.RegisterLink</a></p>
+</div>

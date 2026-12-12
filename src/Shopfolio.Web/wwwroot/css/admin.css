@@ -2032,8 +2032,31 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     letter-spacing: var(--letter-spacing-tight);
 }
 
+/* T613 devam 9 (D-2031): the screens without the frame (sign-in, reset, invitation, the landing steps) stand in one centred card of a bounded width,
+   as the storefront's access screens do; on a narrow screen the card keeps a margin from the edges. */
 .panel-bare__content {
-    padding-block: var(--space-7);
+    margin-block: var(--space-6);
+    margin-inline: max(var(--space-4), calc((100% - 32rem) / 2));
+    padding: var(--space-5) var(--space-4);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.panel-bare__content > :first-child {
+    margin-block-start: 0;
+}
+
+.panel-bare__content > :last-child {
+    margin-block-end: 0;
+}
+
+@media (min-width: 768px) {
+    .panel-bare__content {
+        margin-block: var(--space-7);
+        padding: var(--space-6);
+    }
 }
 
 /* The side menu. */

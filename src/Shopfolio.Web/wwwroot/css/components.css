@@ -1615,3 +1615,10 @@ fieldset > legend + * {
         --card-zoom: 1;
     }
 }
+
+/* Empty states: a calm card - a solid soft line and a light shadow instead of the dashed frame that read as unfinished (T613 user's-eye, devam-6). */
+.empty-state {
+    border-style: solid;
+    border-color: var(--color-border-subtle);
+    box-shadow: var(--shadow-1);
+}

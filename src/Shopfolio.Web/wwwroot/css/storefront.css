@@ -3080,3 +3080,31 @@ section.operation-screen__refund {
         border-inline-start: var(--border-width) solid var(--color-border-subtle);
     }
 }
+
+/* A product with no picture on its own page: the same calm surface and faint picture symbol as the product card, no dashed frame
+   (T613 user's-eye A2, devam-6). The symbol is drawn with CSS borders and gradients (decorative, not in the text; the CSP blocks data: images); the narrow class still shows nothing. */
+@media (min-width: 768px) {
+    .product__gallery:not(:has(.product__image)) {
+        position: relative;
+    }
+
+    .product__gallery:not(:has(.product__image))::before {
+        border-color: transparent;
+        box-shadow: var(--shadow-1);
+    }
+
+    .product__gallery:not(:has(.product__image))::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        transform: translate(-50%, -50%);
+        width: 22%;
+        aspect-ratio: 17 / 15;
+        border: calc(var(--border-width) * 2) solid var(--color-border);
+        border-radius: var(--radius-2);
+        background:
+            radial-gradient(circle at 32% 36%, var(--color-border) 0 7%, transparent 8%),
+            linear-gradient(to bottom right, transparent calc(50% - var(--border-width)), var(--color-border) calc(50% - var(--border-width)) calc(50% + var(--border-width)), transparent calc(50% + var(--border-width))) right bottom / 70% 60% no-repeat;
+    }
+}

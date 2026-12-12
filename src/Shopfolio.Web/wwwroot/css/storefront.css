@@ -3214,9 +3214,35 @@ section.operation-screen__refund {
     order: 4;
 }
 
-/* Item 13: the field is just wide enough for a quantity. */
+/* Item 13: the field is just wide enough for a quantity - three digits beside the number field's own arrows (at 4rem a sent "999" was cut). */
 .cart-line__quantity > input {
-    inline-size: var(--space-8);
+    inline-size: calc(var(--space-8) + var(--space-4));
+}
+
+/* Item 13, a refused quantity: the error summary opens the form, so the form lends its rows to the card (subgrid) - summary, controls, notice, message - and
+   "Çıkar" spans the first two of them, standing at the foot of the controls' row instead of beside the summary. Where the controls would not fit on one row
+   (the narrowest screens) the form keeps wrapping as before. */
+@media (min-width: 380px) {
+    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__quantity {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        justify-items: start;
+        align-items: center;
+    }
+
+    .cart-line__quantity > .error-summary,
+    .cart-line__quantity > .change-notice,
+    .cart-line__quantity > .message {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+    }
+
+    .cart-line:has(> .cart-line__quantity > .error-summary) > .cart-line__remove {
+        grid-row: span 2;
+        align-self: end;
+    }
 }
 
 /* Item 14: the notice of the quantity forms is a small, faint help line under the controls' row, not a sentence above them (its place in the markup stays). */

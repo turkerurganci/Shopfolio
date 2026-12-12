@@ -224,3 +224,13 @@ Sonuç: T613 kodu olmayan main de yerelde aynı testte zaman aşımıyla kırmı
 Önceki turlar: test koşuları ayrı bir koşu işçisinde aynı head'de yürür — koşu işçisi, `impl/T613/kosu-sonuc.md`: **bekliyor** (Unit TAM, `StyledClassScanTests`, `WideTableTests`, `NarrowClassTests`, değişen sayfaların tarayıcı testleri üç motor, erişilebilirlik firefox iki yol, ilgili Integration sınıfları, `dotnet format` — değişen `.cs` yok).
 
 Görüntü ortamı ölçümleri (bu rapor): taşma 284/284 temiz, dokunma hedefi 142/142 temiz, metin 213/213 eşit, kontrast 26/26.
+
+## Doğrulama
+
+**Tur 1 — ✗ FAIL (2026-12-12, head `e981b4c8`, bağımsız doğrulayıcı; tam rapor `impl/T613/dogrulama-raporu-r1.md`).** Bulgu sayısı 1, düzeltme gerekli.
+
+| # | Bulgu | Seviye / sınıf | Kanıt |
+|---|---|---|---|
+| 1 | `storefront.css` `@media (min-width: 380px)` (`7a4a12af`, reddedilen adette kontrol satırı) `09` §16.1 madde 7'yi çiğniyor: öteki dosyaların `@media` koşulları yalnız 768 ve 1024'ü yazar. `FrameSourceScanTests.TheBaseFile_DefinesTheTwoLimitsOnce_AndEveryWidthConditionOfEveryFileIsOneOfThem_KK1` kırmızı; PR CI'ında "3. Unit test" (7811/1) ve CI Gate kırmızı. KK1 ve KK10 (testler yeşil) karşılanmıyor. | ORTA, S1 (CI kırmızı → FAIL) | yerel Unit 3353/3354; CI run `48999319589` |
+
+Doğrulayıcının kabul kriteri tablosu: KK1 ✗, KK2–KK9 ✓, KK10 ✗ (metin eşitliği 154/154 ✓, JS kapalı yerleşim ✓, Unit kırmızı), KK11 ✓, KK12 ✓, KK13 ✓, K-1674/K-1675/K-1677 ✓; kullanıcı gözü 1–15 ✓ (13'ün uygulaması bulgu 1'e bağlı). Kendi çekimi: origin/main `de4fda44` ↔ head 71 ekran 390/1280, sepet/ödeme 320/390/768/1280 ve reddedilen adet; taşma 284/284 temiz, dar sınıf hedef `small=0`; üç marka rengi okunur; Narrow+WideTable üç motor 66/66; erişilebilirlik firefox iki yol 1/1+6/6 ×2; sepet/ödeme/kart sınıfları 202/206, dört zaman aşımı yalıtık tekrarda yeşil. Uyuşmazlık: bu raporun KK1/KK10 "Unit TAM 8520/8520" kanıtı `58dd0e34`'ten, 380 px koşulundan önce. K-notları: D-2031, D-2032.

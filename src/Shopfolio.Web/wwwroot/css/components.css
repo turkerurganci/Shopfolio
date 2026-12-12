@@ -1537,3 +1537,81 @@ details > summary {
 .registration__privacy > a {
     padding-block: var(--space-1);
 }
+
+/* A group's title stands inside its box, as the box's own heading, not on the box's line (T613 user's-eye A5). Floating the legend takes it out of the
+   line; the first thing after it starts under it. A legend that is hidden for readers only keeps its own rule. */
+fieldset > legend {
+    float: inline-start;
+    width: 100%;
+    margin-block-end: var(--space-2);
+    padding: 0;
+    font-weight: var(--font-weight-semibold);
+}
+
+fieldset > legend + * {
+    clear: both;
+}
+
+/* The product card's image box: the picture and its placeholder share it; it clips the picture's slight zoom under the pointer (T613 user's-eye B9). */
+.product-card__media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-2);
+    background: var(--color-surface-alt);
+}
+
+.product-card__media > .product-card__image {
+    border-radius: 0;
+    transform: scale(var(--card-zoom, 1));
+    transition: transform var(--duration-base) var(--easing-standard);
+}
+
+.product-card:hover .product-card__media > img.product-card__image {
+    --card-zoom: 1.04;
+}
+
+/* A product with no picture: a calm neutral surface with a faint picture symbol in the middle - no dashed frame (T613 user's-eye A2). */
+.product-card__image--empty,
+.product-card__media > .product-card__image--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: var(--color-surface-alt);
+    color: var(--color-border);
+}
+
+.product-card__placeholder-icon {
+    width: 28%;
+    height: auto;
+}
+
+/* Cards: a surface and a very light shadow instead of a line; the shadow deepens under the pointer (T613 user's-eye B9). The name reads in medium weight, the price strong. */
+.product-card,
+.content-card {
+    border-color: transparent;
+}
+
+.product-card:hover,
+.content-card:hover,
+.product-card:focus-within,
+.content-card:focus-within {
+    border-color: transparent;
+    box-shadow: var(--shadow-3);
+}
+
+.product-card__name,
+.content-card__title {
+    font-weight: var(--font-weight-medium);
+}
+
+.product-card__link,
+.content-card__link {
+    padding: var(--space-2) var(--space-2) var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card:hover .product-card__media > img.product-card__image {
+        --card-zoom: 1;
+    }
+}

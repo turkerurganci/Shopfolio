@@ -2314,3 +2314,60 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
         }
     }
 }
+
+/* ---- User's-eye finish (T613, owner's review: A2, A3, A7) ---- */
+
+/* A3: every cell of a table row stands on one middle line - the image, the name, the type, the badge and the amounts. */
+.panel-table .panel-table__row > td,
+.panel-table .panel-table__head th {
+    vertical-align: middle;
+}
+
+/* A3: the record link of a list is navigation in a table, not running text: medium weight, no line until the pointer is on it. */
+.panel-table__cell > a:first-child {
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+}
+
+.panel-table__cell > a:first-child:hover {
+    text-decoration: underline;
+}
+
+/* A2: a product without a picture shows the same calm placeholder as the storefront card, at the image's size, instead of an empty cell. */
+.panel-table td[data-label="Görsel"]:not(:has(.panel-table__image))::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--radius-1);
+    /* A faint sun and hill drawn from the scale's line colour on the soft surface - the picture symbol of the storefront's placeholder, without a file. */
+    background:
+        radial-gradient(circle at 36% 36%, var(--color-border) 0 0.2rem, transparent 0.22rem),
+        conic-gradient(from 135deg at 62% 52%, var(--color-border) 0 90deg, transparent 0) 0 0 / 100% 78% no-repeat,
+        var(--color-surface-alt);
+}
+
+.panel-table__image {
+    border-radius: var(--radius-1);
+}
+
+/* A7: on the wide class a list's search and filter stand in one row - each label over its field, the button at the row's end. */
+@media (min-width: 1024px) {
+    .list-search:not(:has(.message)) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        column-gap: var(--space-3);
+        row-gap: var(--space-1);
+    }
+
+    .list-search:not(:has(.message)):has(> select) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    }
+
+    .list-search:not(:has(.message)) > .button {
+        grid-row: 2;
+    }
+}

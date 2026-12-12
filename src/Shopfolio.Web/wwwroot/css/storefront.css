@@ -2939,3 +2939,144 @@ section.operation-screen__refund {
         grid-column: 2;
     }
 }
+
+/* ---- User's-eye finish (T613, owner's review of the first finish: A1-A7, B8-B11) ---------------------------------------------------------------------------------------------------
+   Look only; no text, order or behaviour changes. The header stays in the flow (no sticky or fixed header). */
+
+/* A1, B8: a short, even space under the header; the home page's first block starts right there (its page title is for readers only). */
+.storefront .page__main > .container {
+    padding-block-start: var(--space-5);
+}
+
+.storefront .page__main > .container > .u-visually-hidden + .home-block {
+    margin-block-start: 0;
+}
+
+/* B8: a strong page title and strong section titles; one generous rhythm between the home page's sections. */
+.storefront .page__main h1,
+.category-title {
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.home-block {
+    margin-block: var(--space-7);
+}
+
+.home-block__title {
+    margin-block-end: var(--space-5);
+    font-size: var(--font-size-xlarge);
+    font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 768px) {
+    .storefront .page__main h1,
+    .category-title {
+        font-size: var(--font-size-title);
+    }
+
+    .home-block__title {
+        font-size: var(--font-size-title);
+    }
+}
+
+@media (min-width: 1024px) {
+    .storefront .page__main h1,
+    .category-title {
+        font-size: var(--font-size-display);
+    }
+
+    .home-block {
+        margin-block: var(--space-8);
+    }
+}
+
+/* B10: the social links are a quiet utility line, close to the bar under it; a menu item is a soft pill under the pointer, the active one keeps its mark. */
+.site-header__social a {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xsmall);
+    font-weight: var(--font-weight-medium);
+}
+
+@media (min-width: 768px) {
+    .site-header__grid {
+        padding-block-start: 0;
+        row-gap: 0;
+    }
+
+    .site-header__social {
+        gap: 0 var(--space-4);
+    }
+
+    .site-header__menu {
+        margin-block-start: var(--space-2);
+    }
+}
+
+.site-menu__link,
+.site-menu__group-toggle {
+    border-radius: var(--radius-2);
+}
+
+/* A menu item is a whole touch target on every class (KK8): the soft pill is at least as tall as a finger. */
+.site-menu__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+}
+
+/* B11: the product's information, the cart's summary and the payment step's summary are one family of raised cards. */
+.product__info,
+.cart__summary {
+    padding: var(--space-5);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-2);
+}
+
+.product__info > :first-child {
+    margin-block-start: 0;
+}
+
+/* A4: the "how the order is placed" items carry their own numbers; the list draws no bullet of its own. */
+.checkout__guide {
+    padding-inline-start: 0;
+    list-style: none;
+}
+
+/* A6: a balanced footer - the identity block compact (label and value on one even grid, tight lines), the two link columns set apart by a soft line,
+   their first link on the heading's line. The reading order is the visual order. */
+.identity-block__row {
+    gap: 0 var(--space-3);
+    margin-block-end: var(--space-2);
+    line-height: var(--line-height-snug);
+}
+
+.footer-links {
+    gap: 0;
+}
+
+.site-footer {
+    margin-block-start: var(--space-6);
+}
+
+@media (min-width: 768px) {
+    .identity-block__row {
+        grid-template-columns: 9rem minmax(0, 1fr);
+        margin-block-end: var(--space-1);
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-footer__grid {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: var(--space-7);
+    }
+
+    .site-footer__grid > .footer-links {
+        padding-inline-start: var(--space-5);
+        border-inline-start: var(--border-width) solid var(--color-border-subtle);
+    }
+}

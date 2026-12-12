@@ -247,4 +247,20 @@ Devam 9 işçisi commit atmadan kesildi; kommitsiz farkı (`impl/T613/devam-10/d
 
 **Ölçüm (parça C, kendi derlemesi; origin/main `de4fda44` ayrıca `git archive` ile derlenip aynı ortamda çekildi):** metin betikli 24/24 eşit (formlar 390/1280 12, sepet/ödeme 320/390/768/1280 8, reddedilen adet 4; taban `impl/T613/dogrulama-r1/once`), betiksiz 24/24 eşit (formlar 390/1280, sepet/ödeme ve reddedilen adet 320/390/768/1280; taban `devam-10/once-nojs`). Taşma: formlar 24, sepet/ödeme/ret betikli + betiksiz 40, misafir sepet/ödeme 4, özetli ret 4 — `scroll > client` 0. Dar sınıf hedef (320/390): bütün ölçümlerde `small=0`; sepet satırı ad/sayı/Güncelle/Çıkar 44 px (`olcum-sepet.txt`, `olcum-formlar.txt`, `olcum-red0.txt`). `.cshtml` farkında görünür metin değişmedi (yalnız sarmalayıcı `div`, sınıf).
 
-**Testler (head bu commit):** Unit TAM 8520/8520. Integration `*NarrowClassTests` + `*WideTableTests` üç motor iki yol 66/66. Chromium iki yol `ScriptlessPathTests`, `ScriptlessFlowTests`, `FourthDemoCheckoutTests`, `ValidationStateTests`, `FourthDemoAccountTests` 156/157 — tek kırmızı bilinen origin/main kırmızısı `ScriptlessFlowTests…VALB112` Scripted (`sepet-form-chromium.txt`). Erişilebilirlik firefox: aşağıdaki satır.
+**Testler (head bu commit):** Unit TAM 8520/8520. Integration `*NarrowClassTests` + `*WideTableTests` üç motor iki yol 66/66. Chromium iki yol `ScriptlessPathTests`, `ScriptlessFlowTests`, `FourthDemoCheckoutTests`, `ValidationStateTests`, `FourthDemoAccountTests` 156/157 — tek kırmızı bilinen origin/main kırmızısı `ScriptlessFlowTests…VALB112` Scripted (`sepet-form-chromium.txt`). Erişilebilirlik firefox: aşağıda.
+Erişilebilirlik firefox (head `04889b8a`, CSS aynı): audit Scripted 1/1, Scriptless 1/1; scan + criteria Scripted 6/6, Scriptless 6/6 (`devam-10/testler/a11y-*.txt`, CI'daki küme adlarıyla).
+
+**Öz denetim (düzeltme turu; değişen hâlde yeniden):**
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| Bulgu 1 (380 px) | ✓ | `grep -n "@media"` yukarıda; `storefront.css` 3249–3271 koşulsuz kurallar; Unit TAM 8520/8520 |
+| K2 / D-2031 | ✓ | `storefront.css` 3323–3350, `admin.css` 2035–2060 (kart 2037, 768 2055); `montaj-formlar-1280.png`, `-390.png` |
+| K3 / D-2032 | ✓ | `storefront.css` 3153–3183; `montaj-sepet-1280.png`, `montaj-sepet-dar.png` |
+| Kullanıcı gözü 1–11 | ✓ (bu turda dokunulmayan kurallar) | Bu turun CSS farkı yalnız `.cart-line*`, `.access-card`, `.panel-bare__content` seçicileri (`git diff 800b9feb -- '*.css'`); erişim ekranlarında üst boşluk dar (m.1), özet kutusu dili (m.11) `montaj-sepet-1280.png`; ötekiler tur 1 görüntüleriyle aynı (`dogrulama-r1/montaj`) |
+| 12 sepet satırı kartı | ✓ | `montaj-sepet-1280.png`, `montaj-sepet-dar.png`: kart, 64 px görsel/yer tutucu, ad alt çizgisiz, birim fiyat soluk, toplam sağda kalın |
+| 13 adet denetimleri | ✓ | tek sırada 390/768/1280; 320'de "Güncelle" sarılır, "Çıkar" denetim satırında; özetli ret `montaj-red0.png`; `rem=44x63`, `num=44x80`, `upd=44x113` (`olcum-sepet.txt`) |
+| 14 ipucu küçük, soluk | ✓ | `montaj-sepet-1280.png`, `montaj-sepet-dar.png` |
+| 15 ölçü | ✓ | sepet/ödeme 320/390/768/1280 betikli + betiksiz; metin 24/24 + 24/24; taşma 0; `small=0`; sepet sınıfları chromium iki yol 156/157 (VALB112 bilinen) |
+
+Sık FAIL nedenleri (`impl/sik-fail-nedenleri.md`) bu turda: izinsiz `@media` sınırı yok; kabul kriteri kısmi değil; görüntülere bakıldı (formlar 24, sepet/ödeme/ret 4 montaj); taşma dört genişlikte; aynı listeyi anan öteki yer: yeni değişken ya da genişlik sınırı eklenmedi, `09` §16.1 m.6–7 değişmez; yeni sınıflar (`access-card`, `cart-line__controls`) BEM, stilleri `storefront.css`te, `StyledClassScanTests` yeşil.

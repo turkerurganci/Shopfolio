@@ -341,3 +341,29 @@ Görüntülere bakıldı: `montaj/dal-{betikli,betiksiz}-{320,390,768,1280}.png`
 | Görünür metin | ✓ | `git diff origin/main...HEAD`: `.js` ve `.cs` farkı yok; `.cshtml` farkı yalnız sınıf, yapısal sarmalayıcı ve `aria-hidden="true" focusable="false"` SVG (`_StorefrontHeader.cshtml` "Giriş yap", "Sipariş takibi", "Ara", "Menü" metinleri aynı) |
 
 Bu turun CSS farkı yalnız `.account-layout__content > .account-section` (Hesabım profil ekranı, ≥ 768); kullanıcı gözü 1–15 ekranları etkilenmez. **Yeniden koşulması gereken sınıflar:** `FourthDemoAccountTests` (P47 1280) ve Hesabım'ı orta/geniş sınıfta açan tarayıcı sınıfları (`WideTableTests`, `ScreenInventoryTests`, `ConfirmWindowTests`, `EmptyStateTests`, `ValidationStateTests`, `EndToEndFlow` hesap adımı) üç motor iki yol; Unit `FrameSourceScanTests` + `StyledClassScanTests`. Bu turda test koşulmadı (koşu 8 aynı anda koşuyor).
+
+## Koşu 8 (44cbc622) — BÖLÜNDÜ (bütçe 50 dk)
+
+Kod değişikliği yok. Postgres 18 `t613k8-pg`, `--cpus 2 --memory 2g`. Kanıt klasörü `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T613/kosu-8/` (`<ad>.txt` çıktı, `<ad>.cpu.txt` CPU yükü, `run.sh`). Sonuç özeti `impl/T613/kosu-sonuc-8.md`.
+
+| Koşu | Sonuç | CPU % (önce→sonra) | Kanıt |
+|---|---|---|---|
+| restore --locked-mode, build `-warnaserror`, bundle.js | rc=0; 0 uyarı 0 hata | — | `restore.txt`, `build.txt`, `bundle.txt` |
+| Unit TAM (tek çağrı, 4 dk 44 sn) | 8520/8520 | 94→80 | `unit.txt` |
+
+Hesabım'a bağlı sınıflar: NarrowClassTests, ConfirmWindowTests, EmptyStateTests, ScreenInventoryTests, ValidationStateTests, ScriptlessFlowTests, FourthDemoAccountTests (195 test/çağrı).
+
+| Motor | Yol | Sonuç | CPU % | Kanıt |
+|---|---|---|---|---|
+| chromium | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | 63→26 | `k2-chromium-Scripted.txt` |
+| chromium | Scriptless | 194/195; kırmızı ValidationState KK2 `E-44\|SaveCompany` 30 sn zaman aşımı (yük); yalıtık yeniden koşu 110/110 yeşil | 29→29 | `k2-chromium-Scriptless.txt`, `k2-chromium-Scriptless-rerun.txt` |
+| firefox | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | 32→26 | `k2-firefox-Scripted.txt` |
+| firefox | Scriptless | 195/195 | 26→14 | `k2-firefox-Scriptless.txt` |
+| webkit | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | 25→27 | `k2-webkit-Scripted.txt` |
+| webkit | Scriptless | 195/195 | 26→0 | `k2-webkit-Scriptless.txt` |
+
+Kırmızı değerlendirmesi: VALB112 üç motorda Scripted, aynı iddia satırı (`ScriptlessFlowTests.cs:1136`); görevde "bilinen main kırmızısı" diye verildi, bu koşuda origin/main'de yeniden koşulmadı (bütçe). T613 kaynaklı kırmızı yok.
+
+Koşulmadı (sonraki işçi): EndToEndFlowTests (Account dahil) üç motor × iki yol (Scripted Digital.cs:144 bilinen main kırmızısı); sepet/form sınıfları (ScriptlessPathTests, FourthDemoCheckoutTests, EnterKeyTests, DefectClaimFieldTests, ConcurrentEditTests) üç motor × iki yol; WideTableTests üç motor; erişilebilirlik firefox iki yol.
+
+Öz denetim: 6 motor×yol çağrısının her biri 7 sınıfı birlikte koştu (195 test); sınıf başına ayrı satır çıktıda yok, yalnız çağrı toplamı ve kırmızı adları kayıtlı. Eksik satır: yukarıdaki "Koşulmadı" listesi.

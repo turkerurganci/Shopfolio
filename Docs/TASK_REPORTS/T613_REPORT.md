@@ -297,3 +297,47 @@ Görüntü (bakıldı): `devam-11/goruntu/p47-tops-cur-firefox-Scripted-390.png`
 **Koşulmayan (bütçe, BÖLÜNDÜ):** Hesabım'a bağlı öteki sınıflar (`NarrowClassTests` D1456 dahil, `ConfirmWindowTests`, `EmptyStateTests`, `ScreenInventoryTests`, `ValidationStateTests`, `ScriptlessFlowTests`) ve devam 10 sepet/form sınıfları üç motor × iki yol; `NarrowClassTests` + `WideTableTests` üç motor; Unit TAM; erişilebilirlik firefox iki yol; parça C ile Hesabım 320/390/768/1280 çekimi, metin eşitliği, taşma, hedef ölçümü; öz denetim tablosu (tur 1 bulgu 1, K2, K3; tur 2 bulgu 1; kullanıcı gözü 1–15). Bu turun CSS farkı tek seçici (`.account-section`, yalnız `Profile.cshtml`'de kullanılıyor), bu yüzden öteki ekranlar etkilenmez; ölçümle doğrulanması sonraki işçide.
 
 `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: yalnız `(min-width: 768px)`, `(min-width: 1024px)` ve `prefers-reduced-motion` (bu turda yeni `@media` yok).
+
+## Doğrulama tur 2 düzeltmesi — ölçüm ve öz denetim (devam 12, 2026-12-13)
+
+Taban `44cbc622`. Kanıt klasörü `impl/T613/devam-12/` (`main/`, `dal/`, `dal2/` çekimleri, `montaj/`, `oz/`, `arac/`; görüntüler depoya girmez). Ölçüm parça C'de: aynı worktree önce `origin/main`'in `src/Shopfolio.Web`'iyle derlenip çekildi, sonra dalın kaynağına dönülüp derlendi (iki çekim de `--yenile` ile aynı döküm). Akış `arac/hesap.js`: üye girişi → `/hesap/adresler` → `/hesap` → "Hesabı sil" → `/hesap/yeniden-dogrulama` → şifre → odaklı `/hesap` (silme adımı); her genişlik ayrı tarayıcı profiliyle, betikli ve betiksiz (`Emulation.setScriptExecutionDisabled`). Ekran yüksekliği testteki gibi (dar 844, 768'de 1024, 1280'de 720).
+
+**Ölçüm (son CSS, `dal2/olcum.log`):**
+
+| Ölçü | Sonuç |
+|---|---|
+| Metin eşitliği origin/main ↔ dal | **32/32 eşit** (4 ekran × 320/390/768/1280 × betikli + betiksiz; `arac/metin.sh`; düzeltmeden önce de 32/32) |
+| Taşma (`scroll > client`) | 0/32 |
+| Dar sınıf hedef ≥ 44 (320/390) | profil, adresler, silme adımı `small=0` (12 ölçüm); **yeniden kimlik doğrulama ekranında "Vazgeç" 21 px** (4 ölçüm) — origin/main'de de 21 px; yalnız CSS ile düzeltilemiyor (kimlik seçicisi stil için yasak, `09` §16.1 m.5) → **D-2034** |
+| Silme adımı ekranda (`.confirm`) | 8/8: 320 `352..686`, 390 `380..633`, 768 `478..707`, 1280 `326..529`; odak `account-delete`, betikli ve betiksiz |
+
+Görüntülere bakıldı: `montaj/dal-{betikli,betiksiz}-{320,390,768,1280}.png`, `dal-silme-ekran.png` (düzeltmeden önce), `montaj/dal2-*.png` (düzeltmeden sonra; dar sınıf sayıları bire bir aynı).
+
+**Kullanıcı gözü — `.account-section` 24 px ritmi:** bölümler arası (çizgi + 24 px) dengeli, onay kartı aynı kart dilinde. Ama orta ve geniş sınıfta ilk bölümün başı ("Ad") öteki hesap ekranlarının içeriğinden bir bölüm boşluğu aşağıda başlıyordu: 1280'de yan gezinmenin üst kenarından aşağıda, 768'de sekmelerden sonra "Adres defteri"ndeki "Adres ekle"den belirgin uzak; son bölüm de altbilgiden önce bir boşluk fazla bırakıyordu (`montaj/dal-betikli-1280.png`, `-768.png`). **Düzeltme (yalnız CSS, `storefront.css` 3360–3372):** `@media (min-width: 768px)` içinde `.account-layout__content > .account-section:first-child { padding-block-start: 0 }` ve `:last-child { padding-block-end: 0 }`. Dar sınıf bilerek değişmedi: orada üst boşluk silme bölümünü 844 px'in altında tutan pay (P4-7, D-2033); dar sayılar düzeltmeden önce ve sonra aynı. Sonuç: 1280'de "Ad" yan gezinmeyle, 768'de "Adres ekle" ile aynı hizada (`montaj/dal2-betikli-1280.png`, `dal2-betiksiz-768.png`); 1280'de profil sayfası 48 px kısaldı, silme bölümünün başı yine 720 px ekranın çok altında. Metin, DOM sırası, JS, test beklentisi değişmedi; yeni genişlik sınırı yok (yalnız 768). Bildirim (`Notice`) varsa ilk bölüm `:first-child` olmaz, boşluğunu korur.
+
+**Öz denetim (head bu commit; ek görüntüler `montaj/oz-1280.png`, `oz-390.png` — ana sayfa, ürün, sepet 390/768/1280, ödeme, panel ürünler, panel sipariş; taşma 0, `oz/`):**
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| Tur 1 bulgu 1 (380 px) | ✓ | `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: genişlik koşulları yalnız `(min-width: 768px)` / `(min-width: 1024px)`, öteki yalnız `prefers-reduced-motion` (base 120, components 556, 1613); bu turun yenisi `storefront.css:3363` (768). Unit: koşu 8 bölümüne bak |
+| Tur 1 K2 / D-2031 erişim formları kartı | ✓ | `storefront.css:3326` `.access-card`, `admin.css:2037` `.panel-bare__content`; bu tur dokunmadı |
+| Tur 1 K3 / D-2032 görselsiz sepet satırı | ✓ | `storefront.css:3154` bloğu; `montaj/oz-1280.png`, `oz-390.png` (Desen Paketi yer tutucuyla ad sütununda) |
+| Tur 2 bulgu 1 (P47) | ✓ (ölçüm) | silme adımı 8/8 ekranda (chrome, iki yol, dört genişlik; `dal2/olcum.log`), `montaj/dal2-silme-ekran.png`; tarayıcı testleri: koşu 8 bölümüne bak |
+| 1 üst boşluk | ✓ | `oz-1280.png` (ana sayfa), `oz-390.png` |
+| 2 görselsiz yer tutucu (vitrin + panel) | ✓ | `oz-1280.png` (ana sayfa kartları, panel ürünler satırları) |
+| 3 panel hücreleri ortada, ad alt çizgisiz | ✓ | `oz-1280.png` (panel ürünler) |
+| 4 yasal listede çift madde imi yok | ✓ | `oz-1280.png` (ödeme, "1. Sözleşmenin…") |
+| 5 fieldset başlığı kutunun içinde | ✓ | `oz-1280.png`, `oz-390.png` (Adres defteriniz, Ödeme yöntemi) |
+| 6 altbilgi dengeli ızgara | ✓ | `oz-1280.png`, `dal2-betikli-1280.png` |
+| 7 panel filtreleri tek satır | ✓ | `oz-1280.png` (Ürün adı, Yayın durumu, Ara) |
+| 8 tipografi ve ritim | ✓ | `oz-1280.png`; Hesabım ritmi yukarıda |
+| 9 ürün kartı yüzey + gölge | ✓ | `oz-1280.png`, `oz-390.png` |
+| 10 üst bölüm ince, yapışkan değil | ✓ | `oz-1280.png`, `dal2-*-1280.png` |
+| 11 özet kutuları aynı dil | ✓ | `oz-1280.png` (sepet özeti, sipariş özeti, ürün kutusu) |
+| 12 sepet satırı kartı | ✓ | `oz-1280.png`, `oz-390.png` |
+| 13 adet denetimleri tek sırada | ✓ | `oz-390.png` (390 ve 768 tek sırada), `oz-1280.png` |
+| 14 ipucu küçük, soluk | ✓ | `oz-1280.png`, `oz-390.png` |
+| 15 ölçü | ✓ (görüntü, taşma) | sepet/ödeme 390/768/1280 taşma 0 (`oz/`); test satırları: koşu 8 bölümüne bak |
+| Görünür metin | ✓ | `git diff origin/main...HEAD`: `.js` ve `.cs` farkı yok; `.cshtml` farkı yalnız sınıf, yapısal sarmalayıcı ve `aria-hidden="true" focusable="false"` SVG (`_StorefrontHeader.cshtml` "Giriş yap", "Sipariş takibi", "Ara", "Menü" metinleri aynı) |
+
+Bu turun CSS farkı yalnız `.account-layout__content > .account-section` (Hesabım profil ekranı, ≥ 768); kullanıcı gözü 1–15 ekranları etkilenmez. **Yeniden koşulması gereken sınıflar:** `FourthDemoAccountTests` (P47 1280) ve Hesabım'ı orta/geniş sınıfta açan tarayıcı sınıfları (`WideTableTests`, `ScreenInventoryTests`, `ConfirmWindowTests`, `EmptyStateTests`, `ValidationStateTests`, `EndToEndFlow` hesap adımı) üç motor iki yol; Unit `FrameSourceScanTests` + `StyledClassScanTests`. Bu turda test koşulmadı (koşu 8 aynı anda koşuyor).

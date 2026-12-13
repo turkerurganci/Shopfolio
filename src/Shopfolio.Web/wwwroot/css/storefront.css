@@ -3356,3 +3356,16 @@ section.operation-screen__refund {
 .account-section {
     padding-block: var(--space-5);
 }
+
+/* ---- T613 devam 12: the account screen's first section starts where the other account screens' content starts ----------------------------------------------------------------------
+   In the medium and wide class the first section's head stood a section padding lower than the content of "Adres defteri" and "Siparişlerim" (at 1280 below the top of the side
+   navigation), and the last section left a padding more above the footer. The narrow class keeps the padding: there it is what holds the deletion section below the fold (P4-7). */
+@media (min-width: 768px) {
+    .account-layout__content > .account-section:first-child {
+        padding-block-start: 0;
+    }
+
+    .account-layout__content > .account-section:last-child {
+        padding-block-end: 0;
+    }
+}

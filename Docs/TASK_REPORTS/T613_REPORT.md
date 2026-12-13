@@ -431,3 +431,60 @@ Koşulmadı: webkit EndToEnd; (c) ScriptlessPath, FourthDemoCheckout, EnterKey, 
 | 1 | `NarrowClassTests.TheAccountScreen_KeepsItsNavigationAndItsLastSectionInEveryClass_D1456` firefox Scripted kararsız kırmızı: "E-25 … dar sınıf (320): klavyeyle gezinme" — `account-password-change (774-818 of 800, scrolled 0)`: Tab ile odaklanan "Şifreyi değiştir" düğmesi 800 px ekranın altında yarım kalıyor, firefox kaydırmıyor. Dalda 3/6 kırmızı (Narrow+Wide sınıf koşusu + beş yalıtık koşu), origin/main `de4fda44`'te aynı komutla 6/6 yeşil; assert, zaman aşımı değil. Neden (tahmin, ölçülmedi): tur 2 düzeltmesinin Hesabım bölüm ritmi (`07449fc8`, `6412cfdc`) düğmeyi 320 px'te ekran altının sınırına getirdi; firefox kısmen görünen odaklı öğeyi kaydırmıyor (D-2033 ile aynı motor davranışı). Yapım koşu 8 ve devam 13'te firefox Scripted Narrow tek koşuda yeşil görünmüştü. | ORTA (tarayıcı testi kırmızı → FAIL) · S2 | `impl/T613/dogrulama-r3/testler/narrow-wide.txt`, `e25-ff-s-1…5.txt`, `main-e25-ff-s-1…6.txt` |
 
 Tur 2 bulgusu düzeldi: `FourthDemoAccountTests` üç motor iki yol 6/6, firefox Scripted ayrıca 3/3. Görsel iş: kendi çekimim origin/main ↔ head 71 ekran × 320/390/768/1280 + sepet/ödeme (düz ve reddedilen adet) 4 genişlik; metin 296/296 eşit, taşma 0, dar sınıf hedef 154 ölçümde `small=0`; bütün "sonra" görüntülerine bakıldı; kullanıcı gözü 1–15 ✓; üç marka rengi okunur; betiksiz yerleşim çalışır. Testler: Unit TAM 8520/8520; WideTable üç motor yeşil; erişilebilirlik firefox audit 1/1 + 1/1, scan+criteria 6/6 + 6/6; ScriptlessPath, FourthDemoCheckout, EnterKey, DefectClaimField, ConcurrentEdit üç motor iki yol 90/90; ProductPageObservation, BrandColourObservation, ValidationState, EmptyState, ConfirmWindow üç motor 591/591; EndToEndFlow webkit Scriptless 4/4, webkit Scripted 3/4 (Digital.cs:144 — origin/main'de de aynı satır kırmızı); ScriptlessFlow VALB112 chromium Scripted kırmızı (origin/main'de de). EndToEndFlow firefox Scriptless yerelde 590 sn'de bitmedi (origin/main'de de bitmedi), CI "8. E2E (advisory)" bu head'de hâlâ koşuyor → kanıt yok (`?`). Yeni K-notları: D-2035, D-2036 (ikisi de origin/main'de de var).
+
+
+## Doğrulama tur 3 düzeltmesi (devam 14, 2026-12-13) — BÖLÜNDÜ (bütçe 50 dk)
+
+Taban `da39ead4`; CSS commit'i `c47d46fc`. Değişen dosyalar yalnız `base.css`, `components.css`, `storefront.css` (15 satır eklendi, 1 satır değişti); `.cshtml/.js/.cs`/test farkı yok, yeni `@media` yok.
+
+**Bulgu 1 (E-25 firefox Scripted) kök nedeni (geçici sondayla ölçüldü, firefox Scripted 320, ekran 800; `impl/T613/devam-14/testler/probe-*.txt`):**
+- Düğmenin konumu koşudan koşuya 25 px değişiyor. Nedeni test verisi: her koşu `customer-<guid>@…` e-postasıyla yeni müşteri açıyor. Adres 320'de 2 ya da 3 satıra sarılıyor (ölçülen paragraf yüksekliği 50 px; sayfa yüksekliği 2154 ↔ 2178).
+- Dal CSS'iyle "Şifreyi değiştir" 749-793 (2 satır) ya da 774-818 (3 satır, kırmızı). origin/main CSS'iyle 724-768. Dalda tur 2 düzeltmesinin bölüm ritmi (`.account-section` 24 px) düğmeyi ~25 px aşağı itti.
+- Firefox, Tab ile odaklanan denetimi yalnız çok azı görünürken kaydırıyor. Ölçüm, 44 px düğmenin altta görünen payına göre: 10 px → kaydırdı (`IN`); 26 px ve 40 px → kaydırmadı (`OUT`). P47 (D-2033) da aynı motor davranışı.
+
+**Düzeltme (D-2033, kökten):** `base.css` `:root --scroll-edge: var(--space-8)` ve `html { scroll-padding-block: var(--scroll-edge); }`.
+- Tarayıcı kenar bandını görünür alanın dışı sayıyor. Kenara yarım binmiş denetim her motorda tümüyle içeri kaydırılıyor.
+- 4rem, ödeme adımının alttaki yapışkan toplam satırından (~3.1rem) ve dokunma hedefinden büyük.
+- Ölçülen sonuç: üç sentetik durumun üçü de `IN`. E-25'te 774-818 konumu → 378-422 (kaydırma 396).
+
+**K1 (D-2035):** `storefront.css` `.site-menu__group-toggle[hidden] { display: none; }`. Betiksiz menüde "Ürünler" bir kez görünüyor.
+
+**K2 (D-2036):** `components.css` `.field--invalid .field__control` kuralına `aria-invalid="true"` taşıyan metin alanı, seçim ve metin kutusu eklendi (aynı 2 px hata çizgisi + hata zemini).
+- Sipariş takibi (2 alan) ve sepet adet alanı dört genişlikte `border=2px rgb(138, 28, 28)` (`devam-14/hata/hata.log`).
+- Kontrast: çizgi/zemin 8.12, çizgi/beyaz 9.28 (`hata/kontrast.log`).
+
+D-2033, D-2035, D-2036 `DEFERRED_BACKLOG.d/T613.md`'de "✅ Çözüldü → T613 devam 14".
+
+**Ölçüm (parça C, chrome; `impl/T613/devam-14/`):**
+- Kapsam: vitrin `/`, `/kategori/seramik`, `/urun/kupa`, `/siparis-takibi`, `/giris`, `/hakkimizda` ve üye `/hesap`, `/sepet`, `/odeme`; 320/390/768/1280, betikli + betiksiz. Dal (`sonra/`) ile origin/main CSS'i (`once/`) aynı uygulamada karşılaştırıldı.
+- Metin: 72 dosyanın 40'ı birebir eşit (betikli 36/36, betiksiz ödeme 4/4). Kalan 32 betiksiz dosyada tek fark, yinelenen "Ürünler"in kalkması (D-2035; `arac/metin-fark.sh` 32/32, başka fark 0).
+- Taşma: 0/72. Dar sınıf hedefi: `small=0` 36/36 (origin/main'de 36'nın 36'sı sıfır değil).
+- Hata hâli: 8 görüntü, taşma 0.
+- Bakılan görüntüler: `montaj/hata.png`, `montaj/misafir-betiksiz-320.png`, `-1280.png`, `montaj/uye-betikli-320.png`. **Bakılmayan 13 montaj** (`montaj/*-390/768/1280`) sonraki işçiye kaldı.
+
+**Koşular (head c47d46fc, Postgres `t613k14-pg`):**
+
+| Koşu | Sonuç | Kanıt |
+|---|---|---|
+| restore `--locked-mode`, build `-warnaserror`, bundle.js | rc 0, 0 uyarı / 0 hata | `devam-14/restore.txt`, `build.txt`, `bundle.txt` |
+| Unit TAM | 8520/8520 | `devam-14/unit.txt` |
+| E-25 (D1456) firefox Scripted × 5 | 5/5 ✓ | `testler/e25-ff-s-1…5.txt` |
+| P47 firefox Scripted × 5 | 5/5 ✓ | `testler/p47-ff-s-1…5.txt` |
+| E-25 + P47, üç motor × iki yol | 12/12 ✓ | `testler/e25-p47-3motor.txt` |
+| (a) 7 sınıf firefox Scripted | 194/195; kırmızı yalnız VALB112 (main'de de kırmızı, bilinen) | `testler/a-firefox-Scripted.txt` |
+
+Not: 5'er tekrar, K1/K2 kuralları eklenmeden önce `base.css` değişikliğiyle koşuldu. Hesabım bu iki kuraldan etkilenmiyor (aria-invalid alanı yok, menü düğmesi yalnız betiksiz yolda). Son head'de E-25 ve P47 12/12 ve (a) firefox Scripted koşusunda yeniden yeşil.
+
+**Kalan (koşulmadı):**
+- (a) grubunun öteki 5 motor × yol birleşimi.
+- ScriptlessPath, FourthDemoCheckout, EnterKey üç motor × iki yol.
+- EndToEndFlow firefox Scriptless, test yöntemi başına ayrı çağrıyla dalda ve origin/main'de.
+- 13 montajın Read ile bakışı.
+- `scroll-padding` etkisinin panel ekranlarında ölçümü.
+
+**Öz denetim:**
+- Tur 1 (bulgu 1, K2, K3) ve tur 2 bulgu 1 (P47 5/5 + 3 motor): ✓. Bu tur yalnız CSS ekledi, o maddelerin kurallarına dokunmadı.
+- Tur 3 bulgu 1: ✓ (E-25 5/5 + 3 motor). K1, K2: ✓ (yukarıda). D-2033…D-2036: ✓ (D-2034 devam 13'te).
+- Kullanıcı gözü 1–15: değişen kurallar bu maddelerin seçicilerine dokunmuyor. Bakılan montajlarda sepet satırı, kart, menü, ödeme görünümü tur 3'teki gibi. 13 montaja bakılmadığı için tam ✓ verilmedi.
+- `grep -n "@media"`: yalnız 768/1024 + reduced-motion (öteki 0).
+- `.cshtml/.js/.cs` farkı yok.

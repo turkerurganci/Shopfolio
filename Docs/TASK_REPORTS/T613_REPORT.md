@@ -407,3 +407,17 @@ VALB112 üç motorda yalnız Scripted, 1,1–1,3 sn'de (zaman aşımı değil); 
 - Kullanıcı gözü 1–15 ✓ — bu turda CSS değişmediği için ekranların görünüşü devam 12 hâliyle aynı (`devam-12/oz/*`, `montaj/oz-*`); değişen tek ekran (yeniden kimlik doğrulama, vitrin + panel) yukarıda görüntüyle denetlendi; Hesabım metni 32/32 eşit.
 - D-2034 ✓ — `Docs/DEFERRED_BACKLOG.d/T613.md` "✅ Çözüldü → T613 devam 13".
 - Koşu tablosunda eksik satır: yalnız "Koşulmadı" listesindekiler.
+
+## Koşu 9 (27276134) — BÖLÜNDÜ
+
+Kod değişmedi. restore --locked-mode, build `-warnaserror`, bundle.js rc=0. EndToEndFlowTests (4 çağrı):
+
+| Motor | Yol | Sonuç | Kanıt |
+|---|---|---|---|
+| chromium | Scripted | 3/4; kırmızı Digital.cs:144 (Timeout 25000ms, bilinen main kırmızısı) | `kosu-9/b-chromium-Scripted.txt` |
+| chromium | Scriptless | 4/4 | `kosu-9/b-chromium-Scriptless.txt` |
+| firefox | Scripted | 3/4; kırmızı Digital.cs:144 (aynı) | `kosu-9/b-firefox-Scripted.txt` |
+| firefox | Scriptless | sonuçsuz (30+ dk asıldı, elle sonlandırıldı) | `kosu-9/b-firefox-Scriptless.txt` |
+| webkit | Scripted, Scriptless | koşulmadı | — |
+
+Koşulmadı: webkit EndToEnd; (c) ScriptlessPath, FourthDemoCheckout, EnterKey, DefectClaimField, ConcurrentEdit; (d) WideTable; (e) erişilebilirlik firefox; origin/main kanıtları; "Şifre belirleyin" işaretleme karşılaştırması. Ayrıntı: `impl/T613/kosu-sonuc-9.md`.

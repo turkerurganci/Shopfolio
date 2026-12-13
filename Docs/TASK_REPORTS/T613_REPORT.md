@@ -557,3 +557,26 @@ Hüküm: "T613 kaynaklı" satır yok; iki kırmızı (VALB112 Scripted, EndToEnd
 **Koşulmayanlar (BÖLÜNDÜ):** EndToEndFlow firefox Scriptless (yöntem başına, ayrı çağrı) ve webkit Scriptless yeniden; origin/main yan yana kanıtları (VALB112 Scripted, Digital.cs:144 webkit); madde 5 (DefectClaimField, ConcurrentEdit, WideTable, erişilebilirlik firefox).
 
 **Öz denetim:** (a) grubunda 5 motor × yol satırı kanıt dosyalı, altıncı (firefox Scripted) devam 14'ten; devam 14 "Kalan"ın test maddeleri: (a) kapandı, ScriptlessPath/FourthDemoCheckout/EnterKey kapandı, EndToEndFlow firefox Scriptless ve webkit Scriptless AÇIK. 13 montaj bakışı ve panel scroll-padding ölçümü bu koşunun kapsamı dışındaydı, açık.
+
+## Koşu 11 (86ef5f1a) — BÖLÜNDÜ (bütçe 50 dk aşıldı)
+
+Kod değişmedi; yalnız bu rapor bölümü. Postgres `t613k11b-pg` (port 5694, `--cpus 2 --memory 2g`), silindi (`-v`). Kanıt `impl/T613/kosu-11/` (`<ad>.txt`, `<ad>.cpu.txt` CPU öncesi/sonrası, `run.sh`). restore `--locked-mode` rc 0; build `-warnaserror` rc 0 (0 uyarı / 0 hata); bundle.js rc 0. Her çağrı `timeout 570`.
+
+EndToEndFlowTests'te motor/yola bağlı iki Theory yöntemi var (`TheFlow_...Steps2To12`, `TheStorefront_...Step10`); öteki ikisi motordan bağımsız Fact.
+
+| Sınıf / yöntem | Motor | Yol | Sonuç | Kanıt |
+|---|---|---|---|---|
+| EndToEndFlow TheStorefront | firefox | Scriptless | 1/1 (24 sn) | `e-firefox-Scriptless-storefront.txt` |
+| EndToEndFlow TheStorefront | webkit | Scriptless | 1/1 (25 sn) | `e-webkit-Scriptless-storefront.txt` |
+| EndToEndFlow TheFlow | webkit | Scriptless | 1/1 (5 dk 31 sn) | `e-webkit-Scriptless-flow.txt` |
+| EndToEndFlow TheFlow | chromium | Scriptless | 1/1 (4 dk 54 sn; ölçü için) | `e-chromium-Scriptless-flow.txt` |
+| EndToEndFlow TheFlow | firefox | Scriptless | SONUÇSUZ: 570 sn'de kesildi (rc 124), test bitmedi; CPU 24→21 (yük değil) | `e-firefox-Scriptless-flow.txt` |
+| EndToEndFlow TheFlow (origin/main `de4fda44`) | firefox | Scriptless | SONUÇSUZ: aynı, 570 sn'de kesildi (rc 124); CPU 71→4 | `m-firefox-Scriptless-flow.txt` |
+| ScriptlessFlow VALB112 (main) | chromium | Scripted | kırmızı, `ScriptlessFlowTests.cs:1136`; dalla (kosu-10 `a-chromium-Scripted.txt`) AYNI satır | `m-chromium-Scripted-valb112.txt` |
+| EndToEndFlow TheFlow (main) | webkit | Scripted | kırmızı, `Timeout 25000ms`, `Digital.cs:144` (üstte `:125`); dalla (kosu-10 `e-webkit-both.txt`) AYNI satırlar | `m-webkit-Scripted-flow.txt` |
+
+Hüküm: firefox Scriptless TheFlow "yerelde sığmıyor (main'de de)": dalda da main'de de 570 sn'yi aşıyor (chromium aynı test 4 dk 54 sn, webkit 5 dk 31 sn; firefox bunun üstünde). İki Scripted kırmızı (VALB112 chromium, EndToEndFlow webkit Digital.cs:144) main'de aynı satırda: "T613 kaynaklı" satır YOK. Düzeltme yapılmadı, beklenti gevşetilmedi.
+
+**Koşulmayanlar (BÖLÜNDÜ, bütçe):** madde 4 (DefectClaimFieldTests, ConcurrentEditTests üç motor × iki yol); madde 5 (WideTableTests üç motor; erişilebilirlik firefox iki yol); EndToEnd Fact'leri (TheTrailScan, TheRawNamePattern; motordan bağımsız) bu koşuda ayrıca koşulmadı. firefox TheFlow Scriptless için 570 sn sınırı olmayan yerel koşu (ya da CI) gerekir.
+
+**Öz denetim:** `kosu-sonuc-10.md` "Koşulmayanlar": (1) EndToEndFlow firefox Scriptless — TheStorefront kapandı (yeşil), TheFlow sığmıyor (main'de de) kanıtıyla yazıldı, bitmiş sonuç YOK; (2) webkit Scriptless yeniden — kapandı (iki yöntem yeşil); (3) origin/main yan yana (VALB112 Scripted, Digital.cs:144 webkit) — kapandı, dalla aynı satır; (4) madde 5 sınıfları — AÇIK. Sonuç tablosunda her satırın kanıt dosyası var; firefox TheFlow satırlarında kanıt yalnız kesilme çıktısı.

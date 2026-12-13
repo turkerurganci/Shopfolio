@@ -111,6 +111,9 @@
 
     --content-max-width: 72rem;
     --touch-target: 2.75rem;
+    /* The clear band the page keeps at its top and bottom edge when the browser brings a control into view (focus, Tab, an anchor): taller than a touch target and than
+       the payment step's sticky total row at the foot (about 3.1rem), so a focused control never stays half under the edge or under that row (WCAG 2.4.7, 2.4.11; D-2033). */
+    --scroll-edge: var(--space-8);
     /* The domestic production logo's width (T501; 04 5.4.18): one size in every width class - the logo is never hidden or cut. */
     --origin-logo-width: 7.5rem;
 }
@@ -141,6 +144,10 @@
 html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Firefox scrolls a focused control into view only when hardly any of it shows (measured: 10 px of a 44 px button showing scrolls, 26 px does not); a control half
+       under the edge stays there. Reading the edge band as outside the view makes
+       every engine scroll such a control fully in (D-2033, T613 devam 14). */
+    scroll-padding-block: var(--scroll-edge);
 }
 
 body {

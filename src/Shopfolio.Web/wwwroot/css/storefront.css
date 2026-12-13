@@ -292,6 +292,11 @@
     display: none;
 }
 
+/* Without the script the "Ürünler" button stays hidden and only the plain title shows (04 2.1.2): the button's display rule above must not undo the hidden attribute (D-2035). */
+.site-menu__group-toggle[hidden] {
+    display: none;
+}
+
 .site-menu__item--overflow[data-collapsed="true"] > .site-menu__panel {
     display: none;
 }

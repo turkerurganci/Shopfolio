@@ -1275,7 +1275,9 @@ button[type="submit"]:not([class])[aria-busy="true"] {
     line-height: var(--line-height-snug);
 }
 
-.field--invalid .field__control {
+/* The error look of a field: the class the form's field carries and, for a field that only says so itself (the order lookup, the cart's quantity), aria-invalid (D-2036). */
+.field--invalid .field__control,
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea)[aria-invalid="true"] {
     border-width: var(--border-width-strong);
     border-color: var(--color-error);
     background: var(--color-error-surface);

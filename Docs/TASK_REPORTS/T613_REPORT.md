@@ -534,3 +534,26 @@ Görünüm kusuru bulunmadığı için CSS değişmedi; yeniden koşulması gere
 | 15 ölçü + sınıf testleri | ✓ (görünüm) | metin/taşma/hedef devam 14 + bu tur; testler koşu 10 bölümüne bak |
 | `@media` | ✓ | `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: 768/1024 + reduced-motion, öteki 0 |
 | Görünür metin | ✓ | `git diff origin/main...HEAD -- '*.cshtml' '*.js' '*.cs'`: `.js`/`.cs` farkı yok; `.cshtml`'de kaldırılıp eklenen "Menü", "Ara", "Giriş yap", "Sipariş takibi", "Adet", "Güncelle" birer kez geri geliyor (sınıf/sarmalayıcı/`aria-hidden` SVG) |
+## Koşu 10 (e7d97e83) — BÖLÜNDÜ (bütçe 50 dk)
+
+Kod değişmedi; yalnız bu rapor bölümü. Postgres `t613k10b-pg` (port 5693, `--cpus 2 --memory 2g`), silindi. Kanıt `impl/T613/kosu-10/` (`<ad>.txt`, `<ad>.cpu.txt` CPU öncesi/sonrası). restore `--locked-mode` rc 0; build `-warnaserror` rc 0 (0 uyarı / 0 hata); bundle.js rc 0. Unit koşulmadı (devam 14'te yeşil, kod aynı).
+
+| Grup | Motor | Yol | Sonuç | Kanıt |
+|---|---|---|---|---|
+| (a) 7 sınıf | chromium | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | `a-chromium-Scripted.txt` |
+| (a) | chromium | Scriptless | 195/195 | `a-chromium-Scriptless.txt` |
+| (a) | webkit | Scripted | 194/195; kırmızı VALB112 (aynı) | `a-webkit-Scripted.txt` |
+| (a) | webkit | Scriptless | 195/195 | `a-webkit-Scriptless.txt` |
+| (a) | firefox | Scriptless | 195/195 | `a-firefox-Scriptless.txt` |
+| (a) | firefox | Scripted | devam 14'te koşuldu (194/195, VALB112) | `devam-14/testler/a-firefox-Scripted.txt` |
+| ScriptlessPath + FourthDemoCheckout + EnterKey | chromium | iki yol | 26/26 | `c-chromium-both.txt` |
+| aynı | firefox | iki yol | 26/26 | `c-firefox-both.txt` |
+| aynı | webkit | iki yol | 26/26 | `c-webkit-both.txt` |
+| EndToEndFlow | webkit | Scripted | TheFlow kırmızı: `Timeout 25000ms`, `Digital.cs:144` (chromium/firefox Scripted'daki bilinen main kırmızısıyla aynı satır) | `e-webkit-both.txt` |
+| EndToEndFlow | webkit | Scriptless | SONUÇSUZ: aynı çağrı 570 sn sınırında kesildi (rc 124), TheFlow Scriptless bitmedi | `e-webkit-both.txt` |
+
+Hüküm: "T613 kaynaklı" satır yok; iki kırmızı (VALB112 Scripted, EndToEndFlow Scripted Digital.cs:144) bilinen main kırmızılarıyla aynı satır, ama bu turda origin/main'de yan yana koşulmadı.
+
+**Koşulmayanlar (BÖLÜNDÜ):** EndToEndFlow firefox Scriptless (yöntem başına, ayrı çağrı) ve webkit Scriptless yeniden; origin/main yan yana kanıtları (VALB112 Scripted, Digital.cs:144 webkit); madde 5 (DefectClaimField, ConcurrentEdit, WideTable, erişilebilirlik firefox).
+
+**Öz denetim:** (a) grubunda 5 motor × yol satırı kanıt dosyalı, altıncı (firefox Scripted) devam 14'ten; devam 14 "Kalan"ın test maddeleri: (a) kapandı, ScriptlessPath/FourthDemoCheckout/EnterKey kapandı, EndToEndFlow firefox Scriptless ve webkit Scriptless AÇIK. 13 montaj bakışı ve panel scroll-padding ölçümü bu koşunun kapsamı dışındaydı, açık.

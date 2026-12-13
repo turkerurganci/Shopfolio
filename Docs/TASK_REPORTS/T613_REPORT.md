@@ -367,3 +367,43 @@ Kırmızı değerlendirmesi: VALB112 üç motorda Scripted, aynı iddia satırı
 Koşulmadı (sonraki işçi): EndToEndFlowTests (Account dahil) üç motor × iki yol (Scripted Digital.cs:144 bilinen main kırmızısı); sepet/form sınıfları (ScriptlessPathTests, FourthDemoCheckoutTests, EnterKeyTests, DefectClaimFieldTests, ConcurrentEditTests) üç motor × iki yol; WideTableTests üç motor; erişilebilirlik firefox iki yol.
 
 Öz denetim: 6 motor×yol çağrısının her biri 7 sınıfı birlikte koştu (195 test); sınıf başına ayrı satır çıktıda yok, yalnız çağrı toplamı ve kırmızı adları kayıtlı. Eksik satır: yukarıdaki "Koşulmadı" listesi.
+
+## Devam 13 (D-2034 + son head koşuları) — BÖLÜNDÜ (bütçe 50 dk)
+
+Taban `90900626`; düzeltme commit'i `f2deb768`. Kanıt klasörü `impl/T613/devam-13/`.
+
+**D-2034 ✓.** Vitrin `Pages/Account/Reauthentication.cshtml` ve panel `Pages/Panel/Reauth.cshtml` "Vazgeç" paragrafına var olan `standalone-link` sınıfı (emsal `Panel/SignIn.cshtml:48`, `Panel/Reset.cshtml:42`; kural `components.css:1523` `.standalone-link > a { min-height: var(--touch-target) }`). Metin, DOM sırası, `id`, `href`, davranış aynı; CSS değişmedi. Panelde aynı kalıp yalnız `Panel/Reauth.cshtml:31` (`grep reauth-cancel`).
+- Vitrin, parça C, Hesabım 4 ekran × 320/390/768/1280 × betikli + betiksiz (devam 12 `hesap.js` aynen): dar sınıfta yeniden kimlik doğrulama `small=0` (önce `p.>a.[Vazgeç]=21`, `devam-12/dal2/olcum.log`); sayfa 19–20 px uzadı (1473→1492). Taşma 0/32; görünür metin devam 12 ile 32/32 eşit. `devam-13/dal/olcum.log`.
+- Panel `/panel/yeniden-dogrulama?reauthenticatedOperation=PasswordChange` 320/390 `small=0`, 1280 taşma yok. `devam-13/panel-dal/olcum.log`. Paneldeki "önce" değeri ölçülmedi (aynı işaretleme ve kural yokluğu nedeniyle 21 px olduğu tahmin).
+- Görüntüye bakıldı: `devam-13/dal/betikli/yeniden-kimlik-390.png`, `-1280.png`, `devam-13/panel-dal/*-390.png`, `*-1280.png` — "Vazgeç" bağlantısı aynı yerde, altında hedef yüksekliği kadar boşluk; düğme ile arası öteki erişim ekranlarındakiyle aynı ritimde.
+
+**Koşular (head `f2deb768`; Postgres 18 `t613k13-pg`, `--cpus 2 --memory 2g`, port 5691).**
+
+| Koşu | Sonuç | CPU % | Kanıt |
+|---|---|---|---|
+| restore --locked-mode, build `-warnaserror`, bundle.js | rc=0; 0 uyarı 0 hata | — | `restore.txt`, `build.txt`, `bundle.txt` |
+| Unit TAM (StyledClassScan KK1 nöbetçi sınıf testi + FrameSourceScan dahil) | 8520/8520 | — | `unit.txt` |
+
+(a) NarrowClass, ConfirmWindow, EmptyState, ScreenInventory, ValidationState, ScriptlessFlow, FourthDemoAccount — tek çağrıda 195 test:
+
+| Motor | Yol | Sonuç | CPU % | Kanıt |
+|---|---|---|---|---|
+| chromium | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | 23→20 | `a-chromium-Scripted.txt` |
+| chromium | Scriptless | 195/195 | 29→4 | `a-chromium-Scriptless.txt` |
+| firefox | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı); P47 yeşil | 28→26 | `a-firefox-Scripted.txt` |
+| firefox | Scriptless | 195/195 | 26→26 | `a-firefox-Scriptless.txt` |
+| webkit | Scripted | 194/195; kırmızı VALB112 (bilinen main kırmızısı) | 15→11 | `a-webkit-Scripted.txt` |
+| webkit | Scriptless | 195/195 | 1→26 | `a-webkit-Scriptless.txt` |
+
+VALB112 üç motorda yalnız Scripted, 1,1–1,3 sn'de (zaman aşımı değil); bu turda origin/main'de yeniden koşulmadı (bütçe).
+
+**Koşulmadı (BÖLÜNDÜ):** (b) EndToEndFlowTests 3 motor × 2 yol; (c) ScriptlessPathTests, FourthDemoCheckoutTests, EnterKeyTests, DefectClaimFieldTests, ConcurrentEditTests 3 motor × 2 yol; (d) WideTableTests 3 motor; (e) erişilebilirlik firefox iki yol; main kanıtı: EndToEndFlow Scripted Digital.cs:144 ve VALB112 Scripted origin/main'de birer koşu.
+
+**Öz denetim.** Bu turun farkı iki `.cshtml` satırına `class="standalone-link"` eklemesi; CSS/JS/C#/metin değişmedi.
+- Tur 1 bulgu 1 (380 px koşulu, izinsiz `@media`) ✓ — `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css` yalnız `min-width: 768px`, `min-width: 1024px`, `prefers-reduced-motion` (admin.css 19, base.css 4, components.css 9, storefront.css 36 satır).
+- Tur 1 K2 (erişim formları kart) ✓ — değişmedi; `access-card` ve `.panel-bare__content` dokunulmadı; yeniden kimlik doğrulama ekranı kart değil (devam 10 kapsamı dışı), yalnız bağlantı sınıfı eklendi.
+- Tur 1 K3 (görselsiz sepet satırı) ✓ — değişmedi; `storefront.css` farkı yok.
+- Tur 2 bulgu 1 (P47 firefox Scripted silme adımı) ✓ — `a-firefox-Scripted.txt`: tek kırmızı VALB112, P47 yeşil; parça C ölçümünde silme adımı 8/8 `onScreen=true`, odak `account-delete` (`devam-13/dal/olcum.log`).
+- Kullanıcı gözü 1–15 ✓ — bu turda CSS değişmediği için ekranların görünüşü devam 12 hâliyle aynı (`devam-12/oz/*`, `montaj/oz-*`); değişen tek ekran (yeniden kimlik doğrulama, vitrin + panel) yukarıda görüntüyle denetlendi; Hesabım metni 32/32 eşit.
+- D-2034 ✓ — `Docs/DEFERRED_BACKLOG.d/T613.md` "✅ Çözüldü → T613 devam 13".
+- Koşu tablosunda eksik satır: yalnız "Koşulmadı" listesindekiler.

@@ -3348,3 +3348,11 @@ section.operation-screen__refund {
         padding: var(--space-6);
     }
 }
+
+/* ---- T613 devam 11: the account screen's sections breathe -------------------------------------------------------------------------------------------------------------------------
+   Each section of "Hesabım" gets the finish's roomier rhythm. This also keeps P4-7: after the re-authentication the deletion section takes the focus once the narrow menu has folded,
+   and Firefox scrolls a focused element only when it is not already on the screen by about a line. With the finish's tighter title the section's head stood 28 px inside a 390x844
+   screen, so Firefox did not scroll and the last step stayed below the fold; with this rhythm the section starts below the fold and the focus brings the whole step onto the screen. */
+.account-section {
+    padding-block: var(--space-5);
+}

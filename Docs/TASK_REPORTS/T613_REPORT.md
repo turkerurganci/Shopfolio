@@ -488,3 +488,49 @@ Not: 5'er tekrar, K1/K2 kuralları eklenmeden önce `base.css` değişikliğiyle
 - Kullanıcı gözü 1–15: değişen kurallar bu maddelerin seçicilerine dokunmuyor. Bakılan montajlarda sepet satırı, kart, menü, ödeme görünümü tur 3'teki gibi. 13 montaja bakılmadığı için tam ✓ verilmedi.
 - `grep -n "@media"`: yalnız 768/1024 + reduced-motion (öteki 0).
 - `.cshtml/.js/.cs` farkı yok.
+
+## Devam 15 — kaydırma payı ölçümü ve öz denetim (2026-12-13)
+
+Taban `e7d97e83`. Kod değişmedi (CSS dahil); yalnız bu bölüm ve `DEFERRED_BACKLOG.d/T613.md` D-2037. Kanıt `impl/T613/devam-15/` (görüntüler depoya girmez). Ölçüm parça C, Chrome (CDP; gerçek Tab/Enter tuş olayları), ekran 800 px yüksek.
+
+**13 montajın bakışı (devam 14'ten kalan):** `devam-14/montaj/misafir-betikli-320/390/768/1280`, `misafir-betiksiz-390/768`, `uye-betikli-390/768/1280`, `uye-betiksiz-320/390/768/1280` tek tek okundu. Kusur yok: kartlar, menü (betiksizde "Ürünler" bir kez), altbilgi ızgarası, sepet satırı, ödeme kutuları tur 3'teki gibi. Tam sayfa ödeme görüntülerinde yapışkan "Ödenecek toplam" satırının sayfa ortasına binmesi çekim yöntemidir (tur 3 gözlemi; görünür alanda doğru yerde, aşağıdaki viewport görüntüleri).
+
+**Kaydırma payı (`--scroll-edge` 4rem = 64 px) — `devam-15/arac/kaydir.js`, günlükler `devam-15/kaydir/*.log`:**
+- (a) Panel, Tab ile sayfanın sonuna kadar, 390/1280 (390 ayrıca betiksiz): ana sayfa, ürünler, ürün düzenleme (Vazo, 63–80 odak), sipariş ayrıntısı, firma kimliği ve satış, Hesabım; panel girişi. 13 koşuda odak dışarıda (`OUT`) 0, yapışkan/sabit öğe altında (`UNDER`) 0. Kaydırılan denetimler alttan 64 px payla duruyor; 64'ten küçük pay yalnız sayfa sonunda (kaydırılacak yer kalmamış: "Kalıcı olarak sil" 30, "Mesafeli Satış Sözleşmesi" 33, "Kaydet" 57). 1280'de 0 pay yalnız kendi içinde kayan yapışkan menü listesinde (`admin.css` 229, `max-height: 100vh`), bağlantı tümüyle görünür.
+- (b) Vitrin çapaları, betikli + betiksiz, 390/1280: "İçeriğe geç" (`/`, `/urun/kupa`, `/giris`, `/iletisim`, `/siparis-takibi`, panel) ve hata özeti → alan bağlantıları (giriş 2, iletişim 4, sipariş takibi 2, panel girişi 2, ödeme 3). Hedefin üst kenarı her seferinde tam 64 px (sayfa kaydırılamıyorsa daha aşağıda), odak hedefte, üstünde yapışkan öğe yok; alan etiketi payın içinde görünür. SSS çapası yok (bölümler `details`). Ödeme dar sınıfta "Sipariş özeti: 4 kalem" (`#checkout-summary`) 320/390/768 betikli + betiksiz hedef 64 px.
+- (c) Ödeme adımı Tab, 320/390/768/1280 betikli, 390/768 betiksiz: `OUT` 0, `UNDER` 0. "Siparişi onayla" 390'da alttan 64 px'te, yapışkan toplam satırının (≈50 px) üstünde (`kaydir/odeme/tab-odeme-390-js-enalt.png`); onay kutuları 768'de 70 px.
+- Görüntüler: 106 viewport görüntüsü 17 montajda (`devam-15/montaj/odeme-*`, `panel-*`, `vitrin-*`), hepsine bakıldı. Kusur yok.
+- Metin eşitliği (panel 7 ekran × 390/1280 × betikli/betiksiz; origin/main CSS'i aynı uygulamada): 28/28 eşit (`devam-15/metin-esitligi.txt`). Taşma 0/28; dar sınıf `small=0` 14/14 (origin/main CSS'iyle 8/14 sıfır değil) (`devam-15/sonra/olcum.log`, `once/olcum.log`). Panel tam sayfa görüntüleri `devam-15/montaj/sonra-390-1.png`, `sonra-1280-1.png`.
+- Yan bulgu (T613 kaynaklı değil, origin/main'de aynı satır): üye ödeme adımında "E-postayı düzelt" `#ContactEmail`'e gidiyor, üyede o alan yok (`NO-TARGET`) → D-2037.
+
+Görünüm kusuru bulunmadığı için CSS değişmedi; yeniden koşulması gereken tarayıcı sınıfı yok.
+
+**Öz denetim (madde başına):**
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| Tur 1 bulgu 1 (380 px) | ✓ | `@media (min-width:` yalnız 768px (38) ve 1024px (27); `prefers-reduced-motion` 3 |
+| Tur 1 K2 / D-2031 erişim kartı | ✓ | `vitrin/submit-giris-content-390-js.png`, `panelgiris/tab-panel-giris-390-js-son.png`; `devam-14/montaj/misafir-betikli-390.png` |
+| Tur 1 K3 / D-2032 görselsiz sepet satırı | ✓ | `devam-14/montaj/uye-betikli-390.png`, `uye-betiksiz-390.png` (Desen Paketi) |
+| Tur 2 bulgu 1 / D-2033 (P47) | ✓ | devam 14: 5/5 + üç motor; kaydırma payı bu turda ölçüldü (yukarıda), test koşu 10 bölümüne bak |
+| Tur 3 bulgu 1 (E-25) | ✓ | devam 14: 5/5 + üç motor; koşu 10 bölümüne bak |
+| Tur 3 K1 / D-2035 | ✓ | `storefront.css` 296; `devam-14/montaj/misafir-betiksiz-390.png`, `-768.png` ("Ürünler" bir kez) |
+| Tur 3 K2 / D-2036 | ✓ | `components.css` 1280; `vitrin/submit-siparis-takibi-content-390-js.png` (iki alan kırmızı çizgili) |
+| D-2034 | ✓ | devam 13 (`standalone-link`); `devam-15/sonra/olcum.log` panel `small=0` |
+| 1 üst boşluk | ✓ | `devam-14/montaj/misafir-betikli-1280.png`, `-390.png` |
+| 2 görselsiz yer tutucu | ✓ | `devam-14/montaj/misafir-betikli-390.png`; panel `montaj/sonra-1280-1.png` (ürünler) |
+| 3 panel tablo hizası | ✓ | `montaj/panel-genis-1.png` (ürünler 1280) |
+| 4 yasal liste çift imsiz | ✓ | `devam-14/montaj/uye-betikli-1280.png` (ödeme) |
+| 5 fieldset başlığı içeride | ✓ | `components.css` 1545; `montaj/odeme-dar-1.png` (Adres defteriniz, Onaylar) |
+| 6 altbilgi ızgarası | ✓ | `storefront.css` 461; `montaj/odeme-genis-1.png`, `devam-14/montaj/misafir-betikli-1280.png` |
+| 7 panel filtreleri tek satır | ✓ | `montaj/panel-genis-1.png` (ürünler 1280) |
+| 8 tipografi ve ritim | ✓ | `devam-14/montaj/misafir-betikli-768.png`, `-1280.png` |
+| 9 ürün kartı | ✓ | `devam-14/montaj/misafir-betikli-390.png`, `-768.png` |
+| 10 üst bölüm, yapışkan değil | ✓ | `devam-14/montaj/misafir-betikli-768.png`; ölçüm `UNDER` 0 (vitrinde yapışkan üst bölüm yok) |
+| 11 özet kutuları aynı dil | ✓ | `devam-14/montaj/uye-betikli-768.png`, `-1280.png` |
+| 12 sepet satırı kartı | ✓ | `storefront.css` 1873; `devam-14/montaj/uye-betikli-390.png` |
+| 13 adet denetimleri | ✓ | `devam-14/montaj/uye-betikli-390.png`, `uye-betiksiz-320.png` (320'de "Güncelle" sarılır) |
+| 14 ipucu küçük, soluk | ✓ | `devam-14/montaj/uye-betikli-390.png` |
+| 15 ölçü + sınıf testleri | ✓ (görünüm) | metin/taşma/hedef devam 14 + bu tur; testler koşu 10 bölümüne bak |
+| `@media` | ✓ | `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: 768/1024 + reduced-motion, öteki 0 |
+| Görünür metin | ✓ | `git diff origin/main...HEAD -- '*.cshtml' '*.js' '*.cs'`: `.js`/`.cs` farkı yok; `.cshtml`'de kaldırılıp eklenen "Menü", "Ara", "Giriş yap", "Sipariş takibi", "Adet", "Güncelle" birer kez geri geliyor (sınıf/sarmalayıcı/`aria-hidden` SVG) |

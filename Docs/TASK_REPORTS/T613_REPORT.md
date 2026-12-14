@@ -608,7 +608,7 @@ CI kırmızı listesi: main 14, head 25 (iki koşuda aynı); yalnız head'de ola
 
 Yapım raporu karşılaştırması: Narrow/Wide sınıfları ve 320 px taşma yalnız yerel Windows'ta ölçülmüş; PR'ın advisory CI günlüğündeki 11 yeni kırmızı yapım raporunda ve tur 4'te anılmamış.
 
-## Doğrulama tur 4 devamı düzeltmesi (devam 16, 2026-12-15) — BÖLÜNDÜ (bütçe 50 dk)
+## Doğrulama tur 4 devamı düzeltmesi (devam 16 + devam 17, 2026-12-15)
 
 Taban `845a0601`. Yalnız CSS: `storefront.css` `.site-search__input { inline-size: 0 }`, `admin.css` `.category-tree__actions-label { padding-block: var(--space-2) }`. Test, eşik, metin, DOM, JS değişmedi. Kanıt `impl/T613/devam-16/`.
 
@@ -636,4 +636,55 @@ Bonus: main'de de kırmızı olan Narrow firefox betiksiz × 6 bu düzeltmeyle y
 
 **`@media`:** `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css` yalnız 768/1024 ve reduced-motion.
 
-**Kalan (BÖLÜNDÜ):** parça C'nin tamamı (betiksiz vitrin üst bölümü, 390/768, satır menülü 2–3 tablo, origin/main ile metin eşitliği); öz denetim tablosunun tam hâli (tur 1–3, D-2031…D-2036, kullanıcı gözü 1–15).
+**Devam 16'da kalan:** parça C'nin tamamı ve öz denetim tablosunun tam hâli — devam 17'de yapıldı (aşağıda).
+
+### Devam 17 — görsel ölçüm ve öz denetim
+
+Taban `4c85be11`. Kod değişmedi (CSS dahil); yalnız bu bölüm. Kanıt `impl/T613/devam-17/` (görüntüler depoya girmez): `arac/olc17.js` (CDP; `NOJS=1` betiksiz, `OPENMENU=1` dar sınıfta "Menü" açık), `dal/olcum.log`, `once845/olcum.log` (aynı uygulamada `845a0601` CSS'i), `main/olcum.log` (origin/main `de4fda44` derlemesi), `metin-dal.txt`, `metin-fark-dal.txt`.
+
+Ekranlar: vitrin misafir `/`, `/kategori/seramik`, `/urun/kupa`, `/sepet`, `/giris`; üye `/sepet` (4 kalem), `/hesap`; panel satır menülü üç ekran `/panel/yonetici-hesaplari`, `/panel/kategoriler`, `/panel/kurumsal-icerik` (`grep -rn "category-tree__actions-label" src/`: AdminAccounts, Categories, ContentList). Her biri 320/390/768/1280 × betikli/betiksiz = 80 ölçüm (+ betikli dar sınıf "Menü" açık 14).
+
+| Ölçü | Sonuç |
+|---|---|
+| Taşma (scroll > client) | 0 / 94 |
+| Arama satırı, dar sınıf | betiksiz ve betikli (menü açık) 320: form 16..304, alan 202×44, düğme 87×44, aynı satırda; 390: alan 272×44. Düzeltmeden önce (`845a0601`) 320'de form 16..317 (sayfa dolgusuna 13 px taşıyordu), alan 215 |
+| Arama satırı, 768/1280 | önceki görünümle birebir: 768 alan 619, 1280 misafir 433, üye 289 (üst bölümde hesap bağlantıları) — `once845` ve `dal` günlüklerinde 390/768/1280 satırları aynı |
+| Satır menüsü etiketi | 3 ekran × 4 genişlik × 2 yol: etiket metninin üst kenarı ile `summary` üstü arası 9.0 px (önce 13.0), eşik 0,6 × 24,8 = 14,9; yükseklik ≥ 44. `/panel/kurumsal-icerik` 320'de iki uzun etiket ("İşlemler — Özel Sipariş Atölyesi") iki satıra sarılıyor, ilk satır işaretle aynı hizada (önce de böyleydi; tablo hücresi değil) |
+| Dar sınıf dokunma hedefi | `hedef.js` 40/40 ölçümde `small=0` |
+| Metin eşitliği (origin/main) | 80 dosyanın 52'si birebir; 28 betiksiz vitrin/üye dosyasında tek fark yinelenen "Ürünler"in kalkması (D-2035; `arac/metin-fark.sh` 28/28, başka fark 0). Betikli ve panel 52/52 eşit |
+
+Bakılan görüntüler: `dal/betiksiz/misafir/home-320-ekran.png`, `giris-390-ekran.png`, `dal/betikli/misafir/home-320-ekran.png`, `home-1280-ekran.png`, `urun-kupa-768-ekran.png`, `dal/betikli-menu/misafir/giris-320-ekran.png`, `dal/betiksiz/uye/sepet-390-ekran.png`, `sepet-1280-ekran.png`, `dal/betikli/uye/sepet-320-ekran.png`, `dal/betiksiz/panel/panel-yonetici-hesaplari-1280.png`, `panel-kategoriler-320-ekran.png`, `dal/betikli/panel/panel-kategoriler-1280.png`, `panel-kurumsal-icerik-320.png`. Arama alanı dar sınıfta kullanılabilir genişlikte (alanın yer tutucusu yok, etiketi "Ürün ara" ekran okuyucuya; görünür düğme "Ara"); geniş ekranda önceki görünüm; menü işareti ile "İşlemler" aynı satırda. Kusur yok → CSS değişmedi, testler yeniden koşulmadı.
+
+**Öz denetim (madde başına, head `4c85be11`):**
+
+| Madde | Sonuç | Kanıt |
+|---|---|---|
+| r4b bulgu 1 (320 betiksiz arama düğmesi) | ✓ | `storefront.css` 2582–2584 (`inline-size: 0`); Linux 66/66 (devam 16 `linux/out-after`); bu tur 320 form 16..304, taşma 0 (`devam-17/dal/olcum.log`) |
+| r4b bulgu 2 (satır menüsü etiketi) | ✓ | `admin.css` 1922–1928 (`padding-block: var(--space-2)`); Linux 66/66; bu tur uzaklık 9.0 < 14.9, üç ekran (`dal/olcum.log`), `panel-yonetici-hesaplari-1280.png` |
+| r4b K1 (TheFlow firefox betiksiz `E2E-54`) | ✓ | `Docs/DEFERRED_BACKLOG.d/T613.md` D-1944 ek notu (devam 16) |
+| Tur 1 bulgu 1 (380 px) | ✓ | `@media` satırı aşağıda |
+| Tur 1 K2 / D-2031 erişim kartı | ✓ | `dal/betiksiz/misafir/giris-390-ekran.png` ("Giriş yap" kartı) |
+| Tur 1 K3 / D-2032 görselsiz sepet satırı | ✓ | `dal/betikli/uye/sepet-390.txt` (Desen Paketi satırı); görünüm `devam-14/montaj/uye-betikli-390.png`; iki CSS kuralı sepet satırına dokunmuyor |
+| Tur 2 bulgu 1 / D-2033 (P47) | ✓ | devam 16 Windows EnterKey + FourthDemoAccount firefox Scripted 6/6 (`devam-16/win/focus.log`) |
+| Tur 3 bulgu 1 (E-25 / D1456 firefox Scripted) | ✓ | devam 16 Narrow + Wide üç motor × iki yol Windows 66/66 (`devam-16/win/narrow-wide.log`), Linux 66/66 |
+| Tur 3 K1 / D-2035 | ✓ | `storefront.css` 296; betiksiz metinde "Ürünler" bir kez (`metin-fark-dal.txt` 28/28), `dal/betiksiz/misafir/home-320-ekran.png` |
+| Tur 3 K2 / D-2036 | ✓ | `components.css` 1280; devam 15 `vitrin/submit-siparis-takibi-content-390-js.png`; bu turun iki kuralı alan hata çizgisine dokunmuyor |
+| D-2034 | ✓ | `dal/olcum.log` dar sınıf `small=0` 40/40 (panel dahil) |
+| 1 üst boşluk | ✓ | `dal/betikli/misafir/home-1280-ekran.png`, `urun-kupa-768-ekran.png` |
+| 2 görselsiz yer tutucu | ✓ | `dal/betikli/misafir/home-320-ekran.png`, `home-1280-ekran.png` |
+| 3 panel tablo hizası | ✓ | `dal/betiksiz/panel/panel-yonetici-hesaplari-1280.png` |
+| 4 yasal liste çift imsiz | ✓ | devam 15 `montaj/odeme-genis-1.png`; ödeme bu turda değişmedi |
+| 5 fieldset başlığı içeride | ✓ | `components.css` 1545; devam 15 `montaj/odeme-dar-1.png` |
+| 6 altbilgi ızgarası | ✓ | `storefront.css` 461; devam 15 `montaj/odeme-genis-1.png` |
+| 7 panel filtreleri tek satır | ✓ | devam 15 `montaj/panel-genis-1.png`; `dal/betikli/panel/panel-kategoriler-1280.png` (form + liste) |
+| 8 tipografi ve ritim | ✓ | `dal/betikli/misafir/home-1280-ekran.png`, `urun-kupa-768-ekran.png` |
+| 9 ürün kartı | ✓ | `dal/betikli/misafir/home-320-ekran.png`, `home-1280-ekran.png` |
+| 10 üst bölüm, yapışkan değil | ✓ | `dal/betikli/misafir/urun-kupa-768-ekran.png`; devam 15 `UNDER` 0 |
+| 11 özet kutuları aynı dil | ✓ | `dal/betiksiz/uye/sepet-1280-ekran.png` |
+| 12 sepet satırı kartı | ✓ | `storefront.css` 1873; `dal/betiksiz/uye/sepet-1280-ekran.png`, `dal/betikli/uye/sepet-320-ekran.png` |
+| 13 adet denetimleri | ✓ | `dal/betikli/uye/sepet-320-ekran.png` (320'de "Güncelle" alta sarılıyor) |
+| 14 ipucu küçük, soluk | ✓ | `dal/betikli/uye/sepet-320-ekran.png` ("Bu formdaki bir değeri…") |
+| 15 ölçü + sınıf testleri | ✓ | bu tur taşma 0/94, `small=0` 40/40, metin 52 + 28 (D-2035); testler devam 16 (Windows Unit 8520/8520, Narrow + Wide 66/66; Linux 66/66) |
+| `@media` | ✓ | `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: 768px 38, 1024px 27, `prefers-reduced-motion` 3, öteki 0 |
+| Görünür metin | ✓ | `git diff origin/main...HEAD -- '*.js' '*.cs'` boş; `.cshtml` farkında görünür metin "Adet", "Ara", "Giriş yap", "Güncelle", "Menü", "Sipariş takibi" birer kez çıkıp birer kez giriyor; `845a0601..HEAD` `.cshtml/.js/.cs` farkı yok |
+| Sık FAIL nedenleri | ✓ | `impl/sik-fail-nedenleri.md` okundu; bu görevin satırları (T613 r2 üç motor, r3 odak firefox, r4b Linux yazı tipi) devam 16 koşularıyla karşılandı |

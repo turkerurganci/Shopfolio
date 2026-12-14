@@ -1919,8 +1919,11 @@ form[data-js="download-once"][aria-busy="true"] button[type="submit"] {
     font-weight: 600;
 }
 
+/* A row menu's label stands at the top of its touch target with a small room above it: the general disclosure padding (components.css) put the word
+   12 px plus the font's half-leading under the summary's top, below the marker's line start in Firefox and WebKit on Linux fonts (T613 r4b finding 2). */
 .category-tree__actions-label {
     min-height: var(--touch-target);
+    padding-block: var(--space-2);
     color: var(--color-link);
     cursor: pointer;
 }

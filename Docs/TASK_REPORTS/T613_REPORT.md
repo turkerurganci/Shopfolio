@@ -607,3 +607,33 @@ Açık satır (EndToEndFlow TheFlow firefox betiksiz): eserde gözlem kaydı yok
 CI kırmızı listesi: main 14, head 25 (iki koşuda aynı); yalnız head'de olan 11 yukarıdaki iki bulgu; main'de olup head'de olmayan yok. `audit` kümesi 4 kırmızı main ile aynı (E-36 / 1.3.2), `scan` 30/30 yeşil. Zorunlu CI (`gh pr checks 621`, `0789f151`): Lint, Build, Unit, Integration, Contract, Migration, Paketleme, E2E ana akış, CI Gate geçti; advisory 6 saatte iptal.
 
 Yapım raporu karşılaştırması: Narrow/Wide sınıfları ve 320 px taşma yalnız yerel Windows'ta ölçülmüş; PR'ın advisory CI günlüğündeki 11 yeni kırmızı yapım raporunda ve tur 4'te anılmamış.
+
+## Doğrulama tur 4 devamı düzeltmesi (devam 16, 2026-12-15) — BÖLÜNDÜ (bütçe 50 dk)
+
+Taban `845a0601`. Yalnız CSS: `storefront.css` `.site-search__input { inline-size: 0 }`, `admin.css` `.category-tree__actions-label { padding-block: var(--space-2) }`. Test, eşik, metin, DOM, JS değişmedi. Kanıt `impl/T613/devam-16/`.
+
+**Linux ortamı (CI'ın yazı tipleri):** `mcr.microsoft.com/dotnet/sdk:10.0.400-noble` konteyneri (`--cpus 2 --memory 2g`) + `playwright.ps1 install --with-deps chromium firefox webkit` + `fonts-dejavu-core` (runner'da var; yokken `sans-serif` WenQuanYi'ye düşüyor ve CI listesi üretilemiyordu: yalnız 4 kırmızı). Çözülen yazı tipi (CDP `getPlatformFontsForNode` + canvas genişliği, `linux/probe-*.jsonl`): chromium ve firefox **DejaVu Sans**, webkit **Liberation Sans**.
+
+**Kök nedenler (ölçüldü, `linux/probe-before.jsonl`):**
+- Bulgu 1: arama alanının doğal genişliği yazı tipinin 20 karakteri. DejaVu Sans'ta alan 234 px + düğme 93 px = form 326 px > 288 px; 320'de belge 342 px (taşma 22, testle aynı). Düzeltmeden sonra alan 196 px, form 288 px, taşma 0; 1024'te genişlik değişmedi (623 px).
+- Bulgu 2: etiket tek satırda (`getClientRects` 1); testin ölçtüğü uzaklık `details > summary` 12 px dolgusu + yazı tipinin yarım satır aralığı: firefox 15.4, webkit 15.9 > eşik 14.88 (chromium 14.0). Düzeltmeden sonra 10.0 / 11.4 / 11.9; yükseklik 44 px (dokunma hedefi korunuyor).
+
+**Linux koşuları (NarrowClass + WideTable, üç motor × iki yol, 66 test):**
+
+| Ağaç | Sonuç | Kırmızı |
+|---|---|---|
+| dal `845a0601` (düzeltmeden önce) | 46/66 | CI head listesinin bu iki sınıftaki 20 satırının aynısı (Narrow chromium + firefox betiksiz 12, Wide 8) |
+| dal + düzeltme | **66/66** | — |
+| origin/main `de4fda44` | 60/66 | Narrow firefox betiksiz × 6 (CI main'de de var) |
+
+Bonus: main'de de kırmızı olan Narrow firefox betiksiz × 6 bu düzeltmeyle yeşil. ⚠ CI main'de kırmızı olan `WithOrdinaryData` firefox betikli + webkit × 2 (`/panel/islem-izi`) konteynerde main'de yeşil; bu üç satır ortamdan ortama değişiyor.
+
+**Windows koşuları (Postgres `t613k16-pg`):** restore `--locked-mode` rc 0; build `-warnaserror` 0 hata; bundle.js; Unit 8520/8520; NarrowClass + WideTable üç motor × iki yol 66/66; EnterKey + FourthDemoAccount firefox Scripted 6/6.
+
+**Yerel ölçüm (parça C, kısmi):** `/hesap`, `/sss`, `/panel/yonetici-hesaplari` 320 ve 1280 betikli: taşma 0 (scroll = client). Bakılan görüntüler: `sss-320.png` (menü katlı), `panel-yonetici-hesaplari-1280.png` (işaret ve "İşlemler" aynı satırda), 1280 vitrin üst bölümü (arama alanı tam genişlikte).
+
+**K1:** `Docs/DEFERRED_BACKLOG.d/T613.md` sonuna D-1944 ek notu.
+
+**`@media`:** `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css` yalnız 768/1024 ve reduced-motion.
+
+**Kalan (BÖLÜNDÜ):** parça C'nin tamamı (betiksiz vitrin üst bölümü, 390/768, satır menülü 2–3 tablo, origin/main ile metin eşitliği); öz denetim tablosunun tam hâli (tur 1–3, D-2031…D-2036, kullanıcı gözü 1–15).

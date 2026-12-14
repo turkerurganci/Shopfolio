@@ -2577,7 +2577,10 @@ section.operation-screen__refund {
     gap: 0;
 }
 
+/* The field's own width is zero and it grows into the row: an input's natural width is twenty characters of the font, so with a wider font
+   (DejaVu Sans on Linux: 234 px against Segoe UI's) the field and the button outgrew the 320 px narrow class (T613 r4b finding 1). */
 .site-search__input {
+    inline-size: 0;
     padding-inline: var(--space-4);
     border-color: var(--color-border-strong);
     border-start-start-radius: var(--radius-full);

@@ -688,3 +688,17 @@ Bakılan görüntüler: `dal/betiksiz/misafir/home-320-ekran.png`, `giris-390-ek
 | `@media` | ✓ | `grep -n "@media" src/Shopfolio.Web/wwwroot/css/*.css`: 768px 38, 1024px 27, `prefers-reduced-motion` 3, öteki 0 |
 | Görünür metin | ✓ | `git diff origin/main...HEAD -- '*.js' '*.cs'` boş; `.cshtml` farkında görünür metin "Adet", "Ara", "Giriş yap", "Güncelle", "Menü", "Sipariş takibi" birer kez çıkıp birer kez giriyor; `845a0601..HEAD` `.cshtml/.js/.cs` farkı yok |
 | Sık FAIL nedenleri | ✓ | `impl/sik-fail-nedenleri.md` okundu; bu görevin satırları (T613 r2 üç motor, r3 odak firefox, r4b Linux yazı tipi) devam 16 koşularıyla karşılandı |
+
+## Doğrulama tur 5
+
+**✓ PASS (2026-12-15, head `741d72c2`, kod `4c85be11`; tam rapor `impl/T613/dogrulama-raporu-r5.md`, kanıt `impl/T613/dogrulama-r5/`).** Tam doğrulama; önceki turların bütün bulguları düzelmiş görüldü.
+
+| Ölçü | Sonuç |
+|---|---|
+| Linux (CI yazı tipleri; `sdk:10.0.400-noble` + `fonts-dejavu-core`, `--cpus 2 --memory 2g`) Narrow + Wide üç motor × iki yol | dal 66/66; origin/main `de4fda44` 60/66 (Narrow firefox betiksiz × 6, main'e özgü); dalda main'de yeşil olup kırmızı satır yok. Çözülen yazı tipi: chromium/firefox DejaVu Sans, webkit Liberation Sans; arama formu 320'de 16..304 (`probe-branch.jsonl`) |
+| Windows | restore, build `-warnaserror` 0/0; Unit 8520/8520; StyledClassScan 19/19; Narrow + Wide üç motor 66/66; firefox Narrow 3 × 12/12, FourthDemoAccount + EnterKey 3 × 12/12; erişilebilirlik audit + scan/criteria üç motor iki yol yeşil; FourthDemoCheckout, ProductPageObservation, ScriptlessPath, BranchImageLayout, ValidationState üç motor 143/143; ScriptlessFlow chromium 27/28 (VALB112 Scripted, origin/main'de de) |
+| EndToEndFlow firefox betiksiz | dalda 104. gözlem `E2E-41`, sonra 4,5 dk ilerleme yok — main CI eseriyle (104, `E2E-41`) aynı yer; T613 dışı (D-1944) |
+| Görsel (kendi çekimi, 71 ekran × 320/390/768/1280, origin/main ↔ head, betikli + betiksiz) | taşma 0, yönlendirme 0; metin betikli 284/284 eşit (aynı veritabanı), betiksiz tek fark D-2035; dar sınıf `small=0` 142/142; arama satırı vitrin 27 ekran × 4 genişlik iki yolda sığıyor; 390/1280 bütün "sonra" görüntülerine bakıldı; sepet/ödeme 768 ve reddedilen adet; üç marka rengi; kullanıcı gözü 1–15 ✓ |
+| CI | run `49418074004`: Lint, Build, Unit, Integration, Contract, Migration, Paketleme, "8. E2E ana akış" (6/6), CI Gate geçti; advisory sürüyor (günlüğü bitmeden okunamıyor) |
+
+K-notu: `--lift` ve `--scroll-edge` `09` 16.1 madde 6 listesinde yok → D-2038. Yapım raporu karşılaştırması: öz denetim tablosunun KK1 satırı listeyi tam sayıyor; bu iki ad eksik (tek uyuşmazlık).

@@ -130,6 +130,30 @@ public sealed partial class ProductListPageTests : IAsyncLifetime
         Assert.Equal([draft], Links(huge));
     }
 
+    // T614 (K-1678, note 1): the stock is a primary column, but a bare number says nothing in the card: its cell shows its label; a product without a stock figure (a digital one) draws no label.
+    [Fact]
+    public async Task TheStockCell_ShowsItsLabel_AndAnEmptyOneMarksItselfEmpty_T614()
+    {
+        Guid physical = await AddProductAsync("Kupa", PublishStatus.Published, Base.AddMinutes(1), (10m, 3));
+        Guid digital = await AddProductAsync("E-kitap", PublishStatus.Draft, Base.AddMinutes(2), ProductType.Digital, (25m, null));
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = ClientOf(factory);
+
+        (_, string html) = await GetAsync(client, ListPath);
+
+        Assert.Matches("<td class=\"panel-table__cell panel-table__cell--labelled panel-table__cell--primary\" data-label=\"Stok\">\\s*3\\s*</td>", RowOf(html, physical));
+        Assert.Matches("<td class=\"panel-table__cell panel-table__cell--labelled panel-table__cell--primary\" data-empty data-label=\"Stok\">\\s*</td>", RowOf(html, digital));
+        Assert.DoesNotContain("data-label=\"Fiyat\" data-empty", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("--labelled panel-table__cell--primary\" data-label=\"Ürün\"", html, StringComparison.Ordinal);
+    }
+
+    private static string RowOf(string html, Guid productId)
+    {
+        int at = html.IndexOf($"/panel/urunler/{productId:D}?", StringComparison.Ordinal);
+        Assert.True(at >= 0, $"The list has no row for {productId}.");
+        return html[html.LastIndexOf("<tr", at, StringComparison.Ordinal)..html.IndexOf("</tr>", at, StringComparison.Ordinal)];
+    }
+
     [Fact]
     public async Task ThePriceAndTheStock_AreTheServersFigures_ByType_KK1()
     {

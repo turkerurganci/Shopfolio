@@ -20,7 +20,7 @@
                 @for (var i = 0; i < Model.Columns.Count; i++)
                 {
                     var column = Model.Columns[i];
-                    <td class="@column.CellClasses" data-label="@column.Title">
+                    <td class="@column.CellClasses"@(column.ShowsLabel && row.BadgeAt(i) is null && row.ImageAt(i) is null && string.IsNullOrWhiteSpace(row.Cells[i]) ? " data-empty" : null) data-label="@column.Title">
                         @if (i == Model.LinkColumn && row.RecordPath is not null)
                         {
                             <a href="@row.RecordPath">@column.TextOf(row.Cells[i])</a>

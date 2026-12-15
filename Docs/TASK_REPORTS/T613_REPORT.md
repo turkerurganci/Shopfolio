@@ -702,3 +702,8 @@ Bakılan görüntüler: `dal/betiksiz/misafir/home-320-ekran.png`, `giris-390-ek
 | CI | run `49418074004`: Lint, Build, Unit, Integration, Contract, Migration, Paketleme, "8. E2E ana akış" (6/6), CI Gate geçti; advisory sürüyor (günlüğü bitmeden okunamıyor) |
 
 K-notu: `--lift` ve `--scroll-edge` `09` 16.1 madde 6 listesinde yok → D-2038. Yapım raporu karşılaştırması: öz denetim tablosunun KK1 satırı listeyi tam sayıyor; bu iki ad eksik (tek uyuşmazlık).
+
+## Merge kaydı (T614 dalında dolduruldu)
+
+- **Squash:** `f8c55f02` (PR #621, main).
+- **Post-merge run'lar:** `49440526988` success (CI), `49440526880` cancelled (E2E advisory, sonraki push ile iptal).

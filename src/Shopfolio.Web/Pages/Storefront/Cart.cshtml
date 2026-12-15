@@ -83,9 +83,11 @@ else
                                 <partial name="_FormErrorSummary" model="new FormErrorSummary([new FormFieldError(quantityId, summary.Fields[0].Text)])" />
                             }
                             <input type="hidden" name="CartItemId" value="@line.ItemId" />
-                            <label for="@quantityId">Adet</label>
-                            <input id="@quantityId" name="Quantity" type="number" min="1" step="1" inputmode="numeric" value="@(refused && Model.SentQuantity is not null ? Model.SentQuantity : line.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-describedby="@Messages.FieldMessageId(quantityId)" aria-invalid="@(refused && summary.HasContent ? "true" : null)" autofocus="@(refused && summary.HasContent)" />
-                            <button type="submit" class="button button--secondary" data-busy-label="@LoadingViews.BusyLabelOf("Güncelle")">Güncelle</button>
+                            <div class="cart-line__controls">
+                                <label for="@quantityId">Adet</label>
+                                <input id="@quantityId" name="Quantity" type="number" min="1" step="1" inputmode="numeric" value="@(refused && Model.SentQuantity is not null ? Model.SentQuantity : line.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-describedby="@Messages.FieldMessageId(quantityId)" aria-invalid="@(refused && summary.HasContent ? "true" : null)" autofocus="@(refused && summary.HasContent)" />
+                                <button type="submit" class="button button--secondary" data-busy-label="@LoadingViews.BusyLabelOf("Güncelle")">Güncelle</button>
+                            </div>
                             @if (refused)
                             {
                                 @foreach (FormFieldError error in summary.Fields)

@@ -21,7 +21,7 @@
 @section Head {
     @Search.Head(HttpContext, RecordPages.ClosedScreen("Sipariş takibi", HttpContext.GetStorefrontFrame()?.Brand.BrandName, HttpContext.Request.Path))
 }
-<section class="order-tracking" aria-labelledby="order-tracking-title">
+<section class="order-tracking access-card" aria-labelledby="order-tracking-title">
     <h1 id="order-tracking-title">Sipariş takibi</h1>
     <form method="post" asp-antiforgery="true" action="@(TrackingModel.Path)?handler=FindOrder" class="form" data-js="submit-once" novalidate>
         @if (Model.IsNotMatched)

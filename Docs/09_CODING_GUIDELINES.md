@@ -1838,7 +1838,7 @@ Bu bölüm güvenlik mekanizmasının **kodda nasıl yazıldığını** söyler;
    }
    ```
 5. **Adlandırma.** CSS sınıf adları kebab-case ve BEM'dir (`blok__eleman--değiştirici`); yardımcılar `u-`, durumlar `is-` önekiyle; kimlik seçicisi stil için kullanılmaz. JavaScript'te dosya adı kebab-case, işlev ve değişken camelCase, sabit UPPER_SNAKE_CASE; `var` yok, `const` varsayılan, modüllerde katı kip zaten açıktır.
-6. **Tasarım tabanının değişkenleri** `base.css`'in `:root` bloğundadır: `--color-*`, `--space-*`, `--font-size-*`, `--radius-*`, `--shadow-*`. Marka rengi `--brand-color` olarak sayfa başındaki satır içi stil bloğuyla gelir (nonce'lu — §15.2 madde 4; `05 §3.8.3`). Bileşen dosyalarında ham renk kodu ve ham piksel aralığı yazılmaz, değişken kullanılır.
+6. **Tasarım tabanının değişkenleri** `base.css`'in `:root` bloğundadır: `--color-*`, `--space-*`, `--font-size-*`, `--font-weight-*`, `--line-height*`, `--letter-spacing-*`, `--radius-*`, `--shadow-*`, `--duration-*`, `--easing-*`, `--border-width*` (son altısı T613, K-1673 KK1). Marka rengi `--brand-color` olarak sayfa başındaki satır içi stil bloğuyla gelir (nonce'lu — §15.2 madde 4; `05 §3.8.3`). Bileşen dosyalarında ham renk kodu ve ham piksel aralığı yazılmaz, değişken kullanılır.
 7. **Genişlik sınıfları** (K-1326). Üç sınıfın adları kodda `narrow` (dar), `medium` (orta), `wide` (geniş)'dir (K-1354). Sınırlar `base.css`'te özel özellik olarak **tek tanımdır** ve `04 §2.1.1` ile birebirdir: `--bp-medium: 768px`, `--bp-wide: 1024px` (dar sınıfın alt sınırı yoktur). Özel özellik medya koşulunda kullanılamadığı için öteki dosyaların `@media` koşulları değeri yazar, ama yalnız o tanımdaki iki değeri:
 
    ```css

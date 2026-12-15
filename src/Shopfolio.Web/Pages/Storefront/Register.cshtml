@@ -22,6 +22,8 @@
 @section Head {
     @Search.Head(ViewContext.HttpContext, RecordPages.ClosedScreen(RegistrationTexts.ScreenName, ViewContext.HttpContext.GetStorefrontFrame()?.Brand.BrandName, FramePaths.Register))
 }
+@* T613 devam 9 (D-2031): the screen stands in one centred card - a structural wrapper only, the content and its order stay. *@
+<div class="access-card">
 <h1>@RegistrationTexts.ScreenName</h1>
 @if (Model.ResultMessage is not null)
 {
@@ -79,3 +81,4 @@ else
         }
     </form>
 }
+</div>

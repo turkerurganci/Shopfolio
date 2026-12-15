@@ -39,7 +39,7 @@
             </form>
         }
 
-        <p><a href="@PanelFramePaths.SignIn">@PanelAccessTexts.ToSignInLink</a></p>
+        <p class="standalone-link"><a href="@PanelFramePaths.SignIn">@PanelAccessTexts.ToSignInLink</a></p>
         break;
     case ResetStep.Set:
         FieldView concealedField = Fields.Bind(Fields.Concealed("Input.NewPassword", "Yeni şifre", FieldRequirement.Required, "new-password", PanelAccessTexts.PasswordHint()), summary);
@@ -55,7 +55,7 @@
     case ResetStep.Completed:
         <h2>@PanelAccessTexts.ResetSetTitle</h2>
         <partial name="_Message" model='Messages.InPlace(MessageMeaning.Success, PanelAccessTexts.ResetCompleted, "reset-completed")' />
-        <p><a href="@PanelFramePaths.SignIn">@PanelAccessTexts.ToSignInLink</a></p>
+        <p class="standalone-link"><a href="@PanelFramePaths.SignIn">@PanelAccessTexts.ToSignInLink</a></p>
         break;
     default:
         <h2>@PanelAccessTexts.ResetSetTitle</h2>

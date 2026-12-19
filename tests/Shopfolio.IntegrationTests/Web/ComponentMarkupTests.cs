@@ -113,6 +113,8 @@ public sealed partial class StorefrontFrameTests
 
         Assert.Equal(AwaitingCustomerList.ShownLines, Count(awaiting, "class=\"awaiting-customer__row\""));
         Assert.Contains("href=\"" + AwaitingCustomerList.AllPath + "\"", awaiting, StringComparison.Ordinal);
+        Assert.Contains(">İstek tarihi: ", awaiting, StringComparison.Ordinal);
+        Assert.Equal(AwaitingCustomerList.ShownLines, Count(awaiting, "class=\"awaiting-customer__date\""));
         Assert.DoesNotContain("pending-counters", awaiting, StringComparison.Ordinal);
     }
 

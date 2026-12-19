@@ -9,5 +9,7 @@ Yöntem: `git diff origin/main...HEAD -- src/Shopfolio.Web` içindeki `.cshtml`/
 | 3 | 1 | "Tarih ve saat: 5 Aralık 2026, 05:30" (İşlem izi) | aynı mekanizma, sütun başlığı "Tarih ve saat" |
 | 4 | 2 | "Kategoriler" görünür başlığı (daha önce yalnız `aria-label`) | `Pages/Index.cshtml` `<h3 id="home-showcase-categories-title">` |
 | 5 | 3 | Ödeme adımında kutu başlığı "Ödeme yöntemi" ekrandan kalktı (erişilebilir ad aynı) | `Pages/Storefront/Checkout.cshtml` legend `u-visually-hidden` |
+| 6 | 1 (düzeltme 1) | "Tarih aralığı: 04.12.2026 – 04.01.2027" etiketi (daha önce yalnız tarihler) | `ContentList.cshtml` duyuru kartı, `ContentListModel.DatesLabel` |
+| 7 | 1 (düzeltme 1) | "İstek tarihi: 5 Aralık 2026" etiketi (daha önce yalnız tarih) | `_AwaitingCustomerList.cshtml` |
 
-Yeni sözcük yok: 1–3'te etiket sözcükleri mevcut sütun başlıklarıdır; 4'teki "Kategoriler" `aria-label` değeriyle aynı sözcüktür; 5 yalnız bir kopyanın gizlenmesidir. Başka hiçbir ekran metni, akış, işleyici, doğrulama, JS davranışı, veri, para/stok/durum kuralı değişmedi (`git diff --stat` yalnız görünüş ve etiket dosyalarını gösterir).
+Düzeltme 1: 6 ve 7 yalnız etiket ekler (yeni sabit `ContentListModel.DatesLabel`); "Tarih aralığı" mevcut bir ekran notunda ("tarih aralığının dışında") geçen sözcüktür, "İstek tarihi" iki yeni sözcüktür (not 1 etiketi, K-1679 kapsamı). Ana turda: 1–3'te etiket sözcükleri mevcut sütun başlıklarıdır; 4'teki "Kategoriler" `aria-label` değeriyle aynı sözcüktür; 5 yalnız bir kopyanın gizlenmesidir. Başka hiçbir ekran metni, akış, işleyici, doğrulama, JS davranışı, veri, para/stok/durum kuralı değişmedi (`git diff --stat` yalnız görünüş ve etiket dosyalarını gösterir).

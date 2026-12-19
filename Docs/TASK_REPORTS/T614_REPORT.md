@@ -9,7 +9,8 @@
 - **Not 1 (panel kartında etiketsiz sayı):** `PanelTableColumn`'a `ShowsLabel` eklendi; birincil sütunun etiketi kartta ve orta sınıf satırında ikincil hücre gibi (`Başlık: değer`) çizilir (`panel-table__cell--labelled`, `admin.css`). Geniş sınıfta tablo başlığı söyler, etiket çizilmez (değişmedi). Boş hücre etiket çizmez (`data-empty`; dijital ürünün stoku). Etiketlenen: Ürünler/Stok, Siparişler/Tarih, İşlem izi/Tarih ve saat. Önce 11 tablonun liste × sütun envanteri çıkarıldı (`T614/not1-liste-sutun-envanteri.md`).
 - **Not 3 (ikilenen ödeme başlığı):** `Checkout.cshtml` kutu başlığı (legend) `u-visually-hidden`; bölüm başlığı (h2) ekranda, grubun erişilebilir adı "Ödeme yöntemi" aynı. 28 legend'in taraması tek ikileme buldu (`T614/not3-legend-taramasi.md`).
 - **Not 2 (kategori hapı başlığı):** `Index.cshtml` hapların üstüne görünür "Kategoriler" `<h3>`; liste adı aynı başlığa `aria-labelledby` ile bağlı (eski `aria-label` yerine; erişilebilir ad "Kategoriler" aynı). `storefront.css` grup ve başlık stili. Tek ve çok kategori hâli görüntülendi.
-- Metin karşılaştırması: `T614/metin-karsilastirmasi.md` (değişen görünür metin yalnız bu beş yer).
+- Metin karşılaştırması: `T614/metin-karsilastirmasi.md` (değişen görünür metin yalnız bu yedi yer; 6–7 düzeltme 1).
+- **Düzeltme 1 (doğrulama tur 1, Bulgu 1):** kurumsal içerik listesinin duyuru kartında tarih aralığı "Tarih aralığı: 04.12.2026 – 04.01.2027" diye etiketli (`ContentList.cshtml`, `ContentListModel.DatesLabel`); envanter ortak bileşenden değil `Panel/**/*.cshtml` sayfalarından yeniden çıkarıldı (`not1-liste-sutun-envanteri.md` "Düzeltme 1" bölümü; ~20 liste/parça) ve bir yer daha buldu: panel ana sayfasındaki "Müşteriden beklenenler" satırında çıplak istek tarihi, "İstek tarihi: …" olarak etiketlendi (`_AwaitingCustomerList.cshtml`). Integration testleri: `ContentPanelPageTests.T614.cs` (duyuru kartı), `ComponentMarkupTests` (istek tarihi etiketi; örnek satırlara tarih verildi).
 
 ## Etkilenen Modüller / Dosyalar
 
@@ -34,7 +35,7 @@
 | Madde (kabul kriteri / KK) | Sonuç | Kanıt (dosya:satır, test adı) |
 |---|---|---|
 | KK1 not 1 etiket | ✓ | `_PanelTable.cshtml:23` (`data-empty`), `admin.css` `td.panel-table__cell--labelled::before` (3 yer: kart/orta, geniş içinde `content: none`, sipariş 10 sütunlu tablonun orta sınıf kuralı); `OrderListPageTests` (Tarih `--labelled`, başka sütun değil); `ProductListPageTests.TheStockCell_ShowsItsLabel_AndAnEmptyOneMarksItselfEmpty_T614` |
-| KK1 envanter: bütün listeler | ✓ | 5 bileşen kullanıcısı + 6 elle yazılmış tablo, hepsi envanterde |
+| KK1 envanter: bütün listeler | ✓ (düzeltme 1'de yeniden) | 5 bileşen kullanıcısı + 6 elle yazılmış tablo + `Pages/Panel/**/*.cshtml` ve `Shared` parçalarından grep ile çıkan kart/satır listeleri (kurumsal içerik yedi grup, kategori ağacı, yasal metinler, bekleyen işler, müşteriden beklenenler, e-posta ulaşmadı, sipariş ayrıntısı listeleri…); hepsi `not1-liste-sutun-envanteri.md` "Düzeltme 1" bölümünde |
 | KK1 geniş sınıf etiket çizmez | ✓ | görüntü `sonra/panel/panel-islem-izi-1280.png`, `panel-urunler-1280.png`; `NarrowClassTests`/`WideTableTests` yeşil |
 | KK2 başlık, ad korunur, tek/çok | ✓ | `StorefrontHomeAndCategoryTests` theory (1, 2); görüntüler |
 | KK3 ikileme kalkar, ad korunur | ✓ | `CheckoutPageTests.T614.cs`; DOM ölçümü (`goruntu/dom.js`) |
@@ -64,11 +65,40 @@
 **KK2 testinin ilk kırmızısı (nedeni):** ilk devirde `--filter-class "*Accessibility*"` firefox Scripted koşusunda KK2 testi kırmızı görünmüştü; çıktı süzüldüğü için neden okunamamıştı. Şimdi (T614 head `e4d91f76`) iki ölçü: (1) testin tek başına koşusunda test geçti (1/1), ama koşu "Test Collection Cleanup Failure" ile kırmızı bitti: `BrowserHost.DisposeAsync`, kayıt tamlık denetiminde "535 not measured" dedi — tek metot süzmesi kriter kaydının geri kalanını ölçmediği için (denetim tasarım gereği; test kodu değil); (2) tüm erişilebilirlik sınıfları firefox Scripted 39/39 yeşil. Kırmızının T614 ile ilgisi görülmedi (değişen sayfalarda odaklanabilir öğe değişmedi; tam koşu yeşil); ilk kırmızının tam nedeni ölçülmedi — yük altında koşunun kesilmesi/kayıt tamlığı bu tahmine uyar (tahmin). origin/main karşılaştırması gerekmedi (koşu yeşil).
 | `dotnet format` (değişen .cs, `--include`) | ✓ | `--verify-no-changes` | çıktı boş |
 
+## Düzeltme 1 — testler ve öz denetim (bitiş kapısı 2, yeniden)
+
+Seviye: hafif (sahip 2026-12-20). Dal `task/T614-uc-gorunus-notu`; yerel Postgres `t614f-pg` (postgres:18, `track_commit_timestamp=on`, 2 CPU, 2 GB, 55390).
+
+| Tür | Sonuç | Komut | Not |
+|---|---|---|---|
+| Unit TAM | ✓ 8520/8520 | `dotnet test tests/Shopfolio.UnitTests --no-build` | 2 dk 48 sn |
+| `StyledClassScanTests` | ✓ 19/19 | `--filter-class "*StyledClassScanTests"` | yeni CSS sınıfı yok |
+| Integration (değişen yer + T614 sınıfları) | ✓ 191/191 | `--filter-not-trait Browser=true`, sınıflar: ContentPanelPageTests, ComponentMarkupTests, PanelHomeAndVerificationPagesTests, PanelHomeTests, CheckoutPageTests, OrderListPageTests, ProductListPageTests, StorefrontHomeAndCategoryTests, AuditTrailPageTests | 1 dk 37 sn; iki yeni/genişleyen test dahil |
+| Tarayıcı `NarrowClassTests` | ✓ 6/6 | chromium, Scripted (`SHOPFOLIO_BROWSER_ENGINES=chromium SHOPFOLIO_BROWSER_PATHS=scripted`) | 21 sn |
+| `dotnet format` (değişen 4 `.cs`) | ✓ | `--verify-no-changes --include …` | çıkış 0 |
+
+Görüntü: `goruntu/duzeltme1/panel-kurumsal-icerik-{390,768,1280}.png` (hepsine `Read` ile bakıldı: duyuru kartında "Tarih aralığı: 04.12.2026 – 04.01.2027", yatay taşma yok, scrollWidth = clientWidth: 390/753/1265); önceki hâl `goruntu/duzeltme1/once/` (tur 1 doğrulamasında çekilen, etiketsiz). Müşteriden beklenenler satırı yerel çekim verisinde yok (bekleyen IBAN siparişi yok), etiket bileşen sayfası testiyle doğrulandı; ek: o satırın görüntüsü alınamadı.
+
+| Kabul kriteri / kontrol listesi | Sonuç | Kanıt |
+|---|---|---|
+| 1 Not 1 bütün panel listeleri, envanter | ✓ | `not1-liste-sutun-envanteri.md` "Düzeltme 1" (sayfa dosyalarından grep); `ContentList.cshtml:73`, `_AwaitingCustomerList.cshtml:25`; testler `TheAnnouncementCard_SaysWhatItsDateRangeIs_T614`, `TheAwaitingCustomerList_…` |
+| 2 Not 2 kategori hapı başlığı | ✓ | değişmedi; `StorefrontHomeAndCategoryTests` yeşil (191 içinde) |
+| 3 Not 3 ödeme başlığı | ✓ | değişmedi; `CheckoutPageTests` yeşil |
+| 4 Not 3 tarama | ✓ | değişmedi; `not3-legend-taramasi.md` |
+| 5 Değişen ekran × 3 genişlik görüntü | ✓ | yukarıdaki görüntü satırı (kurumsal içerik 390/768/1280, bakıldı) |
+| 6 Nöbetçi sınıf, tablo, erişilebilirlik | ✓ (hafif) | `StyledClassScanTests` 19/19, Unit TAM; `NarrowClassTests` chromium Scripted 6/6; tablo/erişilebilirlik koşuları bu turda değişmeyen koda dokunmadı (önceki tur: Wide 30/30, erişilebilirlik 39/39) |
+| 7 Metin: yalnız not 1–3 için değişir | ✓ | `metin-karsilastirmasi.md` 6–7 (yalnız iki etiket); Unit TAM, Integration yeşil |
+| 8 Para, stok, durum, akış, davranış aynı | ✓ | diff: iki `.cshtml` etiket metni, bir `const`, üç test dosyası, belgeler; işleyici/JS/veri/şema yok; `git diff -- '*.css'` boş |
+| 9 Doğrulama Opus medium | — | yapım işçisi başlatmaz |
+| Liste: Not 1 envanteri / kart | ✓ | yukarıdaki 1 ve 5 |
+| Liste: Not 2, Not 3, tarama, üç genişlik, testler, metin, `09 §25` | ✓ | yukarıdaki 2–8; yeni adlar İngilizce (`DatesLabel`, test adı); yeni `@media` yok; güvenlik: etiketler sabit metin, kullanıcı verisi yok |
+| `impl/sik-fail-nedenleri.md` son satırı ("Bütün X" envanteri sayfa dosyalarından, bileşenden değil) | ✓ | bu turda tam o yöntemle yapıldı |
+
 ## Doğrulama
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-20, head `1decbd9a`) |
+| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-20, head `1decbd9a`); düzeltme 1 yapıldı, tur 2 bekliyor |
 | Bulgu sayısı | 1 (S1, DÜŞÜK): kriter 1 `~ Kısmi` — kurumsal içerik listesinin (E-41, `Panel/ContentList.cshtml:73`) duyuru kartında tarih aralığı ("04.12.2026 – 04.01.2027") etiketsiz; liste envanterde yok |
 | Düzeltme gerekli mi | Evet — duyuru kartının tarih aralığı etiketiyle okunur; envantere kurumsal içerik listesi (yedi grubun satırları) eklenir |
 | Bloke-etmeyen not (K) sayısı | 1 (K1 → D-2041) |
@@ -105,4 +135,4 @@ Dış varsayım: yok (yalnız görünüş; plan tier/paket/API varsayımı yok).
 - **Ara aracın sapması:** `shots.js` olarak `C:/projects/Shopfolio-demo-bulgulari/araclar/shots.js` yerine ortam klasöründeki https'e ve parça portuna uyarlanmış `impl/T611/ortam/shots.js` kullanıldı (aynı araç; talimatın OKU.md'si).
 - **Çekim yan etkisi:** tam sayfa çekimde ödeme sayfasının yapışkan özeti ve ekran dışı panel görselleri (`loading="lazy"`) çekimde üst üste/boş görünür; kusur değil (talimat ve T613 bakışı ile aynı).
 - **Repo memory (bitiş kapısı 9):** `MEMORY.md`'ye dokunulmadı. T613'ün merge kaydı (squash `f8c55f02`, post-merge run'lar) bu dalda dolduruldu.
-- **Görüntü yolu:** `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T614/goruntu/{once,sonra}/`.
+- **Görüntü yolu:** `C:/Users/teknodeveloper/.claude/helper-state/shopfolio/impl/T614/goruntu/{once,sonra}/`.  Düzeltme 1: `goruntu/duzeltme1/`.

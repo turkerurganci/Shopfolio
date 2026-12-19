@@ -70,7 +70,7 @@
                         {
                             @if (row.StartDate is not null || row.EndDate is not null)
                             {
-                                <span class="content-row__dates">@(row.StartDate?.ToString("dd.MM.yyyy") ?? "…") – @(row.EndDate?.ToString("dd.MM.yyyy") ?? "…")</span>
+                                <span class="content-row__dates">@ContentListModel.DatesLabel @(row.StartDate?.ToString("dd.MM.yyyy") ?? "…") – @(row.EndDate?.ToString("dd.MM.yyyy") ?? "…")</span>
                             }
                             @if (row.PublishStatus == Shopfolio.Modules.Catalog.Contracts.PublishStatus.Published && !row.IsShownNow)
                             {

@@ -54,7 +54,7 @@ public sealed class ComponentSampleModel : PageModel
     ]);
 
     internal AwaitingCustomerList Awaiting { get; } = AwaitingCustomerList.Of(
-        Enumerable.Range(1, 12).Select(i => new AwaitingCustomerRow($"SP-{i:0000}", $"/panel/siparisler/{i}", "IBAN bekleniyor", null)));
+        Enumerable.Range(1, 12).Select(i => new AwaitingCustomerRow($"SP-{i:0000}", $"/panel/siparisler/{i}", "IBAN bekleniyor", null, null, null, new DateTimeOffset(2026, 11, 1, 9, 0, 0, TimeSpan.Zero).AddDays(i))));
 
     internal PeriodIndicator Open { get; } = Indicator("Kargoya verme sözü", CountedPeriod.ShippingPeriod, new DateOnly(2026, 11, 13), true);
 

@@ -54,7 +54,7 @@ public sealed class AuditTrailModel : PageModel
 
     private static readonly PanelTableColumn[] Columns =
     [
-        new("Tarih ve saat", true, IsMoment: true),
+        new("Tarih ve saat", true, IsMoment: true, ShowsLabel: true),
         new("Yönetici", true, IsLongText: true),
         new("Alan", false),
         new("İşlem", true),

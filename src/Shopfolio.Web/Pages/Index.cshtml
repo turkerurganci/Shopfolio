@@ -62,12 +62,16 @@
                 <partial name="_ProductGrid" model="showcase.Cards" />
                 @if (showcase.CategoryLinks.Count > 0)
                 {
-                    <ul class="home-showcase__categories" aria-label="Kategoriler">
-                        @foreach (HomeCategoryLink link in showcase.CategoryLinks)
-                        {
-                            <li><a class="home-showcase__category" href="@link.Path">@link.Name</a></li>
-                        }
-                    </ul>
+                    @* T614 (K-1678): the pills stand under a visible title; the list's accessible name is that title. *@
+                    <div class="home-showcase__categories-group">
+                        <h3 class="home-showcase__categories-title" id="home-showcase-categories-title">Kategoriler</h3>
+                        <ul class="home-showcase__categories" aria-labelledby="home-showcase-categories-title">
+                            @foreach (HomeCategoryLink link in showcase.CategoryLinks)
+                            {
+                                <li><a class="home-showcase__category" href="@link.Path">@link.Name</a></li>
+                            }
+                        </ul>
+                    </div>
                 }
             </section>
             break;

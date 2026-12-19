@@ -64,6 +64,9 @@ internal sealed class ContentListModel : PageModel, IReadsOnForgeryRefusal
 
     public const string NotShownNowText = "Yayında; ancak tarih aralığının dışında olduğu için sitede şu an görünmüyor.";
 
+    /// <summary>T614 (K-1678): the announcement card's date range says what it is, like the panel tables' labelled cells.</summary>
+    public const string DatesLabel = "Tarih aralığı:";
+
     public const string HomepageNoteText = "ana sayfada sıradaki ilk üç kayıt görünür";
 
     private readonly ICorporateContentModule _content;

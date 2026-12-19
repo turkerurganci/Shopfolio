@@ -215,6 +215,29 @@ public sealed class StorefrontHomeAndCategoryTests : IAsyncLifetime
         Assert.Equal(["Ahşap", "Mobilya", "Zeytin"], names);
     }
 
+    // T614 (K-1678, note 2): the category pills stand under a visible title, and the list's accessible name is that title.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task TheCategoryLinks_StandUnderAVisibleTitle_WhichIsTheListsAccessibleName_OneOrManyCategories_T614(int categories)
+    {
+        string[] names = ["Mobilya", "Seramik"];
+        for (int i = 0; i < categories; i++)
+        {
+            Guid category = await SeedCategoryAsync(names[i], null);
+            await SeedProductAsync("Ürün " + names[i], category, 10m, 1);
+        }
+
+        await using WebApplicationFactory<Program> factory = Open();
+        using HttpClient client = factory.CreateClient();
+
+        string page = await GetOkAsync(client, "/");
+
+        Assert.Contains("<h3 class=\"home-showcase__categories-title\" id=\"home-showcase-categories-title\">Kategoriler</h3>", page, StringComparison.Ordinal);
+        Assert.Contains("<ul class=\"home-showcase__categories\" aria-labelledby=\"home-showcase-categories-title\">", page, StringComparison.Ordinal);
+        Assert.Equal(categories, Regex.Count(page, "class=\"home-showcase__category\"", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)));
+    }
+
     // --- KK4: closed sales, structured data ---
 
     [Fact]

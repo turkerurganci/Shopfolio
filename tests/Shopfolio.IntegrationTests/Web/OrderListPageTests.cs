@@ -119,6 +119,10 @@ public sealed class OrderListPageTests
             Assert.Contains($"panel-table__cell--primary panel-table__cell--{place}\" data-label=\"{label}\"", first, StringComparison.Ordinal);
         }
 
+        // T614 (K-1678): the date is a bare value in the card, so its cell shows its label; the number (the record's link), the badges, the marks, the amount and the time say themselves.
+        Assert.Contains("panel-table__cell--labelled panel-table__cell--primary panel-table__cell--card-1\" data-label=\"Tarih\"", first, StringComparison.Ordinal);
+        Assert.DoesNotMatch("panel-table__cell--labelled[^>]*data-label=\"(?!Tarih\")", first);
+
         foreach (string label in new[] { "Alıcı", "Kalemler", "Ödeme yöntemi" })
         {
             Assert.Contains($"panel-table__cell--secondary\" data-label=\"{label}\"", first, StringComparison.Ordinal);

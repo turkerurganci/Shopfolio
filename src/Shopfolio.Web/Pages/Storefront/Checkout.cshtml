@@ -128,7 +128,7 @@
     <section class="checkout__section" aria-labelledby="checkout-method">
         <h2 id="checkout-method">Ödeme yöntemi</h2>
         <fieldset class="checkout__methods" id="@nameof(PlaceOrderInput.PaymentMethod)">
-            <legend>Ödeme yöntemi</legend>
+            <legend class="u-visually-hidden">Ödeme yöntemi</legend>
             @foreach (PaymentMethod method in Model.ShownMethods)
             {
                 string? reason = Model.ReasonOf(method);

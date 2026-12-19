@@ -330,7 +330,7 @@
 | T611 | Dördüncü demo bulguları: ekran yerleşimi, Enter, başarı mesajları, ödeme adımı, küçük düzeltmeler | ✓ | ✓ PASS (tur 7, 2026-12-06; tur 1–6 ✗ FAIL) | — | #614 |
 | T612 | Beşinci demo bulguları: müşteri formu metinleri, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler | ✓ | ✓ PASS (tur 1, 2026-12-06) | — | #616 |
 | T613 | Görsel giydirme: bütün arayüzün modern, tutarlı görünümü (vitrin, müşteri akışları, panel) | ✓ | ✓ PASS (tur 5, 2026-12-15; tur 4 devamı ✗ FAIL; tur 4 ⛔ BLOCKED; tur 1–3 ✗ FAIL) | `f8c55f02` | #621 |
-| T614 | Görsel giydirme sonrası üç küçük görünüş notu: panel kartında etiketsiz sayı, kategori hapı başlığı, ikilenen ödeme başlığı | ⏳ Devam ediyor | — | — | — |
+| T614 | Görsel giydirme sonrası üç küçük görünüş notu: panel kartında etiketsiz sayı, kategori hapı başlığı, ikilenen ödeme başlığı | ✓ | ✓ PASS (tur 2, 2026-12-20; tur 1 ✗ FAIL) | — | #627 |
 
 ---
 

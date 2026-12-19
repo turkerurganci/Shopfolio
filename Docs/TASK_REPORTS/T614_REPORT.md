@@ -98,10 +98,11 @@ Görüntü: `goruntu/duzeltme1/panel-kurumsal-icerik-{390,768,1280}.png` (hepsin
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-20, head `1decbd9a`); düzeltme 1 yapıldı, tur 2 bekliyor |
-| Bulgu sayısı | 1 (S1, DÜŞÜK): kriter 1 `~ Kısmi` — kurumsal içerik listesinin (E-41, `Panel/ContentList.cshtml:73`) duyuru kartında tarih aralığı ("04.12.2026 – 04.01.2027") etiketsiz; liste envanterde yok |
-| Düzeltme gerekli mi | Evet — duyuru kartının tarih aralığı etiketiyle okunur; envantere kurumsal içerik listesi (yedi grubun satırları) eklenir |
-| Bloke-etmeyen not (K) sayısı | 1 (K1 → D-2041) |
+| Doğrulama durumu | ✓ PASS — tur 2 (2026-12-20, head `8cd822bf`); tur 1 ✗ FAIL (head `1decbd9a`) |
+| Bulgu sayısı | Tur 2: 0. Tur 1'in bulgusu (kurumsal içerik duyuru kartında etiketsiz tarih aralığı) düzeldi: çekimde "Tarih aralığı: 04.12.2026 – 04.01.2027" (390/768/1280), test `TheAnnouncementCard_SaysWhatItsDateRangeIs_T614` yeşil. Düzeltmenin eklediği "İstek tarihi:" etiketi (panel ana sayfası, Müşteriden beklenenler) K-1679 kapsamında: not 1 etiketi, `04` 9.3.6'nın "isteğin sebebi ve tarihi" sözüyle aynı. |
+| Düzeltme gerekli mi | Hayır |
+| Bloke-etmeyen not (K) sayısı | Tur 1: 1 (K1 → D-2041). Tur 2: 1 (K1 → D-2042: sipariş ayrıntısı başlığındaki tarih ve geçmiş satırları envanterde yok; liste kartı değil) |
+| Validator kanıtları (tur 2) | Unit TAM 8520/8520; Integration ilgili sınıflar 182/182; firefox Scripted `NarrowClassTests` + `WideTableTests` 11/11, erişilebilirlik 39/39 (audit 1, scan 6, Cluster/Record/States 32); format temiz; dal CI run 50549104873 yeşil (E2E advisory dışında); kendi çekimlerim origin/main ve PR head, 390/768/1280, taşma yok; not 1 ve not 3 taraması kodda tekrarlandı (28 legend, tek ikileme ödeme adımında) |
 
 ## Altyapı Değişiklikleri
 

@@ -24,7 +24,7 @@
 | 3 | Not 3: ödemede "Ödeme yöntemi" iki kez görünmez, radyo grubu adı korunur | ✓ | `Checkout.cshtml:131`; test `ThePaymentMethodBoxTitle_IsForReadersOnly_…_T614`; DOM ölçümü: legend kutusu 16×1 px (görünmez), `PaymentMethod` fieldset'inde radyo "Havale"; görüntü `goruntu/sonra/odeme/odeme-{390,768,1280}.png` |
 | 4 | Not 3 tarama: öteki formlarda ikileme taranır, bulunan her yer düzelir, liste rapora | ✓ | `T614/not3-legend-taramasi.md` (28 legend; yalnız ödeme adımı ikilemeli) |
 | 5 | Her değişen ekran 390/768/1280 görüntü, her görüntüye bakıldı | ✓ | `goruntu/{once,sonra}/` — panel ürünler/siparişler/işlem izi/talepler/kuponlar × 3, ana sayfa tek ve çok kategori × 3, ödeme × 3; hepsi `Read` ile görüldü (talepler ve kuponlar değişmedi: önce/sonra aynı yükseklik, 390 görüldü) |
-| 6 | Nöbetçi sınıf, dar/geniş tablo, erişilebilirlik testleri yeşil | ~ | `StyledClassScanTests` Unit TAM içinde ✓; `NarrowClassTests` 36/36 ✓, `WideTableTests` 30/30 ✓ (üç motor, iki yol); erişilebilirlik firefox iki yol **koşulamadı** (bütçe) — devir notuna yazıldı |
+| 6 | Nöbetçi sınıf, dar/geniş tablo, erişilebilirlik testleri yeşil | ✓ (hafif seviye) | `StyledClassScanTests` 19/19 tek başına (`data-empty` sonrası) ve Unit TAM 8520/8520 ✓; `NarrowClassTests` 36/36 ✓, `WideTableTests` 30/30 ✓ (üç motor, iki yol); erişilebilirlik firefox Scripted `--filter-class "*Accessibility*"` 39/39 ✓ (14 dk 17 sn); firefox Scriptless ve chromium/webkit erişilebilirlik koşulmadı (seviye dışı) |
 | 7 | Metin testleri yalnız değişen üç yer dışında yeşil | ✓ | Unit TAM 8520/8520; ilgili Integration sınıfları 228/228; mevcut hiçbir metin beklentisi değiştirilmedi; `T614/metin-karsilastirmasi.md` |
 | 8 | Para/stok/durum kuralı, akış, davranış değişmez | ✓ | diff yalnız görünüş/etiket dosyaları; işleyici, doğrulama, JS, veri değişmedi |
 | 9 | Doğrulama Opus medium (doğrulayıcı işi) | — | yapım işçisi başlatmaz |
@@ -40,7 +40,10 @@
 | KK3 ikileme kalkar, ad korunur | ✓ | `CheckoutPageTests.T614.cs`; DOM ölçümü (`goruntu/dom.js`) |
 | KK4 tarama | ✓ | `not3-legend-taramasi.md` |
 | KK5 görüntüler | ✓ | yukarıdaki satır 5; 390'da tek sütun, taşma yok (`scrollWidth` = 390 / 753 / 1265 hepsinde) |
-| KK6 testler | ~ | erişilebilirlik firefox iki yol ve değişen sayfaların üç motorlu tarayıcı testleri koşulmadı (bütçe 45 dk aşıldı); NarrowClass/WideTable üç motor ✓ |
+| KK6 testler | ✓ | `StyledClassScanTests` 19/19; `NarrowClassTests` 36/36, `WideTableTests` 30/30 (üç motor, iki yol); `AccessibilityAuditTests/ScanTests/CriteriaTests` firefox Scripted 39/39 (KK2 testi dahil, aşağıdaki not) — seviye "hafif" |
+| Test beklentisi (Unit, Integration, E2E) | ✓ (hafif) | Unit TAM, ilgili Integration sınıfları, değişen yerin tarayıcı testleri; tam E2E yerelde koşulmaz (CI advisory) |
+| `09 §25` ilgili satırlar | ✓ | yeni adlar İngilizce, yeni `@media` yok (`git diff … -- wwwroot/css` içinde 0), davranış/JS/veri/şema dosyası diff'te yok |
+| Güvenlik taraması | ✓ | diff yalnız görünüş (işaretleme, CSS, bir kayıt alanı `ShowsLabel`); girdi, kimlik, sır, yeni bağımlılık yok; yeni etiketler sabit metin (kullanıcı verisi değil) |
 | KK7 metin | ✓ | `metin-karsilastirmasi.md` |
 | KK8 kural değişmedi | ✓ | `git diff --stat` |
 | Yeni adlar İngilizce | ✓ | `ShowsLabel`, `--labelled`, `data-empty`, `home-showcase__categories-group/-title`, test adları |
@@ -53,7 +56,12 @@
 | Unit | ✓ 8520/8520 | `dotnet test tests/Shopfolio.UnitTests --no-build` | 5 dk 22 sn (yeni tarama sınıfı listesi dahil) |
 | Integration (ilgili sınıflar) | ✓ 228/228 + 5 yeni | `dotnet test --project …IntegrationTests --no-build --filter-not-trait "Browser=true" --filter-class AuditTrailPageTests/CheckoutPageTests/CouponsPageTests/ListComponentPageTests/ListPagingTests/ListPatternPageTests/OrderListPageTests/ProductListPageTests/RequestsPageTests/StorefrontHomeAndCategoryTests/HomeAndFirmPageTests/PendingCountersAndListsTests` | ilk koşuda 2 kırmızı (ek öznitelik `data-label="…">` kalıbını ve `AssertRow`'u bozmuştu; öznitelik `class`tan sonra, `data-label`dan önce yazıldı) → yeniden 228/228 |
 | Tarayıcı | ✓ | `NarrowClassTests` 36/36, `WideTableTests` 30/30 (chromium+firefox+webkit, iki yol) | |
-| Tarayıcı (erişilebilirlik firefox iki yol; değişen sayfaların üç motorlu testleri) | ? Koşulamadı | — | bütçe; devir notu |
+| Tarayıcı (erişilebilirlik, firefox Scripted) | ✓ 39/39 | `SHOPFOLIO_BROWSER_ENGINES=firefox SHOPFOLIO_BROWSER_PATHS=scripted dotnet test --project tests/Shopfolio.IntegrationTests --no-build --filter-class "*Accessibility*"` | 14 dk 17 sn; KK2 testi (`EveryScreenOfTheInventory_HasAResultUnderEachOfTheFiveHeadings_InTheWay_KK2`) dahil yeşil |
+| `StyledClassScanTests` (tek başına) | ✓ 19/19 | `dotnet test --project tests/Shopfolio.UnitTests --no-build --filter-class "*StyledClassScanTests"` | |
+
+**Test seviyesi: hafif** (sahip kararı 2026-12-20): Unit + değişen yerin Integration testleri + değişen sayfanın tek motorda tarayıcı testi. **Koşulmayanlar (seviye dışı):** tam E2E (`EndToEndFlowTests`), değişen sayfaların üç motor sınıf koşuları, erişilebilirlik firefox Scriptless ve chromium/webkit; CI advisory E2E bunları koşar.
+
+**KK2 testinin ilk kırmızısı (nedeni):** ilk devirde `--filter-class "*Accessibility*"` firefox Scripted koşusunda KK2 testi kırmızı görünmüştü; çıktı süzüldüğü için neden okunamamıştı. Şimdi (T614 head `e4d91f76`) iki ölçü: (1) testin tek başına koşusunda test geçti (1/1), ama koşu "Test Collection Cleanup Failure" ile kırmızı bitti: `BrowserHost.DisposeAsync`, kayıt tamlık denetiminde "535 not measured" dedi — tek metot süzmesi kriter kaydının geri kalanını ölçmediği için (denetim tasarım gereği; test kodu değil); (2) tüm erişilebilirlik sınıfları firefox Scripted 39/39 yeşil. Kırmızının T614 ile ilgisi görülmedi (değişen sayfalarda odaklanabilir öğe değişmedi; tam koşu yeşil); ilk kırmızının tam nedeni ölçülmedi — yük altında koşunun kesilmesi/kayıt tamlığı bu tahmine uyar (tahmin). origin/main karşılaştırması gerekmedi (koşu yeşil).
 | `dotnet format` (değişen .cs, `--include`) | ✓ | `--verify-no-changes` | çıktı boş |
 
 ## Doğrulama

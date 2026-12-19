@@ -113,7 +113,7 @@ Görüntü: `goruntu/duzeltme1/panel-kurumsal-icerik-{390,768,1280}.png` (hepsin
 ## Commit & PR
 
 - **Branch:** `task/T614-uc-gorunus-notu`
-- **Commit:** `e4d91f76` (iş), `d17c0633` (öz denetim ve rapor)
+- **Commit:** `e4d91f76` (iş), `d17c0633` (öz denetim ve rapor) , `23c26084` (düzeltme 1)
 - **PR:** #627
 - **CI:** işçi izlemez (yardımcı izler)
 - **Post-merge run'lar:** *(doğrulayıcı doldurur)*

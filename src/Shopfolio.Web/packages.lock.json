@@ -4,11 +4,11 @@
     "net10.0": {
       "AWSSDK.SimpleEmailV2": {
         "type": "Direct",
-        "requested": "[4.1.0.1, )",
-        "resolved": "4.1.0.1",
-        "contentHash": "7+MEpGazqwI6cQaZB/hIEamhHl//tS1yTGeew8Yh7wJrzeWhHykwZJlY9OUDUKINMml9jd7pkP6N3JMpoPGLSQ==",
+        "requested": "[4.1.2.2, )",
+        "resolved": "4.1.2.2",
+        "contentHash": "DEU7dPT33kxhq1n2GMsOa2XtcY7IqHIgClved/cdWtZBGLokP/nJGj0nuuqzFzPmrh9gdPhejkrkJyAPL6ckWQ==",
         "dependencies": {
-          "AWSSDK.Core": "[4.1.1, 5.0.0)"
+          "AWSSDK.Core": "[4.1.4, 5.0.0)"
         }
       },
       "EFCore.NamingConventions": {
@@ -158,8 +158,8 @@
       },
       "AWSSDK.Core": {
         "type": "Transitive",
-        "resolved": "4.1.1",
-        "contentHash": "MGURtuvtalMXUaRKCTJv4f3XrwLTcZgrIGfthnOt1Qqol6rTtNKoF0ZusQc12+Z7V9e/UsarZ7AXhh8vMIm76A==",
+        "resolved": "4.1.4",
+        "contentHash": "0oj3drBTz5vEYYgjbzjAYz9IOcM0IWS7/nqgLDpEX3XiO6IggEd0aiedccp2m1pxCImFR7gFxCNwrhZClsxnMg==",
         "dependencies": {
           "AWSSDK.Extensions.Numerics": "[4.1.0, 5.0.0)",
           "System.IO.Hashing": "11.0.0"

@@ -83,8 +83,8 @@
 ## Commit & PR
 
 - **Branch:** `task/T614-uc-gorunus-notu`
-- **Commit:** (aşağıda PR bölümü push sonrası güncellenir)
-- **PR:** #NN
+- **Commit:** `e4d91f76` (iş), `d17c0633` (öz denetim ve rapor)
+- **PR:** #627
 - **CI:** işçi izlemez (yardımcı izler)
 - **Post-merge run'lar:** *(doğrulayıcı doldurur)*
 

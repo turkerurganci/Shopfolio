@@ -68,10 +68,10 @@
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | bekliyor |
-| Bulgu sayısı | — |
-| Düzeltme gerekli mi | — |
-| Bloke-etmeyen not (K) sayısı | — |
+| Doğrulama durumu | ✗ FAIL — tur 1 (2026-12-20, head `1decbd9a`) |
+| Bulgu sayısı | 1 (S1, DÜŞÜK): kriter 1 `~ Kısmi` — kurumsal içerik listesinin (E-41, `Panel/ContentList.cshtml:73`) duyuru kartında tarih aralığı ("04.12.2026 – 04.01.2027") etiketsiz; liste envanterde yok |
+| Düzeltme gerekli mi | Evet — duyuru kartının tarih aralığı etiketiyle okunur; envantere kurumsal içerik listesi (yedi grubun satırları) eklenir |
+| Bloke-etmeyen not (K) sayısı | 1 (K1 → D-2041) |
 
 ## Altyapı Değişiklikleri
 

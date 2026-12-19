@@ -117,7 +117,7 @@ public sealed class ProductsModel : PageModel
         new("Durum", true),
         new("Varyant", false),
         new("Fiyat", true),
-        new("Stok", true),
+        new("Stok", true, ShowsLabel: true),
     ];
 
     private const int ImageColumn = 0;

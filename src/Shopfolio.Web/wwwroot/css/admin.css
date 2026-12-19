@@ -347,9 +347,16 @@
     color: var(--color-text-muted);
 }
 
-.panel-table td.panel-table__cell--secondary::before {
+/* A primary cell that shows its label (a bare number or date - the stock, an order's date; T614, K-1678) carries it like a secondary cell does, in the card and in the medium row. */
+.panel-table td.panel-table__cell--secondary::before,
+.panel-table td.panel-table__cell--labelled::before {
     content: attr(data-label) ": ";
     font-weight: 600;
+}
+
+/* An empty labelled cell (a digital product has no stock number) draws no label either. */
+.panel-table td.panel-table__cell--labelled[data-empty]::before {
+    content: none;
 }
 
 /* The narrow class's card orders its information by priority where a list asks for it (04 9.8.14; D-1386): the cells with a place of their own come first, in that order; the others follow. Nothing is hidden. */
@@ -460,7 +467,8 @@
             vertical-align: top;
         }
 
-        .panel-table td.panel-table__cell--secondary::before {
+        .panel-table td.panel-table__cell--secondary::before,
+        .panel-table td.panel-table__cell--labelled::before {
             content: none;
         }
 
@@ -548,7 +556,8 @@
             vertical-align: revert;
         }
 
-        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--secondary::before {
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--secondary::before,
+        .panel-table--orders:has(th:nth-child(10)) td.panel-table__cell--labelled::before {
             content: attr(data-label) ": ";
         }
 

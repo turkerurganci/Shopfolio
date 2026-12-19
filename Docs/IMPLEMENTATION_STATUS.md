@@ -1,6 +1,6 @@
 # Shopfolio — Implementation Status
 
-**Son güncelleme:** 2026-12-15 — T613 sonrası üç küçük görünüş notu F6'ya tek task olarak eklendi: T614 ⬚ Bekliyor (K-1678, K-1679); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.
+**Son güncelleme:** 2026-12-20 — Task başına test seviyesi ve CI advisory E2E'nin altı işe bölünmesi F6'ya tek task olarak eklendi: T615 ⬚ Bekliyor (K-1680, K-1681); T601, T601b, T602, T603 ⛔ BLOCKED (OWNER_INPUT) kalır.
 
 > ⚠️ **Bu dosya task durumu için TEK OTORİTER KAYNAKTIR.** Hafıza snapshot'ı bilgilendiricidir, otoriter değildir.
 > ⚠️ **"Son güncelleme" bloğu prepend-only changelog'a DÖNÜŞTÜRÜLMEZ.** Yalnız en son giriş burada durur; tarihsel geçmiş [`STATUS_CHANGELOG.md`](STATUS_CHANGELOG.md)'de.
@@ -36,7 +36,7 @@
 | F3 | İş mantığı | `T301`–`T390` (90) | ✓ PASS | `phase/F3-pass` | [GATE_CHECK_F3](CHECKPOINT_REPORTS/GATE_CHECK_F3.md) |
 | F4 | Entegrasyonlar | `T401`–`T412` (12) | ✓ (E ölçütü OWNER_INPUT — T410) | `phase/F4-pass` | [GATE_CHECK_F4](CHECKPOINT_REPORTS/GATE_CHECK_F4.md) |
 | F5 | Kullanıcı arayüzü | `T501`–`T552` (52) | ✓ (DV-5 ve Kontrol Listesi A payı OWNER_INPUT — D-1466, D-1727) | `phase/F5-pass` | [GATE_CHECK_F5](CHECKPOINT_REPORTS/GATE_CHECK_F5.md) |
-| F6 | Uçtan uca doğrulama | `T601`–`T614`, `T601b` (15) | ⬚ | — | |
+| F6 | Uçtan uca doğrulama | `T601`–`T615`, `T601b` (16) | ⬚ | — | |
 
 ---
 
@@ -331,6 +331,7 @@
 | T612 | Beşinci demo bulguları: müşteri formu metinleri, başarı bildirimleri, hata özeti sırası, küçük düzeltmeler | ✓ | ✓ PASS (tur 1, 2026-12-06) | — | #616 |
 | T613 | Görsel giydirme: bütün arayüzün modern, tutarlı görünümü (vitrin, müşteri akışları, panel) | ✓ | ✓ PASS (tur 5, 2026-12-15; tur 4 devamı ✗ FAIL; tur 4 ⛔ BLOCKED; tur 1–3 ✗ FAIL) | `f8c55f02` | #621 |
 | T614 | Görsel giydirme sonrası üç küçük görünüş notu: panel kartında etiketsiz sayı, kategori hapı başlığı, ikilenen ödeme başlığı | ✓ | ✓ PASS (tur 2, 2026-12-20; tur 1 ✗ FAIL) | — | #627 |
+| T615 | CI advisory E2E'nin altı paralel işe bölünmesi (üç motor × betikli ve betiksiz yol) | ⬚ Bekliyor | — | — | — |
 
 ---
 

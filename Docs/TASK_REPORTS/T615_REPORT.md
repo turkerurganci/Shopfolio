@@ -78,7 +78,7 @@
 
 - **Branch:** `task/T615-ci-e2e-bolme`
 - **Commit:** PR'da
-- **PR:** PR_NO_PLACEHOLDER
+- **PR:** #629
 - **CI:** yardımcı izler
 - **Post-merge run'lar:** *(validator doldurur)*
 

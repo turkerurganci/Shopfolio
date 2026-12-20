@@ -119,7 +119,7 @@ gh run list --branch main --limit 3 --json databaseId,conclusion,status,displayT
    - Varsayımla ilerleme, doğaçlama yapma.
    - Küçük diff üret; istenmeyen refactor ekleme.
 
-9. **Testleri yaz ve çalıştır** — task tanımındaki test beklentisine göre. Hepsinin geçtiğini doğrula.
+9. **Testleri yaz ve çalıştır** — task tanımındaki test beklentisine göre; task bloğundaki Test seviyesi kadar koş (`11` §5 konvansiyon 10). Hepsinin geçtiğini doğrula.
 
 10. **Build kontrolü** — tüm bileşenler temiz build vermeli (`.github/ci-commands.env`'deki komutların lokal karşılıkları).
 

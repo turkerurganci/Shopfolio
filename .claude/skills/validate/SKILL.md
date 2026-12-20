@@ -86,7 +86,7 @@ Task/doğrulama commit'leri `.claude/memory/MEMORY.md` "Güncel Durum" bloğuna 
 
 6. **Doğrulama kontrol listesini çalıştır** — plandaki maddeleri tek tek geç.
 
-7. **Testleri çalıştır** — proje test komutları. Sonuçları kaydet.
+7. **Testleri çalıştır** — proje test komutları; task bloğundaki Test seviyesi kadar ölç (`11` §5 konvansiyon 10). Sonuçları kaydet.
 
 8. **Build kontrolü** — tüm bileşenler temiz build veriyor mu?
 

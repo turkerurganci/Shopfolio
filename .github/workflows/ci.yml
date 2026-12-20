@@ -202,13 +202,25 @@ jobs:
   # adimlarinda bloke-edicidir — yani harness curuyemez, yalniz calistirma
   # advisory'dir. Bu bilincli bir tercihtir; degistirilecekse gerekcesi
   # gate raporuna yazilir.
+  #
+  # T615 (K-1681): tek is yerine alti paralel matris isi — uc motor (chromium, firefox, webkit) x
+  # iki yol (scripted, scriptless). Motor ve yol, testin okudugu SHOPFOLIO_BROWSER_ENGINES ve
+  # SHOPFOLIO_BROWSER_PATHS ortam degiskenleriyle secilir (test kodu degismedi). fail-fast: false:
+  # bir is (ornegin firefox scriptless) takilsa ya da dusse de oteki besinin sonucu gelir;
+  # timeout-minutes: 60 hicbirini 6 saate gitmekten korur. Advisory kalir: continue-on-error + ci-gate.needs DISINDA.
   # --------------------------------------------------------------------------
   e2e:
-    name: 8. E2E (advisory)
+    name: 8. E2E (advisory) ${{ matrix.engine }} ${{ matrix.path }}
     needs: [build]
     # Playwright 1.59 ubuntu 26.04 destekleme ("does not support chromium on ubuntu26.04-x64"); ubuntu-latest o surume geciyor, bu is surume sabit.
     runs-on: ubuntu-24.04
     continue-on-error: true
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+        path: [scripted, scriptless]
     services:
       postgres:
         image: postgres:18
@@ -224,6 +236,8 @@ jobs:
     env:
       SHOPFOLIO_TEST_DATABASE: Host=localhost;Port=5432;Username=postgres;Database=postgres
       SHOPFOLIO_BROWSER_OUT: ${{ github.workspace }}/browser-observations
+      SHOPFOLIO_BROWSER_ENGINES: ${{ matrix.engine }}
+      SHOPFOLIO_BROWSER_PATHS: ${{ matrix.path }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v5
@@ -234,7 +248,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: browser-observations
+          name: browser-observations-${{ matrix.engine }}-${{ matrix.path }}
           path: browser-observations
           if-no-files-found: warn
 
@@ -243,7 +257,7 @@ jobs:
   #
   # Bos kurulumdan raporlara uctan uca akis (EndToEndFlowTests) TEK motorda (chromium) kosar ve
   # ci-gate.needs ICINDEDIR: kirilinca merge durur. Ote yandan "8. E2E (advisory)" ayni sinifi uc
-  # motorda ve tum tarayici siniflariyle kosmaya devam eder (advisory kalir). Gerekce: tek motor
+  # motorda ve tum tarayici siniflariyle kosmaya devam eder (alti matris isi; advisory kalir). Gerekce: tek motor
   # sure ve kararsizligi sinirlar; motorlar arasi fark advisory'de gorunur. Adim adlari/sirasi
   # degismedi; bu is ayni sablonla (ci-run.sh + ci-commands.env anahtari) eklenen yeni bir kapidir.
   # --------------------------------------------------------------------------

@@ -10,7 +10,7 @@
 
 | Dosya | Ne yapar | Tetikleyici |
 |---|---|---|
-| `.github/workflows/ci.yml` | 0. Guard → 1. Lint → 2. Build → 3. Unit → 4. Integration → 5. Contract → 6. Migration dry-run → 7. Paketleme → 8. E2E (advisory) → 8. E2E ana akış (bloklayıcı) → **CI Gate** | `pull_request` (**base filtresi yok**) + `push` (main) |
+| `.github/workflows/ci.yml` | 0. Guard → 1. Lint → 2. Build → 3. Unit → 4. Integration → 5. Contract → 6. Migration dry-run → 7. Paketleme → 8. E2E (advisory; 6 matris işi: motor × yol) → 8. E2E ana akış (bloklayıcı) → **CI Gate** | `pull_request` (**base filtresi yok**) + `push` (main) |
 | `.github/workflows/publish.yml` | Ana dala merge sonrası ve sürüm etiketinde imaj yayınlama; yama etiketinde (`YAMA > 0`) imajdan önce `patch-migration-check` işi göç eklenmişse yayını düşürür (`migration-fix: K-<no>` istisnası; ilk etikette koşmaz) | `push` (main) + `push` etiketi `vX.Y.Z` + manuel |
 | `.github/ci-commands.env` | Teknoloji-spesifik komutlar (SETUP.md §4) | — |
 | `.github/ci-run.sh` | Adım çalıştırıcı + eksik komut kapısı | — |
@@ -19,15 +19,15 @@
 ### Job bağımlılıkları
 
 ```
-lint → build → { unit, integration, contract, migration-dry-run, package, e2e, e2e-main }
+lint → build → { unit, integration, contract, migration-dry-run, package, e2e (6 matris işi: motor × yol), e2e-main }
 guard (yalnız push) ─┐
                      ├─► CI Gate  (tek toplu kapı — dal korumasında required)
 tüm zorunlu job'lar ─┘
 ```
 
-**E2E advisory'dir:** `continue-on-error` + `ci-gate.needs` dışında. Buna karşılık E2E **harness kodu** lint/build adımlarında bloke-edicidir — harness çürümez, yalnız çalıştırma advisory'dir.
+**E2E advisory'dir:** `continue-on-error` + `ci-gate.needs` dışında. T615 (K-1681) ile `e2e` işi tek iş olmaktan çıktı: `strategy.matrix` üç motor (`chromium`, `firefox`, `webkit`) × iki yol (`scripted`, `scriptless`) = altı paralel iş (iş adı `8. E2E (advisory) <motor> <yol>`, ör. `8. E2E (advisory) firefox scriptless`); `fail-fast: false` (biri takılsa ya da düşse öteki beşinin sonucu gelir), iş başına `timeout-minutes: 60` (hiçbiri 6 saate gitmez); motor ve yol testin okuduğu `SHOPFOLIO_BROWSER_ENGINES` ve `SHOPFOLIO_BROWSER_PATHS` ile seçilir (aşağıdaki tablo), her iş yalnız kendi motorunu kurar; görüntü artefaktı iş başına ayrı adla yüklenir (`browser-observations-<motor>-<yol>`). Altı iş de advisory kalır (`continue-on-error`, `ci-gate.needs` dışı). Buna karşılık E2E **harness kodu** lint/build adımlarında bloke-edicidir — harness çürümez, yalnız çalıştırma advisory'dir.
 
-**E2E ana akış bloklayıcıdır (T608, KK7):** `e2e-main` işi (`E2E_MAIN_CMD`) boş kurulumdan raporlara uçtan uca akışı (`EndToEndFlowTests`) yalnız chromium'da koşar ve `ci-gate.needs` içindedir; kırılınca merge durur. Aynı sınıf `e2e` (advisory) işinde üç motorda da koşmaya devam eder. Gerekçe: tek motor iş süresini ve kararsızlığı sınırlar, motorlar arası fark advisory'de görünür; firefox/webkit bloklayıcı yapılırsa Firefox'un yük altındaki çökmesi (D-1736) merge'ü yanlış durdurur. İş ayni şablonla (`ci-run.sh` + `ci-commands.env` anahtarı + `ci-gate.needs`; §5 son madde) eklenmiştir; mevcut adımların adı ve sırası değişmedi.
+**E2E ana akış bloklayıcıdır (T608, KK7):** `e2e-main` işi (`E2E_MAIN_CMD`) boş kurulumdan raporlara uçtan uca akışı (`EndToEndFlowTests`) yalnız chromium'da koşar ve `ci-gate.needs` içindedir; kırılınca merge durur. Aynı sınıf `e2e` (advisory) işlerinde üç motorda da koşmaya devam eder. Gerekçe: tek motor iş süresini ve kararsızlığı sınırlar, motorlar arası fark advisory'de görünür; firefox/webkit bloklayıcı yapılırsa Firefox'un yük altındaki çökmesi (D-1736) merge'ü yanlış durdurur. İş ayni şablonla (`ci-run.sh` + `ci-commands.env` anahtarı + `ci-gate.needs`; §5 son madde) eklenmiştir; mevcut adımların adı ve sırası değişmedi.
 
 **Test ortamı değişkenleri (T604, tek yer):** entegrasyon ve tarayıcı testlerinin okuduğu ortam değişkenleri aşağıdadır; başka yerde (ör. `.github/ci-commands.env` yorumu) bu tabloya atıf yapılır, ikinci liste tutulmaz.
 
@@ -35,7 +35,7 @@ tüm zorunlu job'lar ─┘
 |---|---|---|
 | `SHOPFOLIO_TEST_DATABASE` | PostgreSQL 18 yönetici bağlantı dizesi (testler şablon veritabanı kurar) | Integration ve tarayıcı testleri çalışmaz |
 | `SHOPFOLIO_BROWSER_ENGINES` | Virgülle ayrılmış motor adları (`chromium`, `firefox`, `webkit`) | Üç motor |
-| `SHOPFOLIO_BROWSER_PATHS` | Virgülle ayrılmış yollar (`Scripted`, `Scriptless`); uzun bir motor geçişi iki çağrıda koşulur | İki yol |
+| `SHOPFOLIO_BROWSER_PATHS` | Virgülle ayrılmış yollar (`Scripted`, `Scriptless`); uzun bir motor geçişi iki çağrıda koşulur; CI'ın advisory E2E işleri (T615) motor ve yolu bu iki değişkenle seçer | İki yol |
 | `SHOPFOLIO_BROWSER_CLUSTER` | Erişilebilirlik geçişinin kümesi: `audit` ya da `scan` (D-1736); küme yalnız kendi sınıflarını ve kendi ölçüt kaydı bölümlerini denetler, `SHOPFOLIO_BROWSER_OUT` altında kendi klasörüne yazar; bilinmeyen ad hatadır | Tüm geçiş (küme yok) |
 | `SHOPFOLIO_BROWSER_OUT` | Gözlem ve ölçüt kaydı çıktı klasörü | Geçici klasörde `shopfolio-browser-observations` |
 | `SHOPFOLIO_BROWSER_EXECUTABLES` | Bir motorun ikinci sürümü için çalıştırılabilir dosya: `chromium=<yol>\|firefox=<yol>` (D-1709) | Playwright'ın getirdiği sürüm |

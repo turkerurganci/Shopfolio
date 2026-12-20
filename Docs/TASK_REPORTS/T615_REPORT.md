@@ -1,6 +1,6 @@
 # T615 — CI advisory E2E'nin altı paralel işe bölünmesi (üç motor × betikli ve betiksiz yol)
 
-**Faz:** F6 | **Durum:** ⏳ Devam ediyor (yapım bitti, doğrulama bekliyor) | **Tarih:** 2026-12-20
+**Faz:** F6 | **Durum:** ✓ Tamamlandı (doğrulama tur 1 PASS) | **Tarih:** 2026-12-20
 
 > Taslağı yapım işçisi doldurdu; doğrulama chat'i finalize eder. Test seviyesi: hafif (K-1680) — tarayıcı testi ve E2E yerelde koşulmadı; asıl kanıt dalın CI koşusudur (altı işin sonucunu yardımcı okur).
 
@@ -28,9 +28,9 @@
 | 4 | `e2e-main` ve `ci-gate` değişmez | ✓ | `git diff`: yalnız `e2e-main` üstündeki yorum satırı; iş ve `needs` aynı |
 | 5 | İş adı motor ve yol | ✓ | `ci.yml:213` |
 | 6 | Artefakt iş başına ayrı | ✓ | `ci.yml:251` |
-| 7 | CI'da altı işin sonucu ayrı okunur | ? yardımcı okur | dalın CI koşusu |
+| 7 | CI'da altı işin sonucu ayrı okunur | ✓ (doğrulayıcı) | run `50559136823` (head `074b8b61`): altı iş ayrı adla; chromium scripted `failure` 15 dk 23 sn, chromium scriptless `failure` 15 dk 21 sn, webkit scripted `failure` 25 dk 4 sn (advisory test kırmızısı, D-2046); firefox scripted/scriptless ve webkit scriptless 00:33Z'den beri sürüyor (60 dk sınırlı; D-2047). Günlükte `SHOPFOLIO_BROWSER_ENGINES`/`PATHS` ve test adlarında `(engine: "chromium", path: Scripted)` gibi doğru motor/yol |
 | 8 | `CI_CD_SETUP.md` iş listesi | ✓ | `CI_CD_SETUP.md:13, 22, 28, 38` |
-| 9 | Doğrulama Opus medium | — doğrulama işi | — |
+| 9 | Doğrulama Opus medium | ✓ (doğrulayıcı) | doğrulayıcı altı işin adını, sonucunu ve süresini `gh run view --json jobs` ve iş günlüklerinden okudu |
 
 ### Öz denetim (bitiş kapısı 2)
 
@@ -62,10 +62,11 @@
 
 | Alan | Sonuç |
 |---|---|
-| Doğrulama durumu | bekliyor |
-| Bulgu sayısı | — |
-| Düzeltme gerekli mi | — |
-| Bloke-etmeyen not (K) sayısı | — |
+| Doğrulama durumu | ✓ PASS — tur 1 (2026-12-20, head `074b8b61`) |
+| Bulgu sayısı | 0 |
+| Düzeltme gerekli mi | Hayır |
+| Bloke-etmeyen not (K) sayısı | 2 (K1 → D-2046: advisory E2E'deki dört ürün testi kırmızısı; K2 → D-2047: D-1944 kapanış değerlendirmesi, firefox iki iş ve webkit scriptless sonucu) |
+| Validator kanıtları | Unit TAM 8520/8520 (`--filter-not-trait Consistency=true` ile 7811 + Consistency 709 = 8520; yapım raporundaki 7811 süzgeç farkı); betik testleri 4/4; build `-warnaserror` 0 uyarı; dal CI run `50559136823`: zorunlu işler ve CI Gate yeşil, altı advisory iş ayrı adla, artefaktlar `browser-observations-<motor>-<yol>`; `e2e-main` ve `ci-gate` gövdesi diff'te değişmedi |
 
 ## Altyapı Değişiklikleri
 
